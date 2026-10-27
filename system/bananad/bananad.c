@@ -1007,7 +1007,7 @@ static void suspend_now(const char *why)
 		double t_in = mono();
 		struct timespec b0, b1;
 		clock_gettime(CLOCK_BOOTTIME, &b0);	/* BOOTTIME counts the time asleep, MONOTONIC doesn't */
-		if (cycles == 0) sleep_log("sleep (%s): %.0f ms to suspend%s", why, (t_in - t0) * 1000, game ? ", game paused" : "");
+		if (cycles == 0 && failures == 0) sleep_log("sleep (%s): %.0f ms to suspend%s", why, (t_in - t0) * 1000, game ? ", game paused" : "");
 		rec_flush();	/* (the recording on the card before the sleep) */
 		int r = write_file("/sys/power/state", "mem");
 		int err = errno;
@@ -1017,7 +1017,6 @@ static void suspend_now(const char *why)
 		read_str("/sys/class/rtc/rtc0/wakealarm", pending, sizeof pending);
 		int rtc_fired = alarm && (!pending[0] || time(NULL) >= alarm);
 		rtc_alarm(0);
-		cycles++;
 		if (r) {
 			/* it didn't suspend: devices one at a time, then the lighter s2idle, then give up and blank the panels.
 			 * Already one at a time (an earlier sleep failed): that once more before s2idle */
@@ -1033,6 +1032,7 @@ static void suspend_now(const char *why)
 			if (lid_closed) lid_retry_off = 1;
 			break;
 		}
+		cycles++;	/* the suspends that happened: a failed one doesn't count as "slept again" */
 		asleep += (b1.tv_sec - b0.tv_sec) + (b1.tv_nsec - b0.tv_nsec) / 1e9;
 		failures = 0;	/* it slept: a sleep again (the battery check, the lid still shut) starts from deep */
 		if (sleep_fallback > 1) { sleep_fallback = 1; sleep_mode(); }
