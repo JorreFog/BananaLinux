@@ -121,7 +121,7 @@ settings		The menu plays its sounds.	El menú reproduce sus sonidos.
 settings		The menu is silent. Games keep their sound.	El menú queda en silencio. Los juegos mantienen su sonido.
 settings		Speaker EQ	Ecualizador de altavoces
 settings		Volume	Volumen
-settings		The speakers or the headphones, whichever is playing. The volume keys change it anywhere.	Los altavoces o los auriculares, lo que esté sonando. Las teclas de volumen lo cambian en cualquier lugar.
+settings		The speakers or headphones. The volume keys change it anywhere.	Los altavoces o los auriculares, lo que esté sonando. Las teclas de volumen lo cambian en cualquier lugar.
 settings		Menu sounds	Sonidos del menú
 settings		The menu's clicks, and the cartridge sound when a game starts.	Los clics del menú y el sonido del cartucho al iniciar un juego.
 settings		Battery	Batería
@@ -165,7 +165,7 @@ settings		Careful	Cuidadoso
 settings		Wakes up quickly.	Despierta rápido.
 settings		Wakes up a little slower, the safest way. Chosen by itself if waking ever goes wrong.	Despierta un poco más lento, la forma más segura. Se elige sola si alguna vez falla al despertar.
 settings		LEDs	LEDs
-settings		The lights on the handheld: green, red when the battery is low, amber while charging.	Las luces de la consola: verde, rojo con batería baja, ámbar al cargar.
+settings		Green when on, red when the battery is low, amber while charging.	Las luces de la consola: verde, rojo con batería baja, ámbar al cargar.
 settings		Bright	Brillante
 settings		Dim	Tenue
 settings		Full brightness.	Brillo completo.
@@ -173,7 +173,7 @@ settings		Softer lights.	Luces más suaves.
 settings		No lights.	Sin luces.
 settings		Nintendo DS	Nintendo DS
 settings		Emulator	Emulador
-settings		Which emulator plays DS games. X on a game in the library picks one for that game alone.	Qué emulador corre los juegos de DS. X sobre un juego de la biblioteca elige uno solo para ese juego.
+settings		Which emulator plays DS games. X on a game picks one for that game only.	Qué emulador corre los juegos de DS. X sobre un juego de la biblioteca elige uno solo para ese juego.
 settings		SuperDrastic	SuperDrastic
 settings		BananaDS	BananaDS
 settings		DraStic: the fastest. Its own settings are on its page below.	DraStic: el más rápido. Sus ajustes están en su página, más abajo.
@@ -215,7 +215,7 @@ settings		Shader	Shader
 settings		3D resolution	Resolución 3D
 settings		How sharp DS games' 3D is drawn.	Qué tan nítido se dibuja el 3D de los juegos de DS.
 settings		Edge marking	Marcado de bordes
-settings		The outlines some games draw around 3D models (Zelda, Kirby, many Pokémon battles).	Los contornos que algunos juegos dibujan alrededor de los modelos 3D (Zelda, Kirby, muchos combates Pokémon).
+settings		Outlines around 3D models, as in Zelda, Kirby and Pokémon battles.	Los contornos que algunos juegos dibujan alrededor de los modelos 3D (Zelda, Kirby, muchos combates Pokémon).
 settings		Outlines drawn, as on a DS.	Contornos dibujados, como en un DS.
 settings		Outlines left out.	Sin contornos.
 settings		Fog	Niebla
@@ -294,7 +294,7 @@ settings		Battle, party, a guide, the map and more, in Ruby, Sapphire, Emerald, 
 settings		For a Nuzlocke-style run: the companion keeps your first encounter in each area and the Pokémon you lost, as the DS one does (Here and Log pages). Needs the Pokémon companion on.	Para una partida estilo Nuzlocke: el compañero guarda tu primer encuentro en cada zona y los Pokémon que perdiste, como el del DS (páginas Aquí y Diario). Necesita el Pokémon Companion encendido.
 settings		It keeps your first encounter in each area and the Pokémon you lost (Here and Log pages). Needs the Pokémon companion on.	Guarda tu primer encuentro en cada zona y los Pokémon que perdiste (páginas Aquí y Diario). Necesita el Pokémon Companion encendido.
 settings		Game companion	Game companion
-settings		Pages about other GBA games on the second screen, as they play. Inspired by PokeDaisy.	Páginas sobre otros juegos de GBA en la segunda pantalla, mientras se juegan. Inspirado en PokeDaisy.
+settings		Info about other GBA games on the second screen. Inspired by PokeDaisy.	Páginas sobre otros juegos de GBA en la segunda pantalla, mientras se juegan. Inspirado en PokeDaisy.
 settings		Status, the fight, the map, the bag and your progress. Needs Second screen on.	Estado, el combate, el mapa, la mochila y tu progreso. Necesita la Segunda pantalla encendida.
 settings		A look for RetroArch's games.	Un estilo visual para los juegos de RetroArch.
 settings		Network	Red
@@ -302,17 +302,17 @@ settings		Wi-Fi	Wi-Fi
 settings		The wireless network.	La red inalámbrica.
 settings		Wi-Fi on. A on Networks joins one.	Wi-Fi encendido. A en Redes se conecta a una.
 settings		Wi-Fi off. Saves battery.	Wi-Fi apagado. Ahorra batería.
-settings		The networks around: A on one joins it, with a password typed on the keyboard here (or by touch).	Las redes alrededor: A en una se une, con una contraseña escrita en el teclado de aquí (o por toque).
+settings		Networks nearby. A on one joins it.	Las redes alrededor: A en una se une, con una contraseña escrita en el teclado de aquí (o por toque).
 settings		File sharing	Compartir archivos
 settings		System	Sistema
 settings		Time zone	Zona horaria
 settings		Your time zone, for the clock and your games. Summer time is included.	Tu zona horaria, para el reloj y tus juegos. Incluye el horario de verano.
 settings		Update	Actualizar
-settings		A new version, from GitHub or a package on the card. It runs from the next restart.	Una versión nueva, desde GitHub o un paquete en la tarjeta. Se ejecuta desde el próximo reinicio.
+settings		A new version from GitHub or the card. It starts on the next restart.	Una versión nueva, desde GitHub o un paquete en la tarjeta. Se ejecuta desde el próximo reinicio.
 settings		Box art	Carátulas
 settings		Previous version	Versión anterior
-settings		Restarts into the other slot: the version that ran before the last update. Press A twice.	Reinicia en la otra ranura: la versión que corría antes de la última actualización. Pulsa A dos veces.
-settings		Covers, title screens, genres and years for your games, from libretro. Wi-Fi needed.	Portadas, pantallas de título, géneros y años para tus juegos, desde libretro. Necesita Wi-Fi.
+settings		Restarts into the version from before the last update. Press A twice.	Reinicia en la otra ranura: la versión que corría antes de la última actualización. Pulsa A dos veces.
+settings		Covers, title screens, genres and years from libretro. Needs Wi-Fi.	Portadas, pantallas de título, géneros y años para tus juegos, desde libretro. Necesita Wi-Fi.
 settings		SSH	SSH
 settings		A shell on the handheld from a computer, over Wi-Fi.	Una terminal en la consola desde una computadora, por Wi-Fi.
 settings		Off.	Apagado.
@@ -897,7 +897,7 @@ settings		Keep %s	Conservar %s
 settings		This game's 3D resolution	Resolución 3D de este juego
 settings		Credits	Créditos
 settings		Thank you	Gracias
-settings		The people who made this version of BananaOS: development, translations, testing and thanks. A opens the list.	Las personas que hicieron esta versión de BananaOS: desarrollo, traducciones, pruebas y agradecimientos. A abre la lista.
+settings		The people behind this version of BananaOS.	Las personas que hicieron esta versión de BananaOS: desarrollo, traducciones, pruebas y agradecimientos. A abre la lista.
 settings		The buttons that do something everywhere, and in the menu.	Los botones que hacen algo en todas partes, y en el menú.
 settings		Development	Desarrollo
 settings		Translations	Traducciones
@@ -1021,14 +1021,14 @@ settings		Mid grey	Gris medio
 settings		None (smooth)	Ninguno (suave)
 settings		{n} (card)	{n} (tarjeta)
 settings		Top brightness	Brillo superior
-settings		How bright the top screen is. F + volume changes both screens anywhere, in games too.	Qué tan brillante es la pantalla superior. F + volumen cambia ambas pantallas en cualquier lugar, también en juegos.
+settings		How bright the top screen is. F + volume changes both screens, in games too.	Qué tan brillante es la pantalla superior. F + volumen cambia ambas pantallas en cualquier lugar, también en juegos.
 settings		Bottom brightness	Brillo inferior
-settings		How bright the bottom screen is. F + volume changes both screens anywhere, in games too.	Qué tan brillante es la pantalla inferior. F + volumen cambia ambas pantallas en cualquier lugar, también en juegos.
+settings		How bright the bottom screen is. F + volume changes both screens, in games too.	Qué tan brillante es la pantalla inferior. F + volumen cambia ambas pantallas en cualquier lugar, también en juegos.
 settings		Screen colours	Colores de pantalla
 settings		Power off after sleeping	Apagar tras suspender
 settings		Asleep this long (not while charging), the game is saved where you are and the handheld turns itself off, so the battery keeps for weeks. Press power to start it again: it goes straight back into the game.	Suspendido tanto tiempo (no mientras carga), se guarda el juego donde estás y la consola se apaga sola, para que la batería dure semanas. Pulsa encendido para volver: entra directo al juego.
 settings		DS language	Idioma del DS
-settings		The language the DS itself is set to. A game with several languages starts in this one.	El idioma configurado en el propio DS. Un juego con varios idiomas arranca en este.
+settings		The DS's language. Games with several languages start in it.	El idioma configurado en el propio DS. Un juego con varios idiomas arranca en este.
 settings		English	Inglés
 settings		Japanese	Japonés
 settings		French	Francés
@@ -1036,7 +1036,7 @@ settings		German	Alemán
 settings		Italian	Italiano
 settings		Spanish	Español
 settings		DS name	Nombre del DS
-settings		The name the DS itself is set to: what games call you. 10 characters at most.	El nombre configurado en el propio DS: cómo te llaman los juegos. 10 caracteres como máximo.
+settings		What DS games call you. Up to 10 characters.	El nombre configurado en el propio DS: cómo te llaman los juegos. 10 caracteres como máximo.
 settings		SuperDrastic's own settings: picture, speed, sound and its hotkeys.	Los ajustes propios de SuperDrastic: imagen, velocidad, sonido y sus atajos.
 settings		BananaDS's own settings: picture, speed, sound and its hotkeys.	Los ajustes propios de BananaDS: imagen, velocidad, sonido y sus atajos.
 settings		Mic sensitivity	Sensibilidad del mic
@@ -1047,7 +1047,7 @@ settings		Even quiet sounds get through.	Pasan hasta los sonidos suaves.
 settings		Only loud sounds get through.	Solo pasan los sonidos fuertes.
 settings		Everything the microphone hears, the speaker's sound too.	Todo lo que oye el micrófono, también el sonido del altavoz.
 settings		Reset BananaDS	Restablecer BananaDS
-settings		BananaDS's settings back to Banana's. Saves, save states and each game's clock stay. Press A twice.	Los ajustes de BananaDS vuelven a los de Banana. Partidas, estados de guardado y el reloj de cada juego se quedan. Pulsa A dos veces.
+settings		Restores BananaDS's settings. Saves, states and game clocks stay. Press A twice.	Los ajustes de BananaDS vuelven a los de Banana. Partidas, estados de guardado y el reloj de cada juego se quedan. Pulsa A dos veces.
 settings		Twice the DS's size: sharper 3D, at full speed.	El doble del tamaño del DS: 3D más nítido, a velocidad completa.
 settings		Threaded 3D	3D en hilo
 settings		How the DS's 3D is drawn alongside the game.	Cómo se dibuja el 3D del DS junto al juego.
@@ -1059,7 +1059,7 @@ settings		The buttons that do something in SuperDrastic's games.	Los botones que
 settings		Reset buttons	Restablecer botones
 settings		Puts DraStic's buttons back as printed, F opening its menu. Press A twice.	Devuelve los botones de DraStic a como están impresos, con F abriendo su menú. Pulsa A dos veces.
 settings		Reset DraStic	Restablecer DraStic
-settings		Puts all of DraStic's settings back to Banana's. Saves, states and cheats stay. Press A twice.	Devuelve todos los ajustes de DraStic a los de Banana. Partidas, estados y trucos se quedan. Pulsa A dos veces.
+settings		Restores DraStic's settings. Saves, states and cheats stay. Press A twice.	Devuelve todos los ajustes de DraStic a los de Banana. Partidas, estados y trucos se quedan. Pulsa A dos veces.
 settings		Softcore	Softcore
 settings		Hardcore	Hardcore
 settings		Save states, rewind and cheats still work.	Los estados de guardado, rebobinar y los trucos siguen funcionando.
@@ -1090,7 +1090,7 @@ settings		Sharp pixels at a whole multiple, black around it.	Píxeles nítidos a
 settings		The emulator for GBA games. gpSP: the fastest. mGBA: the most accurate, and the one RetroAchievements accepts for hardcore. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.	El emulador de juegos GBA. gpSP: el más rápido. mGBA: el más preciso, y el que RetroAchievements acepta para hardcore. Los núcleos bajados con Core Downloader de RetroArch (su Online Updater) también aparecen aquí.
 settings		RetroArch hotkeys	Atajos de RetroArch
 settings		Reset RetroArch	Restablecer RetroArch
-settings		Puts RetroArch's settings back to Banana's. Saves, states and your account stay. Press A twice.	Devuelve los ajustes de RetroArch a los de Banana. Partidas, estados y tu cuenta se quedan. Pulsa A dos veces.
+settings		Restores RetroArch's settings. Saves, states and your account stay. Press A twice.	Devuelve los ajustes de RetroArch a los de Banana. Partidas, estados y tu cuenta se quedan. Pulsa A dos veces.
 settings		Bluetooth devices	Dispositivos Bluetooth
 settings		The devices paired and around. A pairs, connects or disconnects one.	Los dispositivos emparejados y los de alrededor. A empareja, conecta o desconecta uno.
 settings		Bluetooth audio	Audio Bluetooth
@@ -1125,9 +1125,9 @@ settings		Show its games	Mostrar sus juegos
 settings		Its games show with the others while it's in. exFAT or FAT32.	Sus juegos aparecen con los demás mientras esté puesta. exFAT o FAT32.
 settings		Its games stay hidden.	Sus juegos quedan ocultos.
 settings		Reset system settings	Restablecer ajustes del sistema
-settings		Puts the menu, display, sound, power and network settings back. Games and saves stay. Press A twice.	Restablece los ajustes de menú, pantalla, sonido, energía y red. Juegos y partidas se quedan. Pulsa A dos veces.
+settings		Restores menu, display, sound, power and network settings. Games and saves stay. Press A twice.	Restablece los ajustes de menú, pantalla, sonido, energía y red. Juegos y partidas se quedan. Pulsa A dos veces.
 settings		Reset emulator settings	Restablecer ajustes de emulador
-settings		Puts every emulator setting back to its default. Your games and saves are untouched. Press A twice.	Devuelve todos los ajustes de emuladores a sus valores predeterminados. Tus juegos y partidas no se tocan. Pulsa A dos veces.
+settings		Restores every emulator setting. Games and saves stay. Press A twice.	Devuelve todos los ajustes de emuladores a sus valores predeterminados. Tus juegos y partidas no se tocan. Pulsa A dos veces.
 settings		Search	Buscar
 settings		From the theme	Del tema
 settings		This theme sets its own accent colour. Pick Dark, Light or a theme without one to choose it here.	Este tema fija su propio color de acento. Elige Oscuro, Claro o un tema sin uno para elegirlo aquí.
@@ -1295,7 +1295,7 @@ settings		Your games, box art and saves from a server at home: Romhost or RomM.	
 settings		Swap the screens	Intercambiar pantallas
 settings		Server	Servidor
 settings		Sync now	Sincronizar ahora
-settings		Copies the server's games to the card and syncs saves both ways. Your own files stay.	Copia los juegos del servidor a la tarjeta y sincroniza las partidas en ambos sentidos. Tus propios archivos se quedan.
+settings		Gets the server's games and syncs saves both ways. Your own files stay.	Copia los juegos del servidor a la tarjeta y sincroniza las partidas en ambos sentidos. Tus propios archivos se quedan.
 settings		Saves only	Solo partidas
 settings		Games and their saves.	Juegos y sus partidas.
 settings		Only the saves.	Solo las partidas.
@@ -1315,7 +1315,7 @@ settings		And on Wi-Fi	Y con Wi-Fi
 settings		Only when you choose Sync now.	Solo cuando eliges Sincronizar ahora.
 settings		After you leave a game.	Al salir de un juego.
 settings		After a game, and when Wi-Fi connects.	Después de un juego y al conectarse el Wi-Fi.
-settings		Which systems sync on this handheld. A skipped system's games stay as they are on the card.	Qué sistemas se sincronizan en esta consola. Los juegos de un sistema omitido se quedan como están en la tarjeta.
+settings		Which systems sync here. Skipped systems stay as they are.	Qué sistemas se sincronizan en esta consola. Los juegos de un sistema omitido se quedan como están en la tarjeta.
 settings		Forget this server	Olvidar este servidor
 settings		Unpairs the handheld. Games and saves stay on the card. Press A twice.	Desempareja la consola. Los juegos y partidas se quedan en la tarjeta. Pulsa A dos veces.
 settings		Home server systems	Sistemas del servidor de casa
@@ -1872,16 +1872,16 @@ settings		Nintendo 64	Nintendo 64
 settings		{label} buttons	Botones de {label}
 settings		{value} (The RG DS Plus has no R3.)	{value} (El RG DS Plus no tiene R3.)
 settings		Menu look	Aspecto del menú
-settings		The top screen's motion, battery and clock, the boot animation, and the DS cartridges.	El movimiento, la batería y el reloj de la pantalla superior, la animación de arranque y los cartuchos DS.
+settings		Motion, the battery and clock, the boot animation and the DS cartridges.	El movimiento, la batería y el reloj de la pantalla superior, la animación de arranque y los cartuchos DS.
 settings		DS cartridges	Cartuchos DS
-settings		What the DS cartridges on the bottom screen show. The top screen keeps the box art.	Lo que muestran los cartuchos DS en la pantalla inferior. La pantalla superior mantiene la carátula.
+settings		What the DS cartridges on the bottom screen show.	Lo que muestran los cartuchos DS en la pantalla inferior. La pantalla superior mantiene la carátula.
 settings		Game icon	Icono del juego
 settings		The covers Box art fetched. A game without one shows its own icon.	Las portadas que descargó Carátulas. Un juego sin portada muestra su propio ícono.
 settings		Each game's own icon, as the DSi menu shows it.	El ícono propio de cada juego, como lo muestra el menú de DSi.
 settings		Buttons	Botones
 settings		What L2, R2, L3 and R3 do in DS games, the same in both emulators.	Qué hacen L2, R2, L3 y R3 en los juegos de DS, igual en ambos emuladores.
 settings		NDS Pokémon companion (alpha)	NDS Pokémon Companion (alpha)
-settings		A companion for the DS Pokémon games, on the touch screen. An early version. BananaDS only.	Un compañero para los juegos Pokémon de DS, en la pantalla táctil. Una versión temprana. Solo BananaDS.
+settings		A helper for DS Pokémon games on the touch screen. Early version, BananaDS only.	Un compañero para los juegos Pokémon de DS, en la pantalla táctil. Una versión temprana. Solo BananaDS.
 settings		No companion.	Sin compañero.
 settings		A small icon in the touch screen's corner opens your battle, party, what to catch here, a guide and the Pokédex. The game keeps running.	Un pequeño ícono en la esquina de la pantalla táctil abre tu combate, tu equipo, qué atrapar aquí, una guía y la Pokédex. El juego sigue corriendo.
 settings		Challenge mode	Modo desafío
@@ -1896,17 +1896,17 @@ settings		BananaFront for the systems tested on it, RetroArch for the rest.	Bana
 settings		BananaOS's own: lighter on the battery and quicker to start, with RetroArch's saves and settings.	El propio de BananaOS: gasta menos batería y arranca más rápido, con las partidas y ajustes de RetroArch.
 settings		Always RetroArch, with its own menu and Core Downloader.	Siempre RetroArch, con su propio menú y Core Downloader.
 settings		Picture & sound	Imagen y sonido
-settings		How RetroArch's games look and sound: a shader, a screen border, VSync and the audio latency.	Cómo se ven y suenan los juegos de RetroArch: un shader, un borde de pantalla, VSync y la latencia de audio.
+settings		Shader, screen border, VSync and audio latency for RetroArch games.	Cómo se ven y suenan los juegos de RetroArch: un shader, un borde de pantalla, VSync y la latencia de audio.
 settings		What the other screen shows while a game plays. A Commodore 64 or ZX Spectrum game also gets a touch keyboard there: put the game on the top screen.	Qué muestra la otra pantalla mientras se juega. Un juego de Commodore 64 o ZX Spectrum también tiene ahí un teclado táctil: pon el juego en la pantalla superior.
 settings		Emulators	Emuladores
-settings		The card on your network: file sharing on or off, its login and name and password, and SSH.	La tarjeta en tu red: compartir archivos encendido o apagado, su usuario, nombre y contraseña, y SSH.
+settings		Share the card on your network: on or off, login, password and SSH.	La tarjeta en tu red: compartir archivos encendido o apagado, su usuario, nombre y contraseña, y SSH.
 settings		Off: the radio unpowered, saving battery.	Apagado: la radio sin energía, ahorrando batería.
 settings		On. Bluetooth devices, below, pairs them.	Encendido. Dispositivos Bluetooth, más abajo, los empareja.
 settings		Updates	Actualizaciones
 settings		New versions of Banana: checking, installing, and going back.	Versiones nuevas de Banana: buscarlas, instalarlas y volver atrás.
-settings		Covers, title screens, genres and years for your games: fetching them, and where they come from.	Portadas, pantallas de título, géneros y años de tus juegos: obtenerlos, y de dónde vienen.
+settings		Covers, title screens, genres and years: fetch them and pick their source.	Portadas, pantallas de título, géneros y años de tus juegos: obtenerlos, y de dónde vienen.
 settings		Developer options	Opciones de desarrollador
-settings		Tools for finding what went wrong: a recording of everything the handheld does, on the card.	Herramientas para encontrar qué salió mal: una grabación de todo lo que hace la consola, en la tarjeta.
+settings		Tools for tracking down problems, such as a recording of what the handheld does.	Herramientas para encontrar qué salió mal: una grabación de todo lo que hace la consola, en la tarjeta.
 settings		Flight recorder	Caja negra
 settings		Records what the handheld does, in banana/logs/sessions on the card.	Registra lo que hace la consola, en banana/logs/sessions de la tarjeta.
 settings		Not recording.	Sin registrar.
@@ -1945,7 +1945,7 @@ settings		Swap A/B and X/Y	Intercambiar A/B y X/Y
 settings		Swaps the face buttons in both DS emulators, for hands used to the other layout.	Intercambia los botones frontales en ambos emuladores de DS, para manos acostumbradas a la otra distribución.
 settings		The buttons as printed.	Los botones como están impresos.
 settings		A presses B, B presses A, X presses Y, Y presses X.	A pulsa B, B pulsa A, X pulsa Y, Y pulsa X.
-settings		Puts L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.	Devuelve L2, R2, L3 y R3 a los de Banana, y A, B, X e Y como están impresos. Pulsa A dos veces.
+settings		L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.	Devuelve L2, R2, L3 y R3 a los de Banana, y A, B, X e Y como están impresos. Pulsa A dos veces.
 settings		Other systems buttons	Botones de otros sistemas
 settings		This system's buttons: what L2, R2, L3 and R3 do alone in its games, and A/B and X/Y swapped or not.	Los botones de este sistema: lo que hacen L2, R2, L3 y R3 solos en sus juegos, y A/B y X/Y intercambiados o no.
 settings		Game's own	Propio del juego
@@ -1955,7 +1955,7 @@ settings		Alone, in this system's games. Game's own: the game's button. Fast-for
 settings		Companion	Compañero
 settings		{help} Companion: the second screen switches between its menu and the Pokémon or Game companion (F always shows the menu).	{help} Compañero: la segunda pantalla cambia entre su menú y el compañero de Pokémon o de juego (F siempre muestra el menú).
 settings		On: A and B swap places, and X and Y, in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Encendido: A y B cambian de lugar, y X e Y, en los juegos de este sistema y en el propio menú de RetroArch mientras corre uno: para manos acostumbradas a la otra disposición. F + un botón queda como está impreso.
-settings		Puts the handheld to sleep, as a press of the power button does. Your game pauses. Press A twice.	Suspende la consola, como al pulsar el botón de encendido. Tu juego se pausa. Pulsa A dos veces.
+settings		Sleeps like the power button does. Your game pauses. Press A twice.	Suspende la consola, como al pulsar el botón de encendido. Tu juego se pausa. Pulsa A dos veces.
 settings		Games	Juegos
 settings		What comes from the server.	Qué llega del servidor.
 settings		Systems	Sistemas
