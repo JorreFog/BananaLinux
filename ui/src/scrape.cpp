@@ -890,7 +890,7 @@ int main(int argc, char** argv)
 	{
 		auto lr = LIBRETRO.find(sys.id);
 		if (lr == LIBRETRO.end()) continue;
-		if (setting(("art." + sys.id).c_str(), "on") == "off") continue;	// (Games artworks > Systems: Skip)
+		if (setting(("art." + sys.id).c_str(), "on") == "off") continue;	// (Scrape artworks > Systems: Skip)
 		struct Place { std::string dir; std::vector<std::string> rels; bool sd2; };	// a folder and the games in it
 		std::vector<Place> places;
 		int count = 0;
