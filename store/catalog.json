@@ -1,0 +1,313 @@
+{
+ "schema": 1,
+ "name": "Store",
+ "_comment": "BananaOS's Store catalog (rocknixds-store reads it with RNDS_STORE_PLATFORM=banana). Paths are ROCKNIX's, mapped by the Store: /storage/.config/rocknixds/<id> -> /data/store/apps/<id>, the tile folder -> /data/store/tiles. Döda Kvarter and Bank come with the system (\"builtin\": removing one takes its tile off the menu, installing puts it back), and so does the Store.",
+ "apps": [
+  {
+   "id": "ereaderds",
+   "name": "eReaderDS",
+   "tile": "eReaderDS",
+   "kind": "app",
+   "developer": "casualducko",
+   "genre": "Reader",
+   "players": "1",
+   "releasedate": "20260925T000000",
+   "accent": "#2b395e",
+   "summary": "A two-page ebook reader: hold the handheld sideways like an open book.",
+   "description": "Each screen shows one page. Reads EPUB and text books, and comics and manga (.cbz). Bookmarks, highlights, a dictionary, themes and fonts, KOReader sync, and books from Standard Ebooks, Project Gutenberg and other catalogs, or sent from your phone or computer over Wi-Fi. Put books in roms/ebook on the card (the banana share's roms\\ebook folder); your books, settings and reading places stay there, also when the app is removed. Made by casualducko for the RG DS Plus; it updates itself too, and the Store follows its releases.",
+   "icon": "apps/ereaderds/icon.png",
+   "screenshots": [
+    "apps/ereaderds/library.png"
+   ],
+   "devices": [
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "casualducko/eReaderDS",
+    "tag_prefix": "v",
+    "asset": "eReaderDS-v{version}.zip"
+   },
+   "package": {
+    "root": "Ports",
+    "dest": "/storage/.config/rocknixds/ereaderds",
+    "check": "eReaderDS/launch.sh",
+    "executable": [
+     "eReaderDS.sh",
+     "eReaderDS/launch.sh",
+     "eReaderDS/runtime/love.aarch64"
+    ],
+    "version_file": "eReaderDS/app/version.lua",
+    "version_match": "return \"([^\"]+)\""
+   },
+   "menu": {
+    "system": "ereaderds",
+    "folder": "/storage/.config/rocknixds/apps/ereaderds",
+    "entry": "eReaderDS.sh",
+    "launch": "eReaderDS.sh",
+    "ports": false,
+    "media": {
+     "image": "eReaderDS/icon.png"
+    }
+   }
+  },
+  {
+   "id": "gbads",
+   "name": "GBA DS",
+   "tile": "GBA DS",
+   "kind": "app",
+   "developer": "kyannon",
+   "genre": "Emulator",
+   "players": "1",
+   "releasedate": "20261013T000000",
+   "accent": "#5140b9",
+   "summary": "Game Boy Advance on both screens: the game on one, its own map on the other.",
+   "description": "A Game Boy Advance emulator made for dual-screen handhelds, built on mGBA. The game plays on the top screen; for 37 games (Castlevania, Metroid, Zelda, Golden Sun, Advance Wars, Mario Kart and more) the bottom screen shows the game's own map, race HUD or unit intel and keeps it current as you play, the way the DS Castlevanias do. It finds the games in roms/gba on the card by itself (the banana share's roms\\gba folder): it lists the ones it has second-screen support for, and show_all = 1 in store/apps/gbads/gba-ds.cfg lists every game (the others play on one screen). HOME or a tap on the bottom screen opens its menu: save states, rewind, cheats, display options, Close GBA DS. From v1.4.10 its battery saves are the Game Boy Advance list's own (saves/gba, .srm), so a game goes on from the same save in GBA DS and in Banana's emulators; its save states and settings stay in store/apps/gbads, also when the app is removed. In its Settings, GBA DS in BananaOS's GBA list starts the supported games from Banana's own Game Boy Advance list in GBA DS; the others then play in RetroArch without Banana's own second screen, so leave it off if you use that (from v1.4.10, removing the app leaves the list starting its games in Banana's own emulator again). Made by kyannon (free software, GPL-3.0); it updates itself too, and the Store follows its releases.",
+   "icon": "apps/gbads/icon.png",
+   "screenshots": [
+    "apps/gbads/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "kyannon/gba-ds",
+    "tag_prefix": "v",
+    "asset": "gba-ds-v{version}-linux-aarch64.zip"
+   },
+   "package": {
+    "root": "gba-ds",
+    "dest": "/storage/.config/rocknixds/gbads",
+    "check": "gba-ds",
+    "keep": [
+     "states",
+     "gba-ds.cfg",
+     "cheats",
+     "logos",
+     "overlays",
+     "bug-reports"
+    ],
+    "executable": [
+     "gba-ds",
+     "launch.sh",
+     "banana-play.sh"
+    ],
+    "version_file": "licenses/README.txt",
+    "version_match": "GBA DS ([0-9][0-9.]*) is free software"
+   },
+   "menu": {
+    "system": "gbads",
+    "folder": "/storage/.config/rocknixds/apps/gbads",
+    "entry": "GBADS.sh",
+    "launch": "launch.sh",
+    "ports": false,
+    "media": {"image": "images/icon.png"}
+   }
+  },
+  {
+   "id": "bananaplayer",
+   "name": "Banana Player",
+   "tile": "Banana Player",
+   "kind": "app",
+   "developer": "tonywei92",
+   "genre": "Media",
+   "players": "1",
+   "releasedate": "20261107T000000",
+   "accent": "#8a6a10",
+   "summary": "Movies, music, photos and manga on both screens: the picture on top, touch controls below.",
+   "description": "A media player made for the two screens: the picture plays on the top screen, and the bottom one has the controls, by button or touch. Movies (MP4, MKV and more) with subtitles, audio tracks and chapters, each one picking up where you stopped. A folder of music plays as an album with its cover, one of twenty visualizers and a 10-band equalizer. Photos zoom and pan with a finger, and manga reads across both screens (an optional extension). It also plays straight from a computer or NAS over Wi-Fi, and its web dashboard uploads files, makes playlists and controls playback from a phone or computer. Put videos, music and photos anywhere on the card; its settings and places stay in the card's home/.config/banana-player, also when the app is removed. Most 1080p videos play smoothly; very high bitrates and HEVC (x265) may stutter. Made by tonywei92 (free software, MIT); the Store follows its releases.",
+   "icon": "apps/bananaplayer/icon.png",
+   "screenshots": [
+    "apps/bananaplayer/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "tonywei92/banana-player",
+    "tag_prefix": "v",
+    "asset": "BananaPlayer-{version}-aarch64.zip"
+   },
+   "package": {
+    "root": "BananaPlayer",
+    "dest": "/storage/.config/rocknixds/bananaplayer",
+    "check": "bin/banana-player",
+    "executable": [
+     "launch.sh",
+     "bin/banana-player"
+    ],
+    "version_file": "VERSION",
+    "version_match": "([0-9][0-9.]*)"
+   },
+   "menu": {
+    "system": "bananaplayer",
+    "folder": "/storage/.config/rocknixds/apps/bananaplayer",
+    "entry": "BananaPlayer.sh",
+    "launch": "launch.sh",
+    "ports": false,
+    "media": {
+     "image": "share/banana-player/icon.png"
+    }
+   }
+  },
+  {
+   "id": "dodakvarter",
+   "name": "Döda Kvarter",
+   "tile": "Döda Kvarter",
+   "kind": "game",
+   "developer": "JorreFog",
+   "genre": "Shooter / Roguelike",
+   "players": "1",
+   "releasedate": "20261006T000000",
+   "accent": "#b8323a",
+   "summary": "A zombie roguelike for both screens, set in a Swedish suburb at night.",
+   "description": "Survive round after round as in Call of Duty Zombies: earn kronor, buy your way through barricades into new districts, find the power, drink Julmust and Snabbkaffe, try Lådan (beware the Dalahäst) and upgrade at Smedjan. Every town is new and the loot gets better every round. Eight bosses from Swedish folklore. The top screen is the game, the bottom screen your inventory, health, ammo and the map. It comes with BananaOS: removing it takes its tile off the menu (your saves stay in apps/dodakvarter on the card), installing it puts the tile back.",
+   "icon": "apps/dodakvarter/icon.png",
+   "screenshots": [
+    "apps/dodakvarter/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.4.2"
+   },
+   "builtin": {
+    "system": "dodakvarter",
+    "dir": "/usr/share/banana/apps/dodakvarter"
+   }
+  },
+  {
+   "id": "bank",
+   "name": "Poketool",
+   "tile": "Poketool",
+   "kind": "app",
+   "developer": "JorreFog",
+   "genre": "Tool",
+   "players": "1-2",
+   "releasedate": "20261006T000000",
+   "accent": "#3d6fb8",
+   "summary": "A Pokémon bank, save editor, legality checker and trading app, built on PKHeX.Core.",
+   "description": "Formerly Bank & Trade. Reads your game saves (generation 1 to 5), stores Pokémon in boxes of its own, moves them between games, boxes and parties through the bank (they change format only when they move up a generation, as Pal Park and Poké Transfer did), edits Pokémon (or makes new ones), trainers, bags and Pokédexes as PKHeX does, duplicates Pokémon, checks every one with PKHeX's legality analysis, and trades with another handheld over Wi-Fi, in a lobby or a private room. Close the game before you use it. Your bank, settings and save backups stay in apps/bank on the card, also when the app is removed. It came with BananaOS until 0.5.3 (there, removing it takes its tile off the menu and installing puts it back); from 0.5.3 the Store downloads it onto the Apps shelf.",
+   "icon": "apps/bank/icon.png",
+   "screenshots": [
+    "apps/bank/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.4.2"
+   },
+   "builtin": {
+    "system": "rocknixdsbank",
+    "dir": "/usr/share/banana/apps/bank"
+   },
+   "release": {
+    "github": "JorreFog/ROCKNIXDS",
+    "tag_prefix": "bank-v",
+    "asset": "rocknixds-bank-{version}-aarch64.tar.gz"
+   },
+   "package": {
+    "root": "rocknixds-bank",
+    "dest": "/storage/.config/rocknixds/bank",
+    "check": "rocknixds-bank",
+    "executable": [
+     "rocknixds-bank",
+     "createdump"
+    ]
+   },
+   "menu": {
+    "system": "rocknixdsbank",
+    "folder": "/storage/.config/rocknixds/apps/bank",
+    "entry": "Poketool.sh",
+    "banana_run": "/usr/libexec/banana/run-bank",
+    "ports": false,
+    "media": {
+     "image": "media/bank-image.png",
+     "thumbnail": "media/bank-thumb.png",
+     "marquee": "media/bank-marquee.png"
+    }
+   }
+  },
+  {
+   "id": "bshare",
+   "name": "Bshare",
+   "tile": "Bshare",
+   "kind": "app",
+   "developer": "Banana",
+   "genre": "Tool",
+   "players": "1",
+   "releasedate": "20261028T000000",
+   "accent": "#4a9bff",
+   "summary": "Files to and from your phone or computer over Wi-Fi, with LocalSend.",
+   "description": "Sends files between the handheld and phones or computers on the same Wi-Fi that have LocalSend open (the free and open-source app by Tien Do Nam and its contributors, localsend.org). Receive is off until you turn it on: then you accept each transfer, games go straight into their system's folder and everything else into banana/received, or into a location you choose. To send, mark files or folders on the cards and pick a device. Bshare is Banana's own small version of LocalSend's open protocol. It comes with BananaOS: removing it takes its tile off the menu, installing it puts the tile back.",
+   "icon": "apps/bshare/icon.png",
+   "screenshots": [
+    "apps/bshare/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.4.2"
+   },
+   "builtin": {
+    "system": "bshare",
+    "dir": "/usr/share/banana/apps/bshare"
+   }
+  },
+  {
+   "id": "portmaster",
+   "name": "PortMaster",
+   "tile": "PortMaster",
+   "kind": "app",
+   "developer": "PortMaster",
+   "genre": "Tool",
+   "players": "1",
+   "releasedate": "20261003T000000",
+   "accent": "#3b8fd0",
+   "summary": "Downloads and runs PC and homebrew game ports, on the Ports shelf.",
+   "description": "Gets ports: PC games and homebrew made to run on handhelds (many free, some needing files from a copy of the game you own), downloaded from portmaster.games and started from the Ports shelf. Its entry and the ports it installs go in roms/ports on the card (the banana share's roms\\ports folder), and so does PortMaster itself; it updates itself. Removing it leaves your ports and the runtimes they need (PortMaster/libs), but a port needs PortMaster's folder to start: install it again to play them. Made by the PortMaster team (portmaster.games, MIT licence); it came with BananaOS until 0.5.3.",
+   "icon": "apps/portmaster/icon.png",
+   "screenshots": [
+    "apps/portmaster/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "release": {
+    "url": "https://github.com/PortsMaster/PortMaster-GUI/releases/download/2026.10.03-1041/PortMaster.zip",
+    "version": "2026.10.03",
+    "sha256": "6e4fa938c39efdb9237aa9973b3ce3f318242ada171f26cd72511b09e393fdf2",
+    "size": 24131471
+   },
+   "package": {
+    "root": "PortMaster",
+    "dest": "/storage/roms/ports/PortMaster",
+    "check": "PortMaster.sh",
+    "keep": [
+     "libs",
+     "exlibs",
+     "config",
+     "autoinstall",
+     "themes"
+    ],
+    "version_file": "version",
+    "version_match": "^([0-9]+(?:\\.[0-9]+)*)"
+   },
+   "menu": {
+    "system": "ports",
+    "folder": "/storage/roms/ports",
+    "entry": "PortMaster.sh",
+    "launch": "PortMaster.sh",
+    "ports": false
+   }
+  }
+ ]
+}
