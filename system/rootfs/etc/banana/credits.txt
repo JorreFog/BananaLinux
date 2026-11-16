@@ -54,3 +54,7 @@ whovian64 and fearkov = Pocket Native: 3DS games rebuilt for the handheld
 artmanul7 = EasyCast and EasyPSP (Dreamcast and PSP with Vulkan)
 Parzival3971 = Banana Kana
 Pixelado Dev = Pixelado Party (DS and GBA games together over Wi-Fi)
+
+[Artwork]
+libretro = Plaza theme: the system icons (retroarch-assets, CC BY 4.0)
+The Nunito Project Authors = Plaza theme: the Nunito typeface (SIL OFL 1.1)
