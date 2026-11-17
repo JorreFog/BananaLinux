@@ -83,24 +83,31 @@ namespace banana
 
 	void Sound::reload(const std::string& dir)
 	{
-		std::map<std::string, std::shared_ptr<const Clip>> loaded;
+		std::map<std::string, std::shared_ptr<const Clip>> got;
+		auto load = [&](const std::string& path, const std::string& key)
+		{
+			auto c = std::make_shared<Clip>();
+			if (!loadWav(path, c->pcm, c->rate, c->channels)) return false;
+#ifdef BANANA_ALSA
+			to48k(c->pcm, c->rate, c->channels);
+#endif
+			got[key] = c;
+			return true;
+		};
 		for (const char* n : { "scroll", "select", "back", "fav", "ready", "insert", "notify" })
 		{
+			// the menu's own sound, for the intro and the outro ("base:"), whatever the theme
+			load(dir + "/" + n + ".wav", std::string("base:") + n);
+			// a theme's own sound for it (rnds::themeFiles; "off": none), else the menu's (one that doesn't load: the
+			// menu's)
 			auto own = rnds::themeFiles.sounds.find(n);
 			if (own != rnds::themeFiles.sounds.end() && own->second == "off") continue;
-			auto clip = std::make_shared<Clip>();
-			bool got = own != rnds::themeFiles.sounds.end() && loadWav(own->second, clip->pcm, clip->rate, clip->channels);
-			if (!got) got = loadWav(dir + "/" + n + ".wav", clip->pcm, clip->rate, clip->channels);
-			if (got)
-			{
-#ifdef BANANA_ALSA
-				to48k(clip->pcm, clip->rate, clip->channels);
-#endif
-				loaded[n] = std::move(clip);
-			}
+			if (own != rnds::themeFiles.sounds.end() && load(own->second, n)) continue;
+			auto base = got.find(std::string("base:") + n);
+			if (base != got.end()) got[n] = base->second;
 		}
 		std::lock_guard<std::mutex> l(m);
-		clips.swap(loaded);
+		clips.swap(got);
 	}
 
 	Sound::~Sound()
