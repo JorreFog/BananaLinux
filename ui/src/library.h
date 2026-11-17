@@ -32,6 +32,7 @@ namespace banana
 		std::string box, cart, label;	// box: the top screen's cover
 		std::string boxBottom;			// the bottom screen's cover when a source was picked for either screen
 		bool topPicked = false, bottomPicked = false;	// a source's cover found for that screen (boxart_pick.h)
+		std::string marquee;	// the game's logo (media/marquee, gamelist.xml's <marquee>)
 		int plays = 0;
 		long seconds = 0;
 		time_t last = 0;

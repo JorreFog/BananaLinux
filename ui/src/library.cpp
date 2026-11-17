@@ -103,7 +103,7 @@ namespace banana
 	// the order a list is in: the sort title where there is one, else the title, without case
 	static std::string sortKey(const Game& g) { return lower(g.sort.empty() ? g.title : g.sort); }
 
-	struct GlEntry { std::string name, sortname, genre, date, image, thumb, cart, boxback; };
+	struct GlEntry { std::string name, sortname, genre, date, image, thumb, cart, boxback, marquee; };
 
 	static std::string xmlText(const std::string& block, const char* tag)
 	{
@@ -153,7 +153,7 @@ namespace banana
 			GlEntry e;
 			e.name = xmlText(b, "name"); e.sortname = xmlText(b, "sortname"); e.genre = xmlText(b, "genre"); e.date = xmlText(b, "releasedate");
 			e.image = rel(xmlText(b, "image")); e.thumb = rel(xmlText(b, "thumbnail"));
-			e.cart = rel(xmlText(b, "cartridge")); e.boxback = rel(xmlText(b, "boxback"));
+			e.cart = rel(xmlText(b, "cartridge")); e.boxback = rel(xmlText(b, "boxback")); e.marquee = rel(xmlText(b, "marquee"));
 			if (!fallback) { out[path] = std::move(e); continue; }
 			auto it = out.find(path);
 			if (it == out.end()) { out.emplace(std::move(path), std::move(e)); continue; }
@@ -166,6 +166,7 @@ namespace banana
 			if (current.image.empty() && current.thumb.empty()) { current.image = e.image; current.thumb = e.thumb; }
 			if (current.cart.empty()) current.cart = e.cart;
 			if (current.boxback.empty()) current.boxback = e.boxback;
+			if (current.marquee.empty()) current.marquee = e.marquee;
 		}
 	}
 
@@ -615,7 +616,7 @@ namespace banana
 				std::string dir = folderPath(root, d.folder);
 				r.push_back(dir);
 				r.push_back(dir + "/media");
-				for (const char* m : { "box", "cart", "label" }) r.push_back(dir + "/media/" + m);
+				for (const char* m : { "box", "cart", "label", "marquee" }) r.push_back(dir + "/media/" + m);
 				// the folders games are found in too (listRoms looks 2 deep); a system with a "changed" command, its
 				// folders' files too (Game & Watch's artwork zips, in artwork/)
 				if (!d.flat || !d.changed.empty()) gameDirs(dir, 0, r);
@@ -742,12 +743,14 @@ namespace banana
 						g.box = exists(it->second.thumb) ? it->second.thumb : (exists(it->second.image) ? it->second.image : "");
 						if (exists(it->second.cart)) g.cart = it->second.cart;
 						if (exists(it->second.boxback)) g.label = it->second.boxback;
+						if (exists(it->second.marquee)) g.marquee = it->second.marquee;
 					}
 					if (matched.count(def.id + "/" + stem))
 					{
 						std::string b = media.find(dir, "box", stem), l = media.find(dir, "label", stem);
 						if (!b.empty()) g.box = b;
 						if (!l.empty()) g.label = l;
+						if (std::string mq = media.find(dir, "marquee", stem); !mq.empty()) g.marquee = mq;
 					}
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
 					// A PICO-8 PNG cart carries its own label when no cover was supplied.
@@ -771,6 +774,7 @@ namespace banana
 						}
 						if (g.topPicked && !g.bottomPicked) g.boxBottom = scraped;	// (the bottom as it was)
 					}
+					if (g.marquee.empty()) g.marquee = media.find(dir, "marquee", stem);
 					std::string key = def.id + "/" + g.rel;
 					if (it != gl.end()) g.sort = it->second.sortname;
 					g.scraped = g.title;
@@ -1090,6 +1094,7 @@ namespace banana
 		r.bottomPicked = g.bottomPicked;
 		const std::string& bottomBox = g.topPicked || g.bottomPicked ? g.boxBottom : g.box;
 		if (r.box.empty() && isDsRom(g.path, systemOf(i).id)) r.box = romIconCover(dataDir, g.path);	// its own icon
+		r.marquee = isDsRom(g.path, systemOf(i).id) ? romIconCover(dataDir, g.path) : g.marquee;	// (a DS game: its icon)
 		std::string ext = lower(g.path.substr(g.path.rfind('.') + 1));
 		// the DS ROM's own icon on the cartridge: when there is no art (from inside a .zip too), or on every one when the
 		// owner picked the icons (DS cartridges: Game icon). Never over a source picked for the bottom screen
