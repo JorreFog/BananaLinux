@@ -42,9 +42,10 @@ UI_FLAGS += -I$(RC)/include
 banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 	$(CXX) $(CXXFLAGS) $(UI_FLAGS) $(LDFLAGS) -o $@ $(SRC) $(RC_OBJ) $(UI_LIBS) $(LDLIBS)
 
-# box art, title screens, genres and years from libretro's free collections (Settings and the first-time setup)
-banana-scrape: src/scrape.cpp
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $< -lpthread -ldl
+# box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
+# first-time setup)
+banana-scrape: src/scrape.cpp src/boxart_pick.h src/json.cpp src/json.h
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/scrape.cpp src/json.cpp -lpthread -ldl
 
 # home server sync (Settings > Network > Home server): Romhost and RomM, games, box art and saves
 banana-sync: src/sync.cpp src/sync_util.h src/json.cpp src/json.h
@@ -103,6 +104,10 @@ ACH_SRC = tests/ach-test.cpp src/achievements.cpp src/json.cpp src/zipdir.cpp
 tests/ach-test: $(ACH_SRC) src/achievements.h src/settings_curl.h $(RC_OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc -I$(RC)/include -o $@ $(ACH_SRC) $(RC_OBJ) -lz -lpthread -ldl
 
+# which box art each screen shows: a game's, a system's or all games' choice (tests/run.sh runs it)
+tests/boxart-pick-test: tests/boxart-pick-test.cpp src/boxart_pick.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/boxart-pick-test.cpp
+
 # the left stick's deadzone and hysteresis (tests/run.sh runs it)
 tests/input-test: tests/input-test.cpp src/input.cpp src/input.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/input-test.cpp src/input.cpp
@@ -152,7 +157,7 @@ install:
 
 clean:
 	rm -rf rc-obj
-	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test
+	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test
 
 .PHONY: host install clean
 

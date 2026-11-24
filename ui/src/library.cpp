@@ -393,6 +393,8 @@ namespace banana
 			std::ifstream f(dataDir + "/boxart-match.tsv");
 			while (std::getline(f, ln)) { size_t t = ln.find('\t'); if (t != std::string::npos) matched.insert(ln.substr(0, t)); }
 		}
+		// the screens' box art sources: settings.conf's boxart_top/boxart_bottom (and .<system>), the games' own
+		artPrefs.load({ dataDir + "/settings.conf" }, dataDir + "/boxart-pick.tsv");
 		titles.clear();
 		{
 			// <system>/<rel> TAB name TAB sort title (the game page's; either may be empty)
@@ -703,6 +705,23 @@ namespace banana
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
 					if (g.cart.empty()) g.cart = media.find(dir, "cart", stem);
 					if (g.label.empty()) g.label = media.find(dir, "label", stem);
+					// a source picked for a screen (the game's, its system's, all games'): its cover from
+					// media/box-<source>, when the scrape fetched one; else the screen keeps the cover above
+					{
+						const std::string top = artPrefs.pick(def.id, g.rel, false), bottom = artPrefs.pick(def.id, g.rel, true);
+						const std::string scraped = g.box;
+						if (top != "auto")
+						{
+							std::string b = media.find(dir, boxart::mediaKind(top).c_str(), stem);
+							if (!b.empty()) { g.box = b; g.topPicked = true; }
+						}
+						if (bottom != "auto")
+						{
+							std::string b = media.find(dir, boxart::mediaKind(bottom).c_str(), stem);
+							if (!b.empty()) { g.boxBottom = b; g.bottomPicked = true; }
+						}
+						if (g.topPicked && !g.bottomPicked) g.boxBottom = scraped;	// (the bottom as it was)
+					}
 					std::string key = def.id + "/" + g.rel;
 					if (it != gl.end()) g.sort = it->second.sortname;
 					g.scraped = g.title;
@@ -1016,13 +1035,17 @@ namespace banana
 		r.last = relDay(g.last);
 		r.time = fmtTime(g.seconds);
 		r.box = g.box; r.cart = g.cart; r.label = g.label;
+		if (g.topPicked) r.topArt = g.box;
+		if (g.topPicked || g.bottomPicked) r.bottomBox = g.boxBottom;
+		r.bottomPicked = g.bottomPicked;
+		const std::string& bottomBox = g.topPicked || g.bottomPicked ? g.boxBottom : g.box;
 		if (r.box.empty() && isDsRom(g.path, systemOf(i).id)) r.box = romIconCover(dataDir, g.path);	// its own icon
 		std::string ext = lower(g.path.substr(g.path.rfind('.') + 1));
 		// the DS ROM's own icon on the cartridge: when there is no art (from inside a .zip too), or on every one when the
-		// owner picked the icons (DS cartridges: Game icon)
-		if (ext == "nds" || (ext == "zip" && systemOf(i).id == "nds"))
+		// owner picked the icons (DS cartridges: Game icon). Never over a source picked for the bottom screen
+		if ((ext == "nds" || (ext == "zip" && systemOf(i).id == "nds")) && !g.bottomPicked)
 		{
-			if (dsCartIcons || g.box.empty()) r.rom = g.path;
+			if (dsCartIcons || bottomBox.empty()) r.rom = g.path;
 			if (dsCartIcons) r.cartArt = romIconCover(dataDir, g.path);	// ("" without an icon: the art, as before)
 		}
 		r.icon = themedIcon(systemOf(i).id, lookOf(systemOf(i).id).icon);
