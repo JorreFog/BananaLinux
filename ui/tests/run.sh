@@ -62,6 +62,8 @@ make -s -C "$HERE" tests/gba-live-test >/dev/null && "$HERE/tests/gba-live-test"
 # too), the loader's states against made-up replies (never a session started)
 make -s -C "$HERE" tests/ach-test >/dev/null && "$HERE/tests/ach-test" "$OUT" 2> "$OUT/ach-test.log" || { echo "FAIL the achievements list's data: $(grep FAIL "$OUT/ach-test.log" | head -3)"; fail=1; }
 # the left stick as a d-pad: its deadzone and hysteresis
+make -s -C "$HERE" banana-scrape >/dev/null && sh "$HERE/tests/scrape-test.sh" "$HERE/banana-scrape" "$OUT" 2> "$OUT/scrape-test.log" || { echo "FAIL banana-scrape: $(grep FAIL "$OUT/scrape-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/boxart-pick-test >/dev/null && "$HERE/tests/boxart-pick-test" "$OUT" 2> "$OUT/boxart-pick-test.log" || { echo "FAIL which box art each screen shows: $(grep FAIL "$OUT/boxart-pick-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/input-test >/dev/null && "$HERE/tests/input-test" 2> "$OUT/input-test.log" || { echo "FAIL the stick: $(grep FAIL "$OUT/input-test.log" | head -3)"; fail=1; }
 # the translations: a line's %d takes a number only, not a game's or a file's name
 make -s -C "$HERE" tests/lang-raw-test >/dev/null && "$HERE/tests/lang-raw-test" "$OUT" 2> "$OUT/lang-raw-test.log" || { echo "FAIL the translations: $(grep FAIL "$OUT/lang-raw-test.log" | head -3)"; fail=1; }
@@ -414,6 +416,43 @@ for size in 640x480 1024x768; do
     grep -q 'titles nds/Yellow Planet' "$alog2" || { echo "FAIL $size: closing the page didn't read the library again"; fail=1; }
     [ -e "$FX/data/game-titles.tsv" ] && { echo "FAIL $size: a cover alone wrote game-titles.tsv"; fail=1; }
     rm -f "$FX/data/game-titles.tsv"
+    # each screen's box art source (boxart_pick.h): the SNES game has a cyan IGDB cover beside its purple scraped one. The
+    # top screen IGDB's for the SNES: cyan on the top screen, the bottom's cartridge still purple; then the bottom's:
+    # cyan on the bottom, the top back to purple. Then its game page: up four rows to "Box art, bottom screen", right
+    # four times to IGDB: kept in boxart-pick.tsv at once, the library read again as the page closes
+    FA=$OUT/fixture-art; "$HERE/tests/fixture.sh" "$FA" >/dev/null; mkdir -p "$FA/roms/snes/media/box-igdb"
+    convert -size 420x380 xc:'#00e8e8' "$FA/roms/snes/media/box-igdb/Super Smoothie World.png"
+    cyan() { python3 -I - "$1" <<'PY'
+import subprocess, sys
+o = subprocess.run(['magick', sys.argv[1], '-depth', '8', 'rgb:-'], capture_output=True).stdout
+print(sum(1 for i in range(0, len(o) - 2, 3) if o[i] < 60 and o[i + 1] > 180 and o[i + 2] > 180))
+PY
+    }
+    arts() { "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
+        --roms "$FA/roms" --data "$FA/data" --script "$1" 2>> "$OUT/$size-boxart-src.log" || { echo "FAIL $size: banana-ui (box art sources) exited $?"; fail=1; }; }
+    arts "homeid snes; press a; wait 500; shot art-auto"
+    printf 'boxart_top.snes = igdb\n' >> "$FA/data/settings.conf"
+    arts "homeid snes; press a; wait 500; shot art-top"
+    sed -i 's/^boxart_top.snes = igdb$/boxart_bottom.snes = igdb/' "$FA/data/settings.conf"
+    arts "homeid snes; press a; wait 500; shot art-bottom"
+    a0=$(cyan "$OUT/$size-art-auto-top.png"); b0=$(cyan "$OUT/$size-art-auto-bot.png")
+    a1=$(cyan "$OUT/$size-art-top-top.png"); b1=$(cyan "$OUT/$size-art-top-bot.png")
+    a2=$(cyan "$OUT/$size-art-bottom-top.png"); b2=$(cyan "$OUT/$size-art-bottom-bot.png")
+    [ "$a0" -lt 50 ] && [ "$b0" -lt 50 ] || { echo "FAIL $size: box art sources: cyan without a source picked ($a0 top, $b0 bottom)"; fail=1; }
+    [ "$a1" -gt 1000 ] && [ "$b1" -lt 50 ] || { echo "FAIL $size: box art sources: top screen IGDB: $a1 cyan on top, $b1 on the bottom"; fail=1; }
+    [ "$a2" -lt 50 ] && [ "$b2" -gt 200 ] || { echo "FAIL $size: box art sources: bottom screen IGDB: $a2 cyan on top, $b2 on the bottom"; fail=1; }
+    sed -i '/^boxart_bottom.snes/d' "$FA/data/settings.conf"
+    # the Carts theme: its large top-screen cartridge the top's source, the shelf's cartridges the bottom's
+    printf 'theme = carts\nboxart_top.snes = igdb\n' >> "$FA/data/settings.conf"
+    arts "homeid snes; press a; wait 1500; shot art-carts"
+    a4=$(cyan "$OUT/$size-art-carts-top.png"); b4=$(cyan "$OUT/$size-art-carts-bot.png")
+    [ "$a4" -gt 300 ] && [ "$b4" -lt 50 ] || { echo "FAIL $size: box art sources, Carts: top screen IGDB: $a4 cyan on top, $b4 on the bottom"; fail=1; }
+    sed -i '/^theme = carts$/d; /^boxart_top.snes/d' "$FA/data/settings.conf"
+    arts "homeid snes; press a; wait 300; press x; press up; press up; press up; press right; press right; press right; press right; shot art-gamepage; press b; wait 300; shot art-gamepage-after"
+    [ "$(cat "$FA/data/boxart-pick.tsv" 2>/dev/null)" = "$(printf 'snes/Super Smoothie World.sfc\tsystem\tigdb')" ] || { echo "FAIL $size: game page box art: $(cat "$FA/data/boxart-pick.tsv" 2>&1)"; fail=1; }
+    grep -q 'titles snes/Super Smoothie World' "$OUT/$size-boxart-src.log" || { echo "FAIL $size: the game page's box art didn't read the library again"; fail=1; }
+    b3=$(cyan "$OUT/$size-art-gamepage-after-bot.png")
+    [ "$b3" -gt 200 ] || { echo "FAIL $size: game page box art: the bottom screen not IGDB's after the page ($b3 cyan)"; fail=1; }
     # the game page (X on a DS game): its own shader, Down to the Shader row, Right to None, A keeps it in
     # nds-per-game-shader.conf; then Left back to "As in Settings" and the file goes (nothing chosen: no file)
     plog=$OUT/$size-pergame.log; G="$FX/data/nds-per-game-shader.conf"; rm -f "$G"

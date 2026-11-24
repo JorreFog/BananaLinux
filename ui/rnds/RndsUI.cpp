@@ -715,7 +715,12 @@ namespace rnds
 		// what goes on a cartridge's label: the real card's label art (its scan), else the label art the media tool
 		// made from the cover, else the cover without its NINTENDO DS strip
 		struct CartArt { std::string scan, label, box, rom, icon; };
-		static CartArt artOf(const GameInfo& g) { return CartArt{ g.cart, g.label, g.box, g.rom, g.icon }; }
+		// (a source picked for the bottom screen: its cover alone; else the bottom's own cover in the box's place)
+		static CartArt artOf(const GameInfo& g)
+		{
+			if (g.bottomPicked && !g.bottomBox.empty()) return CartArt{ "", "", g.bottomBox, "", g.icon };
+			return CartArt{ g.cart, g.label, g.bottomBox.empty() ? g.box : g.bottomBox, g.rom, g.icon };
+		}
 		static Bitmap labelArt(const CartArt& a)
 		{
 			if (!a.scan.empty())

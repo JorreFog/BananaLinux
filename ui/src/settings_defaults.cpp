@@ -37,7 +37,9 @@ namespace banana
 		const char* const NDS[] = { "superdrastic", "bananads", nullptr };
 		const char* const PANEL[] = { "panel", "off", nullptr };
 		const char* const IDLE[] = { "dim", "off", "on", nullptr };
-		const char* const BOXART[] = { "libretro", "both", "twilight", nullptr };
+		const char* const BOXART[] = { "libretro", "both", "twilight", "igdb", nullptr };
+		// a screen's box art (boxart_pick.h): the scrape's pick or one source's; a system's own also "all" (as all games')
+		const char* const BOXART_SCREEN[] = { "auto", "libretro", "twilight", "igdb", "all", nullptr };
 		const char* const HOMESYNC_AUTO[] = { "off", "quit", "both", nullptr };
 		const char* const CARD_SD2[] = { "card", "sd2", nullptr };
 		const char* const LATENCY[] = { "32", "64", "128", nullptr };
@@ -105,6 +107,8 @@ namespace banana
 			{ "pokemon_companion", "off", ENUM, ON_OFF, 0, 0, true },
 			{ "game_companion", "off", ENUM, ON_OFF, 0, 0, true },
 			{ "boxart_source", "libretro", ENUM, BOXART, 0, 0 },
+			{ "boxart_top", "auto", ENUM, BOXART_SCREEN, 0, 0, false, true },
+			{ "boxart_bottom", "auto", ENUM, BOXART_SCREEN, 0, 0, false, true },
 			{ "update_prerelease", "on", ENUM, ON_OFF, 0, 0 },
 			{ "update_daily", "off", ENUM, ON_OFF, 0, 0 },
 			{ "homesync_roms", "on", ENUM, ON_OFF, 0, 0 },
