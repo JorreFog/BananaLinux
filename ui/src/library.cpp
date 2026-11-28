@@ -478,9 +478,11 @@ namespace banana
 			}
 			if (isDir)
 			{
-				// art and ES's own folders are not games
+				// art and ES's own folders are not games, nor Pocket Native's program folder (the 3DS shelf: its run.sh,
+				// power.sh and 3ds.sh beside the games' own <game>.sh one level up)
 				std::string ln = lower(name);
-				if (depth < maxDepth && ln != "media" && ln != "images" && ln != "videos" && ln != "manuals" && ln != "downloaded_images")
+				if (depth < maxDepth && ln != "media" && ln != "images" && ln != "videos" && ln != "manuals" && ln != "downloaded_images"
+					&& ln != "pocket-native")
 					listRoms(full, rel, exts, out, depth + 1, maxDepth);
 				continue;
 			}
