@@ -31,6 +31,14 @@ export ZAKURO_KMS_TOP=${BANANA_TOP:-DSI-2}
 export MESA_SHADER_CACHE_DIR=/data/cache/pocket-native/mesa MESA_SHADER_CACHE_MAX_SIZE=512M
 mkdir -p $MESA_SHADER_CACHE_DIR
 [ -f "$G/data/drops.txt" ] && export ZAKURO_DROP_DRAWS="$(cat "$G/data/drops.txt")"
+# the kit's "Precache shaders" list (vertex/precache.txt) builds every listed shader at the first start: on the Plus's
+# 1 GB, Pokémon X's 1437 filled the memory after ~220 and the handheld froze until a restart (2026-11-28). Set aside
+# (renamed, not deleted), the shaders build as the game draws them, as without that box ticked
+MEM=$(sed -n 's/^MemTotal: *\([0-9]*\).*/\1/p' /proc/meminfo)
+if [ -f "$G/vertex/precache.txt" ] && [ "${MEM:-0}" -lt 2000000 ] && [ -z "$POCKET_NATIVE_PRECACHE" ]; then
+    mv -f "$G/vertex/precache.txt" "$G/vertex/precache.txt.off" &&
+        echo "run-3ds: the precache list set aside (precache.txt.off): too many shaders at once for ${MEM} kB" >&2
+fi
 # power.sh is Pocket Native's Power setting (governors, GPU floor); BananaOS's clock profile for the shelf (perf in
 # systems.conf) is in place before this runs, and power.sh normal puts back what it found
 play() {
