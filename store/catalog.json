@@ -281,7 +281,7 @@
     "rgds-plus"
    ],
    "requires": {
-    "bananaos": "0.5.5"
+    "bananaos": "0.5.4.1"
    },
    "release": {
     "github": "JorreFog/ROCKNIXDS",
@@ -321,7 +321,7 @@
     "rgds-plus"
    ],
    "requires": {
-    "bananaos": "0.5.5"
+    "bananaos": "0.5.4.1"
    },
    "release": {
     "url": "https://pokedaisy.com/dl/v1.6.2.2/pokedaisy-portmaster-aarch64.zip",

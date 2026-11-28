@@ -308,7 +308,7 @@ def main(cli):
         # only pokedaisy/ installed, started by the system's run-pokedaisy (its PokeDaisy.sh needs PortMaster); its saves
         # and games in /data/apps/pokedaisy are never touched. The pinned URL points at a file here for the test.
         with open(root + "/etc/banana/version", "w") as f:
-            f.write("0.5.5\n")
+            f.write("0.5.4.1\n")
         os.makedirs(root + "/data/apps/pokedaisy/saves")
         with open(root + "/data/apps/pokedaisy/saves/game.sav", "w") as f:
             f.write("a save\n")
@@ -383,7 +383,7 @@ def main(cli):
             f.write("0.5.4\n")
         run("refresh")
         o = run("install", "pocketnative")
-        check("DONE" not in o, "a BananaOS before 0.5.5 (no run-3ds) can't install it: " + o.strip().splitlines()[-1])
+        check("DONE" not in o, "a BananaOS before 0.5.4.1 (no run-3ds) can't install it: " + o.strip().splitlines()[-1])
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
         cat["apps"].append({"id": "shelf", "name": "Apps", "builtin": {"system": "storeapps"}})
