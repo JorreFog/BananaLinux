@@ -284,7 +284,7 @@
     "bananaos": "0.5.4.1"
    },
    "release": {
-    "github": "JorreFog/ROCKNIXDS",
+    "github": "JorreFog/pocket-native",
     "tag_prefix": "pocketnative-v",
     "asset": "pocket-native-bananaos-{version}-aarch64.zip"
    },

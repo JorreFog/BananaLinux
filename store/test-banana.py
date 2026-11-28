@@ -347,7 +347,7 @@ def main(cli):
         o = run("remove", "pokedaisy")
         check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(pdd), "remove PokeDaisy: entry and app gone")
         check(open(root + "/data/apps/pokedaisy/saves/game.sav").read() == "a save\n", "PokeDaisy's saves untouched")
-        # Pocket Native (the 3DS shelf's program): its BananaOS build from JorreFog/ROCKNIXDS's pocketnative-v releases
+        # Pocket Native (the 3DS shelf's program): its BananaOS build from the pocketnative-v releases of JorreFog/pocket-native (the fork)
         # into /data/store/apps/pocketnative (run-3ds takes it before the image's /usr/share/pocket-native); no tile of
         # its own, the games are on the 3DS shelf; the kit's folder in roms/3ds is never touched
         os.makedirs(root + "/data/roms/3ds/Pocket Native")
@@ -360,9 +360,9 @@ def main(cli):
                 i = zipfile.ZipInfo("pocket-native/" + name)
                 i.external_attr = (0o100000 | mode) << 16
                 zf.writestr(i, "0.6.1\n" if name == "VERSION" else "x\n")
-        api = os.path.join(t, "api", "JorreFog", "ROCKNIXDS.json")
+        api = os.path.join(t, "api", "JorreFog", "pocket-native.json")
         os.makedirs(os.path.dirname(api), exist_ok=True)
-        old = json.load(open(api)) if os.path.exists(api) else []
+        old = []
         with open(api, "w") as f:
             json.dump([{"tag_name": "pocketnative-v0.6.1", "body": "Pocket Native 0.6.1", "assets": [
                 {"name": os.path.basename(z), "size": os.path.getsize(z),
