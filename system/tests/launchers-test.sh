@@ -421,5 +421,20 @@ else
     echo "  skipped: the zip stand-in (no python3)"
 fi
 
+echo "run-retroarch: the C64's reSID sampling set to fast once per card; a change after that is kept"
+fn "$L/run-retroarch" c64_resid_fast
+O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker
+c64_resid_fast "$O" "$M"
+check "$(cat "$O")" 'vice_resid_sampling = "fast"' "a card with no VICE options: the line written"
+printf 'vice_drive_true_emulation = "enabled"\nvice_resid_sampling = "resampling"\n' > "$O"; rm -f "$M"
+c64_resid_fast "$O" "$M"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "RetroArch's full .opt with the old default: replaced, the rest kept"
+sed -i 's/"fast"/"interpolation"/' "$O"; c64_resid_fast "$O" "$M"
+check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "the user's choice afterwards kept (the marker there)"
+echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plus only"
+fn "$L/run-bananafront" match_rate
+printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"
+check "$(match_rate c64 "$T/model-plus")/$(match_rate c64 "$T/model-rgds")/$(match_rate nes "$T/model-plus")/$(match_rate c64 "$T/none")" "1///" "c64 on the Plus: 1; the RG DS, another system, no model: none"
+
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]
