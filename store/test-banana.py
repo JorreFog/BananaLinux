@@ -304,6 +304,86 @@ def main(cli):
         check(open(root + "/data/apps/bank/bank.json").read() == "{}\n", "the bank on the card untouched")
         os.rename(root + "/usr/share/banana/apps/bank.away", root + "/usr/share/banana/apps/bank")
         check(row("bank")[7:8] == ["installed"], "with its folder back in the system: the built-in one again")
+        # PokeDaisy (pokedaisy.com): its PortMaster zip as it is (pokedaisy-portmaster-aarch64/{PokeDaisy.sh, pokedaisy/}),
+        # only pokedaisy/ installed, started by the system's run-pokedaisy (its PokeDaisy.sh needs PortMaster); its saves
+        # and games in /data/apps/pokedaisy are never touched. The pinned URL points at a file here for the test.
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.5.5\n")
+        os.makedirs(root + "/data/apps/pokedaisy/saves")
+        with open(root + "/data/apps/pokedaisy/saves/game.sav", "w") as f:
+            f.write("a save\n")
+        z = os.path.join(t, "dl", "pokedaisy", "pokedaisy-portmaster-aarch64.zip")
+        os.makedirs(os.path.dirname(z))
+        with zipfile.ZipFile(z, "w") as zf:
+            zf.writestr("pokedaisy-portmaster-aarch64/PokeDaisy.sh", "#!/bin/bash\nsource control.txt\n")
+            for name in ("pokedaisy-linux", "pokedaisy_ds_libretro.so"):
+                i = zipfile.ZipInfo("pokedaisy-portmaster-aarch64/pokedaisy/" + name)
+                i.external_attr = 0o100755 << 16
+                zf.writestr(i, "elf\n")
+            zf.write(os.path.join(HERE, "apps/pokedaisy/icon.png"), "pokedaisy-portmaster-aarch64/pokedaisy/cover.png")
+        cat = json.load(open(os.path.join(share, "catalog.json")))
+        pd = next(a for a in cat["apps"] if a["id"] == "pokedaisy")
+        pd["release"] = dict(pd["release"], url="file://" + z, sha256=hashlib.sha256(open(z, "rb").read()).hexdigest(),
+                             size=os.path.getsize(z))
+        with open(os.path.join(share, "catalog.json"), "w") as f:
+            json.dump(cat, f)
+        run("refresh")
+        check(row("pokedaisy")[7:8] == ["install"], "list: PokeDaisy to install: %s" % row("pokedaisy")[5:8])
+        o = run("install", "pokedaisy")
+        check("FAIL Needs a newer BananaOS" in o, "a system without run-pokedaisy refuses PokeDaisy: " + o.strip().splitlines()[-1])
+        with open(root + "/usr/libexec/banana/run-pokedaisy", "w") as f:
+            f.write("#!/bin/sh\n")
+        o = run("install", "pokedaisy")
+        check(o.strip().splitlines()[-1] == "DONE 1.6.2.2", "install PokeDaisy: " + o.strip().splitlines()[-1])
+        pdd = root + "/data/store/apps/pokedaisy"
+        check(os.access(pdd + "/pokedaisy-linux", os.X_OK) and not os.path.exists(pdd + "/PokeDaisy.sh")
+              and not os.path.exists(root + "/data/roms/ports/PokeDaisy.sh"),
+              "only its pokedaisy/ folder in /data/store/apps/pokedaisy, nothing in roms/ports")
+        entry = root + "/data/store/tiles/PokeDaisy.sh"
+        text = open(entry).read() if os.path.exists(entry) else ""
+        check("exec /usr/libexec/banana/run-pokedaisy '/data/store/apps/pokedaisy' \"$@\"" in text,
+              "its Apps shelf entry runs run-pokedaisy with its folder")
+        check(row("pokedaisy")[5:8] == ["1.6.2.2", "1.6.2.2", "installed"], "list: PokeDaisy 1.6.2.2 installed: %s" % row("pokedaisy")[5:8])
+        o = run("remove", "pokedaisy")
+        check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(pdd), "remove PokeDaisy: entry and app gone")
+        check(open(root + "/data/apps/pokedaisy/saves/game.sav").read() == "a save\n", "PokeDaisy's saves untouched")
+        # Pocket Native (the 3DS shelf's program): its BananaOS build from JorreFog/ROCKNIXDS's pocketnative-v releases
+        # into /data/store/apps/pocketnative (run-3ds takes it before the image's /usr/share/pocket-native); no tile of
+        # its own, the games are on the 3DS shelf; the kit's folder in roms/3ds is never touched
+        os.makedirs(root + "/data/roms/3ds/Pocket Native")
+        with open(root + "/data/roms/3ds/Pocket Native/Game.sh", "w") as f:
+            f.write("the user's game\n")
+        z = os.path.join(t, "dl", "pocketnative-v0.6.1", "pocket-native-bananaos-0.6.1-aarch64.zip")
+        os.makedirs(os.path.dirname(z))
+        with zipfile.ZipFile(z, "w") as zf:
+            for name, mode in (("pocket-native", 0o755), ("power.sh", 0o755), ("VERSION", 0o644), ("titles/x/profile.toml", 0o644)):
+                i = zipfile.ZipInfo("pocket-native/" + name)
+                i.external_attr = (0o100000 | mode) << 16
+                zf.writestr(i, "0.6.1\n" if name == "VERSION" else "x\n")
+        api = os.path.join(t, "api", "JorreFog", "ROCKNIXDS.json")
+        os.makedirs(os.path.dirname(api), exist_ok=True)
+        old = json.load(open(api)) if os.path.exists(api) else []
+        with open(api, "w") as f:
+            json.dump([{"tag_name": "pocketnative-v0.6.1", "body": "Pocket Native 0.6.1", "assets": [
+                {"name": os.path.basename(z), "size": os.path.getsize(z),
+                 "digest": "sha256:" + hashlib.sha256(open(z, "rb").read()).hexdigest()}]}] + old, f)
+        run("refresh")
+        check(row("pocketnative")[6:8] == ["0.6.1", "install"], "list: Pocket Native 0.6.1 to install: %s" % row("pocketnative")[5:8])
+        o = run("install", "pocketnative")
+        check(o.strip().splitlines()[-1] == "DONE 0.6.1", "install Pocket Native: " + o.strip().splitlines()[-1])
+        pnd = root + "/data/store/apps/pocketnative"
+        check(os.access(pnd + "/pocket-native", os.X_OK) and os.access(pnd + "/power.sh", os.X_OK)
+              and os.path.isfile(pnd + "/titles/x/profile.toml"), "the program in /data/store/apps/pocketnative")
+        check(not any(n.lower().startswith("pocket") for n in os.listdir(root + "/data/store/tiles")), "no Apps shelf tile for it")
+        check(row("pocketnative")[5:8] == ["0.6.1", "0.6.1", "installed"], "list: Pocket Native 0.6.1 installed: %s" % row("pocketnative")[5:8])
+        o = run("remove", "pocketnative")
+        check(o.strip().endswith("DONE") and not os.path.exists(pnd), "remove Pocket Native: the program gone")
+        check(open(root + "/data/roms/3ds/Pocket Native/Game.sh").read() == "the user's game\n", "the kit's games untouched")
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.5.4\n")
+        run("refresh")
+        o = run("install", "pocketnative")
+        check("DONE" not in o, "a BananaOS before 0.5.5 (no run-3ds) can't install it: " + o.strip().splitlines()[-1])
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
         cat["apps"].append({"id": "shelf", "name": "Apps", "builtin": {"system": "storeapps"}})
