@@ -14,8 +14,8 @@ POCKET_NATIVE_LICENSE = MIT
 POCKET_NATIVE_LICENSE_FILES = LICENSE THIRD_PARTY_LICENSES.txt
 
 define POCKET_NATIVE_EXTRACT_CMDS
-	$(UNZIP) -d $(@D) $(POCKET_NATIVE_DL_DIR)/$(POCKET_NATIVE_SOURCE)
-	mv $(@D)/pocket-native/* $(@D)/ && rmdir $(@D)/pocket-native
+	$(UNZIP) -d $(@D)/zip $(POCKET_NATIVE_DL_DIR)/$(POCKET_NATIVE_SOURCE)
+	mv $(@D)/zip/pocket-native/* $(@D)/ && rm -rf $(@D)/zip
 endef
 
 define POCKET_NATIVE_INSTALL_TARGET_CMDS
