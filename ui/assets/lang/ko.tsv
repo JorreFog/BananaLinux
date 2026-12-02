@@ -1,0 +1,2542 @@
+# BananaOS translation: Korean (한국어)
+# Unofficial. Columns: part, context, English, translation. Base: BananaOS 0.5.3.6
+#: language = 한국어
+#: language-en = Korean
+#: translated-by = unofficial (machine-assisted)
+menu		Ready	준비 완료
+menu		Fav	즐겨찾기
+menu		Start	시작
+menu		Resume	이어하기
+menu		Back	뒤로
+menu		No games	게임 없음
+menu		Starting	시작 중
+menu		Plays	플레이 횟수
+menu		Last played	마지막 플레이
+menu		Time	시간
+menu		Game	게임
+menu		Games	게임
+menu		Played	플레이
+menu		App	앱
+menu		{n} game	게임 {n}개
+menu		{n} games	게임 {n}개
+menu		Last played: {game}	마지막 플레이: {game}
+menu		Play	플레이
+menu		No games yet	아직 게임 없음
+menu		{unlocked} / {total} achievements	도전 과제 {unlocked} / {total}
+menu		Library	라이브러리
+menu		Open	열기
+menu		Favourite	즐겨찾기
+menu		Unfavourite	즐겨찾기 해제
+menu		Systems	게임기
+menu		Never	없음
+menu		Sunday	일요일
+menu		Monday	월요일
+menu		Tuesday	화요일
+menu		Wednesday	수요일
+menu		Thursday	목요일
+menu		Friday	금요일
+menu		Saturday	토요일
+menu		Jan	1월
+menu		Feb	2월
+menu		Mar	3월
+menu		Apr	4월
+menu		May	5월
+menu		Jun	6월
+menu		Jul	7월
+menu		Aug	8월
+menu		Sep	9월
+menu		Oct	10월
+menu		Nov	11월
+menu		Dec	12월
+menu		Today	오늘
+menu		Yesterday	어제
+menu		Last week	지난주
+menu		Favorites	즐겨찾기
+menu		Collection	컬렉션
+menu		Not played yet	아직 플레이 안 함
+menu		Can't read the card's games	카드의 게임을 읽을 수 없음
+menu		Nothing here yet	아직 아무것도 없음
+menu		The BANANA partition needs exFAT	BANANA 파티션은 exFAT이어야 합니다
+menu		Y on a game adds it here	게임에서 Y를 누르면 여기에 추가됩니다
+menu		Copy {.ext} files to roms/{folder}	{.ext} 파일을 roms/{folder} 폴더에 복사하세요
+menu		Battery nearly empty: {percent}%	배터리 거의 없음: {percent}%
+menu		Save your game now. At {percent} Banana closes it and shuts down.	지금 게임을 저장하세요. {percent}에 도달하면 Banana가 게임을 닫고 전원을 끕니다.
+menu		Battery low: {percent}%	배터리 부족: {percent}%
+menu		Plug in the charger soon. At {percent} Banana closes the game and shuts down.	곧 충전기를 연결하세요. {percent}에 도달하면 Banana가 게임을 닫고 전원을 끕니다.
+menu		Time to find the charger.	충전기를 찾을 때입니다.
+menu		banana-perf {value}	banana-perf {value}
+menu		Brightness	밝기
+menu		Volume	음량
+settings		1 package	패키지 1개
+settings		{n} packages	패키지 {n}개
+settings		UTC	UTC
+settings		London, Dublin, Lisbon	런던, 더블린, 리스본
+settings		Lagos, Algiers	라고스, 알제
+settings		Amsterdam, Berlin, Paris, Rome	암스테르담, 베를린, 파리, 로마
+settings		Johannesburg	요하네스버그
+settings		Athens, Helsinki, Kyiv	아테네, 헬싱키, 키이우
+settings		Cairo	카이로
+settings		Istanbul, Riyadh, Nairobi	이스탄불, 리야드, 나이로비
+settings		Moscow	모스크바
+settings		Dubai	두바이
+settings		Karachi	카라치
+settings		India	인도
+settings		Bangkok, Jakarta	방콕, 자카르타
+settings		Beijing, Singapore, Perth	베이징, 싱가포르, 퍼스
+settings		Tokyo, Seoul	도쿄, 서울
+settings		Adelaide	애들레이드
+settings		Brisbane	브리즈번
+settings		Sydney, Melbourne	시드니, 멜버른
+settings		Auckland	오클랜드
+settings		Honolulu	호놀룰루
+settings		Anchorage	앵커리지
+settings		Los Angeles, Vancouver	로스앤젤레스, 밴쿠버
+settings		Phoenix	피닉스
+settings		Denver, Calgary	덴버, 캘거리
+settings		Mexico City	멕시코시티
+settings		Chicago, Winnipeg	시카고, 위니펙
+settings		New York, Toronto	뉴욕, 토론토
+settings		Halifax	핼리팩스
+settings		Santiago	산티아고
+settings		Sao Paulo, Buenos Aires	상파울루, 부에노스아이레스
+settings		Display & sound	화면 및 소리
+settings		Theme	테마
+settings		ROCKNIXDS Pixel's two palettes, dark or light for daylight; or Carts (experimental): your games as cartridges on a shelf, in a clean typeface.	ROCKNIXDS Pixel의 두 가지 색상(어두운 색, 또는 낮에 보기 좋은 밝은 색), 또는 Carts(실험 기능): 깔끔한 글꼴과 함께 게임이 선반 위 카트리지로 표시됩니다.
+settings	Pokémon types	Dark	악
+settings		Light	밝게
+settings		Carts	Carts
+settings		Accent colour	강조 색
+settings		The colour of the selection, the logo and the boot animation's banana.	선택 항목, 로고, 부팅 애니메이션 속 바나나의 색입니다.
+settings		Yellow	노랑
+settings		Blue	파랑
+settings		Red	빨강
+settings		Green	초록
+settings		Purple	보라
+settings		Pink	분홍
+settings		Brightness	밝기
+settings		Both panels' backlights. F + volume changes it anywhere, in games too.	두 화면의 백라이트입니다. 게임 중을 포함해 어디서든 F + 음량 버튼으로 바꿀 수 있습니다.
+settings		Motion	움직임
+settings		The top screen's bob and shine. Off holds it still and saves a little battery.	위 화면의 흔들림과 반짝임 효과입니다. 끄면 화면이 멈추고 배터리가 조금 절약됩니다.
+settings		On	켬
+settings		Off	끔
+settings		Volume	음량
+settings		The speakers or the headphones, whichever is playing. The volume keys change it anywhere.	재생 중인 스피커 또는 헤드폰의 음량입니다. 음량 버튼으로 어디서든 바꿀 수 있습니다.
+settings		Menu sounds	메뉴 효과음
+settings		The menu's clicks, and the cartridge going into the console.	메뉴 클릭음과 카트리지를 본체에 꽂는 소리입니다.
+settings		Battery	배터리
+settings		The battery on the top screen: its icon, or its icon and how full it is.	위 화면의 배터리 표시: 아이콘만, 또는 아이콘과 잔량.
+settings		Icon	아이콘
+settings		Icon and %	아이콘과 %
+settings		Clock	시계
+settings		How the time on the top screen is written.	위 화면의 시간 표시 방식입니다.
+settings		Boot animation	부팅 애니메이션
+settings		The bananas and the cartridge while Banana starts. Off goes straight to the menu once it is ready.	Banana가 시작되는 동안 나오는 바나나와 카트리지입니다. 끄면 준비되는 즉시 메뉴로 이동합니다.
+settings		Sleep & power	절전 및 전원
+settings		Sleep when idle	대기 시 절전
+settings		In the menu, after this long with no button pressed. Never while a game is running.	메뉴에서 이 시간 동안 버튼을 누르지 않으면 절전합니다. 게임 실행 중에는 절전하지 않습니다.
+settings		Never	안 함
+settings		5 minutes	5분
+settings		10 minutes	10분
+settings		15 minutes	15분
+settings		30 minutes	30분
+settings		1 hour	1시간
+settings		2 hours	2시간
+settings		Dim when idle	대기 시 어둡게
+settings		In the menu, the panels go down to a third after this long with no button pressed, and back at the first press. Never while a game is running.	메뉴에서 이 시간 동안 버튼을 누르지 않으면 화면 밝기가 1/3로 낮아지고, 버튼을 누르면 바로 돌아옵니다. 게임 실행 중에는 적용되지 않습니다.
+settings		1 minute	1분
+settings		2 minutes	2분
+settings		Closing the lid	덮개를 닫을 때
+settings		Sleep with the lid: the game pauses, opening the lid carries on where you were.	덮개를 닫으면 절전: 게임이 일시 정지되고, 덮개를 열면 하던 곳에서 이어집니다.
+settings		Sleeps	절전
+settings		Does nothing	아무것도 안 함
+settings		Waking up	깨우기 방식
+settings		Fast: the handheld's parts wake up together. Careful: one after the other, slower but the safest. Banana switches to Careful by itself if a sleep ever fails.	빠르게: 기기 부품을 한꺼번에 깨웁니다. 안전하게: 하나씩 깨워 느리지만 가장 안전합니다. 절전에 한 번이라도 실패하면 Banana가 자동으로 '안전하게'로 바꿉니다.
+settings		Fast	빠르게
+settings		Careful	안전하게
+settings		LEDs	LED
+settings		Green, red when the battery is low, blinking red when nearly empty, amber while charging.	평소에는 초록색, 배터리가 부족하면 빨간색, 거의 없으면 빨간색 점멸, 충전 중에는 주황색입니다.
+settings		Bright	밝게
+settings		Dim	어둡게
+settings		Nintendo DS	Nintendo DS
+settings		Emulator	에뮬레이터
+settings		SuperDrastic: DraStic straight onto both panels, with its own governor. BananaDS: Banana's own emulator (melonDS's core). Both draw 3D with the Gengis Engine at 2x and have their menu on L3; each keeps its own settings below.	SuperDrastic: 자체 거버너를 갖추고 DraStic을 두 화면에 직접 출력합니다. BananaDS: Banana 자체 에뮬레이터(melonDS 코어)입니다. 둘 다 Gengis Engine으로 3D를 2x로 그리며 L3로 메뉴를 엽니다. 아래 설정은 각각 따로 저장됩니다.
+settings		SuperDrastic	SuperDrastic
+settings		BananaDS	BananaDS
+settings		Quick resume	빠른 이어하기
+settings		On: quitting keeps where you are, and the game goes on from there next time (a shutdown too). Off: quitting ends the game, which starts from its title next time.	켬: 종료해도 진행 위치가 유지되어 다음에 그곳부터 이어집니다(전원을 꺼도 유지). 끔: 종료하면 게임이 끝나고 다음에는 타이틀 화면부터 시작합니다.
+settings		None	없음
+settings		Crisp	선명
+settings		Crisp + DS colours	선명 + DS 색감
+settings		LCD grid	LCD 격자
+settings		LCD grid + colours	LCD 격자 + 색감
+settings		FSR	FSR
+settings		LCD (DS colours)	LCD (DS 색감)
+settings		LCD 1x	LCD 1x
+settings		LCD 3x	LCD 3x
+settings		Fast LCD	빠른 LCD
+settings		DS colours	DS 색감
+settings		Retro	레트로
+settings		Bevel	베벨
+settings		Sharp bilinear	선명 쌍선형
+settings		Sharp + scanlines	선명 + 스캔라인
+settings		Fast CRT	빠른 CRT
+settings		Integer	정수 배율
+settings		Integer fill	정수 배율 채움
+settings		LCD grid 2x	LCD 격자 2x
+settings		Dot (MiZai)	도트 (MiZai)
+settings		Dot (MiZai, RG DS+)	도트 (MiZai, RG DS+)
+settings		Retro tiles	레트로 타일
+settings		DraStic LCD	DraStic LCD
+settings		DraStic LCD + colours	DraStic LCD + 색감
+settings		DraStic Quilez	DraStic Quilez
+settings		DraStic sharp	DraStic 선명
+settings		DraStic sharp + colours	DraStic 선명 + 색감
+settings		DraStic fast LCD	DraStic 빠른 LCD
+settings		DraStic fast LCD + colours	DraStic 빠른 LCD + 색감
+settings		Crisp: exact pixel-area scaling. Grid and LCD: the DS's screen grid. Colours: the DS's own, duller colours. CRT: a TV's scanlines. FSR: smooth edges, the heaviest. None costs no GPU work.	선명: 픽셀 면적 기준의 정확한 확대. 격자와 LCD: DS 화면의 픽셀 격자. 색감: DS 특유의 차분한 색. CRT: TV 스캔라인. FSR: 부드러운 가장자리, 가장 무겁습니다. '없음'은 GPU를 쓰지 않습니다.
+settings		Shader	셰이더
+settings		3D resolution	3D 해상도
+settings		2x draws the DS's 3D at twice its size on these panels. 1x is the DS's own, the lightest.	2x는 DS의 3D를 이 화면에서 두 배 크기로 그립니다. 1x는 DS 원본 해상도로 가장 가볍습니다.
+settings		Edge marking	외곽선 표시
+settings		The outlines some games draw round their 3D models (Zelda, Kirby, many Pokémon battles). Off leaves them out.	일부 게임이 3D 모델 둘레에 그리는 외곽선입니다(젤다, 커비, 여러 포켓몬 배틀). 끄면 표시하지 않습니다.
+settings		Fog	안개
+settings		The distance fog some games draw in 3D. Off leaves it out.	일부 게임이 3D에서 그리는 원경 안개입니다. 끄면 표시하지 않습니다.
+settings		Frame pacing	프레임 페이싱
+settings		Panels runs the DS at the panels' 60 Hz, a new frame every refresh (0.3% fast, the sound matched). DS rate keeps the DS's own 59.83 Hz, a frame shown twice every ~6 s.	'패널'은 DS를 화면의 60 Hz로 실행해 갱신마다 새 프레임을 표시합니다(0.3% 빨라지며 소리도 맞춰집니다). 'DS 속도'는 DS 고유의 59.83 Hz를 유지해 약 6초마다 한 프레임이 두 번 표시됩니다.
+settings		Panels	패널
+settings		DS rate	DS 속도
+settings		Low latency (experimental)	저지연 (실험 기능)
+settings		Experimental. On: no frame queue, each frame ready just before the panels' next refresh: a press shows about two refreshes sooner. Run-ahead also runs 1 or 2 frames ahead and back every frame, so the game answers sooner than its own lag; it needs twice the CPU or more (light 2D games at 1x) and turns itself off where it doesn't fit.	실험 기능. 켬: 프레임 대기열 없이 각 프레임을 화면의 다음 갱신 직전에 준비해, 입력이 갱신 약 두 번만큼 빨리 반영됩니다. 런어헤드는 매 프레임 1~2프레임을 앞서 실행했다가 되돌려 게임 자체의 지연보다 빨리 반응하게 합니다. CPU 성능이 두 배 이상 필요하며(1x의 가벼운 2D 게임), 여유가 없으면 자동으로 꺼집니다.
+settings		Run-ahead 1 frame	런어헤드 1프레임
+settings		Run-ahead 2 frames	런어헤드 2프레임
+settings		Experimental. On: no frame queue: each frame goes to the panels at the next refresh it can make, and DraStic starts each frame as late as that allows, so a press shows about two refreshes sooner (the sound a little sooner too). Uneven frames (2x, heavy scenes) can show as small stutters the queue would hide.	실험 기능. 켬: 프레임 대기열 없이 각 프레임을 가능한 다음 갱신 때 화면에 보내고, DraStic이 프레임을 최대한 늦게 시작해 입력이 갱신 약 두 번만큼 빨리 반영됩니다(소리도 조금 빨라짐). 프레임이 고르지 않으면(2x, 무거운 장면) 대기열이 가려 주던 작은 끊김이 보일 수 있습니다.
+settings		CPU clock	CPU 클럭
+settings		Saves battery finds the lowest clock each game runs at full speed and remembers it. Always full keeps the top clock.	'배터리 절약'은 게임마다 최대 속도가 유지되는 가장 낮은 클럭을 찾아 기억합니다. '항상 최대'는 최고 클럭을 유지합니다.
+settings		Saves battery	배터리 절약
+settings		Always full	항상 최대
+settings		Timing	타이밍
+settings		Fast lets the two CPUs run longer between meeting (about 10% faster). Accurate is melonDS's own, for a game that misbehaves.	'빠름'은 두 CPU가 동기화 사이에 더 오래 실행되게 합니다(약 10% 빠름). '정확'은 melonDS 기본 방식으로, 오작동하는 게임에 사용합니다.
+settings		Accurate	정확
+settings		Microphone	마이크
+settings		How loud a blow or a word must be to reach the game.	바람이나 말소리가 게임에 전달되는 데 필요한 크기입니다.
+settings		Medium	중간
+settings		High	높음
+settings		Low	낮음
+settings		2x draws the DS's 3D at twice its size on these panels, at full speed with SuperDrastic.	2x는 DS의 3D를 이 화면에서 두 배 크기로 그리며, SuperDrastic에서는 최대 속도로 실행됩니다.
+settings		Other systems	기타 게임기
+settings		Screen	화면
+settings		Which panel the systems other than the DS use (RetroArch). The other one shows the game panel (Second screen), or is switched off.	DS 이외의 게임기(RetroArch)가 사용할 화면입니다. 다른 화면에는 게임 패널(보조 화면)을 표시하거나 화면을 끕니다.
+settings		Top	위
+settings		Bottom	아래
+settings		Second screen	보조 화면
+settings		While a game plays on one screen, the other shows its RetroAchievements and tiles to save, load, open RetroArch's menu, fast forward and quit (by touch when they are on the bottom screen). Off: the other screen stays dark.	한 화면에서 게임하는 동안 다른 화면에 RetroAchievements와 저장, 불러오기, RetroArch 메뉴, 빨리 감기, 종료 타일을 표시합니다(아래 화면이면 터치 가능). 끔: 다른 화면은 꺼진 상태로 둡니다.
+settings		Game panel	게임 패널
+settings		Game panel when idle	대기 중 게임 패널
+settings		With a game on the top screen, what the game panel on the bottom one does when nothing has touched it or pressed a button for a while: stays on, dims, or turns off. A touch or any button lights it again.	위 화면에서 게임할 때, 한동안 터치나 버튼 입력이 없으면 아래 화면의 게임 패널을 어떻게 할지 정합니다: 계속 켜기, 어둡게, 끄기. 터치하거나 버튼을 누르면 다시 켜집니다.
+settings		Dims	어둡게
+settings		Turns off	끄기
+settings		Stays on	계속 켬
+settings		Game panel idle time	게임 패널 대기 시간
+settings		How long the game panel waits, with no touch and no button, before it dims or turns off (Game panel when idle).	터치와 버튼 입력이 없을 때 게임 패널을 어둡게 하거나 끄기까지 기다리는 시간입니다(대기 중 게임 패널).
+settings		After 10 s	10초 후
+settings		After 30 s	30초 후
+settings		After 1 minute	1분 후
+settings		Pokémon companion	포켓몬 도우미
+settings		Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen (the English releases) on the second screen: the party with levels, HP and moves, and in a battle the foe, its types and how each move does against it. Read from the game as it plays; other games keep the panel as it is. Needs Second screen on. Inspired by PokeDaisy by Lidor Itzhari.	포켓몬스터 루비, 사파이어, 에메랄드, 파이어레드, 리프그린(영어판)을 보조 화면에서 지원합니다. 파티의 레벨, HP, 기술을 보여 주고, 배틀에서는 상대와 그 타입, 각 기술의 상성을 보여 줍니다. 플레이 중인 게임에서 읽어 오며, 다른 게임에서는 패널이 그대로입니다. 보조 화면을 켜야 합니다. Lidor Itzhari의 PokeDaisy에서 영감을 받았습니다.
+settings		Game companion	게임 도우미
+settings		Other Game Boy Advance games on the second screen: seven pages about the game as it plays (status, a closer look, the fight, the map, the bag, collectibles, progress), read from the game where it can be and notes where not. Pokémon games keep the Pokémon companion. Needs Second screen on. Inspired by PokeDaisy by Lidor Itzhari.	다른 Game Boy Advance 게임을 보조 화면에서 지원합니다. 플레이 중인 게임 정보를 7페이지(상태, 상세 정보, 전투, 지도, 가방, 수집품, 진행도)로 보여 주며, 가능한 것은 게임에서 읽고 불가능한 것은 메모로 표시합니다. 포켓몬 게임에는 포켓몬 도우미가 계속 사용됩니다. 보조 화면을 켜야 합니다. Lidor Itzhari의 PokeDaisy에서 영감을 받았습니다.
+settings		Network	네트워크
+settings		Wi-Fi	Wi-Fi
+settings		The networks around: A on one joins it, with a password typed on the keyboard here (or by touch).	주변 네트워크입니다. A를 누르면 연결하며, 비밀번호는 화면 키보드(또는 터치)로 입력합니다.
+settings		File sharing	파일 공유
+settings		System	시스템
+settings		Time zone	시간대
+settings		The clock's time zone, summer time included, for the menu and the games (a DS game's clock too). The time itself comes from Wi-Fi or the handheld's own clock.	메뉴와 게임(DS 게임의 시계 포함)에 적용되는 시계의 시간대이며 서머타임도 반영됩니다. 시각은 Wi-Fi 또는 기기 자체 시계에서 가져옵니다.
+settings		Update	업데이트
+settings		A new version of Banana, downloaded from GitHub over Wi-Fi or from a package on the card, written to the other slot and run from the next restart; this one stays as it is until then.	Wi-Fi로 GitHub에서 내려받거나 카드의 패키지에서 가져온 Banana 새 버전을 다른 슬롯에 기록하며, 다음 재시작부터 실행됩니다. 그때까지 현재 버전은 그대로입니다.
+settings		Box art	박스아트
+settings		Covers, title screens, genres and years for your games, from libretro's free collections (no account, Wi-Fi needed). It keeps going in the background; games that already have art are skipped, so running it again only fetches what is new.	libretro의 무료 모음에서 게임의 표지, 타이틀 화면, 장르, 연도를 가져옵니다(계정 불필요, Wi-Fi 필요). 백그라운드에서 계속 진행되며, 이미 아트가 있는 게임은 건너뛰므로 다시 실행하면 새 게임만 가져옵니다.
+settings		Previous version	이전 버전
+settings		Restarts into the other slot: the version that ran before the last update. Press A twice.	다른 슬롯(마지막 업데이트 전에 실행하던 버전)으로 다시 시작합니다. A를 두 번 누르세요.
+settings		SSH	SSH
+settings		First-time setup	초기 설정
+settings		The steps from the first boot again: Wi-Fi, the time zone and the RetroAchievements account (ScreenScraper: not available yet).	처음 부팅 때의 단계를 다시 진행합니다: Wi-Fi, 시간대, RetroAchievements 계정(ScreenScraper는 아직 사용 불가).
+settings		About	정보
+settings		Restart	다시 시작
+settings		Restarts the handheld. Press A twice.	기기를 다시 시작합니다. A를 두 번 누르세요.
+settings		Shut down	전원 끄기
+settings		Turns the handheld off. Press A twice. (Or hold the power button.)	기기의 전원을 끕니다. A를 두 번 누르세요. (또는 전원 버튼을 길게 누르세요.)
+settings		%.1f GB free of %.1f GB	%.1f GB 남음 / 전체 %.1f GB
+settings		Connected	연결됨
+settings		Not connected	연결 안 됨
+settings		Connected: {address}	연결됨: {address}
+settings		Banana {version} (slot {slot}) on the {handheld}.	{handheld}의 Banana {version} (슬롯 {slot}).
+settings		handheld	휴대용 게임기
+settings		dev	개발판
+settings		Battery {percent}%.	배터리 {percent}%.
+settings		Card: {free space}.	카드: {free space}.
+settings		The other slot holds no system.	다른 슬롯에 시스템이 없습니다.
+settings		Settings	설정
+settings		%d settings	설정 %d개
+settings		Choose a group	그룹 선택
+settings		Close	닫기
+settings		Open	열기
+settings		Wi-Fi: {status}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi: {status}. 아래의 네트워크에서 연결할 수 있습니다. 컴퓨터에서 banana/wifi.conf에 네트워크를 적어 둘 수도 있습니다(banana/README.txt 참고).
+settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: scp -O (dropbear has no SFTP), or File sharing.	Banana 개발용: ssh root@{address}, 카드의 banana/ssh/authorized_keys에 있는 공개 키를 사용합니다(비밀번호 없음). 파일 전송: scp -O (dropbear는 SFTP 미지원) 또는 파일 공유.
+settings		<address>	<주소>
+settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). Anyone on the network can open it with no password: leave it off on networks you don't trust.	네트워크에서 카드 접근: Windows 파일 탐색기에서는 \\{address}\banana, Mac에서는 smb://{address}/banana (Finder, 이동, 서버에 연결). 같은 네트워크의 누구나 비밀번호 없이 열 수 있으므로, 믿을 수 없는 네트워크에서는 끄세요.
+settings		(Not connected to Wi-Fi now.)	(지금은 Wi-Fi에 연결되어 있지 않습니다.)
+settings		Fetching covers and title screens. The menu shows them as they come, and it carries on if you leave this screen.	표지와 타이틀 화면을 가져오는 중입니다. 가져오는 대로 메뉴에 표시되며, 이 화면을 나가도 계속됩니다.
+settings		Press A again	A를 다시 누르세요
+settings		Choose	선택
+settings		Back	뒤로
+settings		Confirm	확인
+settings		Start	시작
+settings		Change	변경
+settings		RetroAchievements	RetroAchievements
+settings		RetroAchievements login failed	RetroAchievements 로그인 실패
+settings		Connected to {network} ({address}).	{network} 연결됨 ({address}).
+settings		Joined {network}, but it gave the handheld no address.	{network} 네트워크에 연결했지만 기기에 주소가 할당되지 않았습니다.
+settings		Couldn't join {network}. If the password was wrong, A on it types it again.	{network} 연결에 실패했습니다. 비밀번호가 틀렸다면 해당 항목에서 A를 눌러 다시 입력하세요.
+settings		Joining {network}...	{network} 연결 중...
+settings		Connected to {network}	{network} 연결됨
+settings		Password for {network}	{network} 비밀번호
+settings		Shift	Shift
+settings		Space	공백
+settings		Del	삭제
+settings		Done	완료
+settings		Wi-Fi networks	Wi-Fi 네트워크
+settings		Wi-Fi is off	Wi-Fi 꺼짐
+settings		Joining {network}	{network} 연결 중
+settings		Wi-Fi is switched off. X switches it on and searches.	Wi-Fi가 꺼져 있습니다. X를 누르면 켜고 검색합니다.
+settings		Networks	네트워크
+settings		Searching...	검색 중...
+settings		{n} network	네트워크 {n}개
+settings		{n} networks	네트워크 {n}개
+settings		Joining	연결 중
+settings		Saved	저장됨
+settings		No networks found. X searches again.	네트워크를 찾지 못했습니다. X로 다시 검색합니다.
+settings		Password	비밀번호
+settings		Join	연결
+settings		{n} character	{n}자
+settings		{n} characters	{n}자
+settings		Type here	여기에 입력
+settings		Delete	삭제
+settings		Writing the update: {status}	업데이트 기록 중: {status}
+settings		Written: restart to run it	기록 완료: 다시 시작하면 실행
+settings		Failed	실패
+settings		Running {version}	{version} 실행 중
+settings		Running {version}, slot {slot}	{version} 실행 중, 슬롯 {slot}
+settings		The new version is being written to the other slot and checked; this one isn't touched. Don't turn the handheld off. It takes a minute or two.	새 버전을 다른 슬롯에 기록하고 검사하는 중이며, 현재 버전은 건드리지 않습니다. 전원을 끄지 마세요. 1~2분 정도 걸립니다.
+settings		The new version is in the other slot and will run from the next restart. A restarts now. If it ever fails to start, Previous version brings this one back.	새 버전이 다른 슬롯에 있으며 다음 재시작부터 실행됩니다. A를 누르면 지금 다시 시작합니다. 새 버전이 시작되지 않으면 '이전 버전'으로 현재 버전을 되돌릴 수 있습니다.
+settings		The update wasn't applied: {reason}. This version is untouched.	업데이트가 적용되지 않았습니다: {reason}. 현재 버전은 그대로입니다.
+settings		No update packages found. Put a banana-{board}-<version>.update.tar from a release in banana/updates on the card (File sharing can copy it over Wi-Fi), then come back here.	업데이트 패키지가 없습니다. 릴리스의 banana-{board}-<version>.update.tar 파일을 카드의 banana/updates에 넣은 뒤(파일 공유로 Wi-Fi 복사 가능) 다시 여기로 오세요.
+settings		A on a package writes it to the other slot and checks it; the running version stays until the restart. Packages are in banana/updates on the card.	패키지에서 A를 누르면 다른 슬롯에 기록하고 검사합니다. 실행 중인 버전은 다시 시작할 때까지 유지됩니다. 패키지는 카드의 banana/updates에 있습니다.
+settings		Update packages	업데이트 패키지
+settings		{n} package	패키지 {n}개
+settings		Banana {version}	Banana {version}
+settings		for both handhelds	두 기기 모두용
+settings		for the {handheld}	{handheld}용
+settings		not for this handheld	이 기기용 아님
+settings		Nothing in banana/updates on the card.	카드의 banana/updates가 비어 있습니다.
+settings		Test versions	테스트 버전
+settings		Whether Update's check counts test versions (GitHub pre-releases). Every BananaOS release so far is one, so with them left out the check finds nothing until a stable version comes out.	업데이트 확인에 테스트 버전(GitHub 사전 릴리스)을 포함할지 정합니다. 지금까지의 BananaOS 릴리스는 모두 테스트 버전이므로, 제외하면 정식 버전이 나올 때까지 아무것도 찾지 못합니다.
+settings		Included	포함
+settings		Left out	제외
+settings		Update check	업데이트 확인
+settings		When asked: GitHub is only asked when you choose Check for updates. Daily: also when Wi-Fi connects, at most once a day, so the Update row says when a new version is out. Nothing is downloaded without you.	'요청 시': '업데이트 확인'을 선택할 때만 GitHub에 확인합니다. '매일': Wi-Fi에 연결될 때도 하루 최대 한 번 확인해, 새 버전이 나오면 업데이트 항목에 표시합니다. 동의 없이는 아무것도 내려받지 않습니다.
+settings		When asked	요청 시
+settings		Daily	매일
+settings		Downloading {n}%	다운로드 중 {n}%
+settings		{version} available	{version} 사용 가능
+settings		Checking for updates...	업데이트 확인 중...
+settings		Checking the download...	다운로드 검사 중...
+settings		{p}% · {done} of {total} MB	{p}% · {done} / {total} MB
+settings		Downloading Banana {version}	Banana {version} 다운로드 중
+settings		Downloaded	다운로드 완료
+settings		Install Banana {version}	Banana {version} 설치
+settings		Install	설치
+settings		Resume: {done} of {total} MB	이어받기: {done} / {total} MB
+settings		Download Banana {version}	Banana {version} 다운로드
+settings		Download	다운로드
+settings		Check for updates	업데이트 확인
+settings		Check	확인
+settings		Cancel	취소
+settings		Up to date	최신 상태
+settings		None for this handheld	이 기기용 없음
+settings		Newest for the {handheld}: {version} (a test version)	{handheld}용 최신: {version} (테스트 버전)
+settings		Newest for the {handheld}: {version}	{handheld}용 최신: {version}
+settings		Up to date: {version} is the newest for the {handheld}	최신 상태: {handheld}용 최신 버전은 {version}
+settings		No release for the {handheld} yet	아직 {handheld}용 릴리스 없음
+settings		The check failed	확인 실패
+settings		Asking GitHub which version is the newest for this handheld...	GitHub에서 이 기기의 최신 버전을 확인하는 중...
+settings		Checking the download against the release's SHA-256...	릴리스의 SHA-256으로 다운로드를 검사하는 중...
+settings		Downloading to banana/updates on the card. B goes back and the download carries on (this page shows how far it is); A cancels it, and the next Download carries on from where it stopped.	카드의 banana/updates에 다운로드 중입니다. B로 뒤로 가도 다운로드는 계속됩니다(진행 상황은 이 페이지에 표시). A를 누르면 취소하며, 다음에 다운로드하면 중단한 곳부터 이어받습니다.
+settings		The download failed: {reason}.	다운로드 실패: {reason}.
+settings		The check failed: {reason}.	확인 실패: {reason}.
+settings		Downloaded and checked against the release's SHA-256. A, then A again, writes it to the other slot; this version stays as it is until the restart.	다운로드를 마치고 릴리스의 SHA-256으로 검사했습니다. A를 누른 뒤 다시 A를 누르면 다른 슬롯에 기록합니다. 현재 버전은 다시 시작할 때까지 그대로입니다.
+settings		A downloads it ({n} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	A를 누르면 카드의 banana/updates에 다운로드({n} MB)하고 검사합니다. '설치'를 선택하기 전에는 아무것도 설치하지 않습니다. X로 다시 확인합니다.
+settings		This handheld has the newest version. A checks again.	이 기기는 최신 버전입니다. A로 다시 확인합니다.
+settings		GitHub has no release for this handheld. With Settings > System > Test versions left out, only stable versions count, and there are none yet.	GitHub에 이 기기용 릴리스가 없습니다. 설정 > 시스템 > 테스트 버전이 '제외'이면 정식 버전만 해당하는데, 아직 없습니다.
+settings		A asks GitHub (Wi-Fi needed) whether a newer version is out for this handheld. Nothing is downloaded until you choose Download.	A를 누르면 이 기기의 새 버전이 있는지 GitHub에 확인합니다(Wi-Fi 필요). '다운로드'를 선택하기 전에는 아무것도 내려받지 않습니다.
+settings		The check didn't answer.	확인에 대한 응답이 없습니다.
+settings		{n} MB	{n} MB
+settings		A Wi-Fi password has 8 to 63 characters; this one has {count}.	Wi-Fi 비밀번호는 8~63자입니다. 현재 글자 수: {count}.
+settings		The account's name, as on retroachievements.org.	retroachievements.org의 계정 이름입니다.
+settings		RetroAchievements password for {name}	{name}의 RetroAchievements 비밀번호
+settings		The account's name, as on screenscraper.fr.	screenscraper.fr의 계정 이름입니다.
+settings		ScreenScraper password for {name}	{name}의 ScreenScraper 비밀번호
+settings		Checking the account {name}...	{name} 계정 확인 중...
+settings		No connection: check Wi-Fi, then try again from the setup	연결 없음: Wi-Fi를 확인한 뒤 설정 단계에서 다시 시도하세요
+settings		Logged in as {name}	{name} 계정으로 로그인됨
+settings		Logged in as {name} · {score} points	{name} 계정으로 로그인됨 · {score}점
+settings		Wrong account name or password	계정 이름 또는 비밀번호가 틀림
+settings		The server said no ({code})	서버에서 거부함 ({code})
+settings		Account name	계정 이름
+settings		Finish	마침
+settings		Not signed in	로그인 안 됨
+settings		Your home network: the games' achievements, the clock and the art need it. A picks it from the networks around; the password goes in on the keyboard.	집의 네트워크입니다. 게임 도전 과제, 시계, 아트에 필요합니다. A를 누르면 주변 네트워크에서 선택하며, 비밀번호는 키보드로 입력합니다.
+settings		The clock on the top screen, and the games' own clocks. Left and right change it.	위 화면의 시계와 게임 내 시계입니다. 좌우로 변경합니다.
+settings		Your retroachievements.org account: DraStic and RetroArch unlock achievements with it. A types the name, then the password. Leave it if you have none.	retroachievements.org 계정입니다. DraStic과 RetroArch가 이 계정으로 도전 과제를 달성합니다. A를 눌러 이름과 비밀번호를 차례로 입력하세요. 계정이 없으면 비워 두세요.
+settings		Covers, title screens, genres and years for the games on the card, from libretro's free collections: no account. A starts it (Wi-Fi first); it keeps going while you finish the setup, and the menu shows the art as it comes. Settings > System > Box art runs it again for new games.	libretro의 무료 모음에서 카드에 있는 게임의 표지, 타이틀 화면, 장르, 연도를 가져옵니다(계정 불필요). A로 시작합니다(먼저 Wi-Fi 연결). 설정을 마치는 동안에도 계속되며, 가져오는 대로 메뉴에 표시됩니다. 새 게임은 설정 > 시스템 > 박스아트에서 다시 실행하세요.
+settings		Everything here is in the settings too (Start in the menu), and this setup is under System > First-time setup. A finishes.	여기의 모든 항목은 설정(메뉴에서 START)에도 있으며, 이 설정 과정은 시스템 > 초기 설정에 있습니다. A로 마칩니다.
+settings		Fetching covers and title screens. It carries on while you finish the setup.	표지와 타이틀 화면을 가져오는 중입니다. 설정을 마치는 동안에도 계속됩니다.
+settings		Welcome to Banana	Banana에 오신 것을 환영합니다
+settings		Skip	건너뛰기
+settings		Next zone	다음 시간대
+settings		Running	실행 중
+settings		Wi-Fi is off: switch it on in Network first.	Wi-Fi 꺼짐: 먼저 '네트워크'에서 켜세요.
+settings		Starting	시작 중
+settings		{found} of {total} found	{total}개 중 {found}개 찾음
+settings		No connection	연결 없음
+settings		Didn't work	실패함
+settings		Not yet	아직 안 함
+settings		Save	저장
+settings		Load	불러오기
+settings		Menu	메뉴
+settings		Quit	종료
+settings		F + START	F + START
+settings		Latest achievements	최근 도전 과제
+settings		None unlocked yet. Good luck!	아직 달성한 과제가 없습니다. 행운을 빌어요!
+settings		just now	방금
+settings		%lld min ago	%lld분 전
+settings		today %H:%M	오늘 %H:%M
+settings		Waiting for RetroArch...	RetroArch 대기 중...
+settings		Looking the game up...	게임 조회 중...
+settings		This game has no achievements.	이 게임에는 도전 과제가 없습니다.
+settings		RetroAchievements is off, or its login failed: check the account in Settings > System > First-time setup.	RetroAchievements가 꺼져 있거나 로그인에 실패했습니다. 설정 > 시스템 > 초기 설정에서 계정을 확인하세요.
+settings		No connection to RetroAchievements: check Wi-Fi.	RetroAchievements에 연결할 수 없음: Wi-Fi를 확인하세요.
+settings		Tap a tile, or hold F with the button under it	타일을 누르거나, F를 누른 채 타일 아래 버튼을 누르세요
+settings		Hold F with the button under each tile	F를 누른 채 각 타일 아래 버튼을 누르세요
+settings		Party	파티
+settings		Battle	배틀
+settings		Achievements	도전 과제
+settings		Waiting for the game...	게임 대기 중...
+settings		Waiting for the battle...	배틀 대기 중...
+settings		No Pokémon in the party yet.	아직 파티에 포켓몬이 없습니다.
+settings		RetroArch can't read the game's memory with this emulator: %s	이 에뮬레이터에서는 RetroArch가 게임 메모리를 읽을 수 없습니다: %s
+settings		Weak to	약점
+settings		EGG	알
+settings		SLP	잠듦
+settings		PSN	독
+settings		BRN	화상
+settings		FRZ	얼음
+settings		PAR	마비
+settings		FNT	기절
+settings		Lv	Lv
+settings		PP	PP
+settings	Pokémon types	Normal	노말
+settings	Pokémon types	Fighting	격투
+settings	Pokémon types	Flying	비행
+settings	Pokémon types	Poison	독
+settings	Pokémon types	Ground	땅
+settings	Pokémon types	Rock	바위
+settings	Pokémon types	Bug	벌레
+settings	Pokémon types	Ghost	고스트
+settings	Pokémon types	Steel	강철
+settings	Pokémon types	Fire	불꽃
+settings	Pokémon types	Water	물
+settings	Pokémon types	Grass	풀
+settings	Pokémon types	Electric	전기
+settings	Pokémon types	Psychic	에스퍼
+settings	Pokémon types	Ice	얼음
+settings	Pokémon types	Dragon	드래곤
+settings		Resists	반감
+settings		Immune to	무효
+settings		Exp	경험치
+settings		Next	다음
+settings		Pwr	위력
+settings		You	나
+settings		Foe	상대
+settings		It's still an egg.	아직 알입니다.
+settings		the list of covers	표지 목록
+settings		the boot partition can't be written	부트 파티션에 쓸 수 없음
+settings		can't write extlinux.conf	extlinux.conf에 쓸 수 없음
+settings		slot {slot} holds no system	슬롯 {slot}에 시스템 없음
+settings		switched {slot}	{slot} 슬롯으로 전환됨
+settings		no such package: {package}	해당 패키지 없음: {package}
+settings		checking	검사 중
+settings		the package can't be unpacked	패키지의 압축을 풀 수 없음
+settings		the package has no {file}	패키지에 {file} 파일이 없음
+settings		the package has no device tree	패키지에 디바이스 트리가 없음
+settings		that is a package for the {package's handheld}, this is the {this handheld}	{package's handheld}용 패키지입니다. 이 기기: {this handheld}
+settings		{file} is damaged (its hash is wrong)	{file} 파일 손상 (해시 불일치)
+settings		no partition for slot {slot} ({partition})	슬롯 {slot}의 파티션 없음 ({partition})
+settings		the system ({size} bytes) doesn't fit the slot ({limit} bytes)	시스템({size}바이트)이 슬롯 용량({limit}바이트)을 초과함
+settings		writing {percent}%	기록 중 {percent}%
+settings		writing slot {slot} failed	슬롯 {slot} 기록 실패
+settings		verifying	확인 중
+settings		slot {slot} reads back wrong	슬롯 {slot} 다시 읽기 결과 불일치
+settings		can't write /boot/{slot}/{file}	/boot/{slot}/{file}에 쓸 수 없음
+settings		/boot/{slot}/{file} reads back wrong	/boot/{slot}/{file} 다시 읽기 결과 불일치
+settings		done {version}	완료 {version}
+bananads		Today %s	오늘 %s
+bananads		Yesterday %s	어제 %s
+bananads		No picture in this save	이 세이브에는 이미지 없음
+bananads		Empty slot	빈 슬롯
+bananads		Slot %d	슬롯 %d
+bananads		A: load this save. You can undo it after.	A: 이 세이브 불러오기. 나중에 되돌릴 수 있습니다.
+bananads		Nothing saved here yet	아직 여기에 저장한 것 없음
+bananads		A: save here (replaces this save)	A: 여기에 저장 (기존 세이브 덮어씀)
+bananads		A: save here	A: 여기에 저장
+bananads		THIS SESSION	이번 세션
+bananads		LAST SAVE %s	마지막 저장 %s
+bananads		None yet	아직 없음
+bananads		LAST SAVE	마지막 저장
+bananads		this menu	이 메뉴
+bananads		save to slot 1	슬롯 1에 저장
+bananads		load slot 1	슬롯 1 불러오기
+bananads		F + START	F + START
+bananads		save your spot and quit	위치 저장 후 종료
+bananads		LATEST ACHIEVEMENTS	최근 도전 과제
+bananads		None unlocked yet. Good luck!	아직 달성한 과제가 없습니다. 행운을 빌어요!
+bananads		Resume	이어하기
+bananads		Save	저장
+bananads		Load	불러오기
+bananads		Quick settings	빠른 설정
+bananads		Restart game	게임 다시 시작
+bananads		Quit game	게임 종료
+bananads		Please wait	잠시 기다려 주세요
+bananads		One moment...	잠시만요...
+bananads		Paused	일시 정지
+bananads		or press L3	또는 L3 누르기
+bananads		%d slots	슬롯 %d개
+bananads		last: slot %d	최근: 슬롯 %d
+bananads		no saves yet	아직 세이브 없음
+bananads		volume, shader, effects	음량, 셰이더, 효과
+bananads		volume, brightness	음량, 밝기
+bananads		from the title screen	타이틀 화면부터
+bananads		keeps your spot	진행 위치 유지
+bananads		back to the menu	메뉴로 돌아가기
+bananads		Slot %d of %d	슬롯 %d / %d
+bananads		Empty	비어 있음
+bananads		changes apply at once	변경 즉시 적용
+bananads		Volume	음량
+bananads		Brightness	밝기
+bananads		Microphone	마이크
+bananads		Test / blow	테스트 / 불기
+bananads		Left / right to change, or tap the bar	좌우로 변경하거나 막대를 터치
+bananads		Left / right to change, both screens	좌우로 변경, 두 화면 모두 적용
+bananads		A live meter of the mic, and a blow for games that ask for one	마이크 실시간 측정과, 바람이 필요한 게임용 불기 기능
+bananads		Left / right to change: it applies at once, and stays for the next game	좌우로 변경: 즉시 적용되며 다음 게임에도 유지
+bananads		Blow on the mic	마이크에 바람 불기
+bananads		No microphone found	마이크를 찾을 수 없음
+bananads		Heard!	들림!
+bananads		Listening	듣는 중
+bananads		The game hears a blow past the red line (sensitivity: %s).	빨간 선을 넘는 바람은 게임에 전달됩니다(감도: %s).
+bananads		The microphone's gate is off, so the game hears everything it picks up.	마이크 게이트가 꺼져 있어, 마이크에 잡히는 모든 소리가 게임에 전달됩니다.
+bananads		A: blow for 3 s, for when the real mic isn't picked up	A: 3초간 불기 (실제 마이크가 인식되지 않을 때)
+bananads		Back	뒤로
+bananads		Select	선택
+bananads		Open	열기
+bananads		OK	확인
+bananads		Blow for 3 s	3초간 불기
+bananads		D-pad or tap	D패드 또는 터치
+bananads		Undo last load	마지막 불러오기 취소
+bananads		Replace slot %d?	슬롯 %d 덮어쓸까요?
+bananads		The save from %s will be replaced by this one.	%s의 세이브가 이 세이브로 바뀝니다.
+bananads		Cancel	취소
+bananads		Replace	덮어쓰기
+bananads		Quit to the menu?	메뉴로 나갈까요?
+bananads		Your spot is saved. Next time the game picks up right here.	진행 위치를 저장했습니다. 다음에는 바로 여기서 이어집니다.
+bananads		Anything since your last save will be lost.	마지막 저장 이후의 진행은 사라집니다.
+bananads		Keep playing	계속 플레이
+bananads		Quit	종료
+bananads		Restart the game?	게임을 다시 시작할까요?
+bananads		Back to the title screen. Anything since your last save will be lost.	타이틀 화면으로 돌아갑니다. 마지막 저장 이후의 진행은 사라집니다.
+bananads		Restart	다시 시작
+bananads		Saving to slot %d	슬롯 %d에 저장 중
+bananads		Undoing the load	불러오기 취소 중
+bananads		Loading	불러오는 중
+bananads		the undo slot	되돌리기 슬롯
+bananads		the slot	슬롯
+bananads		Saving your spot	진행 위치 저장 중
+bananads		Restarting	다시 시작 중
+bananads		Achievement unlocked · %u points	도전 과제 달성 · %u점
+bananads		All achievements unlocked!	모든 도전 과제 달성!
+bananads		Leaderboard submitted	리더보드 기록 제출됨
+bananads		RetroAchievements	RetroAchievements
+bananads		Offline: unlocks will be sent later	오프라인: 달성 기록은 나중에 전송
+bananads		Back online, unlocks sent	다시 온라인, 달성 기록 전송됨
+bananads		This game isn't known to RetroAchievements	RetroAchievements에 없는 게임
+bananads		Couldn't load the game	게임을 불러올 수 없음
+bananads		%u of %u achievements unlocked	도전 과제 %u / %u개 달성
+bananads		No achievements for this game yet	이 게임에는 아직 도전 과제 없음
+bananads		Logged in as %s · %u points	%s 계정으로 로그인됨 · %u점
+bananads		Logged in as %s	%s 계정으로 로그인됨
+bananads		Login expired: enter your password in Settings	로그인 만료: 설정에서 비밀번호를 입력하세요
+bananads		RetroAchievements login failed	RetroAchievements 로그인 실패
+bananads		Check the account in Settings	설정에서 계정을 확인하세요
+bananads		No password: enter it in Settings	비밀번호 없음: 설정에서 입력하세요
+bananads		None	없음
+bananads		Crisp	선명
+bananads		Crisp + DS colours	선명 + DS 색감
+bananads		LCD grid	LCD 격자
+bananads		LCD grid + colours	LCD 격자 + 색감
+bananads		LCD grid 2x	LCD 격자 2x
+bananads		FSR	FSR
+bananads		LCD (DS colours)	LCD (DS 색감)
+bananads		LCD 1x	LCD 1x
+bananads		LCD 3x	LCD 3x
+bananads		Fast LCD	빠른 LCD
+bananads		DS colours	DS 색감
+bananads		Retro	레트로
+bananads		Bevel	베벨
+bananads		Sharp bilinear	선명 쌍선형
+bananads		Sharp + scanlines	선명 + 스캔라인
+bananads		Fast CRT	빠른 CRT
+bananads		Integer	정수 배율
+bananads		Integer fill	정수 배율 채움
+bananads		Dot (MiZai)	도트 (MiZai)
+bananads		Dot (MiZai, RG DS+)	도트 (MiZai, RG DS+)
+bananads		Retro tiles	레트로 타일
+bananads		DraStic LCD	DraStic LCD
+bananads		DraStic LCD + colours	DraStic LCD + 색감
+bananads		DraStic Quilez	DraStic Quilez
+bananads		DraStic sharp	DraStic 선명
+bananads		DraStic sharp + colours	DraStic 선명 + 색감
+bananads		DraStic fast LCD	DraStic 빠른 LCD
+bananads		DraStic fast LCD + colours	DraStic 빠른 LCD + 색감
+bananads		Shader	셰이더
+bananads		Edge marking	외곽선 표시
+bananads		Fog	안개
+bananads		On	켬
+bananads		Off	끔
+bananads		Save and quit	저장 후 종료
+bananads		Quit without saving	저장 안 하고 종료
+bananads		Quit without saving?	저장하지 않고 종료할까요?
+bananads		Saved to slot %d	슬롯 %d에 저장됨
+bananads		Loaded slot %d	슬롯 %d 불러옴
+bananads		Couldn't save	저장할 수 없음
+bananads		Couldn't load	불러올 수 없음
+bananads		Nothing saved in slot %d	슬롯 %d에 저장한 것 없음
+bananads		Slot %d couldn't be read	슬롯 %d 읽기 실패
+bananads		Hotkeys	단축키
+bananads		while you play	플레이 중
+bananads		This menu	이 메뉴
+bananads		Save state (slot 1)	상태 저장 (슬롯 1)
+bananads		Load state (slot 1)	상태 불러오기 (슬롯 1)
+bananads		Fast-forward (held)	빨리 감기 (누르는 동안)
+bananads		Fast-forward on / off	빨리 감기 켬 / 끔
+bananads		Screenshot	스크린샷
+bananads		Save your spot and quit	위치 저장 후 종료
+superdrastic		Today %s	오늘 %s
+superdrastic		Yesterday %s	어제 %s
+superdrastic		volume %d >/dev/null 2>&1	volume %d >/dev/null 2>&1
+superdrastic		brightness set all %d >/dev/null 2>&1	brightness set all %d >/dev/null 2>&1
+superdrastic		No picture in this save	이 세이브에는 이미지 없음
+superdrastic		Empty slot	빈 슬롯
+superdrastic		Slot %d	슬롯 %d
+superdrastic		A: load this save. You can undo it after.	A: 이 세이브 불러오기. 나중에 되돌릴 수 있습니다.
+superdrastic		Nothing saved here yet	아직 여기에 저장한 것 없음
+superdrastic		A: save here (replaces this save)	A: 여기에 저장 (기존 세이브 덮어씀)
+superdrastic		A: save here	A: 여기에 저장
+superdrastic		THIS SESSION	이번 세션
+superdrastic		LAST SAVE %s	마지막 저장 %s
+superdrastic		None yet	아직 없음
+superdrastic		LAST SAVE	마지막 저장
+superdrastic		LATEST ACHIEVEMENTS	최근 도전 과제
+superdrastic		None unlocked yet. Good luck!	아직 달성한 과제가 없습니다. 행운을 빌어요!
+superdrastic		Resume	이어하기
+superdrastic		Save	저장
+superdrastic		Load	불러오기
+superdrastic		Quick settings	빠른 설정
+superdrastic		DraStic menu	DraStic 메뉴
+superdrastic		Quit game	게임 종료
+superdrastic		Please wait	잠시 기다려 주세요
+superdrastic		One moment...	잠시만요...
+superdrastic		Paused	일시 정지
+superdrastic		or press L3	또는 L3 누르기
+superdrastic		%d slots	슬롯 %d개
+superdrastic		last: slot %d	최근: 슬롯 %d
+superdrastic		no saves yet	아직 세이브 없음
+superdrastic		volume, brightness	음량, 밝기
+superdrastic		cheats, controls	치트, 조작
+superdrastic		keeps your spot	진행 위치 유지
+superdrastic		back to the menu	메뉴로 돌아가기
+superdrastic		Slot %d of %d	슬롯 %d / %d
+superdrastic		Empty	비어 있음
+superdrastic		changes apply at once	변경 즉시 적용
+superdrastic		Volume	음량
+superdrastic		Brightness	밝기
+superdrastic		Microphone	마이크
+superdrastic		Test / blow	테스트 / 불기
+superdrastic		Left / right to change, or tap the bar	좌우로 변경하거나 막대를 터치
+superdrastic		Left / right to change, both screens	좌우로 변경, 두 화면 모두 적용
+superdrastic		A live meter of the mic, and a blow for games that ask for one	마이크 실시간 측정과, 바람이 필요한 게임용 불기 기능
+superdrastic		Blow on the mic	마이크에 바람 불기
+superdrastic		No microphone found	마이크를 찾을 수 없음
+superdrastic		Heard!	들림!
+superdrastic		Listening	듣는 중
+superdrastic		The game hears a blow past the red line (sensitivity: %s).	빨간 선을 넘는 바람은 게임에 전달됩니다(감도: %s).
+superdrastic		Microphone sensitivity is off in ES, so the game only gets the blow below.	ES에서 마이크 감도가 꺼져 있어, 게임에는 아래의 불기만 전달됩니다.
+superdrastic		A: blow for 3 s, for when the real mic isn't picked up	A: 3초간 불기 (실제 마이크가 인식되지 않을 때)
+superdrastic		Back	뒤로
+superdrastic		Select	선택
+superdrastic		Open	열기
+superdrastic		OK	확인
+superdrastic		Blow for 3 s	3초간 불기
+superdrastic		D-pad or tap	D패드 또는 터치
+superdrastic		Undo last load	마지막 불러오기 취소
+superdrastic		Replace slot %d?	슬롯 %d 덮어쓸까요?
+superdrastic		The save from %s will be replaced by this one.	%s의 세이브가 이 세이브로 바뀝니다.
+superdrastic		Cancel	취소
+superdrastic		Replace	덮어쓰기
+superdrastic		Quit to the menu?	메뉴로 나갈까요?
+superdrastic		Your spot is saved. Next time the game picks up right here.	진행 위치를 저장했습니다. 다음에는 바로 여기서 이어집니다.
+superdrastic		Anything since your last save will be lost.	마지막 저장 이후의 진행은 사라집니다.
+superdrastic		Keep playing	계속 플레이
+superdrastic		Quit	종료
+superdrastic		Saved to slot %d	슬롯 %d에 저장됨
+superdrastic		Couldn't save	저장할 수 없음
+superdrastic		DraStic's Save state control has no button	DraStic의 상태 저장 조작에 지정된 버튼 없음
+superdrastic		Back to before the load	불러오기 전으로 되돌림
+superdrastic		Loaded slot %d	슬롯 %d 불러옴
+superdrastic		Undoing the load	불러오기 취소 중
+superdrastic		Loading	불러오는 중
+superdrastic		Wrong one? Load, then Y undoes it	잘못 골랐나요? 불러온 뒤 Y로 되돌리세요
+superdrastic		Couldn't load	불러올 수 없음
+superdrastic		DraStic's Load state control has no button	DraStic의 상태 불러오기 조작에 지정된 버튼 없음
+superdrastic		Blowing into the mic...	마이크에 바람 부는 중...
+superdrastic		The game hears it for 3 seconds	게임에 3초간 전달됩니다
+superdrastic		Saving your spot	진행 위치 저장 중
+superdrastic		Achievement unlocked · %u points	도전 과제 달성 · %u점
+superdrastic		All achievements unlocked!	모든 도전 과제 달성!
+superdrastic		Leaderboard submitted	리더보드 기록 제출됨
+superdrastic		RetroAchievements	RetroAchievements
+superdrastic		offline: unlocks will be sent later	오프라인: 달성 기록은 나중에 전송
+superdrastic		back online, unlocks sent	다시 온라인, 달성 기록 전송됨
+superdrastic		this ROM isn't recognised	인식할 수 없는 ROM
+superdrastic		couldn't load the game	게임을 불러올 수 없음
+superdrastic		%u of %u unlocked (softcore)	%u / %u개 달성 (소프트코어)
+superdrastic		no achievements for this game yet	이 게임에는 아직 도전 과제 없음
+superdrastic		login expired: re-enter your password in ES	로그인 만료: ES에서 비밀번호를 다시 입력하세요
+superdrastic		RetroAchievements login failed	RetroAchievements 로그인 실패
+superdrastic		check user/password in ES	ES에서 사용자 이름/비밀번호를 확인하세요
+superdrastic		no password set in ES	ES에 설정된 비밀번호 없음
+superdrastic		Resumed where you left off	하던 곳에서 이어합니다
+superdrastic		Quit with the exit hotkey to save your place again	다음에도 위치를 저장하려면 종료 단축키로 나가세요
+superdrastic		DraStic didn't write the savestate	DraStic이 상태 저장 파일을 쓰지 않음
+superdrastic		DraStic didn't read the savestate	DraStic이 상태 저장 파일을 읽지 않음
+superdrastic		, resuming this session	, 이번 세션 이어하는 중
+superdrastic		, a resume state exists but isn't loaded	, 이어하기 상태가 있지만 불러오지 않음
+superdrastic		Save and quit	저장 후 종료
+superdrastic		Quit without saving	저장 안 하고 종료
+superdrastic		Quit without saving?	저장하지 않고 종료할까요?
+superdrastic		Hotkeys	단축키
+superdrastic		while you play	플레이 중
+superdrastic		This menu	이 메뉴
+superdrastic		Save state	상태 저장
+superdrastic		Load state	상태 불러오기
+superdrastic		Fast-forward	빨리 감기
+superdrastic		Swap screens	화면 바꾸기
+superdrastic		Save your spot and quit (hold)	위치 저장 후 종료 (길게 누르기)
+superdrastic		Quit (hold)	종료 (길게 누르기)
+superdrastic		Not set	미지정
+systems		Nintendo DS	Nintendo DS
+systems		Nintendo	Nintendo
+systems		Game Boy Advance	Game Boy Advance
+systems		Game Boy Color	Game Boy Color
+systems		Game Boy	Game Boy
+systems		Nintendo Entertainment System	Nintendo Entertainment System
+systems		Super Nintendo	Super Nintendo
+systems		Mega Drive	Mega Drive
+systems		Sega	Sega
+systems		PlayStation	PlayStation
+systems		Sony	Sony
+systems		Nintendo 64	Nintendo 64
+systems		Döda Kvarter	Döda Kvarter
+systems		ROCKNIXDS	ROCKNIXDS
+systems		Poketool	Poketool
+systems		PICO-8	PICO-8
+systems		Lexaloffle	Lexaloffle
+systems		Ports	포트
+systems		PortMaster	PortMaster
+settings		Text on accent	강조 색 위 글자
+settings		The text on the selection's colour. Auto picks dark or light, whichever reads better on the accent.	선택 항목 색 위에 표시되는 글자색입니다. '자동'은 어두운 색과 밝은 색 중 강조 색에서 더 잘 보이는 쪽을 고릅니다.
+settings		Auto	자동
+settings		Power	전원
+settings		Sleep	절전
+settings		The handheld sleeps, as with a press of the power button; a game running is paused. Press the power button to wake it.	전원 버튼을 눌렀을 때처럼 기기가 절전 상태가 되며, 실행 중인 게임은 일시 정지됩니다. 전원 버튼을 누르면 깨어납니다.
+settings		Delete game...	게임 삭제...
+settings		Delete this game	이 게임 삭제
+settings		Keep its saves and art	세이브와 아트는 남기기
+settings		With its saves, states and art	세이브, 상태 저장, 아트도 삭제
+settings		A again: the game (saves kept)	A 다시 누르기: 게임 삭제 (세이브 유지)
+settings		A again: the game, saves and art	A 다시 누르기: 게임, 세이브, 아트 삭제
+settings		Delete...	삭제...
+settings		The game couldn't be deleted: the card may be read-only.	게임을 삭제할 수 없습니다. 카드가 읽기 전용일 수 있습니다.
+settings		Removes this game's file from the card: %s. Left and right choose whether its saves, save states and box art go too, or stay (they come back if you copy the game again). Nothing else is touched: no other game, no BIOS. A asks first; A again deletes.	카드에서 이 게임 파일을 삭제합니다: %s. 좌우로 세이브, 상태 저장, 박스아트도 삭제할지 남길지 선택합니다(남기면 게임을 다시 복사할 때 돌아옵니다). 다른 게임이나 BIOS 등은 건드리지 않습니다. A를 누르면 먼저 확인하고, A를 다시 누르면 삭제합니다.
+settings		Shown systems	표시할 시스템
+settings		Which systems are on the home row. Each one: with games (when it has something to start), hidden, or always (with nothing in it too: Ports for PortMaster).	홈 줄에 표시할 시스템입니다. 시스템별 선택: 게임 있을 때(실행할 것이 있을 때), 숨김, 항상(비어 있어도 표시: PortMaster용 Ports).
+settings		With games	게임 있을 때
+settings		Hidden	숨김
+settings		Always	항상
+settings		With games: on the home row while there is something in it to start. Hidden: never. Always: with nothing in it too (Ports: for PortMaster, which gets ports).	게임 있을 때: 실행할 것이 있는 동안 홈 줄에 표시합니다. 숨김: 표시하지 않습니다. 항상: 비어 있어도 표시합니다(Ports: 포트를 받는 PortMaster용).
+settings		Hotkeys	단축키
+settings		The buttons that do something everywhere, in the menu and in each emulator.	메뉴와 각 에뮬레이터 어디서나 동작하는 버튼입니다.
+settings		Volume keys	음량 키
+settings		Everywhere, in games too: the speakers, or the headphones while they are in.	게임 중에도 어디서나: 스피커 음량, 헤드폰 연결 중에는 헤드폰 음량.
+settings		F + volume	F + 음량
+settings		Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Display & sound.	게임 중에도 어디서나: 두 화면의 백라이트를 함께 조절합니다. 화면별 설정: 설정 > 화면 및 소리.
+settings		Everywhere: a press sleeps (a game is paused where it is), a press wakes. Closing the lid does the same.	어디서나: 누르면 절전(게임은 그 자리에서 일시정지), 다시 누르면 깨어납니다. 덮개를 닫아도 같습니다.
+settings		Hold power	전원 길게 누르기
+settings		Everywhere: held for 2 seconds. A game running saves first.	어디서나: 2초간 누릅니다. 실행 중인 게임은 먼저 저장합니다.
+settings		Menu: START	메뉴: START
+settings		In the menu: Settings. Y there: Sleep, Restart and Shut down.	메뉴에서: 설정. 거기서 Y: 절전, 다시 시작, 전원 끄기.
+settings		Menu: SELECT	메뉴: SELECT
+settings		In the menu: search every system's games by name.	메뉴에서: 모든 시스템의 게임을 이름으로 검색합니다.
+settings		Menu: X	메뉴: X
+settings		Resume, options	이어하기, 옵션
+settings		On the home row: the system's last game. On a game: its page (name, box art, emulator, delete).	홈 줄에서: 해당 시스템의 마지막 게임. 게임에서: 게임 페이지(이름, 박스아트, 에뮬레이터, 삭제).
+settings		Menu: L / R	메뉴: L / R
+settings		A page	페이지 넘기기
+settings		In a game list or a settings list: five at a time. Up and down too.	게임 목록이나 설정 목록에서: 5개씩 이동합니다. 위아래로도 이동합니다.
+settings		Its menu	에뮬레이터 메뉴
+settings		DS games in SuperDrastic: save, load, quick settings (volume, brightness), quit. L3 opens it too.	SuperDrastic의 DS 게임: 저장, 불러오기, 빠른 설정(음량, 밝기), 종료. L3로도 열립니다.
+settings		DS games in SuperDrastic: back to the menu, the spot saved to resume from when Quick resume is on.	SuperDrastic의 DS 게임: 메뉴로 돌아갑니다. 빠른 이어하기가 켜져 있으면 이어할 지점을 저장합니다.
+settings		Save / load state	상태 저장 / 불러오기
+settings		DS games in SuperDrastic: DraStic's quick save state, and loading it.	SuperDrastic의 DS 게임: DraStic의 빠른 상태 저장과 불러오기.
+settings		Fast-forward	빨리 감기
+settings		DS games in SuperDrastic: held, the game runs as fast as it can.	SuperDrastic의 DS 게임: 누르는 동안 게임이 최대 속도로 실행됩니다.
+settings		DS games in BananaDS: save, load, quick settings, achievements, quit.	BananaDS의 DS 게임: 저장, 불러오기, 빠른 설정, 도전 과제, 종료.
+settings		Save to slot 1	슬롯 1에 저장
+settings		Load slot 1	슬롯 1 불러오기
+settings		DS games in BananaDS.	BananaDS의 DS 게임.
+settings		DS games in BananaDS: your spot saved, then back to the menu.	BananaDS의 DS 게임: 현재 지점을 저장한 뒤 메뉴로 돌아갑니다.
+settings		The other systems (RetroArch). Settings > Other systems > RetroArch hotkeys Off leaves this and F + START only.	다른 시스템(RetroArch). 설정 > 기타 시스템 > RetroArch 단축키를 끄면 이것과 F + START만 남습니다.
+settings		The other systems (RetroArch): back to the menu.	다른 시스템(RetroArch): 메뉴로 돌아갑니다.
+settings		The other systems (RetroArch): the current state slot.	다른 시스템(RetroArch): 현재 상태 저장 슬롯.
+settings		The other systems (RetroArch): on, and off again.	다른 시스템(RetroArch): 켜고, 다시 끕니다.
+settings		Rewind	되감기
+settings		The other systems (RetroArch): held, the game runs backwards.	다른 시스템(RetroArch): 누르는 동안 게임이 거꾸로 진행됩니다.
+settings		Frame rate	프레임 속도
+settings		The other systems (RetroArch): shown in a corner, or not.	다른 시스템(RetroArch): 화면 구석에 표시하거나 숨깁니다.
+settings		Screen border	화면 테두리
+settings		On: the black around a game's picture filled with a quiet border in the menu's colours (the theme's), the picture at a sharp whole-number size where that fits. The DS, the N64 and a picture that already fills the screen have none.	켬: 게임 화면 주변의 검은 영역을 메뉴 색상(테마 색상)의 은은한 테두리로 채우고, 가능하면 화면을 선명한 정수 배율 크기로 표시합니다. DS, N64, 이미 화면을 가득 채우는 화면에는 없습니다.
+settings		Beta channel	베타 채널
+settings		Beta channel password	베타 채널 비밀번호
+settings		Checking...	확인 중...
+settings		Turn on	켜기
+settings		Turn off	끄기
+settings		For beta testers: updates from the test builds on bananaos-cfw.dev instead of GitHub's releases. A asks for the beta password (once: it is checked with the site, then kept on the card for the updater only).	베타 테스터용: GitHub 릴리스 대신 bananaos-cfw.dev의 테스트 빌드에서 업데이트를 받습니다. A를 누르면 베타 비밀번호를 묻습니다(한 번만: 사이트에서 확인한 뒤 업데이터 전용으로 카드에 보관합니다).
+settings		On: updates come from the beta testers' builds on bananaos-cfw.dev instead of GitHub's releases. A, then A again, turns it off (the password is forgotten), and GitHub is asked again.	켬: GitHub 릴리스 대신 bananaos-cfw.dev의 베타 테스터용 빌드에서 업데이트를 받습니다. A를 누르고 다시 A를 누르면 끄며(비밀번호 삭제), 다시 GitHub에서 확인합니다.
+settings		The beta testers' password for BananaOS's test builds. A types the key, B deletes, X capitals, L symbols, Y a space, START checks it with bananaos-cfw.dev. It is kept on the card for the updater only.	BananaOS 테스트 빌드용 베타 테스터 비밀번호입니다. A 키 입력, B 지우기, X 대문자, L 기호, Y 공백, START bananaos-cfw.dev에서 확인. 업데이터 전용으로 카드에 보관합니다.
+settings		Type the beta password, then START.	베타 비밀번호를 입력한 뒤 START를 누르세요.
+settings		Checking the password with bananaos-cfw.dev...	bananaos-cfw.dev에서 비밀번호 확인 중...
+settings		Beta channel on: Check for updates now asks bananaos-cfw.dev for test builds.	베타 채널 켬: 이제 업데이트 확인 시 bananaos-cfw.dev에서 테스트 빌드를 찾습니다.
+settings		Wrong password: bananaos-cfw.dev refused it. The beta channel stays off.	비밀번호 오류: bananaos-cfw.dev에서 거부했습니다. 베타 채널은 꺼진 상태로 유지됩니다.
+settings		Beta channel off: Check for updates asks GitHub again.	베타 채널 끔: 업데이트 확인 시 다시 GitHub에서 확인합니다.
+settings		The password couldn't be checked: %s.	비밀번호를 확인할 수 없습니다: %s.
+settings		Asking the beta server (bananaos-cfw.dev) which test build is the newest for this handheld...	베타 서버(bananaos-cfw.dev)에 이 기기용 최신 테스트 빌드를 확인하는 중...
+settings		The beta server has no test build for this handheld.	베타 서버에 이 기기용 테스트 빌드가 없습니다.
+settings		A asks the beta server (bananaos-cfw.dev, Wi-Fi needed) whether a newer test build is out for this handheld. Nothing is downloaded until you choose Download.	A를 누르면 베타 서버(bananaos-cfw.dev, Wi-Fi 필요)에 이 기기용 새 테스트 빌드가 있는지 확인합니다. 다운로드를 선택하기 전에는 아무것도 받지 않습니다.
+settings		Change the menu's language?	메뉴 언어를 바꾸시겠습니까?
+settings		No, keep it	아니요, 유지
+settings		Yes, change it	예, 변경
+settings		The menu starts again in the new language.	새 언어로 메뉴를 다시 시작합니다.
+settings		OK	확인
+settings		4x runs hot	4x는 발열이 큼
+settings		4x runs the handheld hot and drains the battery much faster. When it gets too hot it slows down to cool off, and games can lag. If that happens, switch back to 2x, then restart and let the handheld cool down.	4x는 기기 발열이 크고 배터리가 훨씬 빨리 닳습니다. 너무 뜨거워지면 식히기 위해 속도를 낮추며 게임이 끊길 수 있습니다. 이 경우 2x로 되돌린 뒤 다시 시작하고 기기를 식혀 주세요.
+settings		Use 4x?	4x를 사용하시겠습니까?
+settings		Use 4x	4x 사용
+settings		Keep %s	%s 유지
+settings		This game's 3D resolution	이 게임의 3D 해상도
+settings		Credits	제작진
+settings		Thank you	감사합니다
+settings		The people who made this version of BananaOS: development, translations, testing and thanks. A opens the list.	이 버전의 BananaOS를 만든 사람들: 개발, 번역, 테스트, 감사. A를 누르면 목록이 열립니다.
+settings		Development	개발
+settings		Translations	번역
+settings		Testing	테스트
+settings		Thanks	감사
+settings		Step {n} of {m}	단계 {n}/{m}
+settings		Welcome to	환영합니다
+settings		Welcome	환영합니다
+settings		All set	설정 완료
+settings		Choose a network	네트워크 선택
+settings		Choose another network	다른 네트워크 선택
+settings		Skip for now	지금은 건너뛰기
+settings		Test the connection	연결 테스트
+settings		Test again	다시 테스트
+settings		Testing the connection	연결 테스트 중
+settings		Testing {network}...	{network} 테스트 중...
+settings		Type a name	이름 입력
+settings		Change the name	이름 변경
+settings		Log in	로그인
+settings		Log in with another account	다른 계정으로 로그인
+settings		Check the login	로그인 확인
+settings		Check again	다시 확인
+settings		Checking the login	로그인 확인 중
+settings		Try again	다시 시도
+settings		Logged in	로그인됨
+settings		Not logged in	로그인 안 됨
+settings		No answer	응답 없음
+settings		Start fetching box art	박스아트 받기 시작
+settings		Fetch again	다시 받기
+settings		translated by	번역:
+settings		Connected, address {address}	연결됨, 주소 {address}
+settings		No connection: no address from the network	연결 안 됨: 네트워크에서 주소를 받지 못함
+settings		Internet	인터넷
+settings		No internet: the network doesn't reach it	인터넷 안 됨: 네트워크가 인터넷에 연결되지 않음
+settings		Clock set from the internet	인터넷으로 시계를 맞춤
+settings		The clock couldn't be set (time server)	시계를 맞출 수 없음(시간 서버)
+settings		Asking retroachievements.org...	retroachievements.org에 확인 중...
+settings		Saved (not checked here)	저장됨(여기서 확인 안 함)
+settings		Skipped	건너뜀
+settings		Not fetched	받지 않음
+settings		Login failed	로그인 실패
+settings		Fetching in the background	백그라운드에서 받는 중
+settings		{network} (no internet)	{network} (인터넷 안 됨)
+settings		The menu's language, and the settings' and the emulators' menus. The rest of the setup is in the language picked.	메뉴와 설정, 에뮬레이터 메뉴의 언어입니다. 나머지 초기 설정은 선택한 언어로 진행됩니다.
+settings		Your home network: achievements, the clock, box art and updates need it. Pick it from the networks around, type its password, and the connection is tested.	집 네트워크입니다. 도전 과제, 시계, 박스아트, 업데이트에 필요합니다. 주변 네트워크에서 선택하고 비밀번호를 입력하면 연결을 테스트합니다.
+settings		For the clock on the top screen and the games' own clocks. Left and right change it.	위 화면의 시계와 게임 내 시계에 사용합니다. 좌우로 변경합니다.
+settings		For the clock on the top screen and the games' own clocks. Left and right change it; the time itself came from the internet.	위 화면의 시계와 게임 내 시계에 사용합니다. 좌우로 변경합니다. 시간 자체는 인터넷에서 받았습니다.
+settings		Your name on the DS, as a real one asks for it the first time: Mario Kart's records, Pictochat, a game's save. 10 characters at most. Leave it and the emulators use their own.	DS에서 사용할 이름입니다. 실제 DS를 처음 켤 때 묻는 것처럼, 마리오 카트 기록, 픽토챗, 게임 세이브에 쓰입니다. 최대 10자입니다. 비워 두면 에뮬레이터 기본 이름을 사용합니다.
+settings		Your retroachievements.org account: DraStic and RetroArch unlock achievements with it. The login is checked with the site. No account? Skip this: it can be added later.	retroachievements.org 계정입니다. DraStic과 RetroArch가 이 계정으로 도전 과제를 달성합니다. 로그인은 사이트에서 확인합니다. 계정이 없으면 건너뛰세요. 나중에 추가할 수 있습니다.
+settings		Fetching covers and title screens. It carries on in the background while you finish the setup; the menu shows the art as it comes.	표지와 타이틀 화면을 받습니다. 초기 설정을 마치는 동안 백그라운드에서 계속 받으며, 메뉴에는 받는 대로 이미지가 표시됩니다.
+settings		Covers, title screens, genres and years for the games on the card, from libretro's free collections: no account needed. Settings > System > Box art runs it again for new games.	카드에 있는 게임의 표지, 타이틀 화면, 장르, 연도를 libretro의 무료 모음에서 받습니다. 계정은 필요 없습니다. 새 게임은 설정 > 시스템 > 박스아트에서 다시 실행하세요.
+settings		Everything here is in Settings too (START in the menu), and this setup is under System > First-time setup.	여기의 모든 항목은 설정(메뉴에서 START)에도 있으며, 이 초기 설정은 시스템 > 초기 설정에 있습니다.
+settings		The first boot's setup again, a step at a time: Wi-Fi (with a test of the connection), the time zone, the DS's name, the RetroAchievements login and box art. B on its first step comes back here.	첫 부팅 때의 초기 설정을 단계별로 다시 진행합니다: Wi-Fi(연결 테스트 포함), 시간대, DS 이름, RetroAchievements 로그인, 박스아트. 첫 단계에서 B를 누르면 여기로 돌아옵니다.
+settings		Looking at the connection	연결 상태 확인
+settings		Looking at the connection...	연결 상태 확인 중...
+settings		Keep it and go on	유지하고 계속
+settings		Fetch art for new games	새 게임의 이미지 받기
+settings		{have} of {all} games have art	게임 {all}개 중 {have}개에 이미지 있음
+settings		Checking {name}...	{name} 확인 중...
+settings		No answer from the site: no connection, or it is down	사이트 응답 없음: 연결이 안 됐거나 사이트가 중단됨
+menu		Starting...	시작 중...
+menu		%ldh %02ldm	%ld시간 %02ld분
+menu		Recently played	최근 플레이
+menu		Search	검색
+menu		No games match	일치하는 게임 없음
+menu		SELECT searches again	SELECT: 다시 검색
+menu		Charging	충전 중
+menu		Full	완충
+menu		Favorite	즐겨찾기
+menu		Last played: {sys.resumeTitle}  ·  X to resume	마지막 플레이: {sys.resumeTitle}  ·  X 이어하기
+menu		Plays: {either(game.plays, '0')}	플레이 횟수: {either(game.plays, '0')}
+menu		Time: {either(game.time, '0m')}	플레이 시간: {either(game.time, '0m')}
+menu		Options	옵션
+menu		--assets {shellQuote} --splash {shellQuote} --banana {shellQuote} --systems {shellQuote} --roms {shellQuote}	--assets {shellQuote} --splash {shellQuote} --banana {shellQuote} --systems {shellQuote} --roms {shellQuote}
+menu		Reading the second SD card	두 번째 SD 카드 읽는 중
+menu		Looking for games	게임 찾는 중
+menu		Its games join the list in a moment	잠시 후 이 카드의 게임이 목록에 추가됩니다
+menu		The game list is updated in a moment	잠시 후 게임 목록이 업데이트됩니다
+menu		The list is updated on the home screen	목록은 홈 화면에서 업데이트됩니다
+settings		Lagos, Algiers, Kinshasa	라고스, 알제, 킨샤사
+settings		Johannesburg, Harare	요하네스버그, 하라레
+settings		Dubai, Baku	두바이, 바쿠
+settings		Karachi, Tashkent, Almaty	카라치, 타슈켄트, 알마티
+settings		India, Sri Lanka	인도, 스리랑카
+settings		Bangkok, Jakarta, Hanoi	방콕, 자카르타, 하노이
+settings		Brisbane, Guam	브리즈번, 괌
+settings		Los Angeles, Tijuana	로스앤젤레스, 티후아나
+settings		Phoenix, Vancouver, Yukon	피닉스, 밴쿠버, 유콘
+settings		Denver	덴버
+settings		Mexico City, Calgary	멕시코시티, 캘거리
+settings		Chicago	시카고
+settings		Buenos Aires, Sao Paulo	부에노스아이레스, 상파울루
+settings		ROCKNIXDS Pixel's two palettes, dark or light for daylight; Carts (experimental): your games as cartridges on a shelf, in a clean typeface; or a theme of your own: a .json in banana/themes on the card (banana/themes/README.txt says how).	ROCKNIXDS Pixel의 두 가지 팔레트(어두운 색, 또는 주간용 밝은 색), Carts(실험적): 게임을 선반 위 카트리지로 깔끔한 글꼴과 함께 표시, 또는 직접 만든 테마: 카드의 banana/themes에 있는 .json 파일(방법은 banana/themes/README.txt 참고).
+settings		The top screen's backlight. F + volume changes both screens anywhere, in games too.	위 화면의 백라이트입니다. F + 음량은 게임 중에도 어디서나 두 화면을 함께 조절합니다.
+settings		The bananas and the cartridge while Banana starts, and backwards when it shuts down. Off goes straight to the menu once it is ready, and straight to black.	Banana 시작 시 나오는 바나나와 카트리지 애니메이션이며, 전원을 끌 때는 거꾸로 재생합니다. 끄면 준비되는 즉시 메뉴로 가고, 끌 때는 바로 검은 화면이 됩니다.
+settings		SuperDrastic: DraStic straight onto both panels, with its own governor. BananaDS: Banana's own emulator (melonDS's core). Both draw 3D with the Gengis Engine at 2x and have their menu on L3; each keeps its own settings below. X on a game in the library picks one for that game alone.	SuperDrastic: DraStic을 두 패널에 직접 출력하며 자체 거버너를 사용합니다. BananaDS: Banana 자체 에뮬레이터(melonDS 코어). 둘 다 Gengis Engine으로 3D를 2x로 그리고 L3에 메뉴가 있으며, 각각의 설정은 아래에 따로 저장합니다. 라이브러리의 게임에서 X를 누르면 그 게임만의 에뮬레이터를 고를 수 있습니다.
+settings		Sharp pixels (integer)	선명한 픽셀(정수)
+settings		Sharp pixels: every DS pixel an exact square, no blur (4x4 on the RG DS Plus, 2x2 in a frame on the RG DS). Crisp: exact pixel-area scaling. Grid and LCD: the DS's screen grid. Colours: the DS's own, duller colours. CRT: a TV's scanlines. FSR: smooth edges, the heaviest. None: smooth scaling, no GPU work. Your own: .frag files in banana/shaders (letters, digits and . _ + - in the name).	선명한 픽셀: DS의 모든 픽셀을 흐림 없는 정사각형으로 표시(RG DS Plus는 4x4, RG DS는 테두리 안에 2x2). 크리스프: 픽셀 면적 기준의 정확한 확대. 그리드와 LCD: DS의 화면 격자. 색상: DS 본래의 차분한 색. CRT: TV 주사선. FSR: 부드러운 윤곽, 가장 무거움. 없음: 부드럽게 확대, GPU 부하 없음. 직접 추가: banana/shaders의 .frag 파일(이름에는 영문자, 숫자, . _ + - 사용).
+settings		2x draws the DS's 3D at twice its size on these panels. 1x is the DS's own, the lightest. 3x and 4x (experimental): three or four times (4x is the RG DS Plus panels' own size), the sharpest and the heaviest: a busy 3D scene can drop below full speed.	2x는 DS의 3D를 이 패널에서 2배 크기로 그립니다. 1x는 DS 원본 크기로 가장 가볍습니다. 3x와 4x(실험적): 3배 또는 4배(4x는 RG DS Plus 패널의 크기)로 가장 선명하고 가장 무겁습니다. 복잡한 3D 장면은 최대 속도 아래로 떨어질 수 있습니다.
+settings		Accurate is melonDS's own. Fast lets the two CPUs run longer between meeting (about 10% faster), but it can break a game: Golden Sun: Dark Dawn loses its 3D world.	정확은 melonDS 원래 방식입니다. 빠름은 두 CPU가 동기화 사이에 더 오래 실행되도록 하여 약 10% 빨라지지만 게임이 깨질 수 있습니다. 예: Golden Sun: Dark Dawn은 3D 월드가 사라집니다.
+settings		How loud a word or a blow must be to reach the game. Off: the game hears nothing from the mic, and the in-game menu's Blow still works for a game that wants one.	게임에 전달되려면 말소리나 입김이 얼마나 커야 하는지 정합니다. 끔: 게임에 마이크 소리가 전달되지 않지만, 필요한 게임은 게임 중 메뉴의 불기를 계속 사용할 수 있습니다.
+settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). {sharing}	네트워크에서 카드 접속: Windows 파일 탐색기에서 \\{address}\banana, Mac에서 smb://{address}/banana(Finder, 이동, 서버에 연결). {sharing}
+settings		A on a package writes it to the other slot and checks it; the running version stays until the restart. Y deletes the package from the card{on}	패키지에서 A를 누르면 다른 슬롯에 기록하고 확인합니다. 다시 시작하기 전까지는 현재 버전이 유지됩니다. Y는 카드에서 패키지를 삭제합니다{on}
+settings		Reykjavik, Accra, Dakar	레이캬비크, 아크라, 다카르
+settings		Tehran	테헤란
+settings		Kabul	카불
+settings		Kathmandu	카트만두
+settings		Dhaka	다카
+settings		Yangon	양곤
+settings		Darwin	다윈
+settings		Noumea, Solomon Islands	누메아, 솔로몬 제도
+settings		Fiji	피지
+settings		Tonga, Samoa	통가, 사모아
+settings		Pago Pago	파고파고
+settings		Bogota, Lima, Panama, Winnipeg	보고타, 리마, 파나마, 위니펙
+settings		Havana	아바나
+settings		Caracas, La Paz, Manaus	카라카스, 라파스, 마나우스
+settings		Puerto Rico, Santo Domingo	푸에르토리코, 산토도밍고
+settings		St. John's	세인트존스
+settings		Fernando de Noronha	페르난두 지 노로냐
+settings		Azores	아조레스
+settings		Cape Verde	카보베르데
+settings		Gamma	감마
+settings		Black	검정
+settings		Grey steps	회색 단계
+settings		Colour bars	컬러 바
+settings		White	흰색
+settings		Mid grey	중간 회색
+settings		None (smooth)	없음(부드럽게)
+settings		{n} (card)	{n} (카드)
+settings		Top brightness	위 화면 밝기
+settings		Bottom brightness	아래 화면 밝기
+settings		The bottom screen's backlight. F + volume changes both screens anywhere, in games too.	아래 화면의 백라이트입니다. F + 음량은 게임 중에도 어디서나 두 화면을 함께 조절합니다.
+settings		Screen colours	화면 색상
+settings		Power off after sleeping	절전 후 전원 끄기
+settings		Asleep this long (not while charging), the game is saved where you are and the handheld turns itself off, so the battery keeps for weeks. Press power to start it again: it goes straight back into the game.	충전 중이 아닐 때 이 시간만큼 절전 상태가 이어지면 현재 지점을 저장하고 기기 전원을 끄므로 배터리가 몇 주간 유지됩니다. 전원을 누르면 켜지며 바로 게임으로 돌아갑니다.
+settings		DS language	DS 언어
+settings		The language the DS itself is set to: a game that has several starts in it. Both emulators.	DS 본체에 설정되는 언어입니다. 여러 언어를 지원하는 게임은 이 언어로 시작합니다. 두 에뮬레이터 모두 적용됩니다.
+settings		English	영어
+settings		Japanese	일본어
+settings		French	프랑스어
+settings		German	독일어
+settings		Italian	이탈리아어
+settings		Spanish	스페인어
+settings		DS name	DS 이름
+settings		The name the DS itself is set to, as on a real one: Mario Kart's records, Pictochat, a game's save. 10 characters at most. Both emulators; empty: Dr DraStic in SuperDrastic, Banana in BananaDS.	실제 DS처럼 본체에 설정되는 이름으로, 마리오 카트 기록, 픽토챗, 게임 세이브에 쓰입니다. 최대 10자입니다. 두 에뮬레이터 모두 적용되며, 비워 두면 SuperDrastic은 Dr DraStic, BananaDS는 Banana를 사용합니다.
+settings		On: the game hears the real microphone (a blow, a voice; the DS's own games that ask for one). Off: it hears nothing from the mic, and the in-game menu's Blow still works for a game that wants one.	켬: 게임이 실제 마이크 소리를 듣습니다(입김, 목소리. 마이크를 요구하는 DS 게임용). 끔: 게임에 마이크 소리가 전달되지 않지만, 필요한 게임은 게임 중 메뉴의 불기를 계속 사용할 수 있습니다.
+settings		Mic sensitivity	마이크 감도
+settings		How far above the room's noise a word or a blow must be to reach the game. Gate off lets the game hear everything the microphone picks up, its own sound from the speaker included.	게임에 전달되려면 말소리나 입김이 주변 소음보다 얼마나 커야 하는지 정합니다. 게이트 끔은 스피커에서 나는 게임 소리를 포함해 마이크에 잡히는 모든 소리를 게임에 전달합니다.
+settings		Gate off	게이트 끔
+settings		Reset BananaDS	BananaDS 초기화
+settings		BananaDS's settings back to Banana's. Saves, save states and each game's clock stay. Press A twice.	BananaDS 설정을 Banana 기본값으로 되돌립니다. 세이브, 상태 저장, 게임별 시계는 유지됩니다. A를 두 번 누르세요.
+settings		Threaded 3D	스레드 3D
+settings		On draws the DS's 3D beside the game, the faster way. Off draws it in step with the game: for a game whose 3D shows on the wrong screen or a frame late with it on (the Dragon Quest games).	켬은 DS의 3D를 게임과 병렬로 그리는 빠른 방식입니다. 끔은 게임과 순서를 맞춰 그립니다. 켰을 때 3D가 다른 화면에 나오거나 한 프레임 늦는 게임(드래곤 퀘스트 시리즈)용입니다.
+settings		Reset buttons	버튼 초기화
+settings		DraStic's buttons back to Banana's, for a button setup gone wrong in DraStic's menu: the pad as printed, F or L3 the menu, R2 save, L2 load, R3 fast forward. (HOME always opens the menu.) Press A twice.	DraStic 메뉴에서 버튼 설정이 잘못된 경우 DraStic 버튼을 Banana 기본값으로 되돌립니다: 패드는 인쇄된 대로, F 또는 L3 메뉴, R2 저장, L2 불러오기, R3 빨리 감기. (HOME은 항상 메뉴를 엽니다.) A를 두 번 누르세요.
+settings		Reset DraStic	DraStic 초기화
+settings		All of DraStic's and SuperDrastic's settings back to Banana's, the buttons too. Saves, save states, cheats and the DS's name and birthday stay. Press A twice.	DraStic과 SuperDrastic의 모든 설정을 버튼까지 Banana 기본값으로 되돌립니다. 세이브, 상태 저장, 치트, DS 이름과 생일은 유지됩니다. A를 두 번 누르세요.
+settings		Softcore: achievements unlock with save states, rewind and cheats still there. Hardcore: those are locked for the game, and the unlocks count as hardcore on retroachievements.org. RetroArch's own menu changes the same setting.	소프트코어: 상태 저장, 되감기, 치트를 쓰면서 도전 과제를 달성할 수 있습니다. 하드코어: 게임에서 이 기능들이 잠기며, 달성 기록은 retroachievements.org에서 하드코어로 인정됩니다. RetroArch 자체 메뉴에서도 같은 설정을 변경합니다.
+settings		Softcore	소프트코어
+settings		Hardcore	하드코어
+settings		On: quitting keeps where you are, and the game goes on from there next time (RetroArch's automatic save state; not in Hardcore). Off: a game starts from its title.	켬: 종료할 때 현재 지점을 보존하고 다음에 그 지점부터 이어합니다(RetroArch의 자동 상태 저장. 하드코어에서는 제외). 끔: 게임을 타이틀부터 시작합니다.
+settings		A look for the systems RetroArch runs: a handheld's LCD grid, a CRT's scanlines, or sharp pixels at any size. RetroArch's own Shaders menu still picks any of libretro's presets.	RetroArch가 실행하는 시스템의 화면 효과입니다: 휴대용 기기의 LCD 격자, CRT 주사선, 모든 크기에서 선명한 픽셀. RetroArch의 Shaders 메뉴에서는 여전히 libretro의 모든 프리셋을 고를 수 있습니다.
+settings		LCD	LCD
+settings		CRT	CRT
+settings		Sharp pixels	선명한 픽셀
+settings		Audio latency	오디오 지연 시간
+settings		RetroArch's audio buffer. Low is the quickest to react and can crackle on a busy game; Safe has the most margin (and the most delay).	RetroArch의 오디오 버퍼입니다. 낮음은 반응이 가장 빠르지만 부하가 큰 게임에서 잡음이 날 수 있고, 안전은 여유가 가장 크지만 지연도 가장 큽니다.
+settings		Low (32 ms)	낮음 (32 ms)
+settings		Default (64 ms)	기본 (64 ms)
+settings		Safe (128 ms)	안전 (128 ms)
+settings		On waits for the panel's refresh before drawing the next frame, so nothing tears. Off lets a core run as fast as it can; the panel can show a half-drawn frame.	켬은 다음 프레임을 그리기 전에 패널의 화면 갱신을 기다려 화면 찢김을 막습니다. 끔은 코어가 최대 속도로 실행되며, 패널에 반만 그려진 프레임이 보일 수 있습니다.
+settings		The emulator for GBA games. gpSP: the fastest. mGBA: the most accurate, and the one RetroAchievements accepts for hardcore. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.	GBA 게임용 에뮬레이터입니다. gpSP: 가장 빠름. mGBA: 가장 정확하며 RetroAchievements 하드코어에서 인정됩니다. RetroArch의 Core Downloader(Online Updater)로 받은 코어도 여기에 표시됩니다.
+settings		RetroArch hotkeys	RetroArch 단축키
+settings		F + a button in a game: X the menu, Start quits, L and R load and save a state, Y the frame counter, L2 rewind, R2 fast forward. Off: only F + X and F + Start, the two needed to get out, and none bound in RetroArch's own menu either.	게임 중 F + 버튼: X 메뉴, Start 종료, L과 R 상태 불러오기와 저장, Y 프레임 카운터, L2 되감기, R2 빨리 감기. 끔: 빠져나가는 데 필요한 F + X와 F + Start만 남으며, RetroArch 자체 메뉴에도 다른 단축키는 지정되지 않습니다.
+settings		Reset RetroArch	RetroArch 초기화
+settings		RetroArch's settings back to Banana's: for a button bound away in RetroArch's menu (an A that does something else, a hotkey on a face button). Its controls, remaps and overrides go to retroarch/backup-<date> on the card. Saves, states, the RetroAchievements account and these settings stay. Press A twice.	RetroArch 설정을 Banana 기본값으로 되돌립니다. RetroArch 메뉴에서 버튼이 잘못 지정된 경우(A가 다른 동작을 하거나 앞면 버튼에 단축키가 지정된 경우)에 사용합니다. 조작 설정, 리맵, 오버라이드는 카드의 retroarch/backup-<date>로 옮깁니다. 세이브, 상태 저장, RetroAchievements 계정, 이 화면의 설정은 유지됩니다. A를 두 번 누르세요.
+settings		Controllers, headphones and speakers. Off (the default) leaves the radio unpowered, which saves battery; Bluetooth devices, below, pairs them. While Bluetooth headphones are connected the sound plays on them.	컨트롤러, 헤드폰, 스피커용입니다. 끔(기본값)은 무선 장치의 전원을 꺼서 배터리를 절약합니다. 아래의 Bluetooth 기기에서 페어링합니다. Bluetooth 헤드폰이 연결된 동안에는 소리가 헤드폰으로 나옵니다.
+settings		Bluetooth devices	Bluetooth 기기
+settings		The devices paired and the ones around: A pairs with one in pairing mode, connects a paired one or disconnects it.	페어링된 기기와 주변 기기입니다. A로 페어링 모드의 기기를 페어링하거나, 페어링된 기기를 연결 또는 연결 해제합니다.
+settings		Bluetooth audio	Bluetooth 오디오
+settings		Low latency: aptX, or SBC on headphones without it: the sound as close to the picture as Bluetooth gets, for games. Best quality: LDAC, aptX HD or a richer SBC when the headphones have them, a little later (tens of ms) and a little more battery. Headphones connected now reconnect to take the change.	저지연: aptX, 지원하지 않는 헤드폰은 SBC를 사용합니다. Bluetooth에서 가능한 한 소리와 화면을 가장 가깝게 맞추며 게임용입니다. 최고 음질: 헤드폰이 지원하면 LDAC, aptX HD 또는 고음질 SBC를 사용하며, 소리가 조금 늦고(수십 ms) 배터리를 약간 더 씁니다. 지금 연결된 헤드폰은 변경 적용을 위해 다시 연결됩니다.
+settings		Low latency	저지연
+settings		Best quality	최고 음질
+settings		Sharing login	공유 로그인
+settings		Name and password: the card asks for the name and password below (Windows refuses a share with no password). Guest: anyone on the network opens it with none; only on a network you trust.	이름과 비밀번호: 카드 접속 시 아래의 이름과 비밀번호를 요구합니다(Windows는 비밀번호 없는 공유를 거부합니다). 게스트: 네트워크의 누구나 비밀번호 없이 열 수 있으므로 신뢰하는 네트워크에서만 사용하세요.
+settings		Name and password	이름과 비밀번호
+settings		Guest	게스트
+settings		Sharing name and password	공유 이름과 비밀번호
+settings		The language of the menu and the settings. Lines not yet translated stay in English.	메뉴와 설정의 언어입니다. 아직 번역되지 않은 문장은 영어로 표시됩니다.
+settings		{name} ({English name}): translated by {translator}.	{name} ({English name}): 번역 {translator}.
+settings		Language	언어
+settings		Box art from	박스아트 출처
+settings		libretro: libretro's collections. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) for the covers libretro has none of. Twilight first: TwilightBoxart's covers where it has them. TwilightBoxart is asked one game a second.	libretro: libretro의 모음. libretro + Twilight: libretro에 없는 표지는 TwilightBoxart(boxart.kirovair.com)에서 받습니다. Twilight 우선: TwilightBoxart에 있는 표지를 우선 사용합니다. TwilightBoxart에는 초당 게임 하나씩 요청합니다.
+settings		libretro + Twilight	libretro + Twilight
+settings		Twilight first	Twilight 우선
+settings		Second SD card	두 번째 SD 카드
+settings		Games on the card in the second slot (its roms folder, with the same system folders as this card) show up in the library with the others while it's in. exFAT or FAT32.	두 번째 슬롯의 카드에 있는 게임(이 카드와 같은 시스템 폴더가 있는 roms 폴더)이 카드가 꽂혀 있는 동안 다른 게임과 함께 라이브러리에 표시됩니다. exFAT 또는 FAT32.
+settings		Show its games	게임 표시
+settings		Reset system settings	시스템 설정 초기화
+settings		Puts the menu, display, sound, power and network settings back to their defaults, the time zone too (the language stays). Your games, saves and the emulators' settings are untouched. Press A twice.	메뉴, 화면, 소리, 전원, 네트워크 설정과 시간대를 기본값으로 되돌립니다(언어는 유지). 게임, 세이브, 에뮬레이터 설정은 그대로입니다. A를 두 번 누르세요.
+settings		Reset emulator settings	에뮬레이터 설정 초기화
+settings		Puts the emulator choices back to their defaults: the DS emulator, Quick resume, each system's emulator (core), and RetroArch's shader, audio latency, VSync and hotkeys. Your menu settings, saves and games stay. Press A twice.	에뮬레이터 선택을 기본값으로 되돌립니다: DS 에뮬레이터, 빠른 이어하기, 시스템별 에뮬레이터(코어), RetroArch의 셰이더, 오디오 지연 시간, VSync, 단축키. 메뉴 설정, 세이브, 게임은 유지됩니다. A를 두 번 누르세요.
+settings		Search	검색
+settings		SuperDrastic: F	SuperDrastic: F
+settings		SuperDrastic: F + START	SuperDrastic: F + START
+settings		SuperDrastic: R2 / L2	SuperDrastic: R2 / L2
+settings		SuperDrastic: R3	SuperDrastic: R3
+settings		BananaDS: F / L3	BananaDS: F / L3
+settings		BananaDS: F + R	BananaDS: F + R
+settings		BananaDS: F + L	BananaDS: F + L
+settings		BananaDS: F + START	BananaDS: F + START
+settings		RetroArch: F + X	RetroArch: F + X
+settings		RetroArch: F + START	RetroArch: F + START
+settings		RetroArch: F + R / F + L	RetroArch: F + R / F + L
+settings		RetroArch: F + R2	RetroArch: F + R2
+settings		RetroArch: F + L2	RetroArch: F + L2
+settings		RetroArch: F + Y	RetroArch: F + Y
+settings		From the theme	테마 설정 따름
+settings		This theme sets its own accent colour. Pick Dark, Light or a theme without one to choose it here.	이 테마는 자체 강조 색상을 사용합니다. 여기서 색상을 고르려면 어두운 테마, 밝은 테마 또는 강조 색상이 없는 테마를 선택하세요.
+settings		Name	이름
+settings		The DS's name	DS 이름
+settings		10 characters at most	최대 10자
+settings		DraStic's buttons are Banana's again.	DraStic 버튼을 Banana 기본값으로 되돌렸습니다.
+settings		Back to Banana's settings.	Banana 기본 설정으로 되돌렸습니다.
+settings		Couldn't reset: the card may be read-only.	초기화 실패: 카드가 읽기 전용일 수 있습니다.
+settings		RetroArch is back to Banana's settings. The old ones are in {out} on the card.	RetroArch를 Banana 기본 설정으로 되돌렸습니다. 이전 설정은 카드의 {out}에 있습니다.
+settings		RetroArch couldn't be reset.	RetroArch를 초기화할 수 없습니다.
+settings		Emulator settings reset	에뮬레이터 설정 초기화됨
+settings		System settings reset	시스템 설정 초기화됨
+settings		The core choices and RetroArch's options are back to their defaults.	코어 선택과 RetroArch 옵션을 기본값으로 되돌렸습니다.
+settings		The menu, display, sound and power settings are back to their defaults.	메뉴, 화면, 소리, 전원 설정을 기본값으로 되돌렸습니다.
+settings		Linux {release}.	Linux {release}.
+settings		The two screens rarely show the same white. This corrects one of them towards the other: the same test pattern on both, and red, green, blue, gamma, brightness and black for the one corrected (the handheld has one colour table, so one screen). Now: {c}	두 화면의 흰색은 똑같이 보이는 경우가 드뭅니다. 한 화면을 다른 화면에 맞춰 보정합니다. 두 화면에 같은 테스트 패턴을 띄우고, 보정할 화면의 빨강, 초록, 파랑, 감마, 밝기, 검정을 조절합니다(기기의 색상표가 하나라서 한 화면만 가능). 현재: {c}
+settings		no correction.	보정 없음.
+settings		the top screen corrected.	위 화면 보정됨.
+settings		the bottom screen corrected.	아래 화면 보정됨.
+settings		What a computer asks for when it opens the share: name {name}, password {password}. A changes them (they are kept in banana/accounts.conf, which the share never shows).	컴퓨터에서 공유 폴더를 열 때 요구하는 정보: 이름 {name}, 비밀번호 {password}. A로 변경합니다(공유에 절대 표시되지 않는 banana/accounts.conf에 보관합니다).
+settings		Anyone on the network can open it with no password (Sharing login): leave it off on networks you don't trust.	네트워크의 누구나 비밀번호 없이 열 수 있습니다(공유 로그인). 신뢰하지 않는 네트워크에서는 끄세요.
+settings		Name {name}, password {password} (Sharing name and password, below).	이름 {name}, 비밀번호 {password} (아래의 공유 이름과 비밀번호).
+settings		Not set	설정 안 됨
+settings		The pictures didn't come: no connection?	이미지를 받지 못했습니다. 연결이 안 됐나요?
+settings		Not fetched: {error}.	받지 못함: {error}.
+settings		no connection	연결 없음
+settings		No connection: is Wi-Fi connected?	연결 없음: Wi-Fi가 연결되어 있나요?
+settings		Nothing in libretro's collection for "{words}". Fewer words, or another spelling (B, then A to type again).	libretro 모음에 "{words}" 검색 결과가 없습니다. 단어를 줄이거나 다른 철자를 써 보세요(B를 누른 뒤 A로 다시 입력).
+settings		Couldn't write banana/wifi.conf on the card.	카드에 banana/wifi.conf를 쓸 수 없습니다.
+settings		{network} signs in a way the menu can't (a company network, or the old WEP): it can be written in banana/wifi.conf on a computer.	{network}: 메뉴에서 지원하지 않는 로그인 방식입니다(회사 네트워크 또는 구형 WEP). 컴퓨터에서 banana/wifi.conf에 직접 작성할 수 있습니다.
+settings		Password for	비밀번호 입력:
+settings		{name} forgotten: its password is gone from banana/wifi.conf.	{name} 삭제됨: banana/wifi.conf에서 비밀번호를 지웠습니다.
+settings		A joins the network chosen, with its password typed on the keyboard (or by touch). X searches again, Y forgets a saved network. Passwords are kept in banana/wifi.conf on the card.	A는 선택한 네트워크에 연결하며, 비밀번호는 키보드(또는 터치)로 입력합니다. X는 다시 검색, Y는 저장된 네트워크를 삭제합니다. 비밀번호는 카드의 banana/wifi.conf에 보관합니다.
+settings		Every system's games	모든 시스템의 게임
+settings		No games match	일치하는 게임 없음
+settings		{value} game matches	일치하는 게임 {value}개
+settings		A types the key, B deletes, X capitals, Y a space, START searches: the games found open as a shelf of their own, first on the shelf. Part of a name is enough; an empty search takes the shelf away.	A 키 입력, B 지우기, X 대문자, Y 공백, START 검색: 찾은 게임이 별도의 선반으로 선반 맨 앞에 열립니다. 이름의 일부만 입력해도 됩니다. 빈 검색은 그 선반을 없앱니다.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START joins. Or tap the keys. The password is kept in banana/wifi.conf on the card.	A 키 입력, B 지우기, X 대문자, L 기호, Y 공백, START 연결. 키를 터치해도 됩니다. 비밀번호는 카드의 banana/wifi.conf에 보관합니다.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Kept in both emulators' settings (DraStic's drastic.cfg, BananaDS's bananads.conf).	A 키 입력, B 지우기, X 대문자, L 기호, Y 공백, 입력을 마치면 START. 두 에뮬레이터 설정(DraStic의 drastic.cfg, BananaDS의 bananads.conf)에 저장합니다.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Kept in banana/game-titles.tsv on the card.	A 키 입력, B 지우기, X 대문자, L 기호, Y 공백, 입력을 마치면 START. 카드의 banana/game-titles.tsv에 보관합니다.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START looks. A few words of the name are enough: the closest names come first.	A 키 입력, B 지우기, X 대문자, L 기호, Y 공백, START 찾기. 이름의 단어 몇 개면 충분하며, 가장 비슷한 이름부터 표시합니다.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Or tap the keys. Accounts are kept in banana/accounts.conf on the card.	A 키 입력, B 지우기, X 대문자, L 기호, Y 공백, 입력을 마치면 START. 키를 터치해도 됩니다. 계정은 카드의 banana/accounts.conf에 보관합니다.
+settings		failed: the download stopped	실패: 다운로드가 중단됨
+settings		RetroAchievements password for	RetroAchievements 비밀번호 입력:
+settings		ScreenScraper password for	ScreenScraper 비밀번호 입력:
+settings		A name of letters, digits, dots, dashes or underscores, at most 32.	이름은 영문자, 숫자, 점, 대시, 밑줄로 최대 32자입니다.
+settings		File sharing password for	파일 공유 비밀번호 입력:
+settings		The password can't be empty: Sharing login > Guest is for a share with none.	비밀번호는 비워 둘 수 없습니다. 비밀번호 없는 공유는 공유 로그인 > 게스트를 사용하세요.
+settings		The DS takes 10 characters at most; this one has {count}.	DS 이름은 최대 10자입니다. 현재 {count}자입니다.
+settings		Looking in libretro's collection...	libretro 모음에서 찾는 중...
+settings		The time zone is still UTC, so the clock shows {time}. Left and right pick yours; Finish again to keep UTC.	시간대가 아직 UTC라서 시계가 {time}(으)로 표시됩니다. 좌우로 시간대를 고르거나, 완료를 다시 눌러 UTC를 유지하세요.
+settings		Your name on the DS, as a real one asks for it the first time: Mario Kart's records, Pictochat, a game's save. A types it (10 characters at most). Leave it and the emulators use their own.	DS에서 사용할 이름입니다. 실제 DS를 처음 켤 때 묻는 것처럼, 마리오 카트 기록, 픽토챗, 게임 세이브에 쓰입니다. A로 입력합니다(최대 10자). 비워 두면 에뮬레이터 기본 이름을 사용합니다.
+settings		Tap a tile; F + X opens RetroArch's menu, F + Start quits	타일을 터치하세요. F + X는 RetroArch 메뉴, F + Start는 종료
+settings		F + X opens RetroArch's menu, F + Start quits	F + X는 RetroArch 메뉴, F + Start는 종료
+settings		{server}'s address couldn't be looked up: is Wi-Fi connected? (Or the network's DNS isn't answering: try again in a minute)	{server} 주소를 찾을 수 없습니다. Wi-Fi가 연결되어 있나요? (또는 네트워크의 DNS가 응답하지 않습니다. 1분 후 다시 시도하세요)
+settings		couldn't connect to {server}: is Wi-Fi connected?	{server}에 연결할 수 없습니다. Wi-Fi가 연결되어 있나요?
+settings		{server} didn't answer in time (a weak Wi-Fi signal?)	{server} 응답 시간 초과(Wi-Fi 신호가 약한가요?)
+settings		the secure connection to {server} failed: is the clock right? (It says {date})	{server} 보안 연결 실패: 시계가 정확한가요? (현재 표시: {date})
+settings		the connection to {server} broke off	{server} 연결이 끊겼습니다
+settings		{server} refused the download (HTTP error)	{server}에서 다운로드를 거부했습니다(HTTP 오류)
+settings		the card can't be written (full?)	카드에 쓸 수 없습니다(가득 찼나요?)
+settings		the file isn't there	파일이 없습니다
+settings		{file} is damaged in {file}: download it again. (Its SHA-256 starts {hash}; the release's SHA256SUMS file lists the right one.)	{file} 손상됨(위치: {file}): 다시 다운로드하세요. (파일의 SHA-256 시작 값: {hash}. 올바른 값은 릴리스의 SHA256SUMS 파일에 있습니다.)
+settings		there is no newer version to download: Check for updates first	다운로드할 새 버전이 없습니다. 먼저 업데이트 확인을 실행하세요
+settings		that check was for the {board}, this is the {board}	해당 확인은 {board}용이었지만, 이 기기는 {board}입니다
+settings		the release's package has an odd name ({file})	릴리스 패키지의 이름이 이상합니다({file})
+settings		not enough space on the card: the update needs {n} MB free (the download, and its unpacked copy while it installs); there are {n} MB	카드 공간 부족: 업데이트에 {n} MB의 여유 공간이 필요합니다(다운로드 파일과 설치 중 압축 해제본). 현재 {n} MB
+settings		{error} (fetching SHA256SUMS-{board}.txt)	{error} (SHA256SUMS-{board}.txt 받는 중)
+settings		the release's SHA256SUMS-{board}.txt doesn't list {file}	릴리스의 SHA256SUMS-{board}.txt에 {file} 항목이 없습니다
+settings		{error}. What came ({n} MB) is kept: Download again carries on from there	{error}. 받은 데이터({n} MB)는 보관됩니다. 다시 다운로드하면 이어서 받습니다
+settings		the download stopped at {n} of {n} MB: Download again carries on from there	{n}/{n} MB에서 다운로드가 중단되었습니다. 다시 다운로드하면 이어서 받습니다
+settings		the download is damaged: its SHA-256 doesn't match the release's SHA256SUMS, so it was deleted. Download it again	다운로드 파일이 손상되었습니다. SHA-256이 릴리스의 SHA256SUMS와 일치하지 않아 삭제했습니다. 다시 다운로드하세요
+settings		can't move the download into banana/updates	다운로드 파일을 banana/updates로 옮길 수 없습니다
+settings		Fetching the cover and the title screen...	표지와 타이틀 화면 받는 중...
+settings		Box art for	박스아트:
+settings		{value} (B works once it has answered.)	{value} (응답을 받은 뒤에 B를 사용할 수 있습니다.)
+settings		libretro's names for the words typed, the closest first. A fetches that game's cover and title screen for this one (over what it had), and every scrape after keeps them. B types other words.	입력한 단어와 비슷한 libretro의 게임 이름을 가까운 순으로 표시합니다. A를 누르면 그 게임의 표지와 타이틀 화면을 받아 이 게임에 적용하며(기존 이미지 덮어쓰기), 이후 스크랩에서도 유지됩니다. B는 다른 단어 입력.
+settings		Looking...	찾는 중...
+settings		Use	사용
+settings		{shader} (not on the card)	{shader} (카드에 없음)
+settings		Wi-Fi is off: switch it on in Settings > Network first.	Wi-Fi가 꺼져 있습니다. 먼저 설정 > 네트워크에서 켜세요.
+settings		Box art: the game's name in libretro's collection	박스아트: libretro 모음의 게임 이름
+settings		This game's name	이 게임의 이름
+settings		This game's sort title	이 게임의 정렬 제목
+settings		As in Settings ({setting})	설정 따름 ({setting})
+settings		As in Settings: {shader}	설정 따름: {shader}
+settings		As scraped	스크랩한 대로
+settings		By its name	이름순
+settings		Sort title	정렬 제목
+settings		Fetched	받음
+settings		Find it by name	이름으로 찾기
+settings		This game's emulator	이 게임의 에뮬레이터
+settings		This game's shader	이 게임의 셰이더
+settings		This game's 3D	이 게임의 3D
+settings		This game's microphone	이 게임의 마이크
+settings		This game's box art	이 게임의 박스아트
+settings		SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most accurate. The choice is for this game only; the others follow Settings > Nintendo DS > Emulator.	SuperDrastic: DraStic을 두 패널에 출력하며 가장 빠릅니다. BananaDS: Banana 자체 에뮬레이터(melonDS 코어)로 가장 정확합니다. 이 게임에만 적용되며, 다른 게임은 설정 > Nintendo DS > 에뮬레이터를 따릅니다.
+settings		The picture's shader for this game only, in either emulator; the others follow Settings > Nintendo DS > Shader. None scales smoothly and costs no GPU work.{PLUS_SHADER_NOTE}	이 게임에만 적용되는 화면 셰이더이며 두 에뮬레이터 모두 적용됩니다. 다른 게임은 설정 > Nintendo DS > 셰이더를 따릅니다. 없음은 부드럽게 확대하며 GPU 부하가 없습니다.{PLUS_SHADER_NOTE}
+settings		SuperDrastic (DraStic) only. On draws the DS's 3D beside the game, the faster way; Off draws it in step with the game, for a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games). The others follow Settings > Nintendo DS > Threaded 3D.	SuperDrastic(DraStic) 전용입니다. 켬은 DS의 3D를 게임과 병렬로 그리는 빠른 방식입니다. 끔은 게임과 순서를 맞춰 그리며, 3D가 다른 화면에 나오거나 한 프레임 늦는 게임(드래곤 퀘스트 시리즈)용입니다. 다른 게임은 설정 > Nintendo DS > 스레드 3D를 따릅니다.
+settings		How loud a word or a blow must be to reach this game, in either emulator: High hears a quiet voice, Low only a loud one, Off none. For a game that needs the microphone (Nintendogs) or one it bothers.	이 게임에 전달되려면 말소리나 입김이 얼마나 커야 하는지 정하며, 두 에뮬레이터 모두 적용됩니다. 높음은 작은 목소리도, 낮음은 큰 목소리만 듣고, 끔은 아무것도 듣지 않습니다. 마이크가 필요한 게임(Nintendogs)이나 마이크가 방해되는 게임용입니다.
+settings		The name the menu shows for this game. A types it; an empty one goes back to the scraped name. Kept in banana/game-titles.tsv, which scraping the box art again leaves alone.	메뉴에 표시할 이 게임의 이름입니다. A로 입력하며, 비워 두면 스크랩한 이름으로 돌아갑니다. banana/game-titles.tsv에 보관하며, 박스아트를 다시 스크랩해도 바뀌지 않습니다.
+settings		The library's order goes by this instead of the name: Dragon Quest 04, 05 and 09 keep IV, V and IX in their order. A types it; an empty one sorts by the name again.	라이브러리에서 이름 대신 이 값으로 정렬합니다. 예: Dragon Quest 04, 05, 09로 지정하면 IV, V, IX가 순서대로 정렬됩니다. A로 입력하며, 비워 두면 다시 이름순으로 정렬합니다.
+settings		For a game the box art scrape got wrong or didn't find (a translation, a hack, another name): A types its name as libretro's collection has it, then you pick the right one from what it finds. Wi-Fi needed.	박스아트 스크랩이 잘못 찾았거나 찾지 못한 게임(번역판, 해킹판, 다른 이름)용입니다. A로 libretro 모음에 있는 이름을 입력한 뒤, 검색 결과에서 맞는 게임을 고릅니다. Wi-Fi가 필요합니다.
+settings		This game	이 게임
+settings		Type	입력
+settings		Find	찾기
+settings		Search games	게임 검색
+settings		Pairing with {name}...	{name} 페어링 중...
+settings		Connecting to {name}...	{name} 연결 중...
+settings		Disconnecting {name}...	{name} 연결 해제 중...
+settings		Forgetting {name}...	{name} 삭제 중...
+settings		Bluetooth didn't come on: {reason}.	Bluetooth를 켜지 못했습니다: {reason}.
+settings		Paired with {n}.	{n} 페어링됨.
+settings		Couldn't pair with {n}{reason} Put it in pairing mode again (its manual says how), then A.	페어링 실패: {n}{reason} 기기를 다시 페어링 모드로 전환한 뒤(방법은 기기 설명서 참고) A를 누르세요.
+settings		Couldn't connect to {n}{reason} Is it on and near the handheld?	연결 실패: {n}{reason} 기기가 켜져 있고 가까이 있나요?
+settings		{n} disconnected.	{n} 연결 해제됨.
+settings		Couldn't disconnect {n}{reason}	연결 해제 실패: {n}{reason}
+settings		{n} forgotten: pair with it again to use it.	{n} 삭제됨: 사용하려면 다시 페어링하세요.
+settings		Couldn't forget {n}{reason}	삭제 실패: {n}{reason}
+settings		Bluetooth is off	Bluetooth 꺼짐
+settings		Nothing connected	연결된 기기 없음
+settings		Bluetooth is switched off. X switches it on and searches.	Bluetooth가 꺼져 있습니다. X를 누르면 켜고 검색합니다.
+settings		A pairs with the device chosen (put it in pairing mode first), connects a paired one, or disconnects it. X searches again, Y forgets a paired device. Headphones play the sound while they are connected; controllers work in the games.	A는 선택한 기기를 페어링(먼저 페어링 모드로 전환)하거나, 페어링된 기기를 연결 또는 연결 해제합니다. X는 다시 검색, Y는 페어링된 기기를 삭제합니다. 헤드폰은 연결된 동안 소리를 재생하며, 컨트롤러는 게임에서 작동합니다.
+settings		Devices	기기
+settings		Paired	페어링됨
+settings		No devices found. X searches again.	찾은 기기가 없습니다. X로 다시 검색합니다.
+settings		Pair	페어링
+settings		Disconnect	연결 해제
+settings		Connect	연결
+settings		Headphones	헤드폰
+settings		Controller	컨트롤러
+settings		Keyboard	키보드
+settings		Mouse	마우스
+settings		Back to no correction: A keeps that, B goes back to what was kept.	보정 없음으로 되돌림: A는 이대로 유지, B는 저장된 값으로 되돌립니다.
+settings		The display refused it: {error}. Nothing was kept.	디스플레이에서 거부함: {error}. 저장하지 않았습니다.
+settings		The card can't be written.	카드에 쓸 수 없습니다.
+settings		No correction	보정 없음
+settings		The top screen corrected	위 화면 보정됨
+settings		The bottom screen corrected	아래 화면 보정됨
+settings		Screen colours  ·  {pattern}  ·  L / R: another pattern	화면 색상  ·  {pattern}  ·  L / R: 다른 패턴
+settings		Make the screen you correct look like the other one. X: no correction.	보정할 화면이 다른 화면과 같아 보이도록 맞추세요. X: 보정 없음.
+settings		Correct the top	위 화면 보정
+settings		Correct the bottom	아래 화면 보정
+settings		Keep	유지
+settings		3x (experimental)	3x (실험적)
+settings		4x (experimental)	4x (실험적)
+settings		The emulator (RetroArch core) for this system's games: the first is BananaOS's own. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.	이 시스템 게임용 에뮬레이터(RetroArch 코어)이며, 첫 번째가 BananaOS 기본값입니다. RetroArch의 Core Downloader(Online Updater)로 받은 코어도 여기에 표시됩니다.
+settings		Home server	Home server
+settings		Your games, their box art and your saves from a server at home: Romhost (Homeport's ROM library) or RomM. A opens its page: pairing, Sync now, and what syncs.	집 서버의 게임, 박스아트, 세이브를 사용합니다: Romhost(Homeport의 ROM 라이브러리) 또는 RomM. A를 누르면 페이지가 열립니다: 페어링, 지금 동기화, 동기화 항목.
+settings		SuperDrastic: F + SELECT	SuperDrastic: F + SELECT
+settings		Swap the screens	화면 맞바꾸기
+settings		DS games in SuperDrastic: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	SuperDrastic의 DS 게임: DS의 위 화면을 아래 패널에, 아래 화면을 위 패널에 표시하고, 다시 되돌립니다(터치도 따라감: RG DS는 위쪽 터치스크린, RG DS Plus는 맞바꾼 동안 터치 불가). 게임별로 저장합니다.
+settings		BananaDS: F + SELECT	BananaDS: F + SELECT
+settings		DS games in BananaDS: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	BananaDS의 DS 게임: DS의 위 화면을 아래 패널에, 아래 화면을 위 패널에 표시하고, 다시 되돌립니다(터치도 따라감: RG DS는 위쪽 터치스크린, RG DS Plus는 맞바꾼 동안 터치 불가). 게임별로 저장합니다.
+settings		Server	서버
+settings		Sync now	지금 동기화
+settings		Copies the server's games (with their covers and names) to the card and syncs the saves both ways. It carries on in the background; the handheld doesn't sleep while games download. Files of your own are never replaced or deleted: only the ones a sync put there.	서버의 게임(표지와 이름 포함)을 카드로 복사하고 세이브를 양방향으로 동기화합니다. 백그라운드에서 계속되며, 게임을 받는 동안에는 기기가 절전하지 않습니다. 직접 넣은 파일은 교체하거나 삭제하지 않고, 동기화로 넣은 파일만 대상입니다.
+settings		Download: the server's games for the systems below come to the card (and leave it when they leave the server). Saves only: the games stay as they are and only the saves sync.	다운로드: 아래 시스템의 서버 게임을 카드로 받습니다(서버에서 빠지면 카드에서도 빠집니다). 세이브만: 게임은 그대로 두고 세이브만 동기화합니다.
+settings		Saves only	세이브만
+settings		Games go to	게임 저장 위치
+settings		Where downloaded games go. Second SD card: its roms folder (made if it has none), while it's in and Second SD card shows its games. A game already on a card stays there; with the second card out, its games wait for the next sync.	다운로드한 게임이 저장되는 위치입니다. 두 번째 SD 카드: 카드가 꽂혀 있고 두 번째 SD 카드 설정에서 게임을 표시하는 동안 그 카드의 roms 폴더를 사용합니다(없으면 생성). 이미 카드에 있는 게임은 그대로 둡니다. 두 번째 카드를 빼면 그 카드의 게임은 다음 동기화까지 대기합니다.
+settings		This card	이 카드
+settings		Save states	상태 저장
+settings		On: save states sync too, not only the games' own saves (RomM; on Romhost its Devices page decides). Quick-resume states never sync.	켬: 게임 자체 세이브뿐 아니라 상태 저장도 동기화합니다(RomM. Romhost는 Devices 페이지 설정에 따름). 빠른 이어하기 상태는 동기화하지 않습니다.
+settings		Auto sync	자동 동기화
+settings		Leaving a game: its saves go to the server as you leave it (a few seconds, in the background). And on Wi-Fi: also games and saves whenever Wi-Fi connects. Never while a game runs.	게임 종료 시: 게임을 나갈 때 그 게임의 세이브를 서버로 보냅니다(백그라운드에서 몇 초). Wi-Fi 연결 시에도: Wi-Fi가 연결될 때마다 게임과 세이브도 동기화합니다. 게임 실행 중에는 동기화하지 않습니다.
+settings		Leaving a game	게임 종료 시
+settings		And on Wi-Fi	Wi-Fi 연결 시에도
+settings		Which systems sync on this handheld. A skipped system's games stay as they are on the card.	이 기기에서 동기화할 시스템입니다. 제외한 시스템의 게임은 카드에 그대로 남습니다.
+settings		Forget this server	이 서버 삭제
+settings		Unpairs the handheld: nothing syncs until it is paired again. The games and saves stay on the card. Press A twice.	기기의 페어링을 해제합니다. 다시 페어링하기 전까지는 동기화하지 않습니다. 게임과 세이브는 카드에 남습니다. A를 두 번 누르세요.
+settings		Home server systems	홈 서버 기종
+settings		Sync: its games and saves sync with the home server. Skip: they stay as they are on this handheld.	동기화: 이 기종의 게임과 세이브를 홈 서버와 동기화합니다. 건너뛰기: 이 기기에 있는 그대로 둡니다.
+settings		Sync	동기화
+settings		Unpaired. The games and saves stay on the card.	페어링을 해제했습니다. 게임과 세이브는 카드에 남습니다.
+settings		OVERFLOW	넘침
+settings		Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds	Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds
+settings		Game page > {value}	게임 페이지 > {value}
+settings		wrong password	잘못된 비밀번호
+settings		no answer	응답 없음
+settings		{n} old packages removed from banana/updates.	banana/updates에서 오래된 패키지 {n}개를 삭제했습니다.
+settings		Banana {count}'s package deleted from banana/updates.	banana/updates에서 Banana {count} 패키지를 삭제했습니다.
+settings		Banana {count}'s package couldn't be deleted.	Banana {count} 패키지를 삭제하지 못했습니다.
+settings		Pairing code for	페어링 코드 대상:
+settings		No Romhost answered. Server address	응답한 Romhost가 없습니다. 서버 주소
+settings		Romhost or RomM	Romhost 또는 RomM
+settings		Asking {name} for a pairing code...	{name}에 페어링 코드 요청 중...
+settings		Nothing answers there as a Romhost or RomM server. Check the address (and :port) and that the handheld is on the same network.	해당 주소에서 Romhost나 RomM 서버가 응답하지 않습니다. 주소(와 :port), 기기가 같은 네트워크에 있는지 확인하십시오.
+settings		On {hsName}, open {url} (signed in) and approve this handheld (code {code}). Waiting...	{hsName}에서 {url} 페이지를 열고(로그인 상태) 이 기기를 승인하십시오(코드 {code}). 대기 중...
+settings		Paired with {ln}. Sync now, below, gets the games and saves.	페어링 완료: {ln}. 아래의 '지금 동기화'로 게임과 세이브를 가져옵니다.
+settings		Pairing didn't work: {ln}.	페어링 실패: {ln}.
+settings		None right now.	지금은 없습니다.
+settings		Tap: back	터치: 뒤로
+settings		%s %s: the title "%s" is too long for its tab (give "tab")	%s %s: 제목이 탭에 비해 너무 깁니다: "%s" ("tab" 지정 필요)
+settings		%s %s: a reference page with %zu characters	%s %s: %zu자 분량의 참고 페이지
+settings		On the Plus a shader also heats the chip: a heavy 3D game can drop frames after a few minutes. Give such a game None on its own page (X in the library).	Plus에서는 셰이더가 칩 발열도 높입니다. 무거운 3D 게임은 몇 분 뒤 프레임이 떨어질 수 있습니다. 그런 게임은 게임별 페이지(라이브러리에서 X)에서 셰이더를 '없음'으로 설정하십시오.
+settings		VBA Next	VBA Next
+settings		VBA-M	VBA-M
+settings		Meteor	Meteor
+settings		Gambatte	Gambatte
+settings		Gearboy	Gearboy
+settings		TGB Dual	TGB Dual
+settings		NES	NES
+settings		Nestopia UE	Nestopia UE
+settings		Mesen	Mesen
+settings		QuickNES	QuickNES
+settings		Snes9x	Snes9x
+settings		Snes9x 2010	Snes9x 2010
+settings		Snes9x 2005 Plus	Snes9x 2005 Plus
+settings		Snes9x 2005	Snes9x 2005
+settings		Snes9x 2002	Snes9x 2002
+settings		Mesen-S	Mesen-S
+settings		PicoDrive	PicoDrive
+settings		Genesis Plus GX	Genesis Plus GX
+settings		BlastEm	BlastEm
+settings		PCSX ReARMed	PCSX ReARMed
+settings		SwanStation	SwanStation
+settings		Beetle PSX	Beetle PSX
+settings		ParaLLEl N64	ParaLLEl N64
+settings		The picture's shader for this game only, in either emulator; the others follow Settings > Nintendo DS > Shader. None scales smoothly and costs no GPU work.	이 게임에만 적용하는 화면 셰이더이며, 두 에뮬레이터 모두에 적용됩니다. 다른 게임은 설정 > Nintendo DS > 셰이더를 따릅니다. '없음'은 부드럽게 확대하며 GPU를 쓰지 않습니다.
+settings		RetroArch {ra}, updated with BananaOS.	RetroArch {ra}, BananaOS와 함께 업데이트됩니다.
+settings		Not paired. A looks for Romhost on the network (Homeport > ROMs > Pair a device shows its code); when none answers, type the address of a Romhost or a RomM server (a name or IP, and :port if it isn't the usual one). For RomM, the handheld then shows an address to open in RomM to approve it.	페어링되지 않았습니다. A를 누르면 네트워크에서 Romhost를 찾습니다(코드는 Homeport > ROMs > Pair a device에 표시). 응답이 없으면 Romhost 또는 RomM 서버의 주소(이름이나 IP, 기본 포트가 아니면 :port)를 입력하십시오. RomM은 기기에 표시되는 주소를 RomM에서 열어 승인합니다.
+settings		Paired with {n}. A pairs again (another server, or after the handheld was removed there).	페어링 대상: {n}. A를 누르면 다시 페어링합니다(다른 서버, 또는 서버에서 이 기기를 제거한 경우).
+settings		Last sync: {g} files of games down, {rm} removed; saves {up} up, {dn} down{cf}{er}	마지막 동기화: 게임 파일 {g}개 받음, {rm}개 삭제. 세이브 {up}개 올림, {dn}개 받음{cf}{er}
+settings		; {cf} in conflict (on Romhost: decide in Homeport; on RomM the newer won and the other is kept on the card as a .bak)	; 충돌 {cf}건(Romhost: Homeport에서 결정. RomM: 최신 것을 적용하고 다른 것은 카드에 .bak으로 보관)
+settings		. {er} didn't work: {reason}.	. 실패 {er}건: {reason}.
+settings		The last sync didn't work: {syncLine}.	마지막 동기화 실패: {syncLine}.
+settings		Syncing with {homeServer}. It carries on if you leave this screen; the library shows the new games when it's done.	동기화 중인 서버: {homeServer}. 이 화면을 나가도 계속되며, 완료되면 라이브러리에 새 게임이 표시됩니다.
+settings		the server	서버
+settings		Pairing	페어링 중
+settings		Not paired	페어링 안 됨
+settings		The home server's address: its name or IP, and :port when it isn't the usual (Romhost 8092, RomM 8080 or 80). A types the key, B deletes, L symbols (the dot and colon), START when it is typed.	홈 서버 주소: 이름이나 IP, 기본 포트가 아니면 :port(Romhost 8092, RomM 8080 또는 80). A 글자 입력, B 지우기, L 기호(점과 콜론), 입력을 마치면 START.
+settings		The code Homeport shows under ROMs > Pair a device (or, for RomM, a client token's pairing code). START when it is typed.	Homeport의 ROMs > Pair a device에 표시되는 코드(RomM은 클라이언트 토큰의 페어링 코드)입니다. 입력을 마치면 START.
+settings		no reason given	이유 알 수 없음
+settings		Y again deletes this package from banana/updates on the card (the installed versions aren't touched). Any other button keeps it.	Y를 다시 누르면 카드의 banana/updates에서 이 패키지를 삭제합니다(설치된 버전은 그대로). 다른 버튼을 누르면 유지합니다.
+settings		X again removes {on} ({ob} MB) not newer than the version running now from banana/updates. Any other button keeps them.	X를 다시 누르면 banana/updates에서 현재 실행 중인 버전보다 새롭지 않은 패키지를 삭제합니다: {on} ({ob} MB). 다른 버튼을 누르면 유지합니다.
+settings		; X removes every package not newer than this version ({on}{ob} MB).	; X: 이 버전보다 새롭지 않은 모든 패키지 삭제 ({on}{ob} MB).
+settings		1 package, {value}	패키지 1개, {value}
+settings		{on} packages,	패키지 {on}개,
+settings		Press Y again: delete	Y 다시 누르기: 삭제
+settings		Press X again: remove	X 다시 누르기: 제거
+settings		Delete!	삭제!
+settings		Written to the other slot	다른 슬롯에 기록했습니다
+settings		The update wasn't installed	업데이트를 설치하지 못했습니다
+settings		Writing the new version	새 버전 기록 중
+settings		Checking what was written	기록한 내용 확인 중
+settings		Unpacking and checking the package	패키지 압축 해제 및 확인 중
+settings		Update ready	업데이트 준비 완료
+settings		Update failed	업데이트 실패
+settings		Installing update	업데이트 설치 중
+settings		Don't turn the handheld off	전원을 끄지 마십시오
+settings		Don't turn the handheld off. Your games, saves and settings stay; the running version isn't touched until the restart. It takes a minute or two.	전원을 끄지 마십시오. 게임, 세이브, 설정은 유지되며, 실행 중인 버전은 다시 시작하기 전까지 바뀌지 않습니다. 1~2분 걸립니다.
+settings		A restarts into the new version now. If it ever fails to start, Settings > System > Previous version brings this one back.	A를 누르면 지금 다시 시작해 새 버전을 실행합니다. 새 버전이 시작되지 않으면 설정 > 시스템 > 이전 버전에서 현재 버전으로 되돌릴 수 있습니다.
+settings		The password couldn't be passed on ({runDir} can't be written).	비밀번호를 전달하지 못했습니다({runDir}에 쓸 수 없음).
+settings		Looking for a home server on the network...	네트워크에서 홈 서버 찾는 중...
+settings		Not paired yet: Server, above, pairs the handheld.	아직 페어링되지 않았습니다. 위의 '서버'에서 기기를 페어링합니다.
+settings		Syncing	동기화 중
+settings		Didn't all work	일부 실패
+settings		Done, conflicts	완료, 충돌 있음
+settings		Pair again	다시 페어링
+settings		the update channel changed since the check: Check for updates again	확인 후 업데이트 채널이 바뀌었습니다. 업데이트를 다시 확인하십시오
+settings		In use	사용 중
+settings		A uses it	A: 사용
+settings		Drawing...	그리는 중...
+settings		No picture	그림 없음
+settings		Themes	테마
+settings		BananaDS only. The size the DS's 3D is drawn at for this game: 1x the DS's own, 2x twice, 3x and 4x (experimental) three and four times, the sharpest and the heaviest (a busy 3D scene can drop below full speed). The others follow Settings > Nintendo DS > 3D resolution.	BananaDS 전용. 이 게임의 DS 3D를 그리는 크기입니다. 1x는 DS 원본, 2x는 2배, 3x와 4x(실험적)는 3배와 4배로 가장 선명하지만 가장 무겁습니다(복잡한 3D 장면에서는 속도가 떨어질 수 있음). 다른 게임은 설정 > Nintendo DS > 3D 해상도를 따릅니다.
+settings		HP	HP
+settings		no data	데이터 없음
+settings		Map	지도
+settings		Bag	가방
+settings		Dex	도감
+settings		Guide	가이드
+settings		Reading the save...	세이브 읽는 중...
+settings		Somewhere unnamed	이름 없는 곳
+settings		Unknown place	알 수 없는 장소
+settings		Map %d.%d  ·  x %d, y %d	지도 %d.%d  ·  x %d, y %d
+settings		This game's region map wasn't found in its ROM.	이 게임의 ROM에서 지방 지도를 찾지 못했습니다.
+settings		Tapped: {nm}	선택: {nm}
+settings		(no name)	(이름 없음)
+settings		Not on the region map here	이곳은 지방 지도에 없음
+settings		Tap the map: a place's name	지도 터치: 장소 이름
+settings		Tap a square: its name	칸 터치: 이름
+settings		Items	도구
+settings		Key items	중요한 물건
+settings		Balls	볼
+settings		TMs & HMs	기술머신·비전머신
+settings		Berries	나무열매
+settings		Nothing here. (A CFRU hack may keep its bag elsewhere: what this shows is FireRed's bag.)	아무것도 없습니다. (CFRU 개조판은 가방을 다른 곳에 저장할 수 있습니다. 여기에는 FireRed의 가방이 표시됩니다.)
+settings		Nothing in this pocket.	이 주머니에는 아무것도 없습니다.
+settings		Money {money}	소지금 {money}
+settings		Seen	발견
+settings		Caught	포획
+settings		All species (this game keeps its own Pokédex)	모든 종(이 게임은 자체 포켓몬 도감을 사용)
+settings		Pokédex	포켓몬 도감
+settings		Nothing seen yet.	아직 발견한 포켓몬이 없습니다.
+settings		Tap one for its entry	터치하면 도감 설명 표시
+settings		No entry in this game.	이 게임에는 설명이 없습니다.
+settings		%s Pokémon  ·  %d.%d m  ·  %d.%d kg	%s포켓몬  ·  %d.%d m  ·  %d.%d kg
+settings		Seen, not caught yet: the entry opens once one is caught.	발견했지만 아직 잡지 못했습니다. 한 마리를 잡으면 설명이 열립니다.
+settings		Tap to go back	터치하여 돌아가기
+settings		Next: {who}, gym {next} of 8	다음: {who}, 체육관 {next}/8
+settings		All eight badges: on to the league.	배지 8개 모두 획득: 이제 포켓몬리그로.
+settings		Champion! The story is done; the post-game is yours.	챔피언! 스토리를 마쳤습니다. 이제 엔딩 이후를 즐기십시오.
+settings		Next: {goals}, {goals} ({lang})	다음: {goals}, {goals} ({lang})
+settings		Next: the Pokémon League. First, {who} ({lang})	다음: 포켓몬리그. 첫 상대 {who} ({lang})
+settings		Badges	배지
+settings		No goal read from the save.	세이브에서 목표를 읽지 못했습니다.
+settings		Their team	상대 팀
+settings		Against {lang}	상대: {lang}
+settings		hits {bestQ}	유효 {bestQ}
+settings		Rock Smash	바위깨기
+settings		Fishing	낚시
+settings		Wild Pokémon here	이곳의 야생 포켓몬
+settings		No wild Pokémon on this map.	이 지도에는 야생 포켓몬이 없습니다.
+settings		Accent: not caught yet	강조 색: 아직 안 잡음
+settings		Reference	참고
+settings		Nothing here right now: this page fills in when the game gets to it.	지금은 아무것도 없습니다. 게임이 해당 지점에 이르면 이 페이지가 채워집니다.
+settings		Status	상태
+settings		Detail	상세
+settings		Collect	수집
+settings		Progress	진행도
+settings		ROXANNE	원규
+settings		Rustboro City gym	금탄도시 체육관
+settings		BRAWLY	철구
+settings		Dewford Town gym	무로마을 체육관
+settings		WATTSON	암페어
+settings		Mauville City gym	보라시티 체육관
+settings		FLANNERY	민지
+settings		Lavaridge Town gym	용암마을 체육관
+settings		NORMAN	종길
+settings		Petalburg City gym	등화도시 체육관
+settings		WINONA	은송
+settings		Fortree City gym	검방울시티 체육관
+settings		Tate & Liza	풍 & 란
+settings		Mossdeep City gym	이끼시티 체육관
+settings		WALLACE	윤진
+settings		Sootopolis City gym	루네시티 체육관
+settings		SIDNEY	혁진
+settings		the Pokémon League	포켓몬리그
+settings		PHOEBE	회연
+settings		GLACIA	미혜
+settings		DRAKE	권수
+settings		STEVEN	성호
+settings		Steven, the Champion	챔피언 성호
+settings		JUAN	아단
+settings		Wallace, the Champion	챔피언 윤진
+settings		BROCK	웅
+settings		Pewter City gym	회색시티 체육관
+settings		MISTY	이슬
+settings		Cerulean City gym	블루시티 체육관
+settings		LT. SURGE	마티스
+settings		Lt. Surge	마티스
+settings		Vermilion City gym	갈색시티 체육관
+settings		ERIKA	민화
+settings		Celadon City gym	무지개시티 체육관
+settings		KOGA	독수
+settings		Fuchsia City gym	연분홍시티 체육관
+settings		SABRINA	초련
+settings		Saffron City gym	노랑시티 체육관
+settings		BLAINE	강연
+settings		Cinnabar Island gym	홍련섬 체육관
+settings		GIOVANNI	비주기
+settings		Viridian City gym	상록시티 체육관
+settings		LORELEI	칸나
+settings		BRUNO	시바
+settings		AGATHA	국화
+settings		LANCE	목호
+settings		SEED	시드
+settings		Seed	시드
+settings		UNKNOWN	알 수 없음
+settings		Unknown	알 수 없음
+settings	Pokémon types	Fairy	페어리
+settings	Pokémon types	Roxanne	원규
+settings	Pokémon types	Brawly	철구
+settings	Pokémon types	Wattson	암페어
+settings	Pokémon types	Flannery	민지
+settings	Pokémon types	Norman	종길
+settings	Pokémon types	Winona	은송
+settings	Pokémon types	Wallace	윤진
+settings	Pokémon types	Sidney	혁진
+settings	Pokémon types	Phoebe	회연
+settings	Pokémon types	Glacia	미혜
+settings	Pokémon types	Drake	권수
+settings	Pokémon types	Juan	아단
+settings	Pokémon types	Brock	웅
+settings	Pokémon types	Misty	이슬
+settings	Pokémon types	Erika	민화
+settings	Pokémon types	Koga	독수
+settings	Pokémon types	Sabrina	초련
+settings	Pokémon types	Blaine	강연
+settings	Pokémon types	Giovanni	비주기
+settings	Pokémon types	Lorelei	칸나
+settings	Pokémon types	Bruno	시바
+settings	Pokémon types	Agatha	국화
+settings	Pokémon types	Lance	목호
+bananads		or press F / L3	또는 F / L3 누르기
+bananads		The game hears a word or a blow past the red line (sensitivity: %s).	빨간 선을 넘는 말소리나 바람은 게임에 전달됩니다(감도: %s).
+bananads		%ldh %02ldm	%ld시간 %02ld분
+bananads		BUTTONS	버튼
+bananads		LAST	최근
+bananads		Cheats	치트
+bananads		%d of %d on	%d / %d 켬
+bananads		None found	찾은 항목 없음
+bananads		Action Replay codes for this game: A to see them	이 게임의 Action Replay 코드: A로 보기
+bananads		No cheats for this game yet.	이 게임의 치트가 아직 없습니다.
+bananads		In RetroArch: Online Updater > Update Cheats	RetroArch에서: Online Updater > Update Cheats
+bananads		(BananaDS finds the game's file there),	(BananaDS가 그곳에서 게임 파일을 찾음),
+bananads		or put a melonDS .mch file in	또는 melonDS .mch 파일을 넣을 위치:
+bananads		Up / down to pick, L / R a page; some games need a restart for a code to work	위/아래 선택, L/R 페이지. 일부 게임은 다시 시작해야 코드가 적용됨
+bananads		Starting...	시작 중...
+bananads		Turn off	끄기
+bananads		Turn on	켜기
+bananads		>> Max	>> 최대
+bananads		3D effects	3D 효과
+bananads		FPS counter	FPS 표시
+bananads		Fast-forward	빨리 감기
+bananads		Edge + fog	외곽선 + 안개
+bananads		Edge only	외곽선만
+bananads		Fog only	안개만
+bananads		Max	최대
+bananads		FXAA	FXAA
+bananads		Code {n}	코드 {n}
+bananads		Screenshot saved	스크린샷 저장됨
+bananads		Screenshot not saved	스크린샷 저장 실패
+bananads		the card may be full	카드가 가득 찼을 수 있음
+bananads		, and run-ahead: 1 frame	, 런어헤드: 1프레임
+bananads		, and run-ahead: 2 frames	, 런어헤드: 2프레임
+bananads		BananaDS	BananaDS
+bananads		Swap the screens	화면 바꾸기
+bananads		the touchscreen	터치스크린
+bananads		the top panel's touchscreen	위 패널의 터치스크린
+bananads		Screens swapped	화면을 바꿨습니다
+bananads		Screens back	화면을 되돌렸습니다
+bananads		F + SELECT puts them back	F + SELECT: 되돌리기
+bananads		F + SELECT swaps them again	F + SELECT: 다시 바꾸기
+bananads		DSi eMMC CID/CPU	DSi eMMC CID/CPU
+bananads		dsi_nand.bin can't be read	dsi_nand.bin 읽을 수 없음
+bananads		it needs its nocash footer	nocash 푸터가 필요합니다
+bananads		DSi game: needs a BIOS file	DSi 게임: BIOS 파일 필요
+bananads		put bios7.bin in {dir}	{dir}에 bios7.bin 파일을 넣으십시오
+bananads		This .cia is encrypted	암호화된 .cia 파일입니다
+bananads		decrypt it on a 3DS (or a PC tool) first	먼저 3DS(또는 PC 도구)에서 복호화하십시오
+superdrastic		%ldh %02ldm	%ld시간 %02ld분
+superdrastic		LAST	최근
+superdrastic		Starting...	시작 중...
+superdrastic		Microphone sensitivity is off in Settings, so the game only gets the blow below.	설정에서 마이크 감도가 꺼져 있어, 게임에는 아래의 바람 불기만 전달됩니다.
+superdrastic		Battery %d%%%s	배터리 %d%%%s
+superdrastic		, charging	, 충전 중
+superdrastic		%sF + SELECT	%sF + SELECT
+superdrastic		Screens swapped	화면을 바꿨습니다
+superdrastic		Screens back	화면을 되돌렸습니다
+superdrastic		F + SELECT puts them back	F + SELECT: 되돌리기
+superdrastic		F + SELECT swaps them again	F + SELECT: 다시 바꾸기
+superdrastic		LAST SAVE  %s	마지막 세이브  %s
+settings		Accept	수락
+settings		Decline	거절
+settings		Location	위치
+settings		Usual places	자주 쓰는 위치
+settings		Receive	받기
+settings		Quick save	빠른 저장
+settings		Send files	파일 보내기
+settings		Sending	보내는 중
+settings		Received files	받은 파일
+settings		About Bshare	Bshare 정보
+settings		This folder	이 폴더
+settings		Phones and computers with LocalSend can send files to this handheld.	LocalSend가 있는 휴대전화와 컴퓨터에서 이 기기로 파일을 보낼 수 있습니다.
+settings		Not seen by other devices.	다른 기기에 표시되지 않습니다.
+settings		Pick files or folders on the cards, then send them to a phone or computer with LocalSend open.	카드에서 파일이나 폴더를 고른 뒤, LocalSend를 연 휴대전화나 컴퓨터로 보냅니다.
+settings		Games go straight into their system's folder. Everything else goes into banana/received on the card.	게임은 해당 기종 폴더로 바로 들어갑니다. 그 밖의 파일은 카드의 banana/received에 저장됩니다.
+settings		Bshare works with LocalSend, the free and open-source app by Tien Do Nam and its contributors (localsend.org). It is Banana's own small version of LocalSend's open protocol: get LocalSend on your phone or computer, on the same Wi-Fi.	Bshare는 Tien Do Nam과 기여자들이 만든 무료 오픈 소스 앱 LocalSend(localsend.org)와 호환됩니다. LocalSend의 공개 프로토콜을 Banana가 자체적으로 작게 구현한 것입니다. 같은 Wi-Fi에 연결된 휴대전화나 컴퓨터에 LocalSend를 설치하십시오.
+settings		A opens a folder. Y marks a file or a folder. START sends what is marked.	A: 폴더 열기. Y: 파일이나 폴더 선택. START: 선택한 항목 보내기.
+settings		Phones and computers with LocalSend open, on the same Wi-Fi. They ask there before taking the files.	같은 Wi-Fi에서 LocalSend를 연 휴대전화와 컴퓨터입니다. 상대 기기에서 확인한 뒤 파일을 받습니다.
+settings		Looking... Open LocalSend on the other device.	찾는 중... 다른 기기에서 LocalSend를 여십시오.
+settings		An empty folder.	빈 폴더입니다.
+settings		Nothing is saved, and the other side is told.	아무것도 저장하지 않으며, 상대방에게 알립니다.
+settings		Games go into their system's folder, everything else into banana/received.	게임은 해당 기종 폴더에, 그 밖의 파일은 banana/received에 저장됩니다.
+settings		A picks a folder on the cards for all of them.	A: 모든 파일을 저장할 카드의 폴더를 선택합니다.
+settings		How phones and computers see this handheld in LocalSend. A changes it.	LocalSend에서 휴대전화와 컴퓨터에 보이는 이 기기의 이름입니다. A로 변경합니다.
+menu		Open Bshare to accept.	Bshare를 열어 수락하십시오.
+menu		In banana/received.	banana/received에 있습니다.
+menu		Games went into their system's folder.	게임은 해당 기종 폴더에 저장했습니다.
+menu		Nothing was sent.	아무것도 보내지 않았습니다.
+menu		{value} game	게임 {value}개
+menu		{value} games	게임 {value}개
+menu		Files	파일
+menu		Banana	Banana
+menu		Battery	배터리
+menu		Settings	설정
+menu		Copy {extension}files to roms/{folder}	roms/{folder}에 {extension}파일 복사
+menu		{from} wants to send {n} files	{from}: 파일 {n}개 보내기 요청
+menu		{value} file	파일 {value}개
+menu		{value} files	파일 {value}개
+menu		Received {n} files from {who}	{who}에게서 파일 {n}개를 받음
+menu		Sent {n} files to {who}	{who}에게 파일 {n}개를 보냄
+menu		{c} said no	{c}: 거절함
+menu		left packed	압축 유지
+menu		Unpacked	압축 해제됨
+menu		Downloaded	다운로드됨
+menu		{jobs} jobs done	작업 {jobs}개 완료
+menu		: not all of it	: 일부만 완료
+menu		Nothing new	새 항목 없음
+menu		{what}. In Files.	{what}. '파일'에 있습니다.
+menu		Welcome to	환영합니다
+menu		Welcome	환영합니다
+menu		Starting {game.title}	{game.title} 시작 중
+menu		ISSUE #{sys.index + 1}	제{sys.index + 1}호
+menu		GAME INSIDE!	게임 수록!
+menu		GAMES INSIDE!	게임 수록!
+menu		PREVIOUSLY…	지난 이야기…
+menu		A NEW STORY!	새로운 이야기!
+menu		NO GAME PLAYED YET	아직 플레이한 게임 없음
+menu		CHAPTER {cursor + 1} OF {count}	{count}화 중 {cursor + 1}화
+menu		MEANWHILE… 	한편… 
+menu		 GAMES WAIT!	 게임이 대기 중!
+menu		a banana comic	바나나 만화
+menu		PLAYED 	플레이 
+menu		PLAYED ONCE!	1회 플레이!
+menu		NEVER PLAYED?!	아직 안 해봤다고?!
+menu		TIME	시간
+menu		LAST	최근
+menu		PLAYS	횟수
+menu		♥ FAVE!	♥ 최애!
+menu		{upper(sys.name)} · {count} ISSUES	{upper(sys.name)} · 총 {count}호
+menu		TO BE	다음 호에
+menu		CONTINUED…	계속…
+menu		HERE WE GO!	자, 간다!
+menu		IN THIS ISSUE:	이번 호:
+menu		BANANA COMICS	BANANA COMICS
+menu		SPECIMEN {pad(cursor + 1, 2)} / {pad(count, 2)}	표본 {pad(cursor + 1, 2)} / {pad(count, 2)}
+menu		Open water	넓은 바다
+menu		LAST DIVE	지난 잠수
+menu		Dive back in	다시 잠수하기
+menu		UNCHARTED	미탐사
+menu		No dives here yet. Press A to explore.	아직 잠수 기록이 없습니다. A를 눌러 탐험하십시오.
+menu		LOG ENTRY {pad(game.index + 1, 3)}	기록 {pad(game.index + 1, 3)}
+menu		Last dive: 	지난 잠수: 
+menu		Never explored. Press A to dive.	아직 탐험하지 않았습니다. A를 눌러 잠수하십시오.
+menu		Shell {game.index + 1} of {count} on this reef	이 암초의 조개 {game.index + 1} / {count}
+menu		TREASURED	보물
+menu		DIVING IN	잠수 중
+menu		CHG 	충전 
+menu		TANK 	산소 
+menu		THE HOUSE PRESENTS	하우스 제공
+menu		The house	하우스
+menu		CARDS IN THE DECK	덱의 카드
+menu		HANDS PLAYED	플레이한 판
+menu		TIME AT THE TABLE	테이블에서 보낸 시간
+menu		LAST HAND	지난 판
+menu		YOUR HAND	내 패
+menu		card {cursor + 1} of {count}	카드 {cursor + 1} / {count}
+menu		{upper(sys.name)}  ·  HAND {game.index + 1}	{upper(sys.name)}  ·  패 {game.index + 1}
+menu		No bets yet	아직 베팅 없음
+menu		HAND PLAYED	플레이한 판
+menu		AT THE TABLE	테이블에서
+menu		♥  HOUSE FAVOURITE	♥  하우스 추천
+menu		DEALER'S LEDGER	딜러의 장부
+menu		{sys.name} · {count} hands	{sys.name} · {count}판
+menu		No.	번호
+menu		GAME	게임
+menu		HANDS	판
+menu		NOW DEALING	지금 돌리는 중
+menu		PLACE YOUR BETS	베팅하세요
+menu		GOOD LUCK	행운을 빕니다
+menu		♥  FELT TABLE	♥  펠트 테이블
+menu		 GAMES  /  	 게임  / 
+menu		PRESS A TO START	A를 눌러 시작
+menu		FAV	즐겨찾기
+menu		PLAYER 1	플레이어 1
+menu		FAVORITE	즐겨찾기
+menu		HIGH SCORES	최고 점수
+menu		RANK	순위
+menu		NAME	이름
+menu		TH	위
+menu		ST	위
+menu		ND	위
+menu		RD	위
+menu		1UP	1UP
+menu		CREDIT 	크레딧 
+menu		GET READY	준비
+menu		INSERT COIN	동전을 넣으세요
+menu		1 COIN  1 PLAY	동전 1개  1회 플레이
+menu		CREDIT 00	크레딧 00
+menu		CREDIT 01	크레딧 01
+menu		LOADING	불러오는 중
+menu		EX LIBRIS	장서표
+menu		{sys.played} read  ·  {either(sys.time, 'no time')} spent	{sys.played} 읽음  ·  {either(sys.time, 'no time')} 소요
+menu		shelf {cursor + 1} of {count}	서가 {cursor + 1} / {count}
+menu		BOOKMARKED	책갈피
+menu		vol. {item.games}	{item.games}권
+menu		Last out: {either(game.last, 'never')}	마지막 대출: {either(game.last, 'never')}
+menu		Time with it: {either(game.time, 'none yet')}	함께한 시간: {either(game.time, 'none yet')}
+menu		Marks: none yet	표시: 아직 없음
+menu		no plate	도판 없음
+menu		plate {pad(game.index + 1, 3, '0')}	도판 {pad(game.index + 1, 3, '0')}
+menu		LAST OUT  {upper(either(game.last, 'never'))}	마지막 대출  {upper(either(game.last, 'never'))}
+menu		FAVOURITE	즐겨찾기
+menu		CARD {game.index + 1} OF {games.count}	카드 {game.index + 1} / {games.count}
+menu		Borrowed {num(game.plays) + 1} times	대출 {num(game.plays) + 1}회
+menu		CHECKED OUT	대출 중
+menu		Opening	여는 중
+menu		page {round(312 * clamp(lp / 0.8, 0, 1))} of 312	{round(312 * clamp(lp / 0.8, 0, 1))} / 312쪽
+menu		EX LIBRIS  ·  {upper(either(brand, 'BananaOS'))}	장서표  ·  {upper(either(brand, 'BananaOS'))}
+menu		PAYLOAD	탑재량
+menu		SORTIES	출격
+menu		FLIGHT TIME	비행 시간
+menu		SECTOR	구역
+menu		* MARKED	* 표시됨
+menu		UNKNOWN	알 수 없음
+menu		RESUME > {upper(sys.resumeTitle)}	이어하기 > {upper(sys.resumeTitle)}
+menu		DOCKING BAYS	도킹 베이
+menu		BAY {pad(cursor + 1, 2)} / {pad(count, 2)}	베이 {pad(cursor + 1, 2)} / {pad(count, 2)}
+menu		BAY {pad(i + 1, 2)}	베이 {pad(i + 1, 2)}
+menu		{pad(item.games, 3)} TGT	목표 {pad(item.games, 3)}
+menu		{upper(sys.name)}  //  {upper(plural(sys.games, 'target'))}  //  {either(sys.time, '0m')} LOGGED	{upper(sys.name)}  //  {upper(plural(sys.games, 'target'))}  //  {either(sys.time, '0m')} 기록
+menu		TGT-{pad(cursor + 1, 3)}	TGT-{pad(cursor + 1, 3)}
+menu		MISSION FILE	임무 파일
+menu		LAST CONTACT	마지막 교신
+menu		STATUS	상태
+menu		PRIORITY	우선순위
+menu		STANDBY	대기
+menu		OBJECTIVES	임무 목표
+menu		TELEMETRY	원격 측정
+menu		TRACKING {pad(cursor + 1, 3)} / {pad(count, 3)}	추적 중 {pad(cursor + 1, 3)} / {pad(count, 3)}
+menu		MISSION LOG // {upper(sys.name)}	임무 기록 // {upper(sys.name)}
+menu		{pad(count, 3)} ENTRIES	{pad(count, 3)}개 항목
+menu		NO TARGETS IN RANGE	범위 내 목표 없음
+menu		ACQUIRING LOCK	조준 중
+menu		LOCK ACQUIRED	조준 완료
+menu		IGNITION SEQUENCE	점화 절차
+menu		THRUST	추력
+menu		{upper(sys.name)}  //  TGT-{pad(game.index + 1, 3)}	{upper(sys.name)}  //  TGT-{pad(game.index + 1, 3)}
+menu		 DECK	 덱
+menu		LINK OK	연결 정상
+menu		NO LINK	연결 없음
+menu		 in here	 여기 있음
+menu		• played for 	• 플레이 시간: 
+menu		no time yet	아직 기록 없음
+menu		• by 	• 제작: 
+menu		→ carry on: 	→ 이어하기: 
+menu		→ nothing started yet	→ 아직 시작한 게임 없음
+menu		★ starred	★ 별표
+menu		page {cursor + 1}	{cursor + 1}쪽
+menu		My systems	내 기종
+menu		• played 	• 플레이: 
+menu		• total: 	• 합계: 
+menu		not yet	아직 없음
+menu		• last: 	• 최근: 
+menu		★ a favourite!	★ 즐겨찾기!
+menu		☆ not starred yet	☆ 아직 별표 없음
+menu		To play: {sys.name}	플레이할 게임: {sys.name}
+menu		Date	날짜
+menu		now playing	플레이 중
+menu		have fun!	즐거운 시간!
+menu		see you later!	또 만나요!
+menu		[ /sys/info ]	[ /sys/info ]
+menu		maker ........	제조사 ........
+menu		games ........	게임 ........
+menu		played ........	플레이 ........
+menu		uptime ........	가동 시간 ........
+menu		% played	% 플레이
+menu		> last session: {sys.resumeTitle}	> 마지막 세션: {sys.resumeTitle}
+menu		> no saved session	> 저장된 세션 없음
+menu		  press [X] to resume it	  [X]를 눌러 이어하기
+menu		{systems.count} filesystems mounted on /roms   |   {either(brand, 'BananaOS')}	/roms에 파일 시스템 {systems.count}개 마운트됨   |   {either(brand, 'BananaOS')}
+menu		Last login: {date} on tty1. Type 'help' for help.	마지막 로그인: {date}, tty1. 도움말은 'help'를 입력하십시오.
+menu		root@banana:~$ ls -l /roms	root@banana:~$ ls -l /roms
+menu		total {systems.count}	합계 {systems.count}
+menu		root@banana:~/roms/{lower(game.systemId)}$ stat \"{game.title}\"	root@banana:~/roms/{lower(game.systemId)}$ stat \"{game.title}\"
+menu		[ NO SIGNAL ]	[ 신호 없음 ]
+menu		ach   (none recorded)	ach   (기록 없음)
+menu		File: {game.rom}	파일: {game.rom}
+menu		inode {game.index + 1} of {games.count} in {game.systemName}	inode {game.index + 1} / {games.count}, 위치: {game.systemName}
+menu		$ ls -l ~/roms/{lower(sys.id)}	$ ls -l ~/roms/{lower(sys.id)}
+menu		MODE	모드
+menu		root@banana:~$ exec \"{game.rom}\"	root@banana:~$ exec \"{game.rom}\"
+menu		[  OK  ]	[  OK  ]
+menu		Mounting /roms/	마운트 중: /roms/
+menu		Loading 	불러오는 중: 
+menu		Reading ROM header	ROM 헤더 읽는 중
+menu		Verifying checksum	체크섬 확인 중
+menu		Restoring save RAM	세이브 RAM 복원 중
+menu		Mapping input devices	입력 장치 연결 중
+menu		Allocating video memory	비디오 메모리 할당 중
+menu		Syncing audio clock	오디오 클럭 동기화 중
+menu		Releasing the console	콘솔 넘겨주는 중
+menu		Handing over. Good luck.	이제 맡깁니다. 행운을 빕니다.
+menu		[ loading image ]	[ 이미지 불러오는 중 ]
+menu		do not power off the console	전원을 끄지 마십시오
+menu		BANANA tty1	BANANA tty1
+menu		AC	AC
+menu		System	시스템
+menu		Continue (X)	계속 (X)
+menu		Starred	별표
+menu		Achievements	도전 과제
+menu		Index	색인
+menu		Nothing here yet.	아직 아무것도 없습니다.
+menu		No. {pad(game.index + 1, 3)}	No. {pad(game.index + 1, 3)}
+menu		Wi-Fi	Wi-Fi
+menu		Offline	오프라인
+menu		NOW SPINNING	지금 재생 중인 음반
+menu		Various artists	여러 아티스트
+menu		NOW PLAYING	지금 재생 중
+menu		Resume where you left off	멈춘 곳에서 이어하기
+menu		THE DECK IS QUIET	턴테이블이 조용합니다
+menu		Pick a record and press A to put it on.	음반을 고르고 A를 눌러 올리십시오.
+menu		THE CRATE	음반 상자
+menu		LP	LP
+menu		SIDE {side}	{side}면
+menu		IN THE COLLECTION	소장 목록
+menu		SIDE PROGRESS	면 진행도
+menu		TRACK {game.index + 1} OF {count}	트랙 {game.index + 1} / {count}
+menu		  ·  TRACKLIST	  ·  트랙 목록
+menu		NEEDLE DOWN	바늘 내림
+menu		CUEING UP	재생 준비 중
+menu		SIDE {side}  ·  {upper(sys.name)}	{side}면  ·  {upper(sys.name)}
+menu		DROPPING THE NEEDLE	바늘 내리는 중
+menu		33⅓ RPM	33⅓ RPM
+menu		Platter at speed. Enjoy the record.	회전 속도 도달. 음반을 즐기십시오.
+menu		ON AIR	방송 중
+menu		{from} wants to send 1 file	{from}: 파일 1개 보내기 요청
+menu		Received 1 file from {who}	{who}에게서 파일 1개를 받음
+menu		Sent 1 file to {who}	{who}에게 파일 1개를 보냄
+settings		This game's timing	이 게임의 타이밍
+settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting for this game (up to about 10% faster in HeartGold and hacks of it like Origin HeartGold), Accurate is melonDS's own. Fast can break a game (Golden Sun: Dark Dawn loses its 3D world): if this one goes wrong, set it back. The others follow Settings > Nintendo DS > Timing.	BananaDS 전용. '빠름'은 이 게임에서 DS의 두 CPU가 서로 맞추기 전까지 더 오래 실행되게 합니다(HeartGold와 Origin HeartGold 같은 개조판에서 최대 약 10% 빨라짐). '정확'은 melonDS 기본 방식입니다. '빠름'은 게임을 망가뜨릴 수 있습니다(Golden Sun: Dark Dawn은 3D 세계가 사라짐). 이 게임에 문제가 생기면 되돌리십시오. 다른 게임은 설정 > Nintendo DS > 타이밍을 따릅니다.
+settings		Fast, DSi CPU	빠름, DSi CPU
+settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting for this game (up to about 10% faster in HeartGold and hacks of it like Origin HeartGold), Accurate is melonDS's own. Fast can break a game (Golden Sun: Dark Dawn loses its 3D world): if this one goes wrong, set it back. Fast, DSi CPU also runs the game's main CPU at the DSi's 133 MHz: a game that slows down by itself on a DS (Origin HeartGold's busy towns) keeps its speed, for more of the handheld's power. The others follow Settings > Nintendo DS > Timing.	BananaDS 전용. '빠름'은 이 게임에서 DS의 두 CPU가 서로 맞추기 전까지 더 오래 실행되게 합니다(HeartGold와 Origin HeartGold 같은 개조판에서 최대 약 10% 빨라짐). '정확'은 melonDS 기본 방식입니다. '빠름'은 게임을 망가뜨릴 수 있습니다(Golden Sun: Dark Dawn은 3D 세계가 사라짐). 이 게임에 문제가 생기면 되돌리십시오. '빠름, DSi CPU'는 게임의 메인 CPU도 DSi의 133 MHz로 실행합니다. DS에서 저절로 느려지는 게임(Origin HeartGold의 붐비는 마을)도 속도를 유지하지만, 기기의 전력을 더 씁니다. 다른 게임은 설정 > Nintendo DS > 타이밍을 따릅니다.
+settings		FXAA	FXAA
+settings		Bluetooth	Bluetooth
+settings		On {hsName}, open {url} (signed in) and enter {code}, then approve this handheld. Waiting...	{hsName}에서 {url} 페이지를 열고(로그인 상태) {code} 코드를 입력한 뒤 이 기기를 승인하십시오. 대기 중...
+settings		Not paired. A looks for Romhost on the network (Homeport > ROMs > Pair a device shows its code); when none answers, type the address of a Romhost or a RomM server (a name or IP, and :port if it isn't the usual one). RomM then shows a code to enter on its Pair device page.	페어링되지 않았습니다. A를 누르면 네트워크에서 Romhost를 찾습니다(코드는 Homeport > ROMs > Pair a device에 표시). 응답이 없으면 Romhost 또는 RomM 서버의 주소(이름이나 IP, 기본 포트가 아니면 :port)를 입력하십시오. 그러면 RomM의 Pair device 페이지에 입력할 코드가 표시됩니다.
+systems		Store	스토어
+systems		Apps	앱
+systems		Commodore 64	Commodore 64
+systems		Commodore	Commodore
+systems		ZX Spectrum	ZX Spectrum
+systems		Sinclair	Sinclair
+systems		Bshare	Bshare
+systems		Banana	Banana
+systems		Files	파일
+settings		START	START
+settings		SELECT	SELECT
+settings		SHIFT	SHIFT
+settings		Downloading {percent}%	다운로드 중 {percent}%
+settings		Game Boy Advance	Game Boy Advance
+settings		BananaGBA	BananaGBA
+settings		Game Boy Color	Game Boy Color
+settings		Game Boy	Game Boy
+settings		BananaNES	BananaNES
+settings		Super Nintendo	Super Nintendo
+settings		BananaSNES	BananaSNES
+settings		Mega Drive	Mega Drive
+settings		Commodore 64	Commodore 64
+settings		VICE x64sc	VICE x64sc
+settings		VICE x64	VICE x64
+settings		ZX Spectrum	ZX Spectrum
+settings		Fuse	Fuse
+settings		PlayStation	PlayStation
+settings		Nintendo 64	Nintendo 64
+settings		{label} buttons	{label} 버튼
+settings		{value} (The RG DS Plus has no R3.)	{value} (RG DS Plus에는 R3가 없습니다.)
+settings		Menu look	메뉴 모양
+settings		The menu's smaller looks: the top screen's motion, battery and clock, the boot animation, and what the DS cartridges show.	메뉴의 세부 모양: 위 화면의 움직임, 배터리와 시계, 부팅 애니메이션, DS 카트리지에 표시할 내용.
+settings		DS cartridges	DS 카트리지
+settings		What the Nintendo DS cartridges on the bottom screen show. Box art: the covers fetched by Box art (a game without one shows its own icon). Game icon: every game's own icon from the cartridge, as the DSi menu shows it. The top screen keeps the box art.	아래 화면의 Nintendo DS 카트리지에 표시할 내용입니다. 박스아트: '박스아트'에서 가져온 표지(없는 게임은 자체 아이콘 표시). 게임 아이콘: DSi 메뉴처럼 모든 게임에 카트리지의 자체 아이콘 표시. 위 화면에는 계속 박스아트가 표시됩니다.
+settings		Game icon	게임 아이콘
+settings		SuperDrastic: DraStic straight onto both panels, with its own governor. BananaDS: Banana's own emulator (melonDS's core). Both draw 3D with the Gengis Engine at 2x and have their menu on F; each keeps its own settings on its page below. X on a game in the library picks one for that game alone.	SuperDrastic: DraStic을 두 패널에 직접 출력하며 자체 거버너를 사용합니다. BananaDS: Banana 자체 에뮬레이터(melonDS 코어)입니다. 둘 다 Gengis Engine으로 3D를 2x로 그리고 F로 메뉴를 열며, 설정은 아래의 각 페이지에 따로 저장합니다. 라이브러리에서 게임에 X를 누르면 그 게임에만 쓸 에뮬레이터를 고릅니다.
+settings		Buttons	버튼
+settings		What L2, R2, L3 and R3 do in a DS game, the same in both emulators: swap the screens, fast-forward, blow on the mic, save or load a state, the menu, one of the DS's buttons, or nothing. F + R saves and F + L loads a state in both.	DS 게임에서 L2, R2, L3, R3의 기능이며 두 에뮬레이터에 똑같이 적용됩니다: 화면 바꾸기, 빨리 감기, 마이크에 바람 불기, 상태 저장 또는 불러오기, 메뉴, DS 버튼 중 하나, 없음. 두 에뮬레이터 모두 F + R로 상태 저장, F + L로 상태를 불러옵니다.
+settings		SuperDrastic's own settings: its shader, 3D, CPU clock, frame pacing, microphone and low latency, its hotkeys, and its resets.	SuperDrastic 전용 설정: 셰이더, 3D, CPU 클럭, 프레임 페이싱, 마이크와 저지연, 단축키, 초기화.
+settings		BananaDS's own settings: its shader, 3D, edge marking and fog, frame pacing, CPU clock, timing, microphone and low latency, its hotkeys, and its reset.	BananaDS 전용 설정: 셰이더, 3D, 외곽선 표시와 안개, 프레임 페이싱, CPU 클럭, 타이밍, 마이크와 저지연, 단축키, 초기화.
+settings		Experimental. On: no frame queue, each frame started as late as the panels allow: a press shows about two refreshes (35-40 ms) sooner, with the same sound.	실험적. 켬: 프레임 대기열 없이 패널이 허용하는 가장 늦은 시점에 각 프레임을 시작합니다. 소리는 같고, 버튼 입력이 화면 갱신 약 2회분(35-40 ms) 빨리 나타납니다.
+settings		NDS Pokémon companion (alpha)	NDS 포켓몬 도우미 (알파)
+settings		An early version. In Pokémon Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2 and White 2, a small icon in the touch screen's corner opens a companion: your battle, party, team score, what to catch here, a guide and the Pokédex. The game keeps running and keeps its buttons. BananaDS only.	초기 버전입니다. 포켓몬 Diamond, Pearl, Platinum, HeartGold, SoulSilver, Black, White, Black 2, White 2에서 터치 화면 구석의 작은 아이콘으로 도우미를 엽니다: 배틀, 파티, 팀 점수, 이곳에서 잡을 포켓몬, 가이드, 포켓몬 도감. 게임은 계속 실행되며 버튼도 그대로 작동합니다. BananaDS 전용.
+settings		Challenge mode	챌린지 모드
+settings		For a Nuzlocke-style run: the companion keeps your first encounter on each route and the Pokémon you lost. Needs the NDS Pokémon companion on.	너즐록 방식 플레이용: 도우미가 각 도로에서 처음 만난 포켓몬과 잃은 포켓몬을 기록합니다. NDS 포켓몬 도우미를 켜야 합니다.
+settings		The buttons that do something in a DS game in BananaDS: its menu, quitting, swapping the screens, save states, and L2, R2, L3 and R3 as Buttons has them.	BananaDS의 DS 게임에서 기능이 있는 버튼: 메뉴, 종료, 화면 바꾸기, 상태 저장, 그리고 '버튼'에 설정된 L2, R2, L3, R3.
+settings		Experimental. On: no frame queue: each frame goes to the panels at the next refresh it can make, so a press shows about a refresh and a half (20-25 ms) sooner, the sound a little sooner too. Uneven frames (2x, heavy scenes) can show as small stutters the queue would hide, more on the RG DS Plus.	실험적. 켬: 프레임 대기열 없이 각 프레임을 가능한 다음 화면 갱신에 패널로 보냅니다. 버튼 입력이 화면 갱신 약 1.5회분(20-25 ms) 빨리 나타나고 소리도 조금 빨라집니다. 프레임이 고르지 않으면(2x, 무거운 장면) 대기열이 있을 때는 가려지는 작은 끊김이 보일 수 있으며, RG DS Plus에서 더 심합니다.
+settings		The buttons that do something in a DS game in SuperDrastic: its menu, quitting, swapping the screens, save states, and L2, R2, L3 and R3 as Buttons has them.	SuperDrastic의 DS 게임에서 기능이 있는 버튼: 메뉴, 종료, 화면 바꾸기, 상태 저장, 그리고 '버튼'에 설정된 L2, R2, L3, R3.
+settings		DraStic's buttons back to Banana's, for a button setup gone wrong in DraStic's menu: the pad as printed, F the menu, and L2, R2, L3 and R3 as Nintendo DS > Buttons has them. (HOME always opens the menu.) Press A twice.	DraStic 메뉴에서 버튼 설정이 잘못된 경우 DraStic의 버튼을 Banana 설정으로 되돌립니다: 패드는 표기대로, F는 메뉴, L2, R2, L3, R3는 Nintendo DS > 버튼 설정대로. (HOME은 항상 메뉴를 엽니다.) A를 두 번 누르십시오.
+settings		Frontend	프런트엔드
+settings		What runs the systems other than the DS, N64 and PlayStation. BananaFront: BananaOS's own, lighter on the battery and quicker to start, with the same saves, states and settings as RetroArch. Auto: BananaFront for the systems tested on it, RetroArch for the rest. RetroArch: always RetroArch (its own menu, its Core Downloader).	DS, N64, PlayStation 외의 기종을 실행하는 프로그램입니다. BananaFront: BananaOS 자체 프런트엔드로, 배터리를 덜 쓰고 더 빨리 시작하며 세이브, 상태, 설정은 RetroArch와 같습니다. 자동: 테스트를 마친 기종은 BananaFront, 나머지는 RetroArch를 사용합니다. RetroArch: 항상 RetroArch를 사용합니다(자체 메뉴, Core Downloader).
+settings		BananaFront	BananaFront
+settings		RetroArch	RetroArch
+settings		The other screen while a game plays: the game panel (achievements and tiles to save, load, open RetroArch's menu, fast forward and quit), when it dims or turns off, and the Pokémon and game companions.	게임 중의 다른 화면: 게임 패널(도전 과제와 저장, 불러오기, RetroArch 메뉴, 빨리 감기, 종료 타일), 어두워지거나 꺼지는 시점, 포켓몬 및 게임 도우미.
+settings		Picture & sound	화면 및 소리
+settings		How RetroArch's games look and sound: a shader, a screen border, VSync and the audio latency.	RetroArch 게임의 화면과 소리: 셰이더, 화면 테두리, VSync, 오디오 지연 시간.
+settings		While a game plays on one screen, the other shows its RetroAchievements and tiles to save, load, open RetroArch's menu, fast forward and quit (by touch when they are on the bottom screen). Off: the other screen stays dark. A Commodore 64 or ZX Spectrum game's tiles also have Keys: the panel becomes a touch keyboard (a virtual USB keyboard the emulator reads), which needs the panel on the bottom screen — put the game on the top.	게임이 한 화면에서 실행되는 동안 다른 화면에 RetroAchievements와 저장, 불러오기, RetroArch 메뉴, 빨리 감기, 종료 타일을 표시합니다(아래 화면에 있으면 터치 조작). 끔: 다른 화면은 어둡게 둡니다. Commodore 64나 ZX Spectrum 게임에는 '키' 타일도 있습니다. 패널이 터치 키보드(에뮬레이터가 읽는 가상 USB 키보드)가 되며, 패널이 아래 화면에 있어야 하므로 게임을 위 화면에 두십시오.
+settings		Detailed Pokémon pages	상세 포켓몬 페이지
+settings		On: the Pokémon companion shows the same pages as the DS one: battle, party, team score, what to catch here, a guide, the map, the Pokédex and a journey log. In Ruby, Sapphire, Emerald, FireRed and LeafGreen and the ROM hacks Glazed, Gaia, Heart & Soul, Lazarus, Seaglass and SoulGold. Off: the simpler party and battle views. Needs the Pokémon companion on.	켬: 포켓몬 도우미에 DS용과 같은 페이지를 표시합니다: 배틀, 파티, 팀 점수, 이곳에서 잡을 포켓몬, 가이드, 지도, 포켓몬 도감, 여정 기록. Ruby, Sapphire, Emerald, FireRed, LeafGreen과 개조 롬 Glazed, Gaia, Heart & Soul, Lazarus, Seaglass, SoulGold에서 지원합니다. 끔: 간단한 파티 및 배틀 보기. 포켓몬 도우미를 켜야 합니다.
+settings		For a Nuzlocke-style run: the companion keeps your first encounter in each area and the Pokémon you lost, as the DS one does (Here and Log pages). Needs Detailed Pokémon pages on.	너즐록 방식 플레이용: DS용처럼 도우미가 각 지역에서 처음 만난 포켓몬과 잃은 포켓몬을 기록합니다('이곳' 및 '기록' 페이지). 상세 포켓몬 페이지를 켜야 합니다.
+settings		Emulators	에뮬레이터
+settings		Each system's emulator (RetroArch core), for the systems that have more than one: the first is BananaOS's own. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed too.	에뮬레이터가 둘 이상인 기종의 에뮬레이터(RetroArch 코어)입니다. 첫 번째가 BananaOS 기본값입니다. RetroArch의 Core Downloader(Online Updater)로 받은 코어도 표시됩니다.
+settings		Each system's own buttons: what L2, R2, L3 and R3 do alone in its games (the game's own button, or fast-forward, save or load a state, RetroArch's menu, pause, a screenshot, nothing), and A/B and X/Y swapped or not. F + R saves and F + L loads a state, as on the DS.	기종별 버튼: 해당 게임에서 L2, R2, L3, R3를 단독으로 눌렀을 때의 기능(게임 자체 버튼, 빨리 감기, 상태 저장 또는 불러오기, RetroArch 메뉴, 일시정지, 스크린샷, 없음)과 A/B, X/Y 맞바꾸기 여부. DS처럼 F + R로 상태 저장, F + L로 상태를 불러옵니다.
+settings		Controllers, headphones and speakers: Bluetooth on or off, the devices paired and around, and how the sound plays on headphones.	컨트롤러, 헤드폰, 스피커: Bluetooth 켜기/끄기, 페어링된 기기와 주변 기기, 헤드폰의 소리 재생 방식.
+settings		The card on your network: file sharing on or off, its login and name and password, and SSH.	네트워크에서의 카드: 파일 공유 켜기/끄기, 로그인 이름과 비밀번호, SSH.
+settings		Updates	업데이트
+settings		A new version of Banana: checking for it, downloading and installing it, test versions, a daily check, and going back to the version before.	Banana 새 버전: 확인, 다운로드와 설치, 테스트 버전, 매일 확인, 이전 버전으로 되돌리기.
+settings		Covers, title screens, genres and years for your games: fetching them, and where they come from.	게임의 표지, 타이틀 화면, 장르, 연도: 가져오기와 가져오는 곳.
+settings		The buttons that do something everywhere and in the menu. Each DS emulator's own: Nintendo DS > SuperDrastic > Hotkeys and BananaDS > Hotkeys.	메뉴를 포함해 어디서나 작동하는 버튼입니다. DS 에뮬레이터별 단축키: Nintendo DS > SuperDrastic > 단축키, BananaDS > 단축키.
+settings		Developer options	개발자 옵션
+settings		Tools for finding what went wrong: a recording of everything the handheld does, on the card.	문제 원인을 찾는 도구: 기기의 모든 동작을 카드에 기록합니다.
+settings		Flight recorder	비행 기록기
+settings		Records what the handheld does: buttons, touches, the lid, the screens, sleep, the battery and Wi-Fi, in banana/logs/sessions on the card, even after a restart. Hold Select for 2 seconds to mark a moment (the light blinks twice).	기기의 동작을 기록합니다: 버튼, 터치, 덮개, 화면, 절전, 배터리, Wi-Fi. 다시 시작한 뒤에도 카드의 banana/logs/sessions에 남습니다. Select를 2초 동안 누르면 순간을 표시합니다(표시등이 두 번 깜박임).
+settings		Hide developer options	개발자 옵션 숨기기
+settings		Takes the Developer options row away again (A seven times on System > About brings it back). Press A twice.	개발자 옵션 항목을 다시 숨깁니다(시스템 > 정보에서 A를 일곱 번 누르면 다시 표시). A를 두 번 누르십시오.
+settings		In a DS game, in both emulators, as Nintendo DS > Buttons has it now; that page gives it another job.	두 에뮬레이터의 DS 게임에서 현재 Nintendo DS > 버튼 설정대로 작동합니다. 그 페이지에서 다른 기능을 지정할 수 있습니다.
+settings		SuperDrastic hotkeys	SuperDrastic 단축키
+settings		In SuperDrastic: save, load, quick settings (volume, brightness), quit.	SuperDrastic에서: 저장, 불러오기, 빠른 설정(음량, 밝기), 종료.
+settings		In SuperDrastic: back to the menu, the spot saved to resume from when Quick resume is on.	SuperDrastic에서: 메뉴로 돌아갑니다. 빠른 이어하기가 켜져 있으면 이어할 지점을 저장합니다.
+settings		In SuperDrastic: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	SuperDrastic에서: DS의 위 화면을 아래 패널에, 아래 화면을 위 패널에 표시하고(터치도 따라감: RG DS의 위 터치스크린. RG DS Plus는 바꾼 동안 터치 불가), 다시 되돌립니다. 게임별로 유지됩니다.
+settings		Save state	상태 저장
+settings		In SuperDrastic: DraStic's quick save state.	SuperDrastic에서: DraStic의 빠른 상태 저장.
+settings		Load state	상태 불러오기
+settings		In SuperDrastic: loads it back.	SuperDrastic에서: 그 상태를 다시 불러옵니다.
+settings		BananaDS hotkeys	BananaDS 단축키
+settings		In BananaDS: save, load, quick settings, achievements, quit.	BananaDS에서: 저장, 불러오기, 빠른 설정, 도전 과제, 종료.
+settings		In BananaDS: your spot saved, then back to the menu.	BananaDS에서: 현재 지점을 저장한 뒤 메뉴로 돌아갑니다.
+settings		In BananaDS: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	BananaDS에서: DS의 위 화면을 아래 패널에, 아래 화면을 위 패널에 표시하고(터치도 따라감: RG DS의 위 터치스크린. RG DS Plus는 바꾼 동안 터치 불가), 다시 되돌립니다. 게임별로 유지됩니다.
+settings		In BananaDS: to slot 1.	BananaDS에서: 슬롯 1에 저장.
+settings		In BananaDS: slot 1, loaded back.	BananaDS에서: 슬롯 1 불러오기.
+settings		DS buttons	DS 버튼
+settings		Swap screens	화면 바꾸기
+settings		Blow on the mic	마이크에 바람 불기
+settings		DS A	DS A
+settings		DS B	DS B
+settings		DS X	DS X
+settings		DS Y	DS Y
+settings		DS L	DS L
+settings		DS R	DS R
+settings		DS START	DS START
+settings		DS SELECT	DS SELECT
+settings		Nothing	없음
+settings		In a DS game, in both emulators. Swap screens: as F + SELECT. Fast-forward: on, and off again. Blow on the mic: the game hears a blow while it is held, the microphone on or off. Save and load state: as F + R and F + L. F + a button and HOME keep their own (the Hotkeys page).	두 에뮬레이터의 DS 게임에 적용됩니다. 화면 바꾸기: F + SELECT와 동일. 빨리 감기: 누를 때마다 켜고 끔. 마이크에 바람 불기: 마이크가 켜져 있든 꺼져 있든, 누르는 동안 게임에 바람 소리가 전달됨. 상태 저장 및 불러오기: F + R, F + L과 동일. F + 버튼 조합과 HOME은 고유 기능을 유지합니다(단축키 페이지).
+settings		Swap A/B and X/Y	A/B, X/Y 맞바꾸기
+settings		On: the A button presses the DS's B and B its A, X its Y and Y its X, in both emulators: for hands used to the other layout. L2, R2, L3 and R3 keep their jobs; F + a button and the emulators' menus are as printed.	켬: 두 에뮬레이터에서 A 버튼은 DS의 B, B는 A, X는 Y, Y는 X로 작동합니다. 다른 배열에 익숙한 사용자용입니다. L2, R2, L3, R3의 기능은 그대로이며, F + 버튼과 에뮬레이터 메뉴는 표기대로입니다.
+settings		L2, R2, L3 and R3 back to Banana's: L2 swaps the screens, R2 fast-forwards, L3 blows on the mic, R3 does nothing; A, B, X and Y as printed. Press A twice.	L2, R2, L3, R3를 Banana 기본값으로 되돌립니다: L2 화면 바꾸기, R2 빨리 감기, L3 마이크에 바람 불기, R3 없음. A, B, X, Y는 표기대로. A를 두 번 누르십시오.
+settings		Other systems buttons	기타 기종 버튼
+settings		This system's buttons: what L2, R2, L3 and R3 do alone in its games, and A/B and X/Y swapped or not.	이 기종의 버튼: 해당 게임에서 L2, R2, L3, R3를 단독으로 눌렀을 때의 기능과 A/B, X/Y 맞바꾸기 여부.
+settings		Game's own	게임 자체 버튼
+settings		Pause	일시정지
+settings		Screenshot	스크린샷
+settings		Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey.	이 기종의 게임에서 단독으로 눌렀을 때입니다. 게임 자체 버튼: 게임의 원래 버튼. 빨리 감기: 누를 때마다 켜고 끔(F + R2와 동일). 상태 저장 및 불러오기: 현재 슬롯(F + R, F + L과 동일). 메뉴: RetroArch 메뉴(F + X와 동일). F를 누른 상태에서는 RetroArch 단축키로 작동합니다.
+settings		On: A and B swap places, and X and Y, in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	켬: 이 기종의 게임과 실행 중의 RetroArch 메뉴에서 A와 B, X와 Y를 맞바꿉니다. 다른 배열에 익숙한 사용자용입니다. F + 버튼은 표기대로입니다.
+settings		The handheld sleeps, as with a press of the power button; a game running is paused. Press the power button to wake it. Press A twice.	전원 버튼을 눌렀을 때처럼 기기가 절전 상태가 되며, 실행 중인 게임은 일시정지됩니다. 깨우려면 전원 버튼을 누르십시오. A를 두 번 누르십시오.
+settings		Games	게임
+settings		Systems	기종
+settings		Games to sync	동기화할 게임
+settings		All: every game of the systems above comes to the card. Chosen: only the games ticked in Choose games (a game unticked later stays on the card until you delete it).	전체: 위 기종의 모든 게임을 카드로 가져옵니다. 선택: '게임 선택'에서 체크한 게임만 가져옵니다(나중에 체크를 해제한 게임은 삭제할 때까지 카드에 남음).
+settings		All	전체
+settings		Chosen	선택
+settings		Choose games	게임 선택
+settings		The server's games, a system at a time: A ticks a game to sync, X ticks or unticks all of the system's. With Games to sync on Chosen, only the ticked ones come to the card.	기종별 서버 게임 목록입니다. A로 동기화할 게임을 체크하고, X로 해당 기종 전체를 체크하거나 해제합니다. '동기화할 게임'이 '선택'이면 체크한 게임만 카드로 가져옵니다.
+settings		Check certificate	인증서 확인
+settings		On: an https server's certificate is checked, as a browser does. Off: for a server with a certificate of its own making (a name on the LAN, no CA for it). Leave it On on a network you don't trust.	켬: 브라우저처럼 https 서버의 인증서를 확인합니다. 끔: 자체 제작 인증서를 쓰는 서버용입니다(LAN 이름, CA 없음). 신뢰할 수 없는 네트워크에서는 켬으로 두십시오.
+settings		Banana {version}{slot} on the {model}.	Banana {version}{slot}, 기기: {model}.
+settings		(slot {slot})	(슬롯 {slot})
+settings		Battery {battery}%.	배터리 {battery}%.
+settings		Card: {space}.	카드: {space}.
+settings		Developer options are on	개발자 옵션 켜짐
+settings		They're at the end of System now.	이제 시스템 맨 끝에 있습니다.
+settings		{aboutTaps} more	{aboutTaps}번 더 누르면
+settings		for the developer options	개발자 옵션 표시
+settings		Developer options hidden	개발자 옵션 숨김
+settings		A seven times on System > About brings them back.	시스템 > 정보에서 A를 일곱 번 누르면 다시 나타납니다.
+settings		L2, R2, L3 and R3 are Banana's again.	L2, R2, L3, R3가 다시 Banana용이 되었습니다.
+settings		Wi-Fi: {wifiInfo}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi: {wifiInfo}. 아래의 네트워크에서 연결합니다. 컴퓨터에서 banana/wifi.conf에 네트워크를 적을 수도 있습니다(banana/README.txt 참고).
+settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). {getConfValue}	네트워크에서 카드 접근: Windows 파일 탐색기에서는 \\{address}\banana, Mac에서는 smb://{address}/banana(Finder, 이동, 서버에 연결). {getConfValue}
+settings		Stop	중지
+settings		Connected to {network}{wstat}	{network} 연결됨{wstat}
+settings		{value} network	네트워크 {value}개
+settings		{value} networks	네트워크 {value}개
+settings		Connected to {n}.	{n} 연결됨.
+settings		Pairing with {value}	{value} 페어링 중
+settings		Connecting to {value}	{value} 연결 중
+settings		Disconnecting {value}	{value} 연결 해제 중
+settings		Forgetting {value}	{value} 등록 해제 중
+settings		{value} device	기기 {value}개
+settings		{value} devices	기기 {value}개
+settings		{value} character	{value}자
+settings		{value} characters	{value}자
+settings		{value} games match	일치하는 게임 {value}개
+settings		No games	게임 없음
+settings		{value} game	게임 {value}개
+settings		{value} games	게임 {value}개
+settings		The password couldn't be checked: {out}.	비밀번호를 확인할 수 없습니다: {out}.
+settings		Beta channel on again, with the password kept.	저장된 비밀번호로 베타 채널을 다시 켰습니다.
+settings		Beta channel off: Check for updates asks GitHub again. The password is kept: A turns the channel on again.	베타 채널 끔: 업데이트 확인이 다시 GitHub를 조회합니다. 비밀번호는 보관됩니다. A를 누르면 채널이 다시 켜집니다.
+settings		{percent}% · {done} of {total} MB	{percent}% · {done}/{total} MB
+settings		Resume: {have} of {total} MB	이어받기: {have}/{total} MB
+settings		{total} MB	{total} MB
+settings		{value} name	이름 {value}개
+settings		{value} names	이름 {value}개
+settings		Beta password forgotten: A asks for it again.	베타 비밀번호 삭제됨: A를 누르면 다시 묻습니다.
+settings		Running {version}{slot}	실행 중: {version}{slot}
+settings		, slot {slot}	, 슬롯 {slot}
+settings		The update wasn't applied: {status}. This version is untouched.	업데이트가 적용되지 않았습니다: {status}. 현재 버전은 그대로입니다.
+settings		The check failed: {error}.	확인 실패: {error}.
+settings		A downloads it ({total} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	A: 카드의 banana/updates에 다운로드({total} MB)하고 검사합니다. 설치를 선택하기 전에는 아무것도 설치되지 않습니다. X: 다시 확인.
+settings		GitHub has no release for this handheld. With Settings > System > Updates > Test versions left out, only stable versions count, and there are none yet.	GitHub에 이 기기용 릴리스가 없습니다. 설정 > 시스템 > 업데이트 > 테스트 버전을 제외하면 안정 버전만 대상이며, 아직 안정 버전은 없습니다.
+settings		Two channels: GitHub's releases, or the beta testers' builds on bananaos-cfw.dev. On: the beta builds. A, then A again, turns it off (GitHub again); the password is kept for turning it back on. X twice forgets the password.	채널은 두 가지입니다: GitHub 릴리스 또는 bananaos-cfw.dev의 베타 테스터 빌드. 켬: 베타 빌드. A를 두 번 누르면 꺼지고(다시 GitHub), 비밀번호는 다시 켤 때를 위해 보관됩니다. X를 두 번 누르면 비밀번호를 삭제합니다.
+settings		Two channels: GitHub's releases (now), or the beta testers' builds on bananaos-cfw.dev. A turns the beta channel on again with the password kept on the card; X twice forgets the password.	채널은 두 가지입니다: GitHub 릴리스(현재) 또는 bananaos-cfw.dev의 베타 테스터 빌드. A: 카드에 보관된 비밀번호로 베타 채널을 다시 켭니다. X 두 번: 비밀번호를 삭제합니다.
+settings		Two channels: GitHub's releases (now), or the beta testers' builds on bananaos-cfw.dev. A asks for the beta password (once: it is checked with the site, then kept on the card for the updater only).	채널은 두 가지입니다: GitHub 릴리스(현재) 또는 bananaos-cfw.dev의 베타 테스터 빌드. A: 베타 비밀번호를 묻습니다(한 번만: 사이트에서 확인한 뒤 업데이트 전용으로 카드에 보관합니다).
+settings		{value} package	패키지 {value}개
+settings		Press X again: forget	X 다시 누르기: 삭제
+settings		Off (password kept)	끔(비밀번호 보관)
+settings		for the {board}	대상: {board}
+settings		BananaOS {ver}	BananaOS {ver}
+settings		Stopping the sync. What came already stays on the card; Sync now carries on from there.	동기화를 중지하는 중입니다. 이미 받은 것은 카드에 남으며, 지금 동기화를 하면 그 이후부터 이어집니다.
+settings		The sync couldn't be stopped (it may be ending by itself).	동기화를 중지할 수 없습니다(저절로 끝나는 중일 수 있습니다).
+settings		The server doesn't know this handheld any more: pair it again.	서버가 이 기기를 더 이상 인식하지 못합니다. 다시 페어링하십시오.
+settings		The server's list can't be read: {ln}.	서버의 목록을 읽을 수 없습니다: {ln}.
+settings		The server has no games for this handheld's systems.	서버에 이 기기의 시스템용 게임이 없습니다.
+settings		{on} chosen. With Games to sync on Chosen, Sync now brings only those.	{on} 선택됨. 동기화할 게임이 선택 항목이면 지금 동기화는 이 게임들만 가져옵니다.
+settings		%.1f GB	%.1f GB
+settings		{chosenN} chosen, {chosenBytes}	{chosenN}개 선택, {chosenBytes}
+settings		Asking the server for its games...	서버에 게임 목록 요청 중...
+settings		A opens a system. X ticks all of its games, or unticks them when all are ticked. B saves and goes back.	A: 시스템 열기. X: 해당 게임 모두 체크(모두 체크된 경우 모두 해제). B: 저장하고 돌아가기.
+settings		A ticks or unticks a game. X: all of this system's, or none. L and R jump a page. Games already on the card say so. B goes back to the systems.	A: 게임 체크/해제. X: 이 시스템 전체 또는 없음. L, R: 페이지 이동. 카드에 이미 있는 게임은 표시됩니다. B: 시스템 목록으로.
+settings		{value} · on the card	{value} · 카드에 있음
+settings		{value} · chosen	{value} · 선택됨
+settings		Loading...	불러오는 중...
+settings		{ch} of {all}{b}	{ch}/{all}{b}
+settings		Sync · on card	동기화 · 카드에 있음
+settings		On card	카드에 있음
+settings		All / none	전체/없음
+settings		Tick	체크
+settings		A restarts into the new version now. If it ever fails to start, Settings > System > Updates > Previous version brings this one back.	A: 지금 새 버전으로 다시 시작합니다. 시작에 실패하면 설정 > 시스템 > 업데이트 > 이전 버전에서 현재 버전으로 되돌릴 수 있습니다.
+settings		{status}. This version is untouched.	{status}. 현재 버전은 그대로입니다.
+settings		The picture's shader for this game only, in either emulator; the others follow the Shader on the emulator's page in Settings > Nintendo DS. None scales smoothly and costs no GPU work.	두 에뮬레이터에서 이 게임에만 적용하는 화면 셰이더입니다. 다른 게임은 설정 > Nintendo DS의 해당 에뮬레이터 페이지에 있는 셰이더를 따릅니다. 없음은 부드럽게 확대하며 GPU를 쓰지 않습니다.
+settings		SuperDrastic (DraStic) only. On draws the DS's 3D beside the game, the faster way; Off draws it in step with the game, for a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games). The others follow Settings > Nintendo DS > SuperDrastic > Threaded 3D.	SuperDrastic(DraStic) 전용입니다. 켬: DS의 3D를 게임과 병행해 그리는 빠른 방식입니다. 끔: 게임에 맞춰 그립니다. 3D가 다른 화면에 나오거나 한 프레임 늦는 게임(Dragon Quest 게임)용입니다. 다른 게임은 설정 > Nintendo DS > SuperDrastic > 스레드 3D를 따릅니다.
+settings		The size the DS's 3D is drawn at for this game, in either emulator: 1x the DS's own, 2x twice, 3x and 4x (experimental) three and four times, the sharpest and the heaviest (a busy 3D scene can drop below full speed). SuperDrastic draws 3x and 4x at 2x, its most. The others follow each emulator's 3D resolution (Settings > Nintendo DS > BananaDS or SuperDrastic).	두 에뮬레이터에서 이 게임의 DS 3D를 그리는 크기입니다: 1x는 DS 원본, 2x는 두 배, 3x와 4x(실험적)는 세 배와 네 배로 가장 선명하고 가장 무겁습니다(복잡한 3D 장면은 최대 속도 아래로 떨어질 수 있습니다). SuperDrastic은 3x와 4x를 최대치인 2x로 그립니다. 다른 게임은 각 에뮬레이터의 3D 해상도(설정 > Nintendo DS > BananaDS 또는 SuperDrastic)를 따릅니다.
+settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting for this game (up to about 10% faster in HeartGold and hacks of it like Origin HeartGold), Accurate is melonDS's own. Fast can break a game (Golden Sun: Dark Dawn loses its 3D world): if this one goes wrong, set it back. Fast, DSi CPU also runs the game's main CPU at the DSi's 133 MHz: a game that slows down by itself on a DS (Origin HeartGold's busy towns) keeps its speed, for more of the handheld's power. The others follow Settings > Nintendo DS > BananaDS > Timing.	BananaDS 전용입니다. 빠름은 이 게임에서 DS의 두 CPU가 동기를 맞추기 전까지 더 오래 실행되게 합니다(HeartGold와 Origin HeartGold 같은 개조판에서 최대 약 10% 빨라짐). 정확은 melonDS 기본 방식입니다. 빠름은 게임에 문제를 일으킬 수 있으므로(Golden Sun: Dark Dawn은 3D 월드가 사라짐) 이상하면 되돌리십시오. 빠름, DSi CPU는 게임의 메인 CPU도 DSi의 133 MHz로 실행합니다. DS에서 저절로 느려지는 게임(Origin HeartGold의 붐비는 마을)도 속도를 유지하는 대신 기기의 전력을 더 씁니다. 다른 게임은 설정 > Nintendo DS > BananaDS > 타이밍을 따릅니다.
+settings		Removes this game's file from the card: {file}. Left and right choose whether its saves, save states and box art go too, or stay (they come back if you copy the game again). Nothing else is touched: no other game, no BIOS. A asks first; A again deletes.	카드에서 이 게임 파일을 제거합니다: {file}. 좌우로 세이브, 상태 저장, 박스아트도 함께 삭제할지 남길지 선택합니다(남기면 게임을 다시 복사할 때 되돌아옵니다). 그 밖의 다른 게임이나 BIOS는 건드리지 않습니다. A를 누르면 먼저 확인하고, A를 다시 누르면 삭제합니다.
+settings		A Wi-Fi password has 8 to 63 characters; this one has {pw}.	Wi-Fi 비밀번호는 8~63자입니다. 입력한 글자 수: {pw}.
+settings		Asking {done}...	{done} 요청 중...
+settings		Checking the account {user}...	{user} 계정 확인 중...
+settings		Logged in as {name}{score}	{name} 계정으로 로그인됨{score}
+settings		· {score} points	· {score}점
+settings		The server said no ({status})	서버가 거부했습니다({status})
+settings		Testing {tSsid}...	{tSsid} 테스트 중...
+settings		For the clock on the top screen and the games' own clocks. Left and right change it{tTime}	위 화면의 시계와 게임 내 시계에 사용합니다. 좌우로 변경합니다{tTime}
+settings		; the time itself came from the internet.	; 시간은 인터넷에서 가져왔습니다.
+settings		Checking {ra}...	{ra} 확인 중...
+settings		{value} (no internet)	{value}(인터넷 없음)
+settings		Connected, address {tIp}	연결됨, 주소 {tIp}
+settings		{done} of {b} found	{done}/{b}개 찾음
+settings		Keys	키보드
+settings		Tap	터치
+settings		RUN	RUN
+settings		CLR	CLR
+settings		RET	RET
+settings		SPACE	SPACE
+settings		DEL	DEL
+settings		ESC	ESC
+settings		TAB	TAB
+settings		CAPS	CAPS
+settings		END	END
+settings		INS	INS
+settings		CTRL	CTRL
+settings		Tap it again to load	다시 터치해 불러오기
+settings		Tap a slot twice to load it	슬롯을 두 번 터치해 불러오기
+settings		Empty	비어 있음
+settings		Tap a key: the game hears it on the other screen	키를 터치하면 다른 화면의 게임에 입력됩니다
+settings		DONE	완료
+settings		The game keeps running on the other screen. Done brings the tiles back.	게임은 다른 화면에서 계속 실행됩니다. 완료를 누르면 타일이 다시 나타납니다.
+settings		Tap: save states	터치: 상태 저장
+settings		Waiting for the emulator...	에뮬레이터 기다리는 중...
+settings		Game	게임
+settings		This release of the game isn't one the companion knows.	이 게임 버전은 도우미가 지원하지 않습니다.
+settings		RetroArch can't read the game's memory with this emulator: {error}	RetroArch가 이 에뮬레이터로는 게임 메모리를 읽을 수 없습니다: {error}
+settings		Learns	습득
+settings		Lv {nlv}	Lv {nlv}
+settings		Moves	기술
+settings		Stats	능력치
+settings		Nothing to see until it hatches.	부화하기 전에는 볼 수 없습니다.
+settings		Nature	성격
+settings		Ability	특성
+settings		Item	도구
+settings		Friendship	친밀도
+settings		Attack	공격
+settings		Defense	방어
+settings		Sp. Atk	특수공격
+settings		Sp. Def	특수방어
+settings		Speed	스피드
+settings		EVs {evTotal}/510	노력치 {evTotal}/510
+settings		EV	노력치
+settings		IV	개체값
+settings		Switch to	전환:
+settings		rock smash	바위깨기
+settings		old rod	낡은낚싯대
+settings		good rod	좋은낚싯대
+settings		super rod	대단한낚싯대
+settings		Where	출현 장소
+settings		%s  ·  Lv %d  ·  %d%%	%s  ·  Lv %d  ·  %d%%
+settings		%s  ·  Lv %d-%d  ·  %d%%	%s  ·  Lv %d-%d  ·  %d%%
+settings		takes {takes}	{takes} 소요
+settings		Old Rod	낡은낚싯대
+settings		Good Rod	좋은낚싯대
+settings		Super Rod	대단한낚싯대
+settings		The second SD card was taken out.	두 번째 SD 카드가 분리되었습니다.
+settings		{d} can't be read: {reason}.	{d} 읽을 수 없음: {reason}.
+settings		{files} free	{files} 남음
+settings		Add a server	서버 추가
+settings		Download options	다운로드 옵션
+settings		Folder	폴더
+settings		Downloading	다운로드 중
+settings		Paste here	여기에 붙여넣기
+settings		Download {clipWhat}	{clipWhat} 다운로드
+settings		Copy {value}	{value} 복사
+settings		Move {value}	{value} 이동
+settings		Copy	복사
+settings		Move	이동
+settings		Rename	이름 바꾸기
+settings		Unpack...	압축 풀기...
+settings		New folder	새 폴더
+settings		Mark all	모두 선택
+settings		Unmark all	모두 선택 해제
+settings		Clear the clipboard	클립보드 비우기
+settings		Keep both	둘 다 유지
+settings		New names	새 이름
+settings		Replace	덮어쓰기
+settings		Skip those	건너뛰기
+settings		Press Y again to stop. What is done stays; the file in hand is left out.	Y를 다시 누르면 중지합니다. 완료된 것은 남고, 처리 중인 파일은 제외됩니다.
+settings		Nothing was pasted.	붙여넣은 것이 없습니다.
+settings		{value} to copy	{value} 복사 대기
+settings		{value} to move	{value} 이동 대기
+settings		{row}: open the folder they go to, then X, Paste here.	{row}: 대상 폴더를 연 다음 X, 여기에 붙여넣기를 선택하십시오.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START renames it, SELECT leaves it as it was. Or tap the keys. Not in a name: \ / : * ? " < > |.	A: 글자 입력, B: 지우기, X: 대문자, L: 기호, Y: 공백, START: 이름 바꾸기, SELECT: 그대로 두기. 키를 터치해도 됩니다. 이름에 쓸 수 없는 문자: \ / : * ? " < > |.
+settings		{value} A game's saves, play time and star in Favorites go by its file name: renamed, it starts without them (they stay where they are).	{value} 게임의 세이브, 플레이 시간, 즐겨찾기 별표는 파일 이름을 따릅니다. 이름을 바꾸면 이 정보 없이 시작합니다(기존 정보는 그대로 남습니다).
+settings		The clipboard is empty.	클립보드가 비어 있습니다.
+settings		New folder in	새 폴더 위치:
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START makes the folder, SELECT cancels. Or tap the keys. Not in a name: \ / : * ? " < > |.	A: 글자 입력, B: 지우기, X: 대문자, L: 기호, Y: 공백, START: 폴더 만들기, SELECT: 취소. 키를 터치해도 됩니다. 이름에 쓸 수 없는 문자: \ / : * ? " < > |.
+settings		Not into banana/: it holds Banana's own files (the settings, the servers, the jobs). Choose another folder.	banana/에는 넣을 수 없습니다. Banana 자체 파일(설정, 서버, 작업)이 들어 있습니다. 다른 폴더를 선택하십시오.
+settings		Not into banana/: it holds Banana's own files (the settings, the servers, the jobs).	banana/에는 넣을 수 없습니다. Banana 자체 파일(설정, 서버, 작업)이 들어 있습니다.
+settings		in {dir}	위치: {dir}
+settings		into {dest}	대상: {dest}
+settings		Deleted	삭제됨
+settings		Copied	복사됨
+settings		Moved	이동됨
+settings		into {jobWhere}.	대상: {jobWhere}.
+settings		Stopped: {done} of {pr}{del}	중지됨: {done}/{pr}{del}
+settings		{value} deleted.	{value} 삭제됨.
+settings		{value} done.	{value} 완료.
+settings		Nothing was deleted.	삭제한 것이 없습니다.
+settings		{value} left as it was.	{value} 그대로 둠.
+settings		{value} left as they were.	{value} 그대로 둠.
+settings		{failed} couldn't be: {error}	{failed} 실패: {error}
+settings		{value} But a card refused a write at the end, or was taken out: some of it may not be on it.	{value} 단, 마지막에 카드가 쓰기를 거부했거나 카드가 분리되어 일부가 저장되지 않았을 수 있습니다.
+settings		Made the folder {text}.	{text} 폴더를 만들었습니다.
+settings		Renamed {renaming} to {text}.	이름 변경: {renaming} → {text}.
+settings		In the clipboard: {clipWhat} to download, from {title} {dir}.	클립보드: 다운로드할 {clipWhat}, 출처: {title} {dir}.
+settings		In the clipboard: {what}{clipOp}, from {clipFrom}.	클립보드: {what}{clipOp}, 출처: {clipFrom}.
+settings		Unpacking {value}	{value} 압축 푸는 중
+settings		Downloading {value}	{value} 다운로드 중
+settings		Choose a folder	폴더 선택
+settings		Files	파일
+settings		{free} free of {total}	{total} 중 {free} 남음
+settings		{pickNote}A opens a card, then its folders: Y takes the folder shown (A too, on a file or in an empty folder), X makes a new one. B goes back to the download as it was.	{pickNote}A: 카드와 폴더 열기. Y: 표시된 폴더 선택(파일 위나 빈 폴더에서는 A도 가능). X: 새 폴더. B: 다운로드 화면으로 그대로 돌아가기.
+settings		The cards' folders and files: A opens a card. In a folder, Y marks, X copies, moves, renames, deletes or unpacks what is marked, or makes a new folder. LEFT and RIGHT turn a page, L and R go to the first and last rows. START: Files' settings (a new server, the download options).	카드의 폴더와 파일: A로 카드를 엽니다. 폴더에서 Y는 선택, X는 선택 항목의 복사, 이동, 이름 바꾸기, 삭제, 압축 풀기 또는 새 폴더 만들기입니다. LEFT, RIGHT는 페이지 넘기기, L, R은 첫 줄과 마지막 줄로 이동합니다. START: 파일 설정(새 서버, 다운로드 옵션).
+settings		A shows each file. It carries on in the background while you play (paused) or the menu shows anything else; with the lid closed it finishes before the handheld sleeps.	A를 누르면 각 파일을 보여줍니다. 게임을 하거나(일시정지) 메뉴에서 다른 화면을 보는 동안에도 백그라운드에서 계속됩니다. 덮개를 닫으면 완료한 뒤 절전합니다.
+settings		A opens its folders: Y marks, X downloads what is marked into a folder on a card, or copies it for Paste here in one. Y here changes the server or deletes it.	A: 폴더 열기. Y: 선택. X: 선택 항목을 카드의 폴더에 다운로드하거나, 폴더에서 여기에 붙여넣기용으로 복사합니다. 여기서 Y를 누르면 서버를 변경하거나 삭제합니다.
+settings		{value} Plain FTP sends the password unencrypted.	{value} 일반 FTP는 비밀번호를 암호화하지 않고 보냅니다.
+settings		Files' settings	파일 설정
+settings		A NAS, or a computer sharing a folder: over SMB (Windows' and macOS's file sharing, most NAS), SFTP (SSH) or FTP. Its files are downloaded onto the cards, archives unpacked.	NAS 또는 폴더를 공유하는 컴퓨터입니다. SMB(Windows 및 macOS 파일 공유, 대부분의 NAS), SFTP(SSH), FTP를 지원합니다. 파일을 카드에 다운로드하고 압축 파일은 풉니다.
+settings		Unpacking after a download, the archive deleted after, an archive's single folder unwrapped, the servers' hidden files.	다운로드 후 압축 풀기, 풀고 난 압축 파일 삭제, 압축 파일 속 단일 폴더 벗기기, 서버의 숨김 파일 설정입니다.
+settings		{value} B goes back to the cards and the servers.	{value} B를 누르면 카드와 서버 목록으로 돌아갑니다.
+settings		An empty folder	빈 폴더
+settings		{pickNote}A or Y takes this folder, X makes a new one in it. B goes up.	{pickNote}A 또는 Y: 이 폴더 선택, X: 이 안에 새 폴더. B: 위로.
+settings		A or X makes a new folder here{clipEmpty}{clipNote}	A 또는 X: 여기에 새 폴더{clipEmpty}{clipNote}
+settings		, or pastes.	, 또는 붙여넣기.
+settings		Folder · {n}	폴더 · {n}
+settings		A opens it, Y marks, X: {value}	A: 열기, Y: 선택, X: {value}
+settings		Y marks, A or X: {value}	Y: 선택, A 또는 X: {value}
+settings		{dir}copy, move, rename, delete, unpack, a new folder. B goes up.{clipNote}	{dir}복사, 이동, 이름 바꾸기, 삭제, 압축 풀기, 새 폴더. B: 위로.{clipNote}
+settings		{name}A download is writing it: it takes its own name once it is whole.{clipNote}	{name}다운로드가 쓰고 있는 파일입니다. 다 받으면 원래 이름이 됩니다.{clipNote}
+settings		item marked	항목 선택됨
+settings		items marked	항목 선택됨
+settings		{marked}: X for what to do with them.{clipNote}	{marked}: X를 눌러 작업을 고르십시오.{clipNote}
+settings		A opens it. Y takes	A: 열기. Y:
+settings		A or Y takes	A 또는 Y:
+settings		{lead} the folder shown ({dir}), X makes a new one in it. B goes up; from the cards, back to the download as it was.	{lead} 표시된 폴더({dir}) 선택, X: 이 안에 새 폴더. B: 위로, 카드 목록에서는 다운로드 화면으로 그대로 돌아갑니다.
+settings		{value} A game's play time and its star in Favorites go by its place: moved, it starts without them (its saves go by its name and stay).	{value} 게임의 플레이 시간과 즐겨찾기 별표는 파일 위치를 따릅니다. 옮기면 이 정보 없이 시작합니다(세이브는 파일 이름을 따르므로 유지됩니다).
+settings		From {title} into this folder: {dir}. The next page says how (archives unpacked, files already here).	출처: {title}, 대상 폴더: {dir}. 다음 페이지에 처리 방법(압축 풀기, 이미 있는 파일)이 표시됩니다.
+settings		Into this folder: {dir}. A name already here asks first.{clipOp}	대상 폴더: {dir}. 같은 이름이 이미 있으면 먼저 묻습니다.{clipOp}
+settings		{value} Moved on one card it is at once; from the other card each file is copied, then deleted where it was.	{value} 같은 카드 안에서는 즉시 이동합니다. 다른 카드에서는 파일을 하나씩 복사한 뒤 원본을 삭제합니다.
+settings		Into the clipboard: then open the folder it goes to, and X, Paste here.	클립보드에 담습니다. 대상 폴더를 연 다음 X, 여기에 붙여넣기를 선택하십시오.
+settings		Into the clipboard, to be moved: then open the folder it goes to, and X, Paste here.	이동할 항목을 클립보드에 담습니다. 대상 폴더를 연 다음 X, 여기에 붙여넣기를 선택하십시오.
+settings		A new name, typed on the keyboard.	키보드로 새 이름을 입력합니다.
+settings		Press A again to delete {movable} for good (a folder with everything in it, hidden files too).	A를 다시 누르면 {movable} 완전히 삭제합니다(폴더는 숨김 파일까지 안의 모든 것 포함).
+settings		For good: there is no bin. A twice.	완전 삭제: 휴지통이 없습니다. A 두 번.
+settings		A folder in {dir}, its name typed on the keyboard.	{dir}에 폴더를 만듭니다. 이름은 키보드로 입력합니다.
+settings		Into a folder chosen on the next page (this one first): zip, 7z and RAR archives, multi-volume ones by their first part, one with a password asked for it.	다음 페이지에서 선택한 폴더에 풉니다(처음에는 현재 폴더). zip, 7z, RAR을 지원하며, 분할 압축은 첫 번째 파일을 선택합니다. 암호가 걸려 있으면 암호를 묻습니다.
+settings		Every entry of this folder, for Copy, Move or Delete.	이 폴더의 모든 항목입니다. 복사, 이동, 삭제에 사용합니다.
+settings		What Copy or Move put in it is let go of: nothing on the cards or the servers changes.	복사 또는 이동으로 담은 것을 비웁니다. 카드와 서버에는 아무 변화가 없습니다.
+settings		{keep} So it can be copied, not moved, renamed or deleted.	{keep} 따라서 복사만 가능하며 이동, 이름 바꾸기, 삭제는 할 수 없습니다.
+settings		Not {what}: the card's own folder stays where it is.	{what} 제외: 카드의 기본 폴더는 그 자리에 남습니다.
+settings		folder stays	폴더는
+settings		folders stay	폴더는
+settings		it is.	그대로입니다.
+settings		they are.	그대로입니다.
+settings		Already here	이미 있음
+settings		{names}. Keep both gives the new ones another name (2); Replace puts them over the old ones (a folder: the two in one); Skip those leaves them out. B pastes nothing.	{names}. 둘 다 유지는 새 항목에 다른 이름(2)을 붙이고, 덮어쓰기는 기존 항목을 대체하며(폴더는 둘을 합침), 건너뛰기는 제외합니다. B를 누르면 아무것도 붙여넣지 않습니다.
+settings		Deleting	삭제 중
+settings		Copying	복사 중
+settings		Moving	이동 중
+settings		Counting...	세는 중...
+settings		{plural} so far	지금까지 {plural}
+settings		Files stays open till it is done. Y stops: what is deleted stays deleted.	끝날 때까지 파일 화면이 유지됩니다. Y로 중지하며, 이미 삭제된 것은 복구되지 않습니다.
+settings		Each file goes in under a hidden name and takes its own once it is whole. Files stays open till it is done; Y stops: what is done stays.	각 파일은 숨김 이름으로 저장되고, 다 저장되면 원래 이름이 됩니다. 끝날 때까지 파일 화면이 유지됩니다. Y로 중지하며, 완료된 것은 남습니다.
+settings		· {files}/s · {duration} left	· {files}/s · {duration} 남음
+settings		{marked} marked	{marked} 선택됨
+settings		What to do	작업 선택
+settings		Nothing to show.	표시할 항목이 없습니다.
+settings		Stop!	중지!
+settings		Up	위로
+settings		Edit	편집
+settings		Add	추가
+settings		Unpack here	여기에 압축 풀기
+settings		Download here	여기에 다운로드
+settings		Unmark	선택 해제
+settings		Mark	선택
+settings		Actions	작업
+settings		Paste	붙여넣기
+settings		Unpack	압축 풀기
+settings		FTPS	FTPS
+settings		Files' helper ({prog}) couldn't be started.	파일 도우미({prog})를 시작할 수 없습니다.
+settings		Stopped.	중지됨.
+settings		{help} START when it is typed.	{help} 입력을 마치면 START.
+settings		That card was taken out: choose the folder again.	해당 카드가 분리되었습니다. 폴더를 다시 선택하십시오.
+settings		Finished: {downloaded} downloaded	완료: {downloaded} 다운로드됨
+settings		Finished	완료
+settings		, {unpacked} unpacked	, {unpacked} 압축 해제
+settings		, {failed} failed	, {failed} 실패
+settings		, {packed} left packed	, {packed} 압축 상태 유지
+settings		Cancelling	취소 중
+settings		Cancelling: the job stops	취소 중: 작업을 멈춥니다
+settings		Needs a password	비밀번호 필요
+settings		Waiting for the password of {name}	{name} 비밀번호 대기 중
+settings		Stopped	중지됨
+settings		Stopped: {reason} A goes on once it is back.	중지됨: {reason} 다시 정상화되면 A로 계속합니다.
+settings		Stopped: A goes on from where it was	중지됨: A를 누르면 멈춘 곳부터 계속합니다
+settings		Downloading {of}: {percent}%	다운로드 중 {of}: {percent}%
+settings		· {duration} left	· {duration} 남음
+settings		Trying again	다시 시도 중
+settings		Trying again in {seconds} s ({attempt} of {retries})	{seconds}초 후 다시 시도({attempt}/{retries})
+settings		Unpacking {percent}%	압축 푸는 중 {percent}%
+settings		Unpacking {of}: {percent}%	압축 푸는 중 {of}: {percent}%
+settings		Connecting	연결 중
+settings		Connecting ({of})	연결 중({of})
+settings		Working	작업 중
+settings		The password of {name}: the download goes on with it. It isn't kept (the server's Remember password is off).	{name} 비밀번호를 입력하면 다운로드가 계속됩니다. 비밀번호는 저장되지 않습니다(서버의 비밀번호 저장이 꺼져 있음).
+settings		Stopped. The files downloaded so far are kept: A goes on from where it was.	중지됨. 지금까지 받은 파일은 남습니다. A를 누르면 멈춘 곳부터 계속합니다.
+settings		Cancelling...	취소 중...
+settings		Cancelled. The files it had finished stay on the card.	취소됨. 다 받은 파일은 카드에 남습니다.
+settings		Link	링크
+settings		{value} (by type)	{value}(유형별)
+settings		{value} (as last time)	{value}(지난번과 동일)
+settings		{value} (new)	{value}(새 폴더)
+settings		· {fetch} free	· {fetch} 남음
+settings		Card	카드
+settings		Unpack archives	압축 풀기
+settings		Yes	예
+settings		No	아니요
+settings		Zips	Zip 파일
+settings		Unpack them too	함께 풀기
+settings		Keep them as they are	그대로 두기
+settings		Delete the archive after	푼 뒤 압축 파일 삭제
+settings		Delete archives after	압축 파일 삭제
+settings		Skip them	건너뛰기
+settings		Replace them	덮어쓰기
+settings		Unpacked	압축 해제됨
+settings		Not unpacked	압축 해제 안 됨
+settings		(the address)	(주소)
+settings		Protocol	프로토콜
+settings		FTP	FTP
+settings		SFTP	SFTP
+settings		SMB	SMB
+settings		Address	주소
+settings		Type it	직접 입력
+settings		Port	포트
+settings		Anonymous	익명
+settings		User	사용자
+settings		Kept	저장됨
+settings		Remember password	비밀번호 저장
+settings		Domain	도메인
+settings		Start folder	시작 폴더
+settings		Where the login lands	로그인 시 기본 위치
+settings		FTPS (TLS)	FTPS (TLS)
+settings		File names	파일 이름
+settings		Delete this server	이 서버 삭제
+settings		Ask	묻기
+settings		Unpack after a download	다운로드 후 압축 풀기
+settings		Unwrap a single folder	단일 폴더 벗기기
+settings		Hidden files on servers	서버의 숨김 파일
+settings		Shown	표시
+settings		It is kept on the card, sealed for this handheld (Remember password).	이 기기에서만 읽도록 암호화해 카드에 보관합니다(비밀번호 저장).
+settings		It isn't kept: Files asks for it again next time (the server's Remember password is off).	저장되지 않습니다. 다음에 파일에서 다시 묻습니다(서버의 비밀번호 저장이 꺼져 있음).
+settings		Listing {listing}...	{listing} 목록 불러오는 중...
+settings		The server refused the name or the password: type it again.	서버가 이름 또는 비밀번호를 거부했습니다. 다시 입력하십시오.
+settings		{title}'s key changed: it isn't the server it was ({old} before, {new} now). If it wasn't reinstalled, someone may be in between. Press A again to trust the new key.	{title}의 키가 변경되었습니다. 이전과 같은 서버가 아닙니다(이전 {old}, 현재 {new}). 서버를 재설치한 것이 아니라면 누군가 중간에서 가로채고 있을 수 있습니다. A를 다시 누르면 새 키를 신뢰합니다.
+settings		{n} files of {total} are there already: skip them, replace them or keep both, then Download.	파일 {total}개 중 {n}개가 이미 있습니다. 건너뛰기, 덮어쓰기, 둘 다 유지 중에서 고른 뒤 다운로드하십시오.
+settings		{value} is	{value}:
+settings		{value} are	{value}:
+settings		That password is wrong: type it again.	비밀번호가 틀렸습니다. 다시 입력하십시오.
+settings		The archive is protected by a password.	압축 파일에 암호가 걸려 있습니다.
+settings		{plural}, {fetch} unpacked.	{plural}, 압축 해제 시 {fetch}.
+settings		Unpacking it takes {need} of memory, and {free} is free: it may fail. Press A again to try anyway.	압축을 풀려면 메모리가 {need} 필요하지만 여유는 {free}이므로 실패할 수 있습니다. 그래도 시도하려면 A를 다시 누르십시오.
+settings		Saved.	저장됨.
+settings		Deleted.	삭제됨.
+settings		Listing the files...	파일 목록 불러오는 중...
+settings		Everything chosen is there already.	선택한 항목이 모두 이미 있습니다.
+settings		Not enough room on {label}: {need} needed, {free} free.	{label} 공간 부족: {need} 필요, {free} 남음.
+settings		A file is {fetch}: this card (FAT32) takes 4 GB a file at most.	파일 크기가 {fetch}입니다. 이 카드(FAT32)는 파일당 최대 4 GB입니다.
+settings		{todo} from {title}	{todo}, 출처: {title}
+settings		Couldn't write the job in {jobs}.	{jobs}에 작업을 저장할 수 없습니다.
+settings		Looking into {fetch}...	{fetch} 확인 중...
+settings		Unpack {fetch}	{fetch} 압축 풀기
+settings		What the list calls it (empty: its address).	목록에 표시할 이름입니다(비우면 주소).
+settings		The NAS's or the computer's IP address on your network, like 192.168.1.10, or its name.	네트워크에서 NAS나 컴퓨터의 IP 주소(예: 192.168.1.10) 또는 이름입니다.
+settings		SMB 445, SFTP 22, FTP 21: change it only when the server uses another.	SMB 445, SFTP 22, FTP 21: 서버가 다른 포트를 쓸 때만 변경하십시오.
+settings		The account's name on the server.	서버의 계정 이름입니다.
+settings		The account's password. Kept sealed on the card when Remember password is on.	계정 비밀번호입니다. 비밀번호 저장이 켜져 있으면 암호화해 카드에 보관합니다.
+settings		Only for an account in a Windows domain: usually empty.	Windows 도메인 계정에만 필요합니다. 보통은 비워 둡니다.
+settings		Where its folders open, like /Games (on SMB the share first: /Games is the share Games). Empty: where the login lands.	처음 열 폴더입니다(예: /Games). SMB는 공유 이름이 먼저입니다(/Games는 Games 공유). 비우면 로그인 시 기본 위치입니다.
+settings		The server's address is needed: an IP address like 192.168.1.10, or its name.	서버 주소가 필요합니다. IP 주소(예: 192.168.1.10) 또는 이름을 입력하십시오.
+settings		Plain FTP sends the password unencrypted: prefer FTPS or SFTP when the server has them. Press A again to save anyway.	일반 FTP는 비밀번호를 암호화하지 않고 보냅니다. 서버가 지원하면 FTPS나 SFTP를 권장합니다. 그래도 저장하려면 A를 다시 누르십시오.
+settings		Saving...	저장 중...
+settings		Press X again to stop. The files downloaded so far are kept, and Resume goes on.	X를 다시 누르면 중지합니다. 지금까지 받은 파일은 남으며, 이어하기로 계속할 수 있습니다.
+settings		Press Y again to cancel this job: what it hasn't finished is deleted (the files it finished stay on the card).	Y를 다시 누르면 이 작업을 취소합니다. 끝나지 않은 것은 삭제됩니다(다 받은 파일은 카드에 남습니다).
+settings		Trusting the new key...	새 키 신뢰 처리 중...
+settings		{targets} to download: open the folder they go to on a card, then X, Paste here.	다운로드할 항목: {targets}. 카드에서 대상 폴더를 연 다음 X, 여기에 붙여넣기를 선택하십시오.
+settings		Its name	서버 이름
+settings		Its address	서버 주소
+settings		Its port	서버 포트
+settings		The user	사용자
+settings		The password	비밀번호
+settings		Its domain	서버 도메인
+settings		The start folder	시작 폴더
+settings		{title} goes from the list (its password too). Press A again.	{title} 서버를 목록에서 삭제합니다(비밀번호 포함). A를 다시 누르십시오.
+settings		Change a server	서버 변경
+settings		A new server	새 서버
+settings		SMB: Windows' and macOS's file sharing, and most NAS (SMB 2 and 3). SFTP: SSH's file transfer, with a password. FTP: FTP or FTPS, passive.	SMB: Windows 및 macOS 파일 공유와 대부분의 NAS(SMB 2, 3). SFTP: SSH 파일 전송, 비밀번호 사용. FTP: FTP 또는 FTPS, 패시브 모드.
+settings		Anonymous: the server's public files, no account.	익명: 계정 없이 서버의 공개 파일에 접근합니다.
+settings		Guest: the share without an account (a NAS's public folder).	게스트: 계정 없이 공유 폴더에 접근합니다(NAS의 공개 폴더).
+settings		Yes: kept on the card, sealed for this handheld (another one, or a computer, can't read it). No: asked each time.	예: 이 기기에서만 읽도록 암호화해 카드에 보관합니다(다른 기기나 컴퓨터는 읽을 수 없음). 아니요: 매번 묻습니다.
+settings		FTPS: the login and the files encrypted (explicit TLS). Its certificate is trusted the first time and checked after.	FTPS: 로그인과 파일을 암호화합니다(명시적 TLS). 인증서는 처음에 신뢰하고 이후에는 확인합니다.
+settings		How an old server writes names in Cyrillic: UTF-8 for any recent one, CP1251 or CP866 for an old Windows one.	오래된 서버가 키릴 문자 이름을 기록하는 방식입니다. 최신 서버는 UTF-8, 오래된 Windows 서버는 CP1251 또는 CP866입니다.
+settings		START saves too.	START로도 저장합니다.
+settings		The server goes from the list, its password with it.	서버와 저장된 비밀번호를 목록에서 삭제합니다.
+settings		{fieldHelp} A types it.	{fieldHelp} A: 입력.
+settings		Not connected: A tries again. B goes back.	연결 안 됨: A로 다시 시도, B로 돌아가기.
+settings		{marked} marked{bytes}.	{marked} 선택됨{bytes}.
+settings		A opens a folder. Y marks, X: download what is marked (a folder with all in it), or copy it to paste in a card's folder. SELECT reads the folder again, B goes up.	A: 폴더 열기. Y: 선택. X: 선택 항목 다운로드(폴더는 안의 모든 것 포함) 또는 카드 폴더에 붙여넣기용으로 복사. SELECT: 폴더 다시 읽기, B: 위로.
+settings		Into {dest}{how}: the next page says where, and any folder on a card can be chosen there.	대상: {dest}{how}. 다음 페이지에 위치가 표시되며, 거기서 카드의 어떤 폴더든 선택할 수 있습니다.
+settings		, by the files' type	, 파일 유형별
+settings		, as last time	, 지난번과 동일
+settings		Into Files' clipboard: then open a folder on a card, and X, Paste here downloads them there.	파일 클립보드에 담습니다. 카드의 폴더를 연 다음 X, 여기에 붙여넣기를 선택하면 그곳에 다운로드합니다.
+settings		Every entry of this folder, for Download or Copy.	이 폴더의 모든 항목입니다. 다운로드나 복사에 사용합니다.
+settings		Into the folder chosen. Archives of one folder are unwrapped (Options).	선택한 폴더에 저장합니다. 폴더 하나만 담긴 압축 파일은 폴더를 벗깁니다(옵션).
+settings		Into the folder chosen. Archives are unpacked after their last part comes in.	선택한 폴더에 저장합니다. 압축 파일은 마지막 분할 파일까지 받은 뒤 풉니다.
+settings		The files' type says it. {value}	파일 유형에 따라 정했습니다. {value}
+settings		Where this server folder's downloads went last time. {value}	이 서버 폴더를 지난번에 다운로드한 위치입니다. {value}
+settings		A chooses another folder on the cards, or makes one: Files opens on it, Y takes the folder shown (A too, on a file or in an empty folder), X makes a new one.{local}	A: 카드의 다른 폴더를 선택하거나 새로 만듭니다. 파일 화면이 열리면 Y로 표시된 폴더를 선택하고(파일 위나 빈 폴더에서는 A도 가능), X로 새 폴더를 만듭니다.{local}
+settings		{value} A server's folder goes in as a folder.	{value} 서버의 폴더는 폴더째로 들어갑니다.
+settings		{value} The server's folder of this system goes into it itself.	{value} 서버에 있는 이 시스템의 폴더는 내용물이 바로 들어갑니다.
+settings		The same folder on the other card (made when it starts, if it isn't there).	다른 카드의 같은 폴더입니다(없으면 시작할 때 만듭니다).
+settings		Yes: 7z and RAR archives unpacked into the folder, then (Delete archives after) deleted. This system plays its games zipped: its zips are kept as they are unless the next row says otherwise.	예: 7z, RAR 압축 파일을 폴더에 푼 뒤 (압축 파일 삭제 설정에 따라) 삭제합니다. 이 시스템은 zip 상태로 게임을 실행하므로, 다음 항목에서 바꾸지 않으면 zip은 그대로 둡니다.
+settings		Yes: archives unpacked into the folder, then (Delete archives after) deleted. Zips for a system that plays them zipped are kept as they are by default.	예: 압축 파일을 폴더에 푼 뒤 (압축 파일 삭제 설정에 따라) 삭제합니다. zip 상태로 게임을 실행하는 시스템의 zip은 기본적으로 그대로 둡니다.
+settings		This system plays its games zipped, so its zips are kept as they are, the 7z and RAR archives unpacked all the same. Unpack them too: the zips as well.	이 시스템은 zip 상태로 게임을 실행하므로 zip은 그대로 두고, 7z와 RAR은 풉니다. 함께 풀기: zip도 풉니다.
+settings		Skip them: those stay as they are. Replace them: the new ones over the old. Keep both: the new ones get another name (2).	건너뛰기: 기존 파일을 그대로 둡니다. 덮어쓰기: 새 파일로 대체합니다. 둘 다 유지: 새 파일에 다른 이름(2)을 붙입니다.
+settings		Each archive into the folder chosen. One with a password stays packed: its row on the next page unpacks it, the password typed then.	각 압축 파일을 선택한 폴더에 풉니다. 암호가 걸린 파일은 압축 상태로 남으며, 다음 페이지의 해당 항목에서 암호를 입력해 풉니다.
+settings		Unpacking	압축 푸는 중
+settings		Nothing to do	할 작업 없음
+settings		{value} A shows it in Files, to unpack it from there.	{value} A: 파일에서 보기. 거기서 압축을 풀 수 있습니다.
+settings		A clears it (the files stay on the card). Your games show in the menu when you go back to it.	A: 기록을 지웁니다(파일은 카드에 남음). 메뉴로 돌아가면 게임이 표시됩니다.
+settings		The job stops, then what it hasn't finished is deleted.	작업을 중지한 뒤 끝나지 않은 것을 삭제합니다.
+settings		A types the password. Y cancels the download.	A: 비밀번호 입력. Y: 다운로드 취소.
+settings		A goes on from where it stopped. Y cancels it: what it hasn't finished is deleted.	A: 멈춘 곳부터 계속. Y: 취소(끝나지 않은 것은 삭제).
+settings		B goes back: it carries on meanwhile, also while you play (paused) or the menu shows anything else. X stops it, Y cancels it.	B: 돌아가기. 게임을 하거나(일시정지) 메뉴에서 다른 화면을 보는 동안에도 계속됩니다. X: 중지, Y: 취소.
+settings		{jobsBehind} after this one.	이 작업 뒤에 {jobsBehind}.
+settings		more job waits	작업 더 대기
+settings		more jobs wait	작업 더 대기
+settings		Ask: the Download page asks each time. Always or Never: it doesn't ask.	묻기: 다운로드 페이지에서 매번 묻습니다. 항상 또는 안 함: 묻지 않습니다.
+settings		An archive unpacked is deleted after (all its parts): ask each time, always or never.	압축을 푼 파일을 이후에 삭제합니다(분할 파일 전부). 매번 묻기, 항상, 안 함 중에서 선택합니다.
+settings		An archive holding a single folder: its contents go into the folder chosen, not the folder itself.	폴더 하나만 담긴 압축 파일은 폴더 자체가 아닌 내용물을 선택한 폴더에 넣습니다.
+settings		Files and folders whose names start with a dot, on the servers (the cards' stay hidden in Files).	서버에서 이름이 점으로 시작하는 파일과 폴더입니다(카드의 것은 파일에서 계속 숨깁니다).
+settings		Change the server	서버 변경
+settings		Unpack where	압축 풀 위치
+settings		Download where	다운로드 위치
+settings		Last unpacking	최근 압축 풀기
+settings		Last download	최근 다운로드
+settings		Not connected.	연결 안 됨.
+settings		Nothing to download.	다운로드할 것이 없습니다.
+settings		Trust	신뢰
+settings		Clear	지우기
+settings		Resume	이어하기
+settings		Show	보기
+settings		Cancel!	취소!
+settings		{title} isn't in the list of servers any more.	{title} 서버는 더 이상 서버 목록에 없습니다.
+settings		KB	KB
+settings		MB	MB
+settings		GB	GB
+settings		TB	TB
+settings		{value} file	파일 {value}개
+settings		{value} files	파일 {value}개
+settings		{m} files and folders	파일 및 폴더 {m}개
+settings		Wrong PIN for	잘못된 PIN:
+settings		PIN for	PIN 대상:
+settings		That PIN wasn't right. {value}	PIN이 틀렸습니다. {value}
+settings		{value} asks for a PIN: it is in LocalSend there (Settings, Require PIN). START sends with it, B gives up.	{value}에서 PIN을 요구합니다. 해당 기기의 LocalSend에서 확인하십시오(설정, PIN 필요). START: PIN과 함께 보내기, B: 포기.
+settings		Receiving from {reqFrom}...	{reqFrom}에서 받는 중...
+settings		Declined: nothing was saved.	거절함: 저장된 것이 없습니다.
+settings		That folder can't be read.	해당 폴더를 읽을 수 없습니다.
+settings		Computer	컴퓨터
+settings		Handheld	게임기
+settings		Phone	휴대전화
+settings		Browser	브라우저
+settings		Device	기기
+settings		Send	보내기
+settings		Options	옵션
+settings		{deviceName} (gone)	{deviceName}(사라짐)
+settings		Receive when closed	닫혀 있을 때 받기
+settings		Require PIN	PIN 필요
+settings		PIN	PIN
+settings		Bshare	Bshare
+settings		Your PIN	내 PIN
+settings		The PIN a phone or computer types to send here: 4 to 8 digits. START keeps it.	휴대전화나 컴퓨터에서 이 기기로 보낼 때 입력하는 PIN입니다: 숫자 4~8자리. START로 저장합니다.
+settings		Nothing was sent.	보낸 것이 없습니다.
+settings		A send is under way: Sending shows it.	전송이 진행 중입니다. 보내는 중에서 확인하십시오.
+settings		Choose a device first: a phone or computer with LocalSend open.	먼저 기기를 선택하십시오: LocalSend를 연 휴대전화나 컴퓨터.
+settings		Choose the files first.	먼저 파일을 선택하십시오.
+settings		A PIN is 4 to 8 digits: kept as it was.	PIN은 숫자 4~8자리입니다. 기존 PIN을 유지합니다.
+settings		Get files from a phone or computer with LocalSend.	LocalSend로 휴대전화나 컴퓨터의 파일을 받습니다.
+settings		Seen as {name} while this page is open.	이 페이지가 열려 있는 동안 {name} 이름으로 표시됩니다.
+settings		Send files or folders to a phone or computer with LocalSend open.	LocalSend를 연 휴대전화나 컴퓨터에 파일이나 폴더를 보냅니다.
+settings		Receiving while Bshare is closed, and about Bshare.	Bshare가 닫혀 있을 때의 수신 설정과 Bshare 정보입니다.
+settings		{reqFrom} wants to send	{reqFrom}의 전송 요청
+settings		First: {reqFirst}.	첫 항목: {reqFirst}.
+settings		Nothing is saved.	아무것도 저장되지 않습니다.
+settings		Everything goes into {location}.	모두 {location}에 저장됩니다.
+settings		Ready	준비됨
+settings		Seen as {name}{myPin}	표시 이름: {name}{myPin}
+settings		·  PIN {myPin}	·  PIN {myPin}
+settings		Open LocalSend on your phone or computer, on the same Wi-Fi, and send to {name}.{myPin}	같은 Wi-Fi에 연결한 휴대전화나 컴퓨터에서 LocalSend를 열고 {name} 이름으로 보내십시오.{myPin}
+settings		It asks for your PIN, {myPin}.	PIN을 물으면 {myPin} 입력.
+settings		Files go into {location}.	파일은 {location}에 저장됩니다.
+settings		Games go into their system's folder, everything else into banana/received. Location changes that.	게임은 해당 시스템 폴더에, 나머지는 banana/received에 저장됩니다. 위치에서 변경할 수 있습니다.
+settings		Receiving from {rc}	{rc}에서 받는 중
+settings		{done} of {total} files	파일 {done}/{total}개
+settings		Last: {files} from {rc}.	최근: {files}, 보낸 기기: {rc}.
+settings		The cards	카드
+settings		A opens a folder. This folder: everything received goes here.	A: 폴더 열기. 이 폴더: 받은 것을 모두 여기에 저장합니다.
+settings		A phone or computer with LocalSend open, on the same Wi-Fi.	같은 Wi-Fi에서 LocalSend를 연 휴대전화나 컴퓨터입니다.
+settings		Files or folders on the cards.	카드의 파일이나 폴더입니다.
+settings		{marked} chosen. A changes them.	{marked} 선택됨. A로 변경합니다.
+settings		{marked} to {deviceName}. It asks there before taking them.	{deviceName}에 {marked} 보내기. 받기 전에 상대 기기에서 확인합니다.
+settings		Choose a device and the files first.	먼저 기기와 파일을 선택하십시오.
+settings		A shows it.	A: 보기.
+settings		Looking for devices	기기 찾는 중
+settings		Phones and computers with LocalSend open, on the same Wi-Fi.	같은 Wi-Fi에서 LocalSend를 연 휴대전화와 컴퓨터입니다.
+settings		A opens a folder or picks a file. Y picks a whole folder. START: done.	A: 폴더 열기 또는 파일 선택. Y: 폴더 전체 선택. START: 완료.
+settings		{marked} chosen.	{marked} 선택됨.
+settings		{who} asks for a PIN	{who}: PIN 요청
+settings		Wrong PIN for {who}	{who}: 잘못된 PIN
+settings		Waiting for {who}	{who} 응답 대기 중
+settings		Sending to {who}	{who}에 보내는 중
+settings		Sent to {who}	{who}에 보냄
+settings		{who} said no	{who}: 거절함
+settings		{who} is busy	{who}: 다른 작업 중
+settings		Partly sent	일부만 보냄
+settings		It didn't work	전송 실패
+settings		The PIN is in LocalSend there (Settings, Require PIN). Send again to type it.	PIN은 상대 기기의 LocalSend에서 확인합니다(설정, PIN 필요). 다시 보내기를 하면 입력할 수 있습니다.
+settings		It asks there first.	상대 기기에서 먼저 확인합니다.
+settings		You can leave: it carries on.	나가도 전송은 계속됩니다.
+settings		All the files arrived.	모든 파일이 전달되었습니다.
+settings		The device couldn't be reached. Is LocalSend open, on the same Wi-Fi?	기기에 연결할 수 없습니다. 같은 Wi-Fi에서 LocalSend가 열려 있는지 확인하십시오.
+settings		Whether devices can send to {name} while Bshare is closed.	Bshare가 닫혀 있을 때 다른 기기가 {name} 이름으로 보낼 수 있는지 설정합니다.
+settings		A notification asks; Bshare's Receive page answers.	알림으로 묻고, Bshare의 받기 페이지에서 응답합니다.
+settings		Files are saved without asking: only on a network you trust.	묻지 않고 파일을 저장합니다. 신뢰하는 네트워크에서만 사용하십시오.
+settings		Only while Bshare's Receive page is open.	Bshare의 받기 페이지가 열려 있을 때만 받습니다.
+settings		Whether a phone or computer must type your PIN before it can send to {name}, as LocalSend's own Require PIN.	LocalSend의 PIN 필요처럼, 휴대전화나 컴퓨터가 {name} 이름으로 보내기 전에 PIN을 입력해야 하는지 설정합니다.
+settings		On: your PIN is {myPin}. The PIN row changes it.	켬: 내 PIN은 {myPin}입니다. PIN 항목에서 변경합니다.
+settings		Off: anyone on the Wi-Fi can ask to send (you still accept each one).	끔: 같은 Wi-Fi의 누구나 전송을 요청할 수 있습니다(수락은 매번 직접 합니다).
+settings		Your PIN, {myPin}: LocalSend asks for it on the phone or computer that sends here. A changes it.	내 PIN {myPin}: 이 기기로 보내는 휴대전화나 컴퓨터의 LocalSend에서 묻습니다. A로 변경합니다.
+settings		Pick folder	폴더 선택
+settings		Unpick	선택 해제
+settings		Pick	선택
+settings		{marked} chosen	{marked} 선택됨
+settings		Commodore - 64	Commodore - 64
+settings		Sinclair - ZX Spectrum	Sinclair - ZX Spectrum
+settings		AXVS	AXVS
+settings		Pokémon Rubí	Pokémon Rubí
+settings		AXPS	AXPS
+settings		Pokémon Zafiro	Pokémon Zafiro
+settings		BPES	BPES
+settings		Pokémon Esmeralda	Pokémon Esmeralda
+settings		BPRS	BPRS
+settings		Pokémon Rojo Fuego	Pokémon Rojo Fuego
+settings		BPGS	BPGS
+settings		Pokémon Verde Hoja	Pokémon Verde Hoja
+settings		Hardy	노력
+settings		Lonely	외로움
+settings		Brave	용감
+settings		Adamant	고집
+settings		Naughty	개구쟁이
+settings		Bold	대담
+settings		Docile	온순
+settings		Relaxed	무사태평
+settings		Impish	장난꾸러기
+settings		Lax	촐랑
+settings		Timid	겁쟁이
+settings		Hasty	성급
+settings		Serious	성실
+settings		Jolly	명랑
+settings		Naive	천진난만
+settings		Modest	조심
+settings		Mild	의젓
+settings		Quiet	냉정
+settings		Bashful	수줍음
+settings		Rash	덜렁
+settings		Calm	차분
+settings		Gentle	얌전
+settings		Sassy	건방
+settings		Quirky	변덕
+settings		NORMAL	노말
+settings		FIGHT	격투
+settings		FAIRY	페어리
+settings		writing {n}%	쓰는 중 {n}%
+settings		Not {what}: the card's own folders stay where they are.	{what} 제외: 카드의 기본 폴더는 그 자리에 남습니다.
+settings		1 file of {total} is there already: skip them, replace them or keep both, then Download.	파일 {total}개 중 1개가 이미 있습니다. 건너뛰기, 덮어쓰기, 둘 다 유지 중에서 고른 뒤 다운로드하십시오.
+bananads		or press F / HOME	또는 F / HOME 누르기
+bananads		or the menu button	또는 메뉴 버튼
+bananads		LAST SAVE  %s	마지막 세이브  %s
+bananads		put dsi_bios9.bin + dsi_bios7.bin in {dir}	{dir}에 dsi_bios9.bin + dsi_bios7.bin을 넣으십시오
+bananads		or press F	또는 F 누르기
+bananads		Sharp pixels	선명한 픽셀
+bananads		Keep the shape	비율 유지
+bananads		Whole numbers	정수 배율
+bananads		Fill the screen	화면 채우기
+bananads		Picture size	화면 크기
+bananads		Unknown game	알 수 없는 게임
+bananads		Login failed: %s	로그인 실패: %s
+menu		Last played: {sys.resumeTitle}	최근 플레이: {sys.resumeTitle}
+settings		In a DS game, in both emulators. Swap screens: as F + SELECT. Fast-forward: on, and off again. Blow on the mic: the game hears a blow while it is held, the microphone on or off. Save and load state: as F + R and F + L. F + a button and HOME keep their own (the Hotkeys page). (The RG DS Plus has no R3.)	DS 게임에서 두 에뮬레이터에 모두 적용됩니다. 화면 바꾸기: F + SELECT와 같습니다. 빨리 감기: 켜고 다시 누르면 끕니다. 마이크 불기: 누르는 동안 마이크 켬/끔과 관계없이 게임이 바람 소리로 인식합니다. 상태 저장과 불러오기: 현재 슬롯(F + R, F + L과 같음). F + 버튼 조합과 HOME은 원래 기능을 유지합니다(단축키 페이지). (RG DS Plus에는 R3가 없습니다.)
+settings		Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey. (The RG DS Plus has no R3.)	이 시스템의 게임에서 버튼 하나만 누를 때 적용됩니다. 게임 기본: 게임의 버튼. 빨리 감기: 켜고 다시 누르면 끕니다(F + R2와 같음). 상태 저장과 불러오기: 현재 슬롯(F + R, F + L과 같음). 메뉴: RetroArch 메뉴(F + X와 같음). F를 누른 상태에서는 RetroArch 단축키로 작동합니다. (RG DS Plus에는 R3가 없습니다.)
+settings		In a DS game, in both emulators, as Nintendo DS > Buttons has it now; that page gives it another job. (The RG DS Plus has no R3.)	DS 게임에서 두 에뮬레이터 모두 Nintendo DS > 버튼의 현재 설정을 따릅니다. 해당 페이지에서 다른 기능을 지정할 수 있습니다. (RG DS Plus에는 R3가 없습니다.)
+settings		Dark	어둡게
+settings		New versions of Banana: checking, installing, and going back.	Banana의 새 버전: 확인, 설치, 되돌리기.
+settings		A new version, from GitHub or a package on the card. It runs from the next restart.	GitHub 또는 카드의 패키지에서 가져온 새 버전입니다. 다음에 다시 시작할 때부터 실행됩니다.
+settings		Whether the update check counts test versions.	업데이트 확인에 테스트 버전을 포함할지 설정합니다.
+settings		Test versions count. Every release so far is one.	테스트 버전을 포함합니다. 지금까지의 모든 릴리스는 테스트 버전입니다.
+settings		Only stable versions.	안정 버전만.
+settings		When Banana looks for a new version. Nothing downloads without you.	Banana가 새 버전을 확인하는 시점입니다. 사용자 동의 없이는 다운로드하지 않습니다.
+settings		Only when you choose Check for updates.	업데이트 확인을 선택할 때만.
+settings		Also once a day, when Wi-Fi connects.	하루 한 번 Wi-Fi 연결 시에도 확인합니다.
+settings	Second screen (RetroArch games)	Fast	빠름
+settings	Settings: updates	{n} packages	패키지 {n}개
