@@ -1,4 +1,5 @@
 #include "library.h"
+#include "playtime.h"
 #include "theme.h"
 #include <algorithm>
 #include <cerrno>
@@ -896,11 +897,12 @@ namespace banana
 		return sh.def;
 	}
 
-	void Library::recordPlay(int game, long seconds, int achA, int achB)
+	void Library::recordPlay(int game, long seconds, int achA, int achB, bool countApps)
 	{
 		int sys = lib;
 		Game* g = sourceOf(lib, game, &sys);
 		if (!g) return;
+		if (!countApps && playtimeApp(shelves[sys].def.id, g->rel)) return;	// (#348: nothing written, not even the last play)
 		Stat& st = stats[shelves[sys].def.id + "/" + g->rel];
 		if (seconds >= 5)	// a start that failed straight away isn't a play
 		{
