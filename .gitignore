@@ -18,6 +18,7 @@
 /ui/tests/lang-raw-test
 /ui/tests/settings-test
 /ui/tests/playtime-test
+/ui/tests/away-test
 /ui/tests/wav-test
 /ui/tests/gba-hidden-items
 /ui/tests/nds-pages-test

@@ -17,6 +17,7 @@
 #include <linux/input.h>
 #include "kms.h"
 #include "library.h"
+#include "away.h"
 #include "soft.h"
 #include "splash.h"
 #include "arrival.h"
@@ -86,6 +87,14 @@ static double nowMs()
 	timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return ts.tv_sec * 1000.0 + ts.tv_nsec / 1e6;
+}
+
+// bananad's seconds away by now (#338, away.h: the lid shut, asleep, dark on the charger), on the same clock as nowMs
+static double awayNow()
+{
+	std::ifstream f("/run/banana/away");
+	std::string t((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+	return banana::awaySeconds(t, nowMs() / 1000);
 }
 
 static void logf(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -3089,6 +3098,8 @@ int main(int argc, char** argv)
 		const char* PROGRESS = "/run/banana/ra-progress";	// "<unlocked> <total>", from the emulator (docs/EMULATORS.md)
 		unlink(PROGRESS);
 		double start = nowMs();
+		// (#338: the time away from it, the lid shut or asleep, comes off the game's time at its end: bananad's count)
+		const double away0 = awayNow();
 		pid_t pid = fork();
 		// The parent lets go of its copy of the lease right away, whether the fork worked or not: the child has its own
 		// through the fd table it inherited, and a fork that failed (pid < 0) would otherwise leak the lease fd, which
@@ -3218,8 +3229,9 @@ int main(int argc, char** argv)
 			input.close();
 			disp.close();
 		}
-		long secs = (long)((nowMs() - start) / 1000);
-		logf("game ended after %ld s (status %d)", secs, status);
+		const double away1 = awayNow();
+		long secs = playSeconds(start, nowMs(), away0, away1);
+		logf("game ended after %ld s (status %d), not counting %.0f s away (the lid shut, asleep)", secs, status, away1 > away0 ? away1 - away0 : 0.0);
 		recordEvent("game", "ended after %ld s (status %d)", secs, status);
 		int openTries = 0;
 		for (; !disp.open(o.top, err) && openTries < 100; openTries++) usleep(50000);
