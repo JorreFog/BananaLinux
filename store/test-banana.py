@@ -209,6 +209,222 @@ def main(cli):
         o = run("remove", "bananaplayer")
         check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(bp + "/bin/banana-player"),
               "remove Banana Player: its tile and program gone")
+        # ---- 0.6.0: apps whose releases are laid out their own way ----
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0\n")
+
+        def asset(z):
+            return {"name": os.path.basename(z), "size": os.path.getsize(z),
+                    "digest": "sha256:" + hashlib.sha256(open(z, "rb").read()).hexdigest()}
+
+        def release(repo, tag, assets):
+            api = os.path.join(t, "api", repo + ".json")
+            os.makedirs(os.path.dirname(api), exist_ok=True)
+            with open(api, "w") as f:
+                json.dump([{"tag_name": tag, "body": tag, "assets": assets}], f)
+
+        # Pixelado Party (pixeladodev/pixelado-party): its zip as released, the app's folder with its own app.json
+        # (check, launch tile.sh, post_install, pre_remove) beside its "Pixelado Party.sh"; its version in manifest
+        def pixelado_zip(v):
+            z = os.path.join(t, "dl", "v" + v, "pixelado-party-%s.zip" % v)
+            os.makedirs(os.path.dirname(z), exist_ok=True)
+            with zipfile.ZipFile(z, "w") as zf:
+                zf.writestr("Pixelado Party.sh", "#!/bin/sh\nexec sh /data/store/apps/pixelado-party/tile.sh\n")
+                zf.writestr("INSTALL.txt", "copy it\n")
+                zf.writestr("pixelado-party/app.json", json.dumps({"check": "cores/ds/pixelado-core-bananads",
+                            "launch": "tile.sh", "post_install": "post-install.sh", "pre_remove": "pre-remove.sh"}))
+                zf.writestr("pixelado-party/manifest", "app_version=%s\nbananaos=0.5.3.4\n" % v)
+                zf.writestr("pixelado-party/tile.sh", "#!/bin/sh\necho party\n")
+                zf.writestr("pixelado-party/post-install.sh", "#!/bin/sh\necho \"$RNDS_STORE_VERSION\" > post-installed\n")
+                zf.writestr("pixelado-party/pre-remove.sh", "#!/bin/sh\ntouch \"$(dirname \"$0\")/../pp-pre-removed\"\n")
+                zf.writestr("pixelado-party/ui/pixelado-party", "elf\n")
+                zf.writestr("pixelado-party/cores/ds/pixelado-core-bananads", "elf\n")
+                zf.write(os.path.join(HERE, "apps/ereaderds/icon.png"), "pixelado-party/tile.png")
+            return asset(z)
+
+        release("pixeladodev/pixelado-party", "v0.1.1", [pixelado_zip("0.1.1")])
+        env["RNDS_STORE_DEVICE"] = "rgds"
+        o = run("refresh")
+        check(o.strip().endswith("OK"), "refresh with Pixelado Party's release: " + o.strip())
+        o = run("install", "pixelado-party")
+        check(o.strip().splitlines()[-1] == "DONE 0.1.1", "install Pixelado Party (RG DS): " + o.strip().splitlines()[-1])
+        pp = root + "/data/store/apps/pixelado-party"
+        check(os.access(pp + "/tile.sh", os.X_OK) and os.access(pp + "/ui/pixelado-party", os.X_OK)
+              and os.access(pp + "/cores/ds/pixelado-core-bananads", os.X_OK),
+              "Pixelado Party in /data/store/apps/pixelado-party, its scripts and programs runnable")
+        check(open(pp + "/post-installed").read() == "0.1.1\n", "its post-install.sh ran")
+        entry = root + "/data/store/tiles/Pixelado Party.sh"
+        text = open(entry).read() if os.path.exists(entry) else ""
+        check("exec '%s/tile.sh'" % pp in text, "the Apps shelf's Pixelado Party.sh starts its tile.sh")
+        check(row("pixelado-party")[5:8] == ["0.1.1", "0.1.1", "installed"], "list: 0.1.1 installed (manifest)")
+        with open(pp + "/manifest", "w") as f:
+            f.write("app_version=0.1.2\n")
+        check(row("pixelado-party")[5:8] == ["0.1.2", "0.1.1", "installed"], "updated by itself: 0.1.2 installed")
+        o = run("remove", "pixelado-party")
+        check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(pp)
+              and os.path.exists(root + "/data/store/apps/pp-pre-removed"),
+              "remove Pixelado Party: its pre-remove.sh ran, tile and folder gone")
+
+        # Banana Kana (Parzival3971/banana-kana): a ports-style zip (Banana Kana.sh, BananaKana/, media/box/ side by side,
+        # the script finding the folder beside itself): root "." installs all of it together; the progress backup
+        # beside the app (BananaKana/progress-backup.txt, a keep inside a folder) is kept over an update and a remove
+        def kana_zip(v):
+            z = os.path.join(t, "dl", "v" + v, "BananaKana-%s-aarch64.zip" % v)
+            os.makedirs(os.path.dirname(z), exist_ok=True)
+            with zipfile.ZipFile(z, "w") as zf:
+                zf.writestr("BananaKana/", "")
+                zf.writestr("BananaKana/VERSION", v + "\n")
+                zf.writestr("BananaKana/banana_kana", "elf %s\n" % v)
+                zf.writestr("BananaKana/data/kana.tsv", "a\n")
+                zf.writestr("Banana Kana.sh", "#!/bin/sh\nDIR=\"$(cd \"$(dirname \"$0\")\" && pwd)/BananaKana\"\n"
+                            "cd \"$DIR\" && exec ./banana_kana\n")
+                zf.write(os.path.join(HERE, "apps/bananakana/icon.png"), "media/box/Banana Kana.png")
+            return asset(z)
+
+        release("Parzival3971/banana-kana", "v0.9.0", [kana_zip("0.9.0")])
+        o = run("refresh")
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.5.4.1\n")
+        o = run("install", "bananakana")
+        check("Needs BananaOS 0.6.0" in o, "Banana Kana on a BananaOS before 0.6.0 refused: " + o.strip().splitlines()[-1])
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0\n")
+        o = run("install", "bananakana")
+        check(o.strip().splitlines()[-1] == "DONE 0.9.0", "install Banana Kana (RG DS): " + o.strip().splitlines()[-1])
+        bk = root + "/data/store/apps/bananakana"
+        check(os.access(bk + "/Banana Kana.sh", os.X_OK) and os.access(bk + "/BananaKana/banana_kana", os.X_OK)
+              and os.path.isfile(bk + "/media/box/Banana Kana.png"),
+              "the whole zip in /data/store/apps/bananakana: its script beside its folder, both runnable")
+        check(not os.path.exists(bk + "/VERSION"), "no VERSION of the Store's own beside it (its own is BananaKana/VERSION)")
+        entry = root + "/data/store/tiles/Banana Kana.sh"
+        text = open(entry).read() if os.path.exists(entry) else ""
+        check("exec '%s/Banana Kana.sh'" % bk in text, "the Apps shelf's entry starts its own Banana Kana.sh")
+        gl = open(root + "/data/store/tiles/gamelist.xml").read()
+        check("<path>./Banana Kana.sh</path>" in gl and "<image>./images/Banana Kana.png</image>" in gl,
+              "its line and picture in the shelf's list")
+        check(row("bananakana")[5:8] == ["0.9.0", "0.9.0", "installed"], "list: 0.9.0 installed")
+        os.makedirs(bk + "/BananaKana", exist_ok=True)
+        with open(bk + "/BananaKana/progress-backup.txt", "w") as f:
+            f.write("progress\n")
+        release("Parzival3971/banana-kana", "v0.9.1", [kana_zip("0.9.1")])
+        run("refresh")
+        o = run("update", "bananakana")
+        check(o.strip().splitlines()[-1] == "DONE 0.9.1", "update Banana Kana: " + o.strip().splitlines()[-1])
+        check(os.path.isfile(bk + "/BananaKana/banana_kana") and open(bk + "/BananaKana/banana_kana").read() == "elf 0.9.1\n"
+              and open(bk + "/BananaKana/progress-backup.txt").read() == "progress\n",
+              "the new program, the progress backup kept")
+        o = run("remove", "bananakana")
+        left = sorted(os.path.relpath(os.path.join(dp, f), bk) for dp, _, fs in os.walk(bk) for f in fs) \
+            if os.path.isdir(bk) else []
+        check(o.strip().endswith("DONE") and not os.path.exists(entry) and left == ["BananaKana/progress-backup.txt"],
+              "remove Banana Kana: its tile and program gone, the progress backup alone left: %s" % left)
+        check(row("bananakana")[7:8] == ["install"], "list: Banana Kana to install again")
+        shutil.rmtree(bk, ignore_errors=True)
+
+        # EasyCast and EasyPSP (artmanul7): a .tar.gz with no folder of its own (runtime/<v>/, tiles/, media/), put in
+        # place by their own installer (runtime/<v>/<id>_update.py --setup <package>: /data/banana/<id>, "current",
+        # userdata, its tile in the Apps folder), as their Install-<App>.sh does. A stand-in for it here, which does
+        # what theirs does, its root from <ID>_ROOT and the tile's folder under the test's root
+        def easy_tgz(i, tile, v, setup_rc=0, wrote=None):
+            z = os.path.join(t, "dl", "v" + v, "%s-%s-bananaos-aarch64.tar.gz" % (i, v))
+            os.makedirs(os.path.dirname(z), exist_ok=True)
+            tool = '''import os, shutil, sys
+from pathlib import Path
+pkg = Path(sys.argv[sys.argv.index("--setup") + 1])
+ROOT = Path(os.environ.get("%(ID)s_ROOT", "/data/banana/%(id)s"))
+src = next((pkg / "runtime").iterdir()); ver = src.name
+if %(rc)d: print("RESULT error " + ver + " The GPU module is built for kernel x"); sys.exit(%(rc)d)
+(ROOT / "runtime").mkdir(parents=True, exist_ok=True)
+dst = ROOT / "runtime" / ver
+if dst.exists(): shutil.rmtree(dst)
+shutil.copytree(src, dst)
+(ROOT / "userdata" / "logs").mkdir(parents=True, exist_ok=True)
+old = (ROOT / "current").read_text().strip() if (ROOT / "current").exists() else ""
+if old and old != ver: (ROOT / "previous").write_text(old + "\\n")
+(ROOT / "current").write_text(%(wrote)s + "\\n")
+for p in (ROOT / "runtime").iterdir():
+    if p.name not in (ver, old): shutil.rmtree(p)
+tiles = Path(os.environ["RNDS_STORE_ROOT"] + "/data/store/tiles")
+shutil.copyfile(pkg / "tiles" / "%(tile)s.sh", tiles / "%(tile)s.sh")
+print("RESULT installed " + ver)
+''' % {"id": i, "ID": i.upper(), "tile": tile, "rc": setup_rc, "wrote": repr(wrote) if wrote else "ver"}
+            with tarfile.open(z, "w:gz") as tf:
+                for name, body, mode in (("runtime/%s/%s_update.py" % (v, i), tool, 0o755),
+                                         ("runtime/%s/run.py" % v, "print('run')\n", 0o755),
+                                         ("runtime/%s/VERSION" % v, v + "\n", 0o644),
+                                         ("runtime/%s/mali_kbase.ko" % v, "ko\n", 0o644),
+                                         ("tiles/%s.sh" % tile, "#!/bin/sh\nR=/data/banana/%s\nexec python3 \"$R/runtime/$(cat \"$R/current\")/run.py\"\n" % i, 0o755),
+                                         ("media/%s.png" % i, "png\n", 0o644)):
+                    data = body.encode()
+                    ti = tarfile.TarInfo(name)
+                    ti.size, ti.mode = len(data), mode
+                    tf.addfile(ti, io.BytesIO(data))
+            return asset(z)
+
+        for i, tile, v in (("easycast", "EasyCast", "0.3.0"), ("easypsp", "EasyPSP", "0.0.1")):
+            ec = root + "/data/banana/" + i
+            entry = root + "/data/store/tiles/%s.sh" % tile
+            release("artmanul7/" + i, "v" + v, [easy_tgz(i, tile, v)])
+            env["RNDS_STORE_DEVICE"] = "rgds"
+            run("refresh")
+            if i == "easypsp":
+                o = run("install", i)
+                check("Not made for this handheld" in o and not os.path.exists(ec), "EasyPSP on the RG DS refused")
+            env["RNDS_STORE_DEVICE"] = "rgds-plus"
+            # a fresh install: by its own installer, from the unpacked package
+            o = run("install", i)
+            check(o.strip().splitlines()[-1] == "DONE " + v, "install %s: %s" % (tile, o.strip().splitlines()[-1]))
+            check(open(ec + "/current").read() == v + "\n" and os.path.isfile(ec + "/runtime/%s/run.py" % v)
+                  and os.path.isdir(ec + "/userdata"), "%s in /data/banana/%s by its installer: current = %s" % (tile, i, v))
+            check(not os.path.exists(ec + "/tiles") and not os.path.exists(ec + "/VERSION"),
+                  "only what its installer put there (no copy of the package, no VERSION of the Store's)")
+            check(os.path.isfile(entry) and "R=/data/banana/%s" % i in open(entry).read(),
+                  "the Apps shelf's %s.sh is the one its installer wrote" % tile)
+            gl = open(root + "/data/store/tiles/gamelist.xml").read()
+            check("<path>./%s.sh</path>" % tile in gl, "its line in the shelf's list")
+            check(row(i)[5:8] == [v, v, "installed"], "list: %s installed (current)" % v)
+            # an older copy put there by Install-<App>.sh (settings in userdata), then the Store's update over it
+            shutil.rmtree(ec)
+            os.makedirs(ec + "/runtime/0.0.0")
+            os.makedirs(ec + "/userdata/config")
+            with open(ec + "/current", "w") as f:
+                f.write("0.0.0\n")
+            with open(ec + "/userdata/config/emu.cfg", "w") as f:
+                f.write("mine\n")
+            check(row(i)[5:8] == ["0.0.0", v, "update"], "an Install-%s.sh copy found, %s offered: %s"
+                  % (tile, v, row(i)[5:8]))
+            o = run("update", i)
+            check(o.strip().splitlines()[-1] == "DONE " + v, "update %s: %s" % (tile, o.strip().splitlines()[-1]))
+            check(open(ec + "/userdata/config/emu.cfg").read() == "mine\n" and open(ec + "/previous").read() == "0.0.0\n",
+                  "its settings (userdata) kept, the version before as its previous")
+            # its own updater (in the emulator's settings) puts the next version in place
+            os.makedirs(ec + "/runtime/9.9.9")
+            with open(ec + "/current", "w") as f:
+                f.write("9.9.9\n")
+            check(row(i)[5:8] == ["9.9.9", v, "installed"], "updated by itself: 9.9.9 installed, nothing offered")
+            o = run("remove", i)
+            check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(ec + "/runtime")
+                  and not os.path.exists(ec + "/current"), "remove %s: its tile and program gone" % tile)
+            check(open(ec + "/userdata/config/emu.cfg").read() == "mine\n", "its settings and saves stay")
+            shutil.rmtree(ec)
+        # an installer that fails (a GPU module for another kernel), or installs another version: nothing installed
+        release("artmanul7/easycast", "v0.3.1", [easy_tgz("easycast", "EasyCast", "0.3.1", setup_rc=1)])
+        run("refresh")
+        o = run("install", "easycast")
+        check("FAIL Its installer failed (1)" in o and "GPU module" in o and row("easycast")[7:8] == ["install"]
+              and not os.path.exists(root + "/data/store/tiles/EasyCast.sh"),
+              "its installer failing: FAIL with its reason, nothing installed: " + o.strip().splitlines()[-1])
+        release("artmanul7/easycast", "v0.3.2", [easy_tgz("easycast", "EasyCast", "0.3.2", wrote="0.2.0")])
+        run("refresh")
+        o = run("install", "easycast")
+        check("FAIL Wrong version inside" in o, "its installer putting in another version: " + o.strip().splitlines()[-1])
+        shutil.rmtree(root + "/data/banana/easycast", ignore_errors=True)
+        for f in ("EasyCast.sh", "EasyPSP.sh"):
+            if os.path.exists(root + "/data/store/tiles/" + f):
+                os.remove(root + "/data/store/tiles/" + f)
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.4.2\n")
+        env["RNDS_STORE_DEVICE"] = "rgds-plus"
         # the apps that come with the system
         hidden = root + "/data/store/hidden-systems"
 
