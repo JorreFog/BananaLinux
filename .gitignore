@@ -14,6 +14,7 @@
 /ui/tests/lang-test
 /ui/tests/input-test
 /ui/tests/lang-raw-test
+/ui/tests/away-test
 /ui/tests/wav-test
 /ui/tests/gba-hidden-items
 /ui/tests/nds-pages-test

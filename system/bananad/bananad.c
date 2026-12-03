@@ -314,17 +314,40 @@ static void osd(const char *what, int percent)
 	if (ui > 0) kill(ui, SIGUSR2);
 }
 
+/* The time away from the game, for banana-ui's play time (#338): the lid shut, or a sleep (suspend_now: the hooks, and
+ * on the charger the whole of it, dark and awake so the charging light stays on). A real suspend doesn't move
+ * CLOCK_MONOTONIC, the clock banana-ui times a game with, so only these count. Without them a game left on the charger
+ * with the lid shut counted every hour as play. /run/banana/away: "<seconds away in all> <since>", since the monotonic
+ * second this time away began, 0 when not away now; banana-ui reads it as a game starts and as it ends. */
+static int in_sleep;	/* suspend_now running */
+static double away_total, away_since;
+static void away_update(void)
+{
+	static int written;
+	int away = in_sleep || lid_closed;
+	if (away && !away_since) away_since = mono();
+	else if (!away && away_since) { away_total += mono() - away_since; away_since = 0; }
+	else if (written) return;
+	FILE *f = fopen("/run/banana/away.new", "w");
+	if (!f) return;
+	fprintf(f, "%.3f %.3f\n", away_total, away_since);
+	if (fclose(f) == 0 && rename("/run/banana/away.new", "/run/banana/away") == 0) written = 1;
+}
+
 /* the lid's state as the kernel has it now (EVIOCGSW), not from events: closed means closed on any device */
 static const char *test_lid;	/* tests (tests/sleep-test.sh): the lid's state from this file, not the kernel */
 static void read_lid(void)
 {
-	if (test_lid) { lid_closed = read_int(test_lid, 0); return; }
-	lid_closed = 0;
-	for (int i = 0; i < ndev; i++) {
-		unsigned long sw[(SW_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
-		if (ioctl(devfd[i], EVIOCGSW(sizeof sw), sw) >= 0 && (sw[SW_LID / (8 * sizeof(long))] >> (SW_LID % (8 * sizeof(long))) & 1))
-			lid_closed = 1;
+	if (test_lid) lid_closed = read_int(test_lid, 0);
+	else {
+		lid_closed = 0;
+		for (int i = 0; i < ndev; i++) {
+			unsigned long sw[(SW_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
+			if (ioctl(devfd[i], EVIOCGSW(sizeof sw), sw) >= 0 && (sw[SW_LID / (8 * sizeof(long))] >> (SW_LID % (8 * sizeof(long))) & 1))
+				lid_closed = 1;
+		}
 	}
+	away_update();
 }
 
 /* the headphone jack's state as the kernel has it (the codec's jack is an input device with a switch) */
@@ -892,6 +915,7 @@ static void suspend_now(const char *why)
 	 * open, or dark while charging) */
 	backlights_power(0);
 	lid_held = 0;
+	in_sleep = 1; away_update();	/* (#338: from here to the wake, no play time) */
 	pid_t game = pid_of("/run/banana/game.pid");
 	pid_t pg = game ? getpgid(game) : 0;
 	if (pg > 0) kill(-pg, SIGSTOP);	/* DraStic's dynarec mustn't run on while the clocks drop (ROCKNIX's finding) */
@@ -1036,6 +1060,7 @@ static void suspend_now(const char *why)
 	/* the press that woke us comes in now: it is not a new request. Draining also drops the lid-open event, so the
 	 * lid's state is read from the kernel instead */
 	drain_inputs();
+	in_sleep = 0;	/* (read_lid ends the time away when the lid is open: #338) */
 	read_lid();
 	if (!lid_closed) lid_retry_off = 0;	/* (the lid's opening was drained above: what its event would have done) */
 	/* a sleep the menu asked for half a second before this one began (Power > Sleep, then the lid shut at once) is
@@ -1896,6 +1921,7 @@ static void handle(const struct input_event *e)
 	if (e->type == EV_KEY) { last_input = now; undim(); }
 	if (e->type == EV_SW && e->code == SW_LID) {
 		lid_closed = e->value;
+		away_update();	/* (#338: the lid shut is no play time) */
 		if (!lid_closed) { if (lid_sleep_at > 0) say("lid opened again before the sleep"); undim(); lid_retry_off = 0; lid_sleep_at = 0; lid_held = 0; }
 		/* a DS game: the panels dark now, the sleep 1.5 s later, so the game sees its lid close first (BananaDS and
 		 * SuperDrastic read the hall sensor too: its sleep mode, its lid sound); opened before that, no sleep */
