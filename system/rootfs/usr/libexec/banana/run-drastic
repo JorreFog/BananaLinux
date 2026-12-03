@@ -1,0 +1,187 @@
+#!/bin/sh
+# Nintendo DS: DraStic, through SuperDrastic straight onto both panels (each DS screen on its own panel, 2x
+# internal resolution, its own CPU governor). DraStic and its settings live in /data/drastic so its saves, states
+# and configuration survive updates; the first run copies the program there.
+#   run-drastic <rom>
+D=/data/drastic
+SD=/usr/lib/superdrastic
+if [ ! -x $D/drastic ]; then
+    [ -d /usr/share/drastic ] || { echo "DraStic isn't installed" >&2; exit 1; }
+    # each file and folder that isn't there yet (BusyBox's cp -rn <dir>/. copies nothing at all, even into an empty
+    # folder; the settings screen may already have made config/drastic.cfg)
+    mkdir -p $D/config
+    for f in /usr/share/drastic/* /usr/share/drastic/config/*; do
+        t=$D/${f#/usr/share/drastic/}
+        [ -e "$t" ] || cp -a "$f" "$t"
+    done
+fi
+cd $D
+# cfg_game <key> <value>: a game's own drastic.cfg line for this run (below), Settings' value kept beside it in
+# config/.<key>.settings (on the card before drastic.cfg changes) until cfg_back; nothing, and false, when the game
+# follows Settings or has Settings' value. Only a 0 or a 1 (DraStic's threaded_3d and hires_3d are on or off)
+cfg_game() {
+    local was=$(sed -n "/^$1 = /{s///p;q}" config/drastic.cfg)
+    case $2 in 0|1) ;; *) return 1 ;; esac
+    [ -n "$was" ] && [ "$2" != "$was" ] || return 1
+    echo "$was" > config/.$1.settings && sync
+    sed -i "s/^$1 = .*/$1 = $2/" config/drastic.cfg
+}
+# cfg_back <key>: Settings' value back from config/.<key>.settings (only a 0 or a 1: an empty marker, from a power cut
+# while it was written, is dropped)
+cfg_back() {
+    [ -f config/.$1.settings ] || return 0
+    local t=$(cat config/.$1.settings)
+    case $t in 0|1) sed -i "s/^$1 = .*/$1 = $t/" config/drastic.cfg ;; esac
+    rm -f config/.$1.settings
+}
+# hires_of <1-4>: a game's own 3D resolution (#117) as DraStic's hires_3d, which is 2x or not: 1x is 0, 2x 1, and
+# BananaDS's 3x and 4x are 2x here (SuperDrastic has no more); nothing for no value
+hires_of() {
+    case $1 in 1) echo 0 ;; 2|3|4) echo 1 ;; esac
+}
+# a game's own Threaded 3D or 3D resolution (below) left in drastic.cfg by a run that never got to put Settings' back
+# (power lost): back now
+cfg_back threaded_3d
+cfg_back hires_3d
+# the lid: SuperDrastic holds DraStic's Hinge control while the handheld's lid is shut (the game sees the DS close).
+# Hinge on Pause (256 + its scancode 72), a key no button sends, when neither control set has it on anything
+if grep -q '^controls_a\[CONTROL_INDEX_HINGE\] = 65535' config/drastic.cfg 2>/dev/null &&
+   grep -q '^controls_b\[CONTROL_INDEX_HINGE\] = 65535' config/drastic.cfg; then
+    sed -i 's/^controls_a\[CONTROL_INDEX_HINGE\] = 65535/controls_a[CONTROL_INDEX_HINGE] = 328/' config/drastic.cfg
+fi
+# Settings > Nintendo DS > Buttons (nds-buttons): L2, R2, L3 and R3's jobs into DraStic's controls, the same as
+# BananaDS's; the ones that swap the screens are SuperDrastic's own (DSFLIP_SWAP_BUTTONS). F + R / F + L save and load
+export DSFLIP_SWAP_BUTTONS="$(/usr/libexec/banana/nds-buttons drastic config/drastic.cfg)"
+# DraStic writes beside $HOME (SDL's cache); / is read-only
+export HOME=$D XDG_RUNTIME_DIR=/run
+# banana-ui has let go of the panels completely (it closes its display while a game runs)
+export DSFLIP_HANDOVER=none DSFLIP_DRASTIC_DIR=$D DSFLIP_TOP=${BANANA_TOP:-DSI-2}
+# SuperDrastic's memory (per-game clocks, RetroAchievements login) and logs on the data partition, not beside it
+export DSFLIP_DATA=/data/superdrastic DSFLIP_LOGDIR=/data/banana/logs/superdrastic
+# ROCKNIXDS's defaults: the Gengis Engine renderer (DraStic's picture with ~12% less CPU work a frame) and
+# SuperDrastic's own CPU governor (the lowest clock with no dropped frames, remembered per game)
+export DSFLIP_CPUGOV=${DSFLIP_CPUGOV:-1}
+# the RetroAchievements account from the setup (banana/accounts.conf), for SuperDrastic's achievements
+A=/data/banana/accounts.conf
+if [ -f $A ]; then
+    u=$(sed -n '/^ra_user=/{s///p;q}' $A); w=$(sed -n '/^ra_password=/{s///p;q}' $A)
+    [ -n "$u" ] && export DSFLIP_RA_USER="$u" DSFLIP_RA_PASSWORD="$w"
+fi
+# the in-game menu (F) in BananaOS's colours and fonts
+export DSFLIP_MENU_THEME=banana
+# a shader of your own (banana/shaders/<name>.frag, listed in Settings as "<name> (card)"): SuperDrastic looks there
+s=$(sed -n '/^ *DSFLIP_SHADER *= */{s///;h};${x;p}' /data/banana/superdrastic.conf 2>/dev/null)
+[ -n "$s" ] && [ -f "/data/banana/shaders/$s.frag" ] && export DSFLIP_SHADER_DIR=/data/banana/shaders
+# Settings > Nintendo DS > SuperDrastic > Frame pacing (superdrastic.conf DSFLIP_PACE): Panels (the default) runs DraStic at the
+# panels' refresh instead of the DS's 59.83 Hz, which against a 60 Hz panel showed a frame twice every ~6 s (a
+# hitch when the picture scrolls; BananaDS's kms.pace=display): SuperDrastic takes its sound as 44100 * refresh /
+# 59.83 Hz (DSFLIP_AUDIO_LOCK), 0.3% fast. The refresh from the panels' real pixel clock and timing (59.999 Hz on the
+# RG DS Plus after banana-panel-tune). And SuperDrastic resamples to 48 kHz itself, the RG DS Plus amplifiers' rate.
+refresh() {
+    local D=/sys/kernel/debug
+    [ -f $D/dri/0/state ] || mount -t debugfs none $D 2>/dev/null
+    set -- $(sed -n '/.*mode: "[^"]*": [0-9]* \([0-9]*\) [0-9]* [0-9]* [0-9]* \([0-9]*\) [0-9]* [0-9]* [0-9]* \([0-9]*\).*/{s//\1 \2 \3/p;q}' $D/dri/0/state 2>/dev/null)
+    [ -n "$3" ] || { echo 60; return; }
+    local clk=$(awk '$1 == "dclk_vop1" || $1 == "dclk_vop0" { print $5; exit }' $D/clk/clk_summary 2>/dev/null)
+    awk -v k=$1 -v h=$2 -v v=$3 -v c=${clk:-0} 'BEGIN { if (c < 1000000) c = k * 1000; printf "%.4f\n", c / (h * v) }'
+}
+pace=$(sed -n '/^ *DSFLIP_PACE *= */{s///;h};${x;p}' /data/banana/superdrastic.conf 2>/dev/null)
+# DraStic makes 44100 samples a second here whatever the panels' rate (it runs its own 60 frames a second: present/s
+# 60.0 on a 60.17 Hz panel too), so its sound is taken at exactly that: DSFLIP_AUDIO_LOCK_PER = the refresh rate. Taken
+# at the DS's rate it was drained faster than it was made, and DraStic filled the gaps with zeros (Mario Kart DS: 40-66
+# clicks every 10 s; 0 at 44100, measured at 59.9986 and at 60.17 Hz, the stock timing before panel-tune's next boot)
+if [ "$pace" != ds ]; then
+    export DSFLIP_AUDIO_LOCK=${DSFLIP_AUDIO_LOCK:-$(refresh)}
+    export DSFLIP_AUDIO_LOCK_PER=${DSFLIP_AUDIO_LOCK_PER:-$DSFLIP_AUDIO_LOCK}
+fi
+export DSFLIP_AUDIO_DEVICE_RATE=${DSFLIP_AUDIO_DEVICE_RATE:-48000}
+# two finished frames may wait for the panels, not one: DraStic's frames come unevenly (two in one refresh, then
+# none), and with one a frame was dropped and the next refresh repeated the last (HeartGold, 65 s: 12 drops and 8
+# repeats with one, 4 and 3 with two), at one more refresh of latency, as BananaDS's kms.queue.
+# Settings > Nintendo DS > SuperDrastic > Low latency (experimental; superdrastic.conf DSFLIP_LOWLAT=1, exported below): no queue at
+# all, each frame at the next refresh it can make (DraStic no longer held to start late: SuperDrastic 0.5.0, DSFLIP_LOWLAT_ALIGN)
+# (SuperDrastic's docs/INTEGRATION.md); it overrules the queue
+ll=$(sed -n '/^ *DSFLIP_LOWLAT *= */{s///;h};${x;p}' /data/banana/superdrastic.conf 2>/dev/null)
+if [ "$ll" = 1 ]; then echo "run-drastic: low latency (experimental): no frame queue" >&2
+else export DSFLIP_QUEUE=${DSFLIP_QUEUE:-2}; fi
+# the in-game save as BananaDS left it, when it played the game last (nds-saves: the two emulators share saves)
+/usr/libexec/banana/nds-saves "$1"
+# Quit game (the menu) and a shutdown while playing save the spot to a resume state, loaded once at the next start of
+# the game. One older than the game's own save is dropped: loading it would put back an older in-game save too.
+# Only with Settings > Nintendo DS > Quick resume on (settings.conf's quick_resume); off, a quit ends the game. The
+# file is set either way: off, DSFLIP_RESUME_ON_QUIT=0 keeps it for bananad's SIGUSR1 alone (Power off after
+# sleeping saves the game before it shuts the handheld down), and the state is loaded only at the boot after that.
+# Settings > Sleep & power > Power off after sleeping: bananad saved this game's resume state and shut down, and
+# banana-ui started it again at the next boot (/run/banana/resume-once names it): the state loaded this once, Quick
+# resume on or off
+ONCE=0
+[ -f /run/banana/resume-once ] && [ "$(cat /run/banana/resume-once 2>/dev/null)" = "${BANANA_ROM:-$1}" ] && { ONCE=1; rm -f /run/banana/resume-once; echo "run-drastic: resuming after Power off after sleeping" >&2; }
+G=${1##*/}; G=${G%.*}
+R=$D/savestates/$G.resume.dss
+mkdir -p $D/savestates
+QR=0; grep -q '^ *quick_resume *= *on' /data/banana/settings.conf 2>/dev/null && QR=1
+RLOAD=0
+if [ -f "$R" ]; then
+    if [ -f "$D/backup/$G.dsv" ] && [ "$D/backup/$G.dsv" -nt "$R" ]; then rm -f "$R"; elif [ $QR = 1 ] || [ $ONCE = 1 ]; then RLOAD=1; fi
+fi
+export DSFLIP_RESUME_FILE="$R" DSFLIP_RESUME_LOAD=$RLOAD DSFLIP_RESUME_ON_QUIT=$QR
+# the settings screen's choices (KEY=value lines), exported to SuperDrastic
+. /usr/libexec/banana/kv-env
+kv_export /data/banana/superdrastic.conf DSFLIP_ DSHOOK_  # (read, never run: kv-env)
+# The microphone: SuperDrastic records ALSA's "default" capture device (bananad points that at the rk817, the real
+# microphone, through /run/banana/asound.conf) and presses DraStic's fake-mic key while the level is above
+# DSHOOK_MIC_THRESH. Settings > Nintendo DS > SuperDrastic > Microphone writes it to banana/superdrastic.conf: Off (0, SuperDrastic's
+# own default, as before 0.4.3), medium 0.15, high 0.03, low 0.3. A value it can't read (a word, outside 0..1) is
+# dropped, so SuperDrastic's default applies.
+if [ -n "${DSHOOK_MIC_THRESH:-}" ] && ! awk -v t="$DSHOOK_MIC_THRESH" 'BEGIN { exit !(t ~ /^[0-9]*\.?[0-9]+$/ && t + 0 <= 1) }' 2>/dev/null; then
+    echo "run-drastic: DSHOOK_MIC_THRESH=$DSHOOK_MIC_THRESH isn't a level from 0 to 1: left out" >&2
+    unset DSHOOK_MIC_THRESH
+fi
+# SuperDrastic records the microphone itself: src/audio.c's mic_thread opens ALSA's "default" capture (its
+# alsa_pcm() hardcodes "default"; there is no device setting of its own or in drastic.cfg, so the alias is the only
+# path and no node can be named here), at 44.1 kHz mono. bananad's capture.pcm is the plug that resamples that to
+# the 48 kHz the rk817's symmetric_rate I2S DAI shares with the game's playback; a raw node would instead hand the
+# card 44.1 kHz and the driver would refuse the second stream, so mic_thread logs "no capture device" and the game
+# gets silence. Verify "default" is that plug: a missing file, or one whose capture.pcm isn't, is the silent
+# failure this line exists to make loud.
+if [ ! -e /run/banana/asound.conf ]; then
+    echo "run-drastic: no /run/banana/asound.conf: bananad hasn't set the sound route" >&2
+elif ! grep -q 'capture\.pcm *{ *type plug' /run/banana/asound.conf; then
+    echo "run-drastic: /run/banana/asound.conf has a capture.pcm without the 48 kHz plug: the mic may not start" >&2
+fi
+# the game's own shader (its page, X in the library: nds-game-shader), for this run only; a card shader from its folder
+gs=$(/usr/libexec/banana/nds-game-shader "$1")
+if [ -n "$gs" ]; then
+    echo "run-drastic: ${1##*/} has its own shader: $gs" >&2
+    export DSFLIP_SHADER=$gs
+    unset DSFLIP_SHADER_DIR
+    [ -f "/data/banana/shaders/$gs.frag" ] && export DSFLIP_SHADER_DIR=/data/banana/shaders
+fi
+# the 3D always through the Gengis Engine (no longer a setting; a DSFLIP_RAST=0 left in the file from before is overruled)
+export DSFLIP_RAST=1
+# the game's own microphone (its page, #27): SuperDrastic's threshold for this run (0: off)
+# (SuperDrastic's scale, its docs/INTEGRATION.md: high 0.03, medium 0.15, low 0.3)
+m=$(/usr/libexec/banana/nds-game-option nds-per-game-mic.conf "$1")
+case $m in low) t=0.3 ;; medium) t=0.15 ;; high) t=0.03 ;; off) t=0 ;; *) t= ;; esac
+[ -n "$t" ] && { echo "run-drastic: ${1##*/} has its own microphone: $m ($t)" >&2; export DSHOOK_MIC_THRESH=$t; }
+# the game's own Threaded 3D (#27) and 3D resolution (#117): DraStic reads them from drastic.cfg alone, so the game's
+# values go in for this run and Settings' come back after (kept beside it until then: a run cut short is put right at
+# the next start, above)
+t=$(/usr/libexec/banana/nds-game-option nds-per-game-3d.conf "$1")
+r=$(/usr/libexec/banana/nds-game-option nds-per-game-res.conf "$1")
+h=$(hires_of "$r")
+CH=
+cfg_game threaded_3d "$t" && { echo "run-drastic: ${1##*/} has its own Threaded 3D: $t" >&2; CH=1; }
+cfg_game hires_3d "$h" && { echo "run-drastic: ${1##*/} has its own 3D resolution: ${r}x (hires_3d $h)" >&2; CH=1; }
+[ -z "$CH" ] && exec $SD/superdrastic-run $D/drastic "$1"
+$SD/superdrastic-run $D/drastic "$1" &
+P=$!
+# (a quit or a shutdown signals the whole process group, SuperDrastic too, which saves the resume state then: a second
+# TERM from here could cut that short. Passed on only if it is still running 5 s later, its own stop taking at most 4.)
+trap 'sleep 5; kill -TERM $P 2>/dev/null' TERM INT HUP
+wait $P; S=$?
+while kill -0 $P 2>/dev/null; do wait $P; S=$?; done	# a trap interrupted the wait: until it has quit
+# Settings' values back (DraStic writes its settings on quitting: only these lines are changed back)
+cfg_back threaded_3d
+cfg_back hires_3d
+exit $S

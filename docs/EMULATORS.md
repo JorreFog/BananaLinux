@@ -1,0 +1,323 @@
+# What Banana gives an emulator, and what it expects back
+
+This is the contract between the menu and any program that plays a game: DraStic (through SuperDrastic),
+RetroArch, BananaDS and MAME (Game & Watch). Keep to it and the rest of Banana (sleep, the volume keys, the logs,
+the settings) works around the emulator without knowing it.
+
+## Starting
+
+`systems.conf` names a `run` command per system, with `%ROM%` the game's path (quoted) and `%SYSTEM%` the system's
+id. The commands are the launchers in `/usr/libexec/banana/`: one per emulator (`run-drastic`, `run-bananads`,
+`run-retroarch`), and `run-nds`, which picks the DS emulator chosen in Settings > Nintendo DS > Emulator
+(`nds_emulator` in `banana/settings.conf`) or whichever is installed.
+
+Before the launcher runs, banana-ui has:
+
+- closed its display (it is no longer DRM master; both panels are free), closed the input devices and the sound
+  device;
+- set the system's clock profile (`banana-perf`, the `perf` in `systems.conf`: `superdrastic` is the performance
+  governor, which SuperDrastic's own governor then lowers per game);
+- written the game's pid to `/run/banana/game.pid`;
+- exported `BANANA_ROM` and `BANANA_SYSTEM`, and, where set by the kernel command line (`banana.top=`,
+  `banana.touch=`), `BANANA_TOP` and `BANANA_TOUCH`.
+
+The launcher runs in its own session (`setsid`), with signals at their defaults and `/data` as the card.
+
+## The hardware, as an emulator sees it
+
+| | |
+|---|---|
+| Panels | KMS on `/dev/dri/card0`: two connected DSI connectors of the same mode, both 640x480 (RG DS) or 1024x768 (RG DS Plus). The top panel is `BANANA_TOP` (default `DSI-2`), the bottom the other one. Take DRM master, set the modes as they are (never change the timing: the DTB carries a measured 60 Hz), page-flip on vblank. Give it all back on exit. |
+| GPU | Panfrost (Mali-G52), EGL on GBM, OpenGL ES 3.1; loaded by rcS after the menu. Software rendering is fine: SuperDrastic's rasterizer draws the DS in software and hands the GPU only the shader. |
+| Touch | evdev; the bottom panel's touchscreen is the device whose sysfs path contains `BANANA_TOUCH` (default `fe5e0000.i2c`), multitouch protocol B, 640x480 or 1024x768. The top panel has its own, unused by the DS. |
+| Buttons | evdev, one device: the ADC joypad (`rocknix-singleadc-joypad`). A = `BTN_EAST`, B = `BTN_SOUTH`, X = `BTN_NORTH`, Y = `BTN_WEST`, d-pad = `BTN_DPAD_*`, L/R = `BTN_TL`/`BTN_TR`, Start/Select = `BTN_START`/`BTN_SELECT`, F = `BTN_MODE`. Read it, never grab it (`EVIOCGRAB`): bananad reads the same device for the lid, the power button and the volume keys. The volume keys (`KEY_VOLUMEUP/DOWN`) and F + volume (brightness) are bananad's; ignore them. |
+| Sound | ALSA, device `default` (bananad routes it to the speakers, the headphones or the RG DS Plus's amplifier through `/run/banana/asound.conf`). Open it once; a route change while playing is only taken at the next open (a known gap). 44.1 or 48 kHz, S16, stereo; playback and capture of one card share an I2S DAI whose driver is `symmetric_rate`, so bananad pins both to 48 kHz and ALSA's `plug` resamples (a capture opened at 44.1 kHz against a 48 kHz playback is refused — the reason a game's mic stayed silent). The microphone: `default`'s capture side, which bananad points at the rk817 (the real microphone) and whose capture gains it sets at boot. Both emulators open it unless the card's settings turn it off (`DSHOOK_MIC_THRESH = 0`, or BananaDS's `mic.source = none`). |
+| CPU | 4x Cortex-A55; the governor and limits are set by `banana-perf` before the game starts. An emulator with its own governor (SuperDrastic) may lower `scaling_max_freq` and must put it back on exit. |
+| Clock | The kernel's; the time zone is in `TZ`. |
+
+## While it runs
+
+- **Sleep**: closing the lid (or the power button) sends `SIGSTOP` to the game's process group, then suspends;
+  on waking, `SIGCONT`, within a millisecond of the kernel returning. The emulator sees nothing but a gap in time:
+  don't drop audio on a timing jump, and don't treat a vblank that took seconds as an error. The panels come
+  back on by themselves (the kernel's DRM resume restores the last framebuffer), so no modeset is needed on wake.
+- **Quitting**: a hotkey of the emulator's own (SuperDrastic: F + Start). On exit, banana-ui reopens the panels
+  and records the play (anything over 5 s). Exit code 0 is a normal quit; anything else is logged.
+- **Shutdown while playing**: a long power press or an empty battery sends `SIGTERM` to the process group and
+  waits up to 5 s for saves to be written before powering off. Write saves on `SIGTERM`.
+- **Power off after sleeping** (Settings > Sleep & power): asleep past the deadline, bananad continues the game with
+  a request to save a resume state and quit, then shuts down: `SIGUSR1` to `drastic` (SuperDrastic) or `bananads`,
+  RetroArch's `STATE_SLOT_MINUS` (to the automatic slot) + `SAVE_STATE` + `QUIT` on `/run/banana/retroarch.cmd`,
+  `SIGTERM` to anything else. It waits up to 60 s. At the next boot banana-ui launches the game again with its ROM in
+  `/run/banana/resume-once`: the launcher deletes that file and loads the resume state this once, even with Quick
+  resume off (SuperDrastic `DSFLIP_RESUME_LOAD=1`, BananaDS `resume.on_start` left on, RetroArch
+  `savestate_auto_load`).
+
+## Where things go on the card
+
+| | |
+|---|---|
+| Games | `/data/roms/<system>` (`folder` in `systems.conf`); `.zip` ROMs are the emulator's to read |
+| BIOS files | `/data/bios` (DS: `bios7.bin`, `bios9.bin`, `firmware.bin` if the emulator wants them) |
+| Saves and states | `/data/saves/<system>`, `/data/states/<system>` (DraStic keeps its own in `/data/drastic`) |
+| The emulator's own files | `/data/<emulator>` (settings it writes, per-game memory) |
+| Logs | `/data/banana/logs/<emulator>/` (readable on a computer; keep them small) |
+| Screenshots | `/data/screenshots` |
+
+Everything under `/usr` is read-only: an emulator that writes next to itself (DraStic) is copied to `/data`
+first by its launcher.
+
+RetroArch and BananaFront keep every system's saves in one folder, `/data/saves/<game>.srm` (0.5.3 on: before, a
+folder per core, `/data/saves/gpSP`, `/data/saves/mGBA`...; `saves-flat` moves those once, the old files kept in
+`banana/saves-legacy`), except for the Game Boy Advance: every GBA core uses `/data/saves/gba/<game>.srm`
+(run-retroarch, run-bananafront), so a game can switch between gpSP and mGBA (Settings > Other systems) with the
+same save. A GBA game with no save there yet gets a copy of its newest non-blank one from a core's folder, or of
+`/data/saves/<game>.srm` when no other system has a game of that name (a save copied there by hand, or by the Save
+Mover before it knew); those files stay as they were. States stay per core (their formats differ).
+
+The two DS emulators share their in-game saves: `nds-saves`, run by both launchers before a game, writes the
+newer of DraStic's `drastic/backup/<game>.dsv` and BananaDS's `saves/nds/<game>.sav` over the other in its own
+form. DraStic's `.dsv` is the raw save; a `.dsv` from DeSmuME (a card scraped under another firmware) carries
+DeSmuME's footer, which `nds-saves` reads (`padded_size`, 36 bytes from the end) and leaves off for BananaDS.
+The size is kept exactly — melonDS picks the save memory from the ROM, and a file of another size is what makes a
+game report its save data as corrupted — and the file replaced is kept as `.bak`. A newer file under 512 bytes is
+no save (the smallest, a 4 Kbit EEPROM's, is 512): it never goes over one with something in it, which goes over it
+instead (#96). The emulators' own save states (`.dss`, `.mst`) are not shared.
+
+## Settings
+
+Settings > Nintendo DS holds the emulator and Quick resume, then only the chosen emulator's own settings, each kept in
+that emulator's files: SuperDrastic's shader and CPU clock in `banana/superdrastic.conf` (`DSFLIP_SHADER`,
+`DSFLIP_CPUGOV`) and its 3D resolution in `drastic.cfg` (`hires_3d`); BananaDS's shader, 3D resolution and the rest in
+`/data/bananads/bananads.conf` (`kms.shader`, `render.scale`, ...). Both draw 3D with the Gengis Engine, always (no
+setting: the launchers set it). A new emulator gets its own file and its own rows in `ui/src/settings.cpp` (one
+`add(...)` line per setting: its file, key, names and values, under its `emu` branch).
+
+The microphone has a row each. SuperDrastic's one key is both: `DSHOOK_MIC_THRESH` is its sensitivity and `0` turns
+the mic off. BananaDS separates the two, because `mic.threshold = 0` means "gate off — the game hears everything"
+rather than "off": its **Microphone** row writes `mic.source = device|none`, and **Mic sensitivity** writes
+`mic.threshold`. The launchers write the mic keys a card is missing once and never touch a card that already has
+them, so a choice made in Settings survives updates.
+
+**Buttons** (Settings > Nintendo DS > Buttons) are the one setting both emulators share, so a DS game plays the same
+in either: what L2, R2, L3 and R3 do, in `banana/settings.conf` (`nds_btn_l2` ... `nds_btn_r3`: L2 swaps the screens,
+R2 fast-forwards on and off, L3 blows on the mic, R3 nothing by default; the RG DS Plus has no R3). F + R saves and
+F + L loads a state in both, whatever they are. `nds-buttons` gives them to each emulator as it starts: BananaDS as
+`BANANADS_INPUT_<BUTTON>`; DraStic as its controls in `drastic.cfg` (save and load state, fast-forward, the fake
+microphone, the menu, a DS button: controls_a, then controls_b), the screens' swap as SuperDrastic's
+`DSFLIP_SWAP_BUTTONS`. DraStic's save and load state controls always have a button, joystick buttons 30 and 31 (no pad
+has them) when none of the four is set to them: SuperDrastic presses them for F + R and F + L, its menu's Save and
+Load and Quick resume (`buildroot/patches/superdrastic/0001-*`). Those lines of `drastic.cfg` are Banana's, set again
+at every start; the rest of DraStic's buttons stay its own menu's.
+
+The other systems have a **Buttons** page too (Settings > Other systems > Buttons; one page for each system, `ra_btn_l2.<system>` ... `ra_btn_r3.<system>` and `ra_swap_ab.<system>`): L2,
+R2, L3 or R3 pressed alone does a job of RetroArch's instead of the game's button (fast-forward on and off, save or
+load a state, the menu, pause, a screenshot, nothing; R2 fast-forwards by default). RetroArch's own hotkeys only work
+with F held, so `run-retroarch` lists the jobs in `/run/banana/ra-buttons` and moves those buttons' RetroPad binds to
+joystick buttons no pad has (30-33; put back after the game), and bananad sends the job's command down RetroArch's
+stdin pipe when the button is pressed without F. PlayStation and N64 games keep the four buttons, which they use.
+The Game Boy Advance's page has a fifth row, **Back** (the button beside F, `ra_btn_back.gba`: Companion, the
+template's, or Nothing - it is no RetroPad button, so RetroArch's jobs aren't offered), and a job of its own for all
+five, **Companion**: banana-ui switches the second screen between its menu and the Pokémon or Game companion;
+`run-retroarch` takes an L2/R2/L3/R3 with that job off the game as it does for Nothing.
+The left stick works as the d-pad in every system but N64 (RetroArch's `input_player1_analog_dpad_mode = "1"`, for the
+run only); a PlayStation game with the core's DualShock pad keeps its analog stick.
+
+## BananaDS
+
+BananaDS (melonDS's core with SuperDrastic's display path, governor and sound; `bananads/` in
+github.com/JorreFog/SuperDrastic) is in both images. Settings > Nintendo DS > Emulator switches the DS shelf to it
+(`nds_emulator = bananads` in `banana/settings.conf`); DraStic stays the default until BananaDS has run on the
+handhelds themselves.
+
+- **The package** (`buildroot/package/bananads`): BananaDS at a pinned commit of the SuperDrastic repository, built
+  with CMake for the handhelds (melonDS's JIT, `-mcpu=cortex-a55`, link-time optimization, no SDL, ALSA, the KMS
+  frontend). Its build would fetch melonDS at configure time; here melonDS is a second download at the commit
+  BananaDS pins, and BananaDS's patches to it are applied by Buildroot's patch step. `/usr/bin/bananads`.
+- **The display**: `frontend=kms`: DRM master, both panels' modes as they are, each frame's lines drawn straight
+  into dumb buffers (no copy) and both panels in one atomic commit from a `SCHED_FIFO` presenter, the plane scaling
+  256x192 (512x384 at 2x) to the panel; frames queue one refresh, so a game alternating 19 ms and 12 ms frames
+  still shows a new frame each refresh. In QEMU the virtio GPU can't scale planes, so the frame is copied and scaled
+  by a whole number on the CPU instead.
+- **Input**: the pad and keyboards read (never grabbed), the bottom touchscreen by `BANANADS_TOUCH`. F + Start quits
+  (with the resume state), F + R saves slot 1, F + L loads it. Each button does what its `input.<button>` says
+  (`buildroot/patches/bananads/0010-*`, #55, #52): a DS button, or a job (the menu, swap the screens, save or load slot
+  1, fast-forward held or on/off, a screenshot, a blow on the mic while held, nothing). L2, R2, L3 and R3's come from
+  Settings > Nintendo DS > Buttons (below); the others are the pad as printed unless bananads.conf says otherwise.
+- **In-game menu**: F or HOME (or a button set to Menu) pauses the game and opens SuperDrastic's menu, in BananaOS's colours, on both panels: Resume,
+  Save and Load (8 slots with their pictures; a load can be undone), Quick settings (volume and brightness the way
+  bananad keeps them, the microphone's meter and a blow), Restart game, Quit game. Touch works on it too.
+- **Clocks**: its own governor: under `banana-perf superdrastic`'s `performance` governor it lowers
+  `scaling_max_freq` a step at a time while the game keeps the DS's pace, steps up as soon as it falls a frame
+  behind (and keeps off that clock for a while, remembered per game in `/data/bananads/cpugov`), and puts it back on
+  exit.
+- **Quitting**: F + Start, or `SIGTERM` (shutdown while playing): the resume state, then the save, then the panels
+  are given back.
+
+What the launcher (`run-bananads`) gives it: the contract's names, and the same as BananaDS's own settings (it reads
+every `BANANADS_<KEY>` as the setting `<key>`, over `/data/bananads/bananads.conf`):
+
+```
+BANANADS_TOP      the top panel's connector            BANANADS_TOUCH       the bottom touchscreen's sysfs name
+BANANADS_DATA     /data/bananads                        BANANADS_LOGDIR      /data/banana/logs/bananads
+BANANADS_SAVES    /data/saves/nds                       BANANADS_STATES      /data/states/nds
+BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds or .zip)
+BANANADS_FRONTEND kms                                   BANANADS_LOG_FILE    logs/bananads/bananads.log (.1: the last)
+BANANADS_SAVE_DIR /data/saves/nds                       BANANADS_STATE_DIR   /data/states/nds
+BANANADS_RENDER_RENDERER gengis (always)                DSFLIP_SHADER_DIR    SuperDrastic's shaders
+```
+
+A card with no microphone keys gets `mic.source = device` and `mic.threshold = 0.05` written into `bananads.conf`
+once, so Settings owns them; a card that already names them is left alone. `mic.device` is different: it is not a
+Settings row, so the launchers force it to ALSA's `default` on every launch (SuperDrastic hardcodes the same alias in
+`src/audio.c`, and `drastic.cfg` has no device key), because only that alias reaches bananad's S16 stereo 48 kHz
+capture plug and its resampler. A raw node a card carries from another firmware or an edit over file sharing
+(`hw:0`, `plughw:0`, `hw:CARD=…`) has no resampler: it hands the rk817 44.1 kHz against the playback's 48 kHz, the
+`symmetric_rate` I2S DAI refuses the capture, the emulator's capture thread logs "no microphone" and exits, and the
+game's mic stays silent. `mic.source`/`mic.threshold` are written, not exported: an environment `BANANADS_MIC_*`
+wins over the file and would freeze the settings screen's choices. Both launchers also log if
+`/run/banana/asound.conf`'s `capture.pcm` is not that plug.
+
+`/data/banana/bananads.env` (shell assignments) adds settings for every run, e.g. `BANANADS_KMS_STATS=600` (the
+frame statistics in the log) or `BANANADS_POWER_CPU_LATENCY_US=100` (the cores kept out of deep idle while a game
+runs: ~1.5% faster, a battery cost not measured yet). BananaDS needs no BIOS or firmware files (melonDS's FreeBIOS and a
+generated firmware).
+
+## BananaFront
+
+BananaOS's own frontend for the libretro cores of the systems RetroArch ran (`/usr/bin/bananafront`, source
+`~/banana-emu/BananaFront` until it has a GitHub home; launcher `run-bananafront`). It does what RetroArch did here and
+nothing more, in the same files, so a game goes on in either:
+
+- **Started** by `run-retroarch` when Settings > Other systems > Frontend (`ra_frontend`) says so: `auto` = the
+  systems in run-retroarch's `BF_SYSTEMS` (checked on both handhelds; 2026-11-01: gb gbc gba megadrive pico-8 nes snes),
+  unless RetroAchievements is in Hardcore; `bananafront` = every 2D system; `retroarch` = never. N64 and PlayStation
+  always stay on RetroArch.
+- **Picture:** the game panel by banana-ui's DRM lease (+ a free overlay plane for pop-ups), else DRM master on the
+  panel RetroArch's `video_monitor_index` names. The display plane scales the core's own picture (no GPU); with
+  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder).
+- **Sound:** ALSA `default` at 48 kHz, `ra_audio_latency`'s buffer, dynamic rate control against the panel's refresh.
+- **Files:** RetroArch's names and formats: saves `/data/saves/<game>.srm` (`/data/saves/gba` for every GBA
+  core), states `/data/states/<core>/<game>.state[N]` (RASTATE in RZIP) + `.png` thumbnails, `.state.auto` for Quick
+  resume (`savestate_auto_save`), screenshots `/data/screenshots/<game>-YYMMDD-HHMMSS.png`, core options read from
+  RetroArch's `config/<core>/<core>.opt` and `<game>.opt` (never written).
+  Archives: a zip's member (stored or deflate) is read in memory; a .7z, or a zip compressed with bzip2, LZMA,
+  Deflate64 and the like, is unpacked with 7zz into `/run/banana/rom-cache/<pid>/` (removed when the game ends).
+- **Buttons:** F + START quit, F + X (or F alone) the menu, F + R / F + L save / load state, F + R2 fast-forward,
+  F + SELECT screenshot, F + Y FPS counter, F + B the on-screen keyboard (the computers), F + UP / DOWN the slot;
+  L2/R2/L3/R3 alone as Settings > Other systems > Buttons (`ra_btn_*`) says.
+- **Game panel and bananad:** RetroArch's command words on stdin (`SAVE_STATE`, `LOAD_STATE`, `MENU_TOGGLE`,
+  `FAST_FORWARD`, `QUIT`, `READ_CORE_MEMORY`, `AUDIO_REINIT`... + `SAVE_STATE_SLOT n` / `LOAD_STATE_SLOT n`),
+  replies on stdout; RetroAchievements' `[RCHEEVOS]` lines in `/run/banana/retroarch.log` for the panel; SIGUSR1 =
+  quit with the automatic state (bananad's Power off after sleeping), SIGTERM = quit with the saves written.
+- **Companion:** `/run/banana/game-id` and the shared-memory export of COMPANION-SPEC.md (BANANA_COMPANION).
+- **RetroAchievements:** rcheevos with the setup's account (accounts.conf; RetroArch's token reused), softcore or
+  hardcore as RetroArch's setting, answers cached in `/data/banana/ra-cache` for offline starts.
+- **Clock:** by default the system's profile (schedutil) chooses, with a floor under it: `scaling_min_freq` goes up a
+  step on a late frame or when a second's slowest frame passes 80 % of a refresh, down after 10 s without (max
+  1416 MHz, put back at exit; `BANANAFRONT_FLOOR=0` turns it off). `bananafront_cpugov = on`: its own clock governor
+  instead (performance governor + `scaling_max_freq`, per game, remembered in `/data/bananafront/cpugov`).
+- **Slow frames:** a frame that misses its refresh is caught up (run with its picture not shown) in the same refresh
+  when two fit, else while the next flip waits, so the sound never loses a frame to it.
+- Logs: `/data/banana/logs/bananafront.log` (a stats line every 10 s with `BANANAFRONT_STATS=<file>`).
+
+## Commodore 64 and ZX Spectrum
+
+The two 8-bit computers, in BananaFront or RetroArch (Settings > Other systems > Frontend; RetroArch is the
+fallback, as for the rest):
+
+- **Commodore 64** (`vice_x64sc`, package `buildroot/package/libretro-vice`): VICE's cycle-exact C64 emulator.
+  `[c64]` in `systems.conf` takes `.d64`, `.d71`, `.d81` disks, `.tap` and `.t64` tapes, `.prg` programs, `.crt`
+  cartridges, and zip/7z archives. VICE wants keys for most things (autostart, `LOAD"*",8,1`, a trainer's menu):
+  BananaFront gives it the handheld's on-screen keyboard (F + B, below) or a USB/Bluetooth one. Saves are
+  `/data/saves/<game>.srm` (VICE's own save format) and states `/data/states/VICE x64sc/`, where
+  RetroArch's VICE core keeps them too.
+- **ZX Spectrum** (`fuse`, package `buildroot/package/libretro-fuse`): Fuse. `[zxspectrum]` takes `.tap` and `.tzx`
+  tapes, `.z80`, `.sna` and `.szx` snapshots, `.dsk` and `.trd` disks, and zip/7z archives. Fuse has libretro's
+  on-screen keyboard (SELECT opens it); BananaFront's F + B keyboard works there too, and either is what keyword
+  entry and a loader that asks for a key need.
+- **50 Hz:** both are PAL machines. BananaFront paces them by time on the 60 Hz panel and matches the sound's rate
+  (the path a 50 Hz game already took); RetroArch has its own VSync switch. Neither needs a BIOS or ROM files from
+  the card: VICE's and Fuse's own are in the cores.
+- **Keyboard:** a USB or Bluetooth keyboard is read as the core's keyboard (`RETRO_DEVICE_KEYBOARD` and
+  `RETRO_ENVIRONMENT_SET_KEYBOARD_CALLBACK`), not as a second pad. Without one, the bottom screen's game panel (the
+  other screen while the game runs on the top one) has a **Keys** tile for these two systems: the panel becomes a
+  keyboard with a finger, pages for letters, symbols and the keys a game uses (F1-F12, RUN/STOP, Return, Shift, the
+  arrows), and every tap is a key of a virtual USB keyboard on `/dev/uinput` that the emulator reads, so it works the
+  same in RetroArch and BananaFront; the game keeps running on its own screen. BananaFront also has a quicker one over
+  its game picture: F + B (the pad moves and types: A a key, X delete, Y or L/R the page, START Return, SELECT Escape,
+  B closes). The panel's keyboard needs the panel to be the bottom screen (the one with the touchscreen: on the RG DS
+  Plus the top screen has none, so put the game on the top — Settings > Other systems > Screen > Top).
+
+## BananaNES
+
+BananaNES is the NES / Famicom core: a fork of libretro-fceumm (github.com/libretro/libretro-fceumm, by CaH4e3 and the
+FCEUmm developers; GPL-2.0, history and licence kept) tuned for the Cortex-A55 handhelds. It is a libretro core
+(`/usr/lib/libretro/banananes_libretro.so`, package `buildroot/package/libretro-banananes`) that runs in BananaFront or
+RetroArch: Settings > Other systems > NES core. It reports itself as "FCEUmm", so saves, save states and core options are the
+same files as libretro-fceumm's: switching cores loses nothing.
+
+- **Exactness**: its output (picture, sound, save RAM, save state bytes) is identical to libretro-fceumm's on every ROM
+  checked: the stress ROM, a VRC3 cycle-IRQ test ROM, three free homebrew games, 136 community accuracy test ROMs
+  (blargg and others), 687 register-fuzz runs over every mapper, under other core options (PAL, Dendy, sound quality, overclocking, no sprite limit, NTSC filter, palettes,
+  overscan crop), on the PC and on the RG DS. Savestates load across the two cores. One deliberate difference: upstream's VRC2 save state (mappers 22, 23, 25) ended with unrelated bytes because an array lacked its terminator; BananaNES writes it terminated.
+- **Speed** (RG DS, stress ROM): BananaFront pinned at 1416 MHz 1.19 ms per frame against 3.93 ms (the title scene
+  busy-waits on $2002 like polling games do); 60 % -> 29 % of a core with the governor; RetroArch's CPU work over the whole
+  9-scene loop -38 %. Core options cost less too (CPU seconds for 3000 frames, RG DS at 1416 MHz): sound quality High 16.6 -> 8.2, Very High 20.0 -> 11.2, NTSC filter 15.7 -> 8.4. What does it: -O3 -flto and profile-guided optimisation, the CPU core's registers and cycle counters
+  kept in locals with inline RAM/ROM fast paths and an APU hook that only runs at its events, the palette table rebuilt only when
+  the palette changes, run-length APU mixing, NEON for the palette blit, the sprite scan and the background tiles.
+- **Companion**: the libretro memory map has RAM at 0x0000, PRG-RAM at 0x6000 (named ram / sram / exram), `companion/nes/` in
+  its repo holds the tier-1 definition of the stress ROM.
+- **Tests and tools** (in the BananaNES repo, `banana/tools`): `check-all.sh` (every exactness check), `devcheck.sh` (the same on a
+  handheld), `nesrun` (a headless libretro host), the stress ROM and its drivers (`tools/stress-roms/nes`).
+
+## BananaSNES
+
+BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/JorreFog/BananaSNES) is Snes9x (the libretro port, the core
+0.5.0 ships) tuned for the two handhelds and run by BananaFront. Snes9x's licence allows free distribution only, so BananaSNES is free
+too; the credit for the emulation is the Snes9x authors' (`LICENSE` in the repo).
+
+- **Chosen** per system in Settings > Other systems > Super Nintendo > core (BananaSNES next to Snes9x); the default stays Snes9x in RetroArch until
+  it is switched after the tests on both handhelds. Chosen, BananaSNES runs in BananaFront even with Frontend on Auto (`run-retroarch`).
+- **What differs from Snes9x**: only changes that measured faster on the handhelds' stress ROM and left the picture and sound bit-identical
+  (checked on 70 example ROMs and the stress ROM's three variants, and EarthBound's first minute on the Plus): a lazily advanced SPC700 timer set,
+  rendering in 16-line bands (all layers of a band before the next, for the A55's shared cache), profile-guided optimisation with a profile
+  recorded on the Plus; plus the complete libretro memory map for the game companion (WRAM $7E0000, cartridge SRAM at the virtual $1000000, SA-1 I-RAM).
+- **Measured** (tools/stress-roms/snes v4, BananaFront on the RG DS Plus, 1992 MHz, the stress loop): retro_run per frame racer / action / town / audio:
+  Snes9x 3.97 / 3.98 / 5.12 / 3.66 ms -> BananaSNES 3.51 / 3.53 / 4.32 / 3.17 ms (-11 to -16%); SA-1 variant -15%, Super FX variant -9%; with BananaFront's
+  clock governor the stock core needs a 1156 MHz mean for the same smoothness, BananaSNES holds 805 MHz. Against RetroArch + Snes9x the whole process uses
+  25-37% less CPU. EarthBound (owner's game, Plus): identical picture and sound for 3600 frames, about -5% on top of the lazy timers (the profile is from the
+  stress ROM and homebrew). Details, every attempt and the exactness gates: the repo's BANANA.md and tools/stress-roms/snes/CALIBRATION.md.
+
+## Game & Watch (MAME)
+
+Nintendo's Game & Watch through MAME's own driver (`hh_sm510`), with the user's MAME ROM zips and MAME artwork zips
+as they are downloaded: nothing per game in BananaOS, no layouts of its own.
+
+- **The package** (`buildroot/package/mame-gnw`): MAME's 0.289 release built with only that driver
+  (`SUBTARGET=gnw SOURCES=src/mame/handheld/hh_sm510.cpp`), SDL2 and its GLES renderer, at most 6 compilers (some
+  of MAME's files take 1–2 GB each to compile). `/usr/bin/mame-gnw`, 41 MB. Patches in
+  `buildroot/patches/mame-gnw`, each saying what and why: no fontconfig (fonts by path, SDL_ttf), quitting on
+  `SIGTERM`, the menu on `SIGUSR1`, the LCD drawn at panel width (`BANANA_SVG_MAXW`), the SDL renderer on the two
+  panels (GPU cropping, `BANANA_TARGET_HEIGHT`, the panel swap on `SIGUSR2`), no warning screens, a short menu,
+  the menu on the top panel and its text size.
+- **The display**: one SDL window over both panels (`SDL_VIDEODRIVER=offscreen`, `SDL_BANANA_PANELS=stack`: SDL's
+  zero-copy path), the artwork's "Background(s) Only" view. By MAME's own description of the game (`-listxml`): one
+  screen on the top panel; two side by side (`screen_left`/`screen_right`) both on the top panel; two one above the
+  other on a panel each. Full speed on the Plus with a core to spare (the main thread at 25–75% of one).
+- **Input**: SDL's game controller (the pad's line from SDL's database), `/usr/share/banana/mame-gnw/banana.cfg`:
+  Start = Game A, Select = Game B, L = Time, R = Alarm, a right-hand pair (Mario Bros.) on X/B. MAME doesn't see F:
+  `gw-hotkeys` (in the package) reads the pad beside it: F + Start quits (`SIGTERM`, `SIGKILL` after 5 s), F alone
+  opens the menu (`SIGUSR1`; the game paused), L2 swaps the panels (`SIGUSR2`), F + L2 saves a
+  screenshot of the view on the panels (`SIGWINCH`, patch 0009) as `/data/screenshots/<game>-<n>.png`.
+- **The launcher** (`run-gw`): ROMs in `roms/gameandwatch` on either card, the artwork beside them in `artwork/`;
+  MAME's settings in `/data/mame-gnw`, the games' memory (high scores) in `saves/gameandwatch`, the log of the
+  last game in `banana/logs/mame-gnw/last.log`.
+- **Names and covers** (`gw-meta`, at the menu's start and when a Game & Watch folder changes, in the background,
+  waiting while a game plays; it runs MAME only when a game has no name or no cover): names, years and makers from MAME's game list into the folder's `gamelist.xml` (entries already
+  there are left alone), covers drawn by MAME from the artwork's "Unit Only" view into `media/box` (none without
+  artwork).
+- **RomM**: the `g-and-w` platform syncs to `gameandwatch`; its `artwork` folder, which RomM lists as one ROM of
+  several files, comes as each game's artwork zip, checked by size (RomM's hashes of those files aren't theirs).
+  RomM's covers aren't downloaded (`covers = own` in systems.conf): every game's cover is gw-meta's, synced or copied
+  by hand alike. `covers =` in the card's `banana/systems.conf` brings RomM's (box art from its scraper) instead.
