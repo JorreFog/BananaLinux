@@ -41,6 +41,7 @@
 #include "carts.h"
 #include "layout.h"
 #include "nas.h"
+#include "gbarun.h"
 
 #include <algorithm>
 #include <atomic>
@@ -347,6 +348,47 @@ static const char* soundOf(Key k, rnds::UI::View before, rnds::UI::View after)
 	case Key::X: return "select";
 	default: return nullptr;
 	}
+}
+
+// GBA DS's folder, where the Store or a hand install put it ("" not there): for a game whose own choice is GBA DS
+// (gbarun.h) when the list's line doesn't name it
+static std::string gbadsInstalled()
+{
+	for (const char* d : { "/data/store/apps/gbads", "/data/roms/ports/gba-ds" })
+		if (access((std::string(d) + "/launch.sh").c_str(), F_OK) == 0) return d;
+	return "";
+}
+
+// the line a Game Boy Advance game starts with (gbarun.h, #322): GBA DS's on the list gives a game a companion on
+// the game panel is for the list's own line; the game page's choice (banana/gba-per-game.conf) wins.
+//   conf the menu's settings.conf, data the card's banana/ folder, image the image's systems list
+static std::string gbaRunFor(Settings& sv, const std::map<std::string, std::string>& conf, const std::string& data,
+	const std::string& image, const std::string& rom, const std::string& listRun)
+{
+	const std::string choice = sv.gbaEmulator(rom.substr(rom.rfind('/') + 1));
+	const bool gbads = gbarun::isGbads(listRun);
+	if (!gbads && choice != "gbads") return listRun;	// (no GBA DS in it, and not asked for: nothing read, as before)
+	std::string dir = gbarun::gbadsDir(listRun);
+	if (dir.empty()) dir = gbadsInstalled();
+	auto on = [&](const char* k) { auto it = conf.find(k); return it != conf.end() && it->second == "on"; };
+	bool comp = false;
+	if (gbads && choice.empty())
+		comp = (on("pokemon_companion") && pkmn::Companion::knows(rom)) ||
+			(on("game_companion") && (!gcomp::findDef(data + "/companions", rom, nullptr, "gba").empty() ||
+				!gcomp::findDef("/usr/share/banana/companions", rom, nullptr, "gba").empty()));
+	std::string own;
+	{
+		std::ifstream f(data + "/systems.conf");
+		own = gbarun::markedRun(f);
+	}
+	if (own.empty())
+	{
+		std::ifstream f(image);
+		own = gbarun::sectionValue(f, "gba", "run");
+	}
+	std::string r = gbarun::pick(listRun, choice, comp, own, dir);
+	if (r != listRun) logf("gba: %s for this game (%s)", r.c_str(), choice.empty() ? "a companion's game" : ("its own choice: " + choice).c_str());
+	return r;
 }
 
 // a tile whose run is "banana:<page>" is one of the menu's own pages (systems.conf's [files]), not a program: A or X
@@ -917,6 +959,15 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			logf("homeid %s: tile %d", id.c_str(), at);
 		}
 		else if (op == "lib") { int s = 0, g = 0; cs >> s >> g; lib.openLibrary(s); ui.setLibrary(s, g); }
+		// gbarun <rom>: the line a Game Boy Advance game would start with (gbarun.h), the shelf's [gba] line as the list's
+		else if (op == "gbarun")
+		{
+			std::string rom; std::getline(cs >> std::ws, rom);
+			int at = -1;
+			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == "gba") at = i;
+			if (at < 0) { logf("gbarun: no gba system"); return 2; }
+			logf("gbarun %s: %s", rom.c_str(), gbaRunFor(settings, readSettings(o.data), o.data, o.systems, rom, lib.shelf(at).def.run).c_str());
+		}
 		// gameend: the last launched game (or app) has ended, the menu back as runGame brings it back
 		else if (op == "gameend")
 		{
@@ -2793,12 +2844,13 @@ int main(int argc, char** argv)
 		std::string rom = lib.gameAt(game).path;
 		gameRomPath = rom;
 		gameSysId = sd.id;
-		std::string cmd = replaceAll(replaceAll(sd.run, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
+		const std::string run = sd.id == "gba" ? gbaRunFor(settingsView, settings, o.data, "/etc/banana/systems.conf", rom, sd.run) : sd.run;
+		std::string cmd = replaceAll(replaceAll(run, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
 		const double letGo = nowMs();
 		logf("starting %s: %s", sd.id.c_str(), cmd.c_str());
 		{
 			// the recorder: the game, its system, how it's run (the launcher's name: run-retroarch, run-nds...)
-			std::string how = sd.run.substr(0, sd.run.find(' '));
+			std::string how = run.substr(0, run.find(' '));
 			how = how.substr(how.rfind('/') + 1);
 			recordEvent("game", "start: %s (%s, %s)", lib.gameAt(game).title.c_str(), sd.id.c_str(), how.c_str());
 		}
@@ -2822,9 +2874,9 @@ int main(int argc, char** argv)
 		// (settings.conf retroarch_panel) and its touch tiles too; the official PICO-8, when it is on the card, takes
 		// the panels itself.
 		// BananaFront (run-bananafront) takes the same lease, pipe and tiles: it answers RetroArch's commands
-		bool ra = sd.run.find("run-retroarch") != std::string::npos || sd.run.find("run-ps1") != std::string::npos ||
-			sd.run.find("run-bananafront") != std::string::npos ||
-			(sd.run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
+		bool ra = run.find("run-retroarch") != std::string::npos || run.find("run-ps1") != std::string::npos ||
+			run.find("run-bananafront") != std::string::npos ||
+			(run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
 		bool panel = ra && settings["retroarch_panel"] != "off" && disp.isOpen();
 		int gameScreen = 0, leaseFd = -1, cmdFd = -1, outFd = -1;
 		const char* OUT = "/run/banana/retroarch.out";	// RetroArch's stdout, for the Pokémon companion

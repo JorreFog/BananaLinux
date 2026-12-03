@@ -63,6 +63,7 @@ make -s -C "$HERE" tests/gba-live-test >/dev/null && "$HERE/tests/gba-live-test"
 make -s -C "$HERE" tests/ach-test >/dev/null && "$HERE/tests/ach-test" "$OUT" 2> "$OUT/ach-test.log" || { echo "FAIL the achievements list's data: $(grep FAIL "$OUT/ach-test.log" | head -3)"; fail=1; }
 # the left stick as a d-pad: its deadzone and hysteresis
 make -s -C "$HERE" tests/input-test >/dev/null && "$HERE/tests/input-test" 2> "$OUT/input-test.log" || { echo "FAIL the stick: $(grep FAIL "$OUT/input-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/gbarun-test >/dev/null && "$HERE/tests/gbarun-test" 2> "$OUT/gbarun-test.log" || { echo "FAIL the Game Boy Advance line beside GBA DS: $(grep FAIL "$OUT/gbarun-test.log" | head -3)"; fail=1; }
 # the translations: a line's %d takes a number only, not a game's or a file's name
 make -s -C "$HERE" tests/lang-raw-test >/dev/null && "$HERE/tests/lang-raw-test" "$OUT" 2> "$OUT/lang-raw-test.log" || { echo "FAIL the translations: $(grep FAIL "$OUT/lang-raw-test.log" | head -3)"; fail=1; }
 # the speaker EQ: profiles parsed as Equalizer APO's, the curves against reference values, headroom, no clipping, stability
@@ -115,6 +116,30 @@ if ${CXX:-g++} -std=c++17 -O1 -g $TSAN -o "$FT" "$HERE/tests/fileops-test.cpp" "
     grep -q "WARNING: ThreadSanitizer" "$FTLOG" && { echo "FAIL: fileops-test: a data race (see $FTLOG)"; fail=1; }
 else echo "FAIL: fileops-test doesn't build"; fail=1; fi
 cards_down; trap - EXIT INT TERM
+# the line a Game Boy Advance game starts with when GBA DS has taken over the list (#322, gbarun.h): a Pokémon game
+# (the decoder test's made-up Emerald) gets Banana's own line while the Pokémon companion is on, any other game GBA DS's,
+# the game page's choice (banana/gba-per-game.conf) wins; Banana's own list is left as it is
+GR=$OUT/gbarun; rm -rf "$GR"; mkdir -p "$GR/data" "$GR/roms/gba" "$GR/gbads"
+: > "$GR/gbads/launch.sh"
+GBL="if [ -f '$GR/gbads/banana-play.sh' ]; then bash '$GR/gbads/banana-play.sh' %ROM%; else /usr/libexec/banana/run''-retroarch gpsp %ROM%; fi"
+sed "/^\[gba\]/,/^\[/s#^run = .*#run = $GBL#" "$HERE/../system/rootfs/etc/banana/systems.conf" > "$GR/systems-gbads.conf"
+printf '[gba]\n# gba-ds: run = /usr/libexec/banana/run-retroarch mgba %%ROM%%\nrun = %s\n' "$GBL" > "$GR/data/systems.conf"
+cp "$OUT/poke.gba" "$GR/roms/gba/Emerald.gba"
+head -c 512 /dev/zero > "$GR/roms/gba/Other.gba"
+gbarun() { "$HERE/banana-ui" --headless "$GR/" --size 640x480 --assets "$HERE/assets/rnds" --systems "$1" --roms "$GR/roms" --data "$GR/data" \
+    --script "gbarun $GR/roms/gba/$2" 2>&1 | sed -n "s#^.*gbarun $GR/roms/gba/$2: ##p"; }
+gcheck() { [ "$1" = "$2" ] || { echo "FAIL GBA DS's list ($3): got '$1', want '$2'"; fail=1; }; }
+echo "pokemon_companion = on" > "$GR/data/settings.conf"
+gcheck "$(gbarun "$GR/systems-gbads.conf" Emerald.gba)" "/usr/libexec/banana/run-retroarch mgba %ROM%" "a Pokémon game, companion on: Banana's own line, the one GBA DS kept"
+gcheck "$(gbarun "$GR/systems-gbads.conf" Other.gba)" "$GBL" "another game: GBA DS's line"
+echo "pokemon_companion = off" > "$GR/data/settings.conf"
+gcheck "$(gbarun "$GR/systems-gbads.conf" Emerald.gba)" "$GBL" "a Pokémon game, companion off: GBA DS's line"
+echo "Other.gba = banana" > "$GR/data/gba-per-game.conf"
+gcheck "$(gbarun "$GR/systems-gbads.conf" Other.gba)" "/usr/libexec/banana/run-retroarch mgba %ROM%" "another game, BananaOS's chosen on its page"
+echo "Emerald.gba = gbads" > "$GR/data/gba-per-game.conf"; echo "pokemon_companion = on" > "$GR/data/settings.conf"
+gcheck "$(gbarun "$GR/systems-gbads.conf" Emerald.gba)" "banana-perf performance >/dev/null 2>&1; exec bash '$GR/gbads/launch.sh' %ROM%" "GBA DS chosen on its page: GBA DS, companion or not"
+rm -f "$GR/data/gba-per-game.conf" "$GR/data/systems.conf"
+gcheck "$(gbarun "$HERE/../system/rootfs/etc/banana/systems.conf" Emerald.gba)" "/usr/libexec/banana/run-retroarch gpsp %ROM%" "Banana's own list: as it is"
 for size in 640x480 1024x768; do
     log=$OUT/$size.log
     "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" \
