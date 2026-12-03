@@ -1603,3 +1603,14 @@ settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting 
 # (the game page's "Fast, DSi CPU" timing below is a machine-translated draft, not Majirefy's: for them to check)
 settings		Fast, DSi CPU	快速，DSi CPU
 settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting for this game (up to about 10% faster in HeartGold and hacks of it like Origin HeartGold), Accurate is melonDS's own. Fast can break a game (Golden Sun: Dark Dawn loses its 3D world): if this one goes wrong, set it back. Fast, DSi CPU also runs the game's main CPU at the DSi's 133 MHz: a game that slows down by itself on a DS (Origin HeartGold's busy towns) keeps its speed, for more of the handheld's power. The others follow Settings > Nintendo DS > Timing.	仅限 BananaDS。快速：本游戏中 DS 的两颗 CPU 在同步间隔更长（在心金及其改版如起源心金中最多约快 10%）；精确：melonDS 自身的方式。快速可能会让游戏出错（黄金太阳：漆黑的黎明会丢失 3D 世界）：如果本游戏出问题，请改回来。“快速，DSi CPU”还会让游戏的主 CPU 以 DSi 的 133 MHz 运行：在 DS 上自身会变慢的游戏（起源心金的热闹城镇）可保持速度，但会多用掌机的性能。其他游戏遵循 设置 > Nintendo DS > 时序。
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not Majirefy's: for them to check)
+settings		Swap A and B	交换 A 和 B
+settings		Swap X and Y	交换 X 和 Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	在两个 DS 模拟器中交换 A 和 B，适合习惯另一种布局的玩家。
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	在两个 DS 模拟器中交换 X 和 Y，适合习惯另一种布局的玩家。
+settings		A and B as printed.	A 和 B 按印刷标示。
+settings		A presses B, B presses A.	按 A 即 B，按 B 即 A。
+settings		X and Y as printed.	X 和 Y 按印刷标示。
+settings		X presses Y, Y presses X.	按 X 即 Y，按 Y 即 X。
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	开启：在此系统的游戏中以及游戏运行时 RetroArch 自己的菜单中交换 A 和 B，适合习惯另一种布局的玩家。F + 按键保持按印刷标示。
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	开启：在此系统的游戏中以及游戏运行时 RetroArch 自己的菜单中交换 X 和 Y，适合习惯另一种布局的玩家。F + 按键保持按印刷标示。

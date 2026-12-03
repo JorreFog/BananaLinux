@@ -69,6 +69,8 @@ make -s -C "$HERE" tests/lang-raw-test >/dev/null && "$HERE/tests/lang-raw-test"
 make -s -C "$HERE" tests/eq-test >/dev/null && "$HERE/tests/eq-test" > "$OUT/eq-test.log" || { echo "FAIL the speaker EQ: $(grep FAIL "$OUT/eq-test.log" | head -3)"; fail=1; }
 # the menu's WAV reader: a theme's broken sample rate is refused, not divided by
 make -s -C "$HERE" tests/wav-test >/dev/null && "$HERE/tests/wav-test" "$OUT" 2> "$OUT/wav-test.log" || { echo "FAIL the menu's WAV reader: $(grep FAIL "$OUT/wav-test.log" | head -3)"; fail=1; }
+# settings.conf made whole at the start: Swap A/B and X/Y, two rows now (#343), as a card from before had it
+make -s -C "$HERE" tests/settings-test >/dev/null && "$HERE/tests/settings-test" 2> "$OUT/settings-test.log" || { echo "FAIL settings.conf at the start: $(grep FAIL "$OUT/settings-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/lang-test >/dev/null && "$HERE/tests/lang-test" "$HERE/assets/lang" 2> "$OUT/lang-test.log" || { echo "FAIL the menu's languages: $(grep FAIL "$OUT/lang-test.log" | head -3)"; fail=1; }
 # every icon the theme's systems.cfg names is there (Poketool's tile pointed at the old Bank & Trade logo)
 awk '!/^#/ && NF >= 3 && $2 != "-" { print $2 }' "$HERE/assets/rnds/systems.cfg" | while read -r ic; do
