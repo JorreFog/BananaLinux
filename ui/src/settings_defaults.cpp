@@ -115,6 +115,7 @@ namespace banana
 			{ "boxart_source", "libretro", ENUM, BOXART, 0, 0 },
 			{ "boxart_top", "auto", ENUM, BOXART_SCREEN, 0, 0, false, true },
 			{ "boxart_bottom", "auto", ENUM, BOXART_SCREEN, 0, 0, false, true },
+			{ "playtime_apps", "on", ENUM, ON_OFF, 0, 0 },	// (#348: off, the apps' time left out of playstats.tsv)
 			{ "update_prerelease", "on", ENUM, ON_OFF, 0, 0 },
 			{ "update_daily", "off", ENUM, ON_OFF, 0, 0 },
 			{ "homesync_roms", "on", ENUM, ON_OFF, 0, 0 },
