@@ -93,6 +93,8 @@ make -s -C "$HERE" tests/wav-test >/dev/null && "$HERE/tests/wav-test" "$OUT" 2>
 make -s -C "$HERE" tests/settings-test >/dev/null && "$HERE/tests/settings-test" 2> "$OUT/settings-test.log" || { echo "FAIL settings.conf at the start: $(grep FAIL "$OUT/settings-test.log" | head -3)"; fail=1; }
 # the entries Settings > System > Apps in play time leaves out (#348): apps, not games or ports
 make -s -C "$HERE" tests/playtime-test >/dev/null && "$HERE/tests/playtime-test" 2> "$OUT/playtime-test.log" || { echo "FAIL apps in play time: $(grep FAIL "$OUT/playtime-test.log" | head -3)"; fail=1; }
+# a game's play time without the time the lid was shut or the handheld asleep (#338: hours on the charger counted)
+make -s -C "$HERE" tests/away-test >/dev/null && "$HERE/tests/away-test" 2> "$OUT/away-test.log" || { echo "FAIL play time while away: $(grep FAIL "$OUT/away-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/lang-test >/dev/null && "$HERE/tests/lang-test" "$HERE/assets/lang" 2> "$OUT/lang-test.log" || { echo "FAIL the menu's languages: $(grep FAIL "$OUT/lang-test.log" | head -3)"; fail=1; }
 # every icon the theme's systems.cfg names is there (Poketool's tile pointed at the old Bank & Trade logo)
 awk '!/^#/ && NF >= 3 && $2 != "-" { print $2 }' "$HERE/assets/rnds/systems.cfg" | while read -r ic; do
