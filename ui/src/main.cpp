@@ -19,6 +19,7 @@
 #include "library.h"
 #include "soft.h"
 #include "splash.h"
+#include "peeled.h"
 #include "arrival.h"
 #include "lang.h"
 #include "settings.h"
@@ -76,6 +77,9 @@
 #include <thread>
 #include <time.h>
 #include <unistd.h>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 #include <vector>
 
 using namespace banana;
@@ -127,6 +131,21 @@ static void forgetDecoded()
 	std::lock_guard<std::mutex> l(decodedLock);
 	decoded.clear();
 	decodedBytes = 0;
+}
+
+// a game is starting: the pictures the menu can make again are let go (the theme's, the Settings pages' and the game
+// panel's, and the last frames' draw lists that still hold them), and what that freed goes back to the system. glibc
+// gives back only the top of its heaps by itself, and the freed pictures are scattered through them (the workers'
+// arenas too), so without malloc_trim the menu kept nearly all of it for as long as the game ran. (call with the UI's
+// lock held)
+static void trimForGame(banana::Menu& ui, banana::Settings& sv, banana::SoftBackend& be)
+{
+	ui.trim();
+	sv.trimCache();
+	be.trim();
+#ifdef __GLIBC__
+	malloc_trim(0);
+#endif
 }
 
 static rnds::Bitmap stbDecode(const std::string& path)
@@ -1106,6 +1125,8 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			if (settings.isOpen()) { settings.update(now); settings.update(now); settings.render(); }
 			else { settle(); ui.render(); }
 		}
+		// trim: what a game's start lets go of (runGame), for the mem before and after it and the shots after it
+		else if (op == "trim") { forgetDecoded(); trimForGame(ui, settings, be); logf("trim"); }
 		else if (op == "mem")
 		{
 			// mem: what the process holds now (RSS) and the texture caches' shares of it (the menu's, the settings')
@@ -1893,7 +1914,7 @@ static void playOutro(Display& disp, SoftBackend& be, const Options& o, const st
 {
 	Splash sp;
 	if (!sp.load(o.splash, o.banana + "/banana-48.png", variant, be.width(), be.height())) return;
-	sp.onCue = [&sound](const std::string& n) { if (n == "eject") sound.play("back"); };
+	sp.onCue = [&sound](const std::string& n) { if (n == "eject" || n == "fold") sound.play("back"); };
 	Iris iris(disp, be);
 	std::vector<uint32_t> was[2] = { std::vector<uint32_t>(be.pixels(0), be.pixels(0) + iris.n), std::vector<uint32_t>(be.pixels(1), be.pixels(1) + iris.n) };
 	std::vector<uint32_t> first[2] = { std::vector<uint32_t>(iris.n), std::vector<uint32_t>(iris.n) };
@@ -2090,6 +2111,12 @@ struct FrameStats
 
 int main(int argc, char** argv)
 {
+#if defined(__GLIBC__) && !defined(BANANA_NO_MMAP_THRESHOLD)
+	// a block of 64 KB or more is its own mapping, given back to the system the moment it is freed. glibc's own
+	// threshold starts at 128 KB and grows with every big block freed (to 32 MB), after which the menu's pictures (3 MB
+	// for a screen's at the Plus' size) came from the heaps and stayed in them, freed or not
+	mallopt(M_MMAP_THRESHOLD, 64 << 10);
+#endif
 	Options o;
 	o.assets = envOr("BANANA_ASSETS", o.assets);
 	o.systems = envOr("BANANA_SYSTEMS", o.systems);
@@ -2162,6 +2189,9 @@ int main(int argc, char** argv)
 	if (variant == "carts") variant = "dark";
 	// beside the logo: the release stage and the version ("0.3.0-dev" -> "Alpha 0.3.0"; /etc/banana/stage names
 	// another stage)
+	if (o.headless.empty() ? peeled::boardId() == "rgds-plus" : peeled::plusPanels(o.w, o.h))
+		rnds::brandNote = peeled::version;
+	else
 	{
 		std::string v, stage = "Alpha";
 		std::ifstream("/etc/banana/version") >> v;
@@ -2815,7 +2845,7 @@ int main(int argc, char** argv)
 		forgetDecoded();
 		{
 			std::lock_guard<std::mutex> l(worker.uiLock);
-			ui->trim();
+			trimForGame(*ui, settingsView, be);
 		}
 		const char* FIFO = "/run/banana/retroarch.cmd";
 		// run-ps1 and run-pico8's fake-08 fallback end up in run-retroarch just the same, so they get the game panel

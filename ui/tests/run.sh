@@ -129,6 +129,17 @@ for size in 640x480 1024x768; do
     check "press a: used, view 2"          # library -> ready screen
     check "launch 1: .*Monkey Puzzle League.nds"
     check "splash boot-click at 1100 ms"
+    if [ "$size" = 1024x768 ]; then
+        # The branded cartridge engages the power light on the same beat as the original.
+        for shot in boot-word boot-click; do
+            rgb=$(convert "$OUT/$size-$shot-bot.png" -crop 1x1+660+545 +repage -depth 8 RGB:- | od -An -tu1 | xargs)
+            case "$shot:$rgb" in
+                "boot-word:60 224 122") echo "FAIL $size: cartridge lit before insertion"; fail=1 ;;
+                boot-word:*|"boot-click:60 224 122") ;;
+                *) echo "FAIL $size: cartridge did not engage its power light"; fail=1 ;;
+            esac
+        done
+    fi
     check "press start: settings open"
     check "press b: settings closed"
     check "romicon .*Yellow Planet \[!\].zip: 32x32, middle #ffe721"     # the icon from inside the zip
@@ -138,7 +149,7 @@ for size in 640x480 1024x768; do
     check "press left: notice hidden"
     check "battery 4%: notice Battery nearly empty: 4%"
     check "battery 4%: notice hidden"      # the charger on
-    check "outro cue eject"                 # the shutdown animation: the cartridge popped out
+    if [ "$size" = 1024x768 ]; then check "outro cue fold"; else check "outro cue eject"; fi
     for s in bye-start bye-eject bye-word bye-fall bye-crt; do
         for p in top bot; do
             f=$OUT/$size-$s-$p.png

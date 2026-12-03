@@ -1,5 +1,6 @@
 #include <ctime>
 #include "settings.h"
+#include "peeled.h"
 #include "settings_draw.h"
 #include "settings_curl.h"
 #include "recorder.h"
@@ -123,13 +124,6 @@ namespace banana
 		std::string s;
 		std::getline(f, s);
 		return trim(s);
-	}
-
-	// the handheld (/etc/banana/board: rgds, rgds-plus); BANANA_BOARD stands in for it in the host tests
-	static std::string board_()
-	{
-		if (const char* b = getenv("BANANA_BOARD")) return b;
-		return readLine("/etc/banana/board");
 	}
 
 	// a program in the background, not waited for (Wi-Fi coming up takes seconds)
@@ -527,7 +521,7 @@ namespace banana
 		std::vector<std::string> shaderNames, shaderValues;
 		shaderChoices(data, shaderNames, shaderValues);
 		std::string shaderHelpS = "Sharp pixels: every DS pixel an exact square, no blur (4x4 on the RG DS Plus, 2x2 in a frame on the RG DS). Crisp: exact pixel-area scaling. Grid and LCD: the DS's screen grid. Colours: the DS's own, duller colours. CRT: a TV's scanlines. FSR: smooth edges, the heaviest. None: smooth scaling, no GPU work. Your own: .frag files in banana/shaders (letters, digits and . _ + - in the name).";
-		if (board_() == "rgds-plus") shaderHelpS = joinTr(shaderHelpS, PLUS_SHADER_NOTE);
+		if (peeled::boardId() == "rgds-plus") shaderHelpS = joinTr(shaderHelpS, PLUS_SHADER_NOTE);
 		const char* shaderHelp = shaderHelpS.c_str();
 		// the BananaDS page (Nintendo DS > BananaDS): /data/bananads/bananads.conf
 		{
@@ -1046,7 +1040,7 @@ namespace banana
 	{
 		{ const char* tv = getenv("BANANA_VERSION"); version = tv ? tv : readLine("/etc/banana/version"); }	// (the tests: as the update script)
 		slot = readLine("/run/banana/slot");
-		{ const char* tb = getenv("BANANA_BOARD"); board = tb ? tb : readLine("/etc/banana/board"); }
+		board = peeled::boardId();
 		std::string model;
 		{
 			std::ifstream f("/proc/device-tree/model");
@@ -1084,7 +1078,11 @@ namespace banana
 			if (fd >= 0) ::close(fd);
 		}
 		std::ostringstream a;
-		a << "Banana " << (version.empty() ? "dev" : version) << (slot.empty() ? "" : " (slot " + slot + ")") << " on the " << (model.empty() ? "handheld" : model) << ". ";
+		if (board == "rgds-plus")
+			a << peeled::release() << " (BananaOS " << (version.empty() ? "dev" : version) << ")";
+		else
+			a << "Banana " << (version.empty() ? "dev" : version);
+		a << (slot.empty() ? "" : " (slot " + slot + ")") << " on the " << (model.empty() ? "handheld" : model) << ". ";
 		if (battery >= 0) a << "Battery " << battery << "%. ";
 		if (space[0]) a << "Card: " << space << ". ";
 		// the kernel too (#70): its version as uname gives it
@@ -3492,7 +3490,7 @@ namespace banana
 		applying = false; updated = false; installView = false;
 		{ const char* tv = getenv("BANANA_VERSION"); version = tv ? tv : readLine("/etc/banana/version"); }
 		slot = readLine(runDir + "/slot");
-		{ const char* tb = getenv("BANANA_BOARD"); board = tb ? tb : readLine("/etc/banana/board"); }
+		board = peeled::boardId();
 		listPkgs();
 		readOnline();
 		downloading = false;
@@ -4632,14 +4630,14 @@ namespace banana
 	{
 		SPal p = pal(light);
 		const int VIS = 8;
-		const std::string ver = readLine("/etc/banana/version");
+		const std::string release = board == "rgds-plus" ? peeled::release() : "BananaOS " + (version.empty() ? std::string("dev") : version);
 		be->beginScreen(0);
 		box("screen", false, 0, 0, 640, 480);
 		box("hero", false, 18, 20, 604, 436);
 		icon("gear", 50, 56, 3);
 		text("Credits", true, 17, 170, 62, p.muted, true, 1.4f);
-		text(fit("BananaOS " + (ver.empty() ? std::string("dev") : ver), true, 30, 420), true, 30, 170, 88, p.ink);
-		text("Thank you", true, 22, 170, 130, p.accent);
+		text(fit(release, true, 30, 420), true, 30, 170, 88, p.ink);
+		text(board == "rgds-plus" ? "Based on BananaOS" : "Thank you", true, 22, 170, 130, p.accent);
 		if (!credits.empty())
 		{
 			const Credit& c = credits[crSel];
@@ -5779,7 +5777,7 @@ namespace banana
 	// a game page row's help (renderGame's top panel)
 	std::string Settings::gameHelpOf(int row)
 	{
-		const bool plus = board_() == "rgds-plus";
+		const bool plus = peeled::boardId() == "rgds-plus";
 		return row == PG_EMU
 				? "SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most "
 				  "accurate. The choice is for this game only; the others follow Settings > Nintendo DS > Emulator."

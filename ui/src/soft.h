@@ -61,6 +61,15 @@ namespace banana
 		// everything again (new scanout buffers): the next frame is drawn in full
 		// (the background copy goes too: it is another screen's draws now - a game's panel, 2026-11-03)
 		void invalidate() { for (int s = 0; s < 2; s++) { dmg[s] = { 0, 0, W, H }; last[s].clear(); full[s] = true; dropBase(s); } }
+		// a game is starting: the last frames' draw lists let go of the textures they hold (a texture the menu dropped
+		// lives on in them until the next frame otherwise), and the background copies of their memory (a screen each);
+		// the next frame is drawn in full
+		void trim()
+		{
+			invalidate();
+			std::vector<Item>().swap(items);
+			for (int s = 0; s < 2; s++) { std::vector<Item>().swap(last[s]); std::vector<Cmd>().swap(rec[s]); std::vector<uint32_t>().swap(base[s].px); }
+		}
 		// a screen's pixels to draw on directly (the boot animation): all of it counts as changed, and the engine's
 		// next frame is drawn over all of it
 		uint32_t* canvas(int screen) { dmg[screen] = { 0, 0, W, H }; last[screen].clear(); full[screen] = true; dropBase(screen); return scr[screen].data(); }

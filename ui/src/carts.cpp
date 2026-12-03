@@ -350,6 +350,30 @@ namespace banana
 		texts.clear();
 	}
 
+	// a game is starting: every picture kept here is one the menu makes again when it is next drawn (the cartridges,
+	// walls and new colours' backgrounds on the workers, the texts, boxes and first backgrounds as they are drawn), and
+	// at the Plus' size they are most of what the menu holds (a background is 3 MB, a dozen kept; 64 cartridges). The
+	// wishes still waiting go too: they were for a shelf nobody is looking at. A job a worker is in the middle of
+	// lands in doneTex after this and is taken in by the next update, as any other
+	void CartMenu::trim()
+	{
+		{
+			std::lock_guard<std::mutex> l(jm);
+			jobs.clear();
+			queued.clear();
+			doneTex.clear();
+		}
+		carts.clear();
+		cartOrder.clear();
+		walls.clear();
+		wallOrder.clear();
+		backs.clear();
+		lastBack[0].reset();
+		lastBack[1].reset();
+		texts.clear();
+		shapes.clear();
+	}
+
 	void CartMenu::move(int to)
 	{
 		if (count() == 0) return;

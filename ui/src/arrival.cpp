@@ -1,4 +1,5 @@
 #include "arrival.h"
+#include "peeled.h"
 #include "../rnds/RndsUI.h"
 #include <algorithm>
 #include <cmath>
@@ -89,7 +90,19 @@ namespace banana
 	{
 		W = w; H = h; s = h / 480.0f;
 		u = std::max(1, (int)std::lround(2 * s));
-		rnds::Bitmap b = rnds::decodeFile(dir + "/word.png");
+		rnds::Bitmap peel;
+		if (peeled::plusPanels(w, h)) peel = rnds::decodeFile(dir + "/peeled/peel-16.png");
+		usePeel = peel.w == 16 && peel.h == 16 && !peel.empty();
+		for (size_t i = 0; i < sprite.size(); ++i)
+		{
+			if (usePeel)
+			{
+				const uint8_t* p = &peel.px[4 * i];
+				sprite[i] = p[3] ? 0xff000000u | (uint32_t(p[0]) << 16) | (uint32_t(p[1]) << 8) | p[2] : 0;
+			}
+			else sprite[i] = fruitColour(FRUIT[i / 16][i % 16]);
+		}
+		rnds::Bitmap b = rnds::decodeFile(dir + (usePeel ? "/peeled/word.png" : "/word.png"));
 		if (b.empty()) return false;
 		wordW = b.w; wordH = b.h;
 		word.resize((size_t)b.w * b.h);
@@ -185,13 +198,16 @@ namespace banana
 			prev = any;
 		}
 		int osFrom = starts.size() >= 2 ? starts[starts.size() - 2] : wordW;
+		const uint32_t suffix = usePeel ? peeled::gold : 0xffffffffu;
+		const uint32_t upper = usePeel ? peeled::cream : rnds::tintAccent(0xffffde52u);
+		const uint32_t lower = usePeel ? peeled::creamShade : rnds::tintAccent(0xffeea018u);
 		for (int pass = 0; pass < 2; pass++)
 			for (int my = 0; my < wordH; my++)
 				for (int mx = 0; mx < wordW; mx++)
 				{
 					if (!word[(size_t)my * wordW + mx]) continue;
-					uint32_t c = pass == 0 ? 0xff000000u : mx >= osFrom ? 0xffffffffu :
-						my < (wordH * 11 + 19) / 20 ? rnds::tintAccent(0xffffde52u) : rnds::tintAccent(0xffeea018u);
+					uint32_t c = pass == 0 ? 0xff000000u : mx >= osFrom ? suffix :
+						my < (wordH * 11 + 19) / 20 ? upper : lower;
 					int o = pass == 0 ? sh : 0;
 					rect(card.data(), x0 + mx * kw + o, y0 + my * kw + o, kw, kw, c);
 				}
@@ -260,11 +276,12 @@ namespace banana
 					case 3: fx = 15 - sy; fy = sx; break;
 					default: break;
 					}
-					uint32_t c = fruitColour(FRUIT[fy][fx]);
+					uint32_t c = sprite[fy * 16 + fx];
 					if (!c) continue;
-					if (c != 0xff000000u) c = rnds::tintAccent(c);
+					const bool outline = c == 0xff000000u || (usePeel && c == 0xff20101du);
+					if (!outline) c = rnds::tintAccent(c);
 					// (the outline later than the fruit: a pale grey outline round a white banana read as a box)
-					int w = c == 0xff000000u ? white * 64 - 128 : white * 64;
+					int w = outline ? white * 64 - 128 : white * 64;
 					if (w > 0) c = toWhite(c, (uint32_t)std::min(255, w));
 					rect(d, ox + sx * px, oy + sy * px, px, px, C(c));
 				}

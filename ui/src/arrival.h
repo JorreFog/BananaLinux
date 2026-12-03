@@ -10,6 +10,7 @@
 //   the panels stay dark a moment; the host then fades the setup in.
 // Drawn in software on both panels each refresh, in the boot animation's pixel look: the sprites at whole device
 // pixels per pixel, the fades in steps (as an old console's palette fade), the zoom nearest-neighbour. ~8.7 s.
+#include <array>
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -48,6 +49,8 @@ namespace banana
 		bool cardMade = false, burstCued = false, flashCued = false;
 		std::vector<uint8_t> word;	// BANANAOS (white on black)
 		int wordW = 0, wordH = 0;
+		std::array<uint32_t, 16 * 16> sprite{};
+		bool usePeel = false;
 		std::vector<uint32_t> caption;
 		mutable long lastKey = -2;
 

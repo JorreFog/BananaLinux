@@ -1,4 +1,5 @@
 #include "splash.h"
+#include "peeled.h"
 #include "../rnds/RndsUI.h"
 #include <algorithm>
 #include <cmath>
@@ -74,8 +75,10 @@ namespace banana
 		return true;
 	}
 
-	bool Splash::load(const std::string& dir, const std::string& banana, const std::string& variant, int w, int h)
+	bool Splash::load(const std::string& root, const std::string& banana, const std::string& variant, int w, int h)
 	{
+		peeled = peeled::plusPanels(w, h) && loadRgba(root + "/peeled/peel-open.png", bunch.px, bunch.w, bunch.h);
+		const std::string dir = peeled ? root + "/peeled" : root;
 		W = w; H = h; s = h / 480.0f;
 		light = variant == "light";
 		K = std::max(1, (int)std::lround(3 * s));
@@ -87,7 +90,7 @@ namespace banana
 		if (!loadRgba(dir + "/" + pal + "-" + size + "-bot.png", bgBot, bw, bh) || bw != W || bh != H) return false;
 		if (!loadRgba(dir + "/" + pal + "-" + size + "-lip.png", lip.px, lip.w, lip.h)) return false;
 		if (!loadRgba(dir + "/cart-" + size + ".png", cart.px, cart.w, cart.h)) return false;
-		if (!loadRgba(banana, bunch.px, bunch.w, bunch.h)) return false;
+		if (!peeled && !loadRgba(banana, bunch.px, bunch.w, bunch.h)) return false;
 		if (!loadMask(dir + "/word.png", word.w, word.h, word.a, word.letters)) return false;
 		if (!loadMask(dir + "/loading.png", loading.w, loading.h, loading.a, loading.letters)) return false;
 		ink = light ? 0xff2a2620u : 0xfff1ede2u;
@@ -115,18 +118,21 @@ namespace banana
 		}
 	}
 
-	// the bunch at K device px per pixel; shine: the light band's position over the sprite, 0..1 (outside: none)
-	void Splash::drawBunch(uint32_t* d, int x, int y, double shine) const
+	// Both sprites use a 48-pixel-high canvas and follow the same fall and bounce.
+	void Splash::drawBunch(uint32_t* d, int y, double shine) const
 	{
-		int band = shine >= 0 && shine <= 1 ? (int)std::lround(shine * (bunch.w + bunch.h + 8)) - 4 : -100;
-		for (int sy = 0; sy < bunch.h; sy++)
-			for (int sx = 0; sx < bunch.w; sx++)
+		const int w = bunch.w, h = bunch.h;
+		const int x = (W - w * K) / 2;
+		const int band = shine >= 0 && shine <= 1 ? (int)std::lround(shine * (w + h + 8)) - 4 : -100;
+		for (int sy = 0; sy < h; sy++)
+			for (int sx = 0; sx < w; sx++)
 			{
-				uint32_t p = bunch.px[(size_t)sy * bunch.w + sx];
+				uint32_t p = bunch.px[(size_t)sy * w + sx];
 				if (!(p >> 24)) continue;
-				// the shine: a diagonal stripe of pale yellow across the fruit (not the outline)
-				int diag = sx + (bunch.h - sy);
-				if ((p & 0xffffff) != 0 && diag >= band && diag < band + 4) p = rnds::tintAccent(0xfffff0b4u);
+				const int diag = sx + (h - sy);
+				// The peel uses a plum outline. Preserve dark contours under the glint.
+				const bool lit = peeled ? std::max({(p >> 16) & 255u, (p >> 8) & 255u, p & 255u}) > 100 : (p & 0xffffff) != 0;
+				if (lit && diag >= band && diag < band + 4) p = rnds::tintAccent(0xfffff0b4u);
 				for (int ky = 0; ky < K; ky++)
 				{
 					int yy = y + sy * K + ky;
@@ -161,6 +167,9 @@ namespace banana
 		shown = std::min(shown, n);
 		int x = (W - word.w * KW) / 2, y = X(WORD_Y);
 		int sh = std::max(1, KW / 3);
+		const uint32_t upper = peeled ? (light ? 0xff513c50u : peeled::cream) : rnds::tintAccent(0xffffde52u);
+		const uint32_t lower = peeled ? (light ? 0xff493549u : peeled::creamShade) : rnds::tintAccent(0xffeea018u);
+		const uint32_t suffix = peeled ? (light ? 0xffa35a12u : peeled::gold) : 0xffffffffu;
 		for (int i = 0; i < shown; i++)
 		{
 			int c0 = word.letters[i], c1 = i + 1 < n ? word.letters[i + 1] : word.w;
@@ -171,7 +180,7 @@ namespace banana
 				for (int mx = c0; mx < c1; mx++)
 					if (word.a[(size_t)my * word.w + mx])
 						fill(d, x + mx * KW, y + dy + my * KW, KW, KW,
-						     i >= n - white ? 0xffffffffu : my < (word.h * 11 + 19) / 20 ? rnds::tintAccent(0xffffde52u) : rnds::tintAccent(0xffeea018u));
+						     i >= n - white ? suffix : my < (word.h * 11 + 19) / 20 ? upper : lower);
 		}
 	}
 
@@ -209,20 +218,20 @@ namespace banana
 	{
 		// ---- top: the bunch, the word, loading ----
 		std::copy(bgTop.begin(), bgTop.end(), top);
-		int bx = (W - bunch.w * K) / 2;
 		float by = BUNCH_Y;
 		if (t < DROP)
 		{
 			// falling, faster as it goes (smooth: steps() looked like a low frame rate on the handheld)
 			float p = (float)(t / DROP);
-			by = -bunch.h * K / s + (BUNCH_Y + bunch.h * K / s) * p * p;
+			const float height = bunch.h * K / s;
+			by = -height + (BUNCH_Y + height) * p * p;
 		}
 		else if (t < DROP + BOUNCE_UP) { float q = (float)((t - DROP) / BOUNCE_UP); by = BUNCH_Y - 10 * (1 - (1 - q) * (1 - q)); }	// up, slowing
 		else if (t < DROP + BOUNCE_UP + BOUNCE_DOWN) { float q = (float)((t - DROP - BOUNCE_UP) / BOUNCE_DOWN); by = BUNCH_Y - 10 + 10 * q * q; }	// down, faster
 		else if (t >= SHINE_AT + SHINE && !ready)
 			by = BUNCH_Y - 3 * (((int)((t - SHINE_AT - SHINE) / BOB)) % 2);	// still loading: the menu's bob
 		double shine = t >= SHINE_AT && t < SHINE_AT + SHINE ? (t - SHINE_AT) / SHINE : -1;
-		drawBunch(top, bx, X(by), shine);
+		drawBunch(top, X(by), shine);
 		// one letter more every LETTER ms, each popping up from one word-pixel lower
 		int shown = t < WORD_AT ? 0 : std::min((int)word.letters.size(), 1 + (int)((t - WORD_AT) / LETTER));
 		drawWord(top, shown, t - (WORD_AT + (shown - 1) * LETTER) < 40 ? KW : 0);
@@ -274,7 +283,6 @@ namespace banana
 		bool dip = t >= UNTYPE_AT && t - (UNTYPE_AT + (gone - 1) * UNTYPE) < UNTYPE / 2;
 		if (dip) gone--;
 		drawWord(top, n - gone, dip ? KW : 0);
-		int bx = (W - bunch.w * K) / 2;
 		float by = BUNCH_Y;
 		if (t >= HOP_AT && t < HOP_AT + HOP) { float q = (float)((t - HOP_AT) / HOP); by = BUNCH_Y - 10 * (1 - (1 - q) * (1 - q)); }	// up, slowing
 		else if (t >= HOP_AT + HOP)
@@ -284,7 +292,7 @@ namespace banana
 			by = BUNCH_Y - 10 + (480 - BUNCH_Y + 10) * p * p;
 		}
 		double shine = t >= HOP_AT - BYE_SHINE && t < HOP_AT ? (t - HOP_AT + BYE_SHINE) / BYE_SHINE : -1;
-		drawBunch(top, bx, X(by), shine);
+		drawBunch(top, X(by), shine);
 
 		// ---- bottom: the light goes out, the cartridge is pressed in, pops out and is lifted away ----
 		std::copy(bgBot.begin(), bgBot.end(), bot);
@@ -306,7 +314,7 @@ namespace banana
 		blit(bot, cart, X(CART_X), X(cy), X(CLIP_Y));
 		blit(bot, lip, X(LIP_X), X(CLIP_Y), H);
 		if (t < LIGHT_OUT) fill(bot, X(411), X(338), X(10), X(6), 0xff3ce07au);	// the power light, green until the press
-		if (t >= slideAt && !ejected) { ejected = true; if (onCue) onCue("eject"); }
+		if (t >= slideAt && !ejected) { ejected = true; if (onCue) onCue(peeled ? "fold" : "eject"); }
 		drawSparks(bot, t - slideAt);
 
 		if (t >= OFF_AT) { crtOff(top, t - OFF_AT); crtOff(bot, t - OFF_AT); }

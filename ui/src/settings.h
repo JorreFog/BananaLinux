@@ -190,6 +190,8 @@ namespace banana
 		// the textures the pages keep (the headless test's mem): their entries, the bytes they hold, the byte budget
 		struct CacheStats { size_t entries = 0, bytes = 0, budget = 0; };
 		CacheStats cacheStats() const;
+		// a game is starting: the pages' pictures let go (each is drawn again when its page next shows it)
+		void trimCache() { cache.clear(); cacheBytes = 0; }
 		// background work (the Wi-Fi scan, joining a network): true when something changed and wants a frame
 		bool update(double nowMs);
 		// ms until update() has something to do, -1 nothing pending

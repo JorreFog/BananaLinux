@@ -38,6 +38,7 @@ namespace banana
 		void setNotifiers(std::function<void()> queued, std::function<void()> finished) override { mQueued = queued; mFinished = finished; }
 		bool animating() const override;
 		void setLog(std::function<void(const std::string&)> log) override { mLog = log; }
+		void trim() override;
 		bool ownLocking() const override { return true; }	// (the jobs only share the queue, under jm)
 
 	private:
