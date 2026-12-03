@@ -28,7 +28,7 @@ A pixel-art menu, two DS emulators and a system built around your handheld's two
 </p>
 
 > [!WARNING]
-> **Beta 0.5.3.6.** An update over Wi-Fi on top of 0.5.0: install 0.5.0 from its card image, then update in Settings › System › Update. Read the known issues under [Status](#status) before installing. If something goes wrong, [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) explains which logs to include in a report.
+> **Beta 0.6.0.** An update over Wi-Fi on top of 0.5.0: install 0.5.0 from its card image, then update in Settings › System › Update. Read the known issues under [Status](#status) before installing. If something goes wrong, [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) explains which logs to include in a report.
 
 <a id="what-it-is"></a>
 <img src="docs/img/readme/h-what.png" width="100%" alt="">
@@ -67,8 +67,22 @@ It starts directly in the menu, releases display, input and audio resources when
 </table>
 <p align="center"><sub>Thank you all! Made a video about BananaOS? Tell us on <a href="https://discord.gg/3wf73cK2Qq">Discord</a>.</sub></p>
 
-<a id="new-in-0-5-3-6"></a>
+<a id="new-in-0-6-0"></a>
 <img src="docs/img/readme/h-new.png" width="100%" alt="">
+
+## New in 0.6.0
+
+The full list: the [0.6.0 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.6.0). Over Wi-Fi only: there is no new card image.
+
+- **No more silent speakers on the RG DS Plus:** the amplifiers start when the sound does, so a game started after the menu sat idle has sound on both speakers (#272 by VektorKnight).
+- **Nintendo 3DS:** a shelf for games rebuilt with [Pocket Native](https://github.com/whovian64/pocket-native)'s PC kit from your own dumps (copy the kit's "Pocket Native" folder into `roms/3ds`), on both handhelds.
+- **Commodore 64 at full speed** on the RG DS Plus, the panel at the C64's 50 Hz in BananaFront, and the on-screen keyboard types into C64 and ZX Spectrum games there.
+- **Box art per screen:** pick the top and bottom screens' covers (libretro, TwilightBoxart or IGDB) for all games, a system or one game.
+- **New in the Store:** Pixelado Party (Pixelado Dev), Banana Kana (Parzival3971), EasyCast and EasyPSP (artmanul7), PokeDaisy and Pocket Native.
+- **Fixes from your reports:** CJK game names in the pause menus, PortMaster's phantom stick on the Plus, separate Swap A/B and Swap X/Y, play time without lid-closed time and optionally without apps, touch after a screen swap in SuperDrastic, PortMaster ports that wouldn't start, and .7z DS and N64 games.
+- **Translations:** Chinese updated by Majirefy, Spanish updated by Pixelado Dev.
+
+<a id="new-in-0-5-3-6"></a>
 
 ## New in 0.5.3.6
 
@@ -191,7 +205,7 @@ Insert the card and power on. The first boot prepares your data partition, plays
 
 - **From 0.4.x:** put `banana-rgds-plus-0.5.0.update.tar` (RG DS Plus) or `banana-rgds-0.5.0.update.tar` (RG DS) in `banana/updates` on the card, then Settings › System › Update, A on the package and A again. It installs to the card's other system slot and runs from the next restart; the version you had stays one restart away (Settings › System › Previous version). Games, saves and settings stay.
 - **From a 0.5.0 beta:** Settings › System › Update finds 0.5.0 over Wi-Fi. Beta testers: switch Beta channel off there to follow the releases from now on.
-- **From 0.5.0 on, updates come over Wi-Fi:** Settings › System › Update (Settings › System › Updates from 0.5.2.2 on) checks the releases, downloads the package for your handheld and checks it before installing. On 0.5.0 or later it finds 0.5.3.6. If a package ever says it is damaged, download it again and compare its SHA-256 with the release's `SHA256SUMS-<handheld>.txt` file.
+- **From 0.5.0 on, updates come over Wi-Fi:** Settings › System › Update (Settings › System › Updates from 0.5.2.2 on) checks the releases, downloads the package for your handheld and checks it before installing. On 0.5.0 or later it finds 0.6.0. If a package ever says it is damaged, download it again and compare its SHA-256 with the release's `SHA256SUMS-<handheld>.txt` file.
 
 The first start after the update runs the new first-time setup once, prefilled with what your card already has.
 
@@ -331,9 +345,17 @@ In 0.5.0 a theme file can draw the whole menu: where everything is, how it looks
 
 ## Status and known issues
 
-BananaOS is a beta. The QA team tested 0.5.0 on both handhelds through 0.5.0-beta.1 to beta.12 (a 36-item test plan), with every confirmed report fixed or listed below. Both its update packages were installed over earlier builds through Settings › System › Update and over Wi-Fi from the beta channel, and every speed claim was measured on the handhelds' own screens. 0.5.2.2 was tested on both handhelds, with the DS companion checked game by game, 0.5.3.4 was installed through the update on both handhelds, with each DS emulator and BananaFront run on them, and 0.5.3.6 was installed through the update on both handhelds and run with stress test ROMs in BananaDS, SuperDrastic and BananaFront. These are checks of those releases, not a compatibility guarantee.
+BananaOS is a beta. The QA team tested 0.5.0 on both handhelds through 0.5.0-beta.1 to beta.12 (a 36-item test plan), with every confirmed report fixed or listed below. Both its update packages were installed over earlier builds through Settings › System › Update and over Wi-Fi from the beta channel, and every speed claim was measured on the handhelds' own screens. 0.5.2.2 was tested on both handhelds, with the DS companion checked game by game, 0.5.3.4 was installed through the update on both handhelds, with each DS emulator and BananaFront run on them, 0.5.3.6 was installed through the update on both handhelds and run with stress test ROMs in BananaDS, SuperDrastic and BananaFront, and 0.6.0 was installed through the update on both handhelds, with each fix checked on the RG DS Plus. These are checks of those releases, not a compatibility guarantee.
 
-Known issues in 0.5.3.6:
+Known issues in 0.6.0:
+
+- **Not yet tried on a handheld:** .7z N64 games, real Dreamcast and PSP games in EasyCast and EasyPSP, and EasyCast on the RG DS.
+- **The C64 and ZX Spectrum keyboard** in BananaFront was checked at the BASIC prompt, not yet in games.
+- **Puzzle Quest** in SuperDrastic still starts with its screens swapped on the RG DS ([#333](https://github.com/JorreFog/BananaLinux/issues/333)).
+- **Translations:** the Swap X and Y and Apps in play time rows are machine drafts in the other languages until the translators check them.
+- **DS shader "None"** is "None (smooth)": the panels' scaler always smooths; pick a pixel shader for sharp pixels.
+
+Known issues from 0.5.3.6:
 
 - **Translations:** lines added in 0.5.3.5 and 0.5.3.6 (the achievements list, Integer scaling) show in English in the other languages until the next round.
 - **The DS microphone fix** was checked with a recorded speech-level signal; tell us how it does with your own voice. SuperDrastic still has only its blow key.
@@ -377,7 +399,7 @@ What's next: [docs/ROADMAP.md](docs/ROADMAP.md). Every release's notes: [Release
 
 ### Build from source
 
-On Linux (Debian/Ubuntu: `build-essential bc bison flex libssl-dev libelf-dev unzip rsync cpio python3-dev swig libgnutls28-dev`). The latest release is the tag `v0.5.3.6`:
+On Linux (Debian/Ubuntu: `build-essential bc bison flex libssl-dev libelf-dev unzip rsync cpio python3-dev swig libgnutls28-dev`). The latest release is the tag `v0.6.0`:
 
 ```sh
 make rgds          # output/rgds/images/banana-rgds.img.gz
