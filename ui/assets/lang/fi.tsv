@@ -1550,3 +1550,14 @@ menu		Games went into their system's folder.	Pelit menivät järjestelmänsä ka
 menu		Nothing was sent.	Mitään ei lähetetty.
 bananads		or press L3	tai paina L3
 bananads		The game hears a blow past the red line (sensitivity: %s).	Peli kuulee puhalluksen punaisen viivan yli (herkkyys: %s).
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not HANHITSI's: for them to check)
+settings		Swap A and B	Vaihda A ja B
+settings		Swap X and Y	Vaihda X ja Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	Vaihtaa A:n ja B:n molemmissa DS-emulaattoreissa, toiseen asetteluun tottuneille käsille.
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	Vaihtaa X:n ja Y:n molemmissa DS-emulaattoreissa, toiseen asetteluun tottuneille käsille.
+settings		A and B as printed.	A ja B kuten painettu.
+settings		A presses B, B presses A.	A painaa B:tä, B painaa A:ta.
+settings		X and Y as printed.	X ja Y kuten painettu.
+settings		X presses Y, Y presses X.	X painaa Y:tä, Y painaa X:ää.
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Päällä: A ja B vaihtavat paikkaa tämän järjestelmän peleissä ja RetroArchin omassa valikossa pelin ollessa käynnissä: toiseen asetteluun tottuneille käsille. F + painike pysyy kuten painettu.
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Päällä: X ja Y vaihtavat paikkaa tämän järjestelmän peleissä ja RetroArchin omassa valikossa pelin ollessa käynnissä: toiseen asetteluun tottuneille käsille. F + painike pysyy kuten painettu.

@@ -93,13 +93,17 @@ namespace banana
 			{ "ra_btn_l3", "game", ENUM, RA_BTN, 0, 0, true, true },
 			{ "ra_btn_r3", "game", ENUM, RA_BTN, 0, 0, true, true },
 			{ "ra_btn_back", "companion", ENUM, RA_BTN_BACK, 0, 0, true, true },	// (the Game Boy Advance's row alone: banana-ui's)
+			// Swap A and B, Swap X and Y: one row for both before #343 (ra_swap_ab), two now; a card from before has
+			// ra_swap_xy.<system> made from its ra_swap_ab.<system> at the start (normalizeSettings)
 			{ "ra_swap_ab", "off", ENUM, ON_OFF, 0, 0, true, true },
+			{ "ra_swap_xy", "off", ENUM, ON_OFF, 0, 0, true, true },
 			{ "nds_emulator", "superdrastic", ENUM, NDS, 0, 0, true },
 			{ "nds_btn_l2", "swap", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_btn_r2", "ff", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_btn_l3", "blow", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_btn_r3", "none", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_swap_ab", "off", ENUM, ON_OFF, 0, 0, true },
+			{ "nds_swap_xy", "off", ENUM, ON_OFF, 0, 0, true },	// (#343: a card from before, nds_swap_ab's)
 			{ "share", "off", ENUM, ON_OFF, 0, 0 },
 			{ "share_login", "password", ENUM, LOGIN, 0, 0 },
 			{ "ssh", "off", ENUM, ON_OFF, 0, 0 },
@@ -354,6 +358,19 @@ namespace banana
 			if (v.empty()) continue;								// no default to put in its place: dropped
 			out += l.key + " = " + v + "\n";
 			seen[l.key] = true;
+		}
+		// Swap A/B and X/Y was one row before #343 (nds_swap_ab, ra_swap_ab.<system>: both pairs); a card from then
+		// gets its X/Y row from it, so the buttons stay as they were after the update
+		std::map<std::string, std::string> kept;
+		for (const auto& l : lines)
+			if (l.known && seen[l.key]) kept[l.key] = validKey(l.key, l.value) ? l.value : fallback(l.key);
+		for (const auto& kv : kept)
+		{
+			const std::string& k = kv.first;
+			std::string xy = k == "nds_swap_ab" ? "nds_swap_xy" : k.rfind("ra_swap_ab.", 0) == 0 ? "ra_swap_xy" + k.substr(10) : "";
+			if (xy.empty() || seen[xy] || kv.second.empty()) continue;
+			out += xy + " = " + kv.second + "\n";
+			seen[xy] = true;
 		}
 		for (const auto& d : defs)
 		{
