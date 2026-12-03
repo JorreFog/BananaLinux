@@ -6,6 +6,8 @@
 #: translated-by = Majirefy
 # 2026-10-27: Majirefy's BananaOS-0.5.0-translation.docx merged in: every line it has is theirs now; the draft notes below
 # apply only to the lines it didn't have yet (added after that document was made).
+# 2026-12-03: Majirefy's updated zh-cn.tsv merged in: their revised and newly translated lines, and the Settings
+# descriptions and choice hints at the end; lines it didn't change keep their draft notes above.
 menu		Ready	就绪
 menu		Fav	收藏
 menu		Start	启动
@@ -286,7 +288,7 @@ settings		Choose a group	选择分组
 settings		Close	关闭
 settings		Open	打开
 settings		Wi-Fi: {status}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi：{status}。下方的「网络」可加入一个；也可在电脑上把网络写入 banana/wifi.conf（参见 banana/README.txt）。
-settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: scp -O (dropbear has no SFTP), or File sharing.	用于操作Banana 本身：ssh root@{address}，使用卡上 banana/ssh/authorized_keys 中的公钥（无需密码）。传输文件：scp -O（dropbear 不支持 SFTP），或使用「文件共享」。
+settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: scp -O (dropbear has no SFTP), or File sharing.	用于操作 Banana 本身：ssh root@{address}，使用卡上 banana/ssh/authorized_keys 中的公钥（无需密码）。传输文件：scp -O（dropbear 不支持 SFTP），或使用「文件共享」。
 settings		<address>	<address>
 settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). Anyone on the network can open it with no password: leave it off on networks you don't trust.	网络上的存储卡：在 Windows 文件资源管理器中为 \\{address}\banana，在 Mac 上为 smb://{address}/banana（访达 - 前往 - 连接服务器）。网络上的任何人无需密码即可打开：在不信任的网络上请保持关闭。
 settings		(Not connected to Wi-Fi now.)	（当前未连接 Wi-Fi。）
@@ -387,7 +389,7 @@ settings		Downloading to banana/updates on the card. B goes back and the downloa
 settings		The download failed: {reason}.	下载失败：{reason}。
 settings		The check failed: {reason}.	检查失败：{reason}。
 settings		Downloaded and checked against the release's SHA-256. A, then A again, writes it to the other slot; this version stays as it is until the restart.	已下载并对照发布的 SHA-256 校验通过。按 A，再次按 A，将其写入另一个插槽；此版本在重启前保持不变。
-settings		A downloads it ({n} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	按 A 将其（{n} MB）下载到卡上的 banana/updates 并校验；在你选择「安装」之前不会安装任何内容。按 X 重新校验。
+settings		A downloads it ({n} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	按 A 将其（{n} MB）下载到卡上的 banana/updates 并校验；在你选择「安装」之前不会安装任何内容。按 X 重新检查。
 settings		This handheld has the newest version. A checks again.	此掌机已是最新版本。按 A 重新检查。
 settings		GitHub has no release for this handheld. With Settings > System > Test versions left out, only stable versions count, and there are none yet.	GitHub 上没有适用于此掌机的发布版本。由于「设置 > 系统 > 测试版本」已排除，仅稳定版计入，而目前还没有稳定版。
 settings		A asks GitHub (Wi-Fi needed) whether a newer version is out for this handheld. Nothing is downloaded until you choose Download.	按 A 询问 GitHub（需 Wi-Fi）此掌机是否有更新版本。在你选择「下载」之前不会下载任何内容。
@@ -858,7 +860,7 @@ settings		On: the black around a game's picture filled with a quiet border in th
 # (the beta channel rows below are English only, untranslated: for Majirefy to translate)
 settings		Beta channel	测试频道
 settings		Beta channel password	测试频道密码
-settings		Checking...	
+settings		Checking...	正在检查…
 settings		Turn on	开启
 settings		Turn off	关闭
 settings		For beta testers: updates from the test builds on bananaos-cfw.dev instead of GitHub's releases. A asks for the beta password (once: it is checked with the site, then kept on the card for the updater only).	面向测试者：更新来自 bananaos-cfw.dev 上的测试构建，而非 GitHub 的发布版本。按 A 请求测试密码（仅一次：与站点校验后保存在卡上，仅供更新程序使用）。
@@ -959,7 +961,7 @@ settings		Checking {name}...	正在检查 {name}…
 settings		No answer from the site: no connection, or it is down	网站无响应：没有网络连接，或网站已关闭
 # (from BananaOS-0.5.0-translation.docx)
 menu		Starting...	启动中…
-menu		%ldh %02ldm	%ldh %02ldm
+menu		%ldh %02ldm	%ld时 %02ld分
 menu		Recently played	最近游玩
 menu		Search	搜索
 menu		No games match	没有匹配的游戏
@@ -1036,7 +1038,7 @@ settings		Screen colours	屏幕色彩
 settings		Power off after sleeping	休眠后关机
 settings		Asleep this long (not while charging), the game is saved where you are and the handheld turns itself off, so the battery keeps for weeks. Press power to start it again: it goes straight back into the game.	休眠达到此时长（充电时不计），游戏会在当前进度保存后自动关机，使电池可续航数周。按电源键再次开机：会直接回到游戏中。
 settings		DS language	DS 语言
-settings		The language the DS itself is set to: a game that has several starts in it. Both emulators.	DS 本机所设置的语言：内含多个启动项的游戏会用到。两个模拟器均适用。
+settings		The language the DS itself is set to: a game that has several starts in it. Both emulators.	DS 本机所设置的语言：支持多种语言的游戏会以此语言启动。两个模拟器均适用。
 settings		English	英语
 settings		Japanese	日语
 settings		French	法语
@@ -1092,7 +1094,7 @@ settings		The language of the menu and the settings. Lines not yet translated st
 settings		{name} ({English name}): translated by {translator}.	{name}（{English name}）：由 {translator} 翻译。
 settings		Language	语言
 settings		Box art from	封面来源
-settings		libretro: libretro's collections. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) for the covers libretro has none of. Twilight first: TwilightBoxart's covers where it has them. TwilightBoxart is asked one game a second.	libretro：libretro 的图库。libretro + Twilight：对于 libretro 没有封面的游戏，使用 TwilightBoxart（boxart.kirovair.com）。Twilight 优先：在 TwilightBoxart 有所封面时使用它的封面。TwilightBoxart 每秒查询一款游戏。
+settings		libretro: libretro's collections. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) for the covers libretro has none of. Twilight first: TwilightBoxart's covers where it has them. TwilightBoxart is asked one game a second.	libretro：libretro 的图库。libretro + Twilight：对于 libretro 没有封面的游戏，使用 TwilightBoxart（boxart.kirovair.com）。Twilight 优先：在 TwilightBoxart 有封面时使用它的封面。TwilightBoxart 每秒查询一款游戏。
 settings		libretro + Twilight	libretro + Twilight
 settings		Twilight first	优先 Twilight
 settings		Second SD card	第二张 SD 卡
@@ -1291,7 +1293,7 @@ settings		Unpairs the handheld: nothing syncs until it is paired again. The game
 settings		Home server systems	家庭服务器系统
 settings		Sync: its games and saves sync with the home server. Skip: they stay as they are on this handheld.	同步：其游戏与存档与家庭服务器同步。跳过：它们在此掌机上保持不变。
 settings		Sync	同步
-settings		Unpaired. The games and saves stay on the card.	未配对。游戏与存档保留在卡上。
+settings		Unpaired. The games and saves stay on the card.	已取消配对。游戏与存档保留在卡上。
 settings		OVERFLOW	OVERFLOW
 settings		Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds	Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds
 settings		Game page > {value}	游戏页面 > {value}
@@ -1426,7 +1428,7 @@ settings		Next: the Pokémon League. First, {who} ({lang})	下一个目标：宝
 settings		Badges	徽章
 settings		No goal read from the save.	未能从存档中读取目标。
 settings		Their team	他们的队伍
-settings		Against {lang}	对手语言：{lang}
+settings		Against {lang}	对抗 {lang}
 settings		hits {bestQ}	造成 {bestQ} 效果
 settings		Rock Smash	碎岩
 settings		Fishing	钓鱼
@@ -1474,7 +1476,7 @@ settings		Vermilion City gym	枯叶市道馆
 settings		ERIKA	莉佳
 settings		Celadon City gym	彩虹市道馆
 settings		KOGA	阿桔
-settings		Fuchsia City gym	红莲市道馆
+settings		Fuchsia City gym	浅红市道馆
 settings		SABRINA	娜姿
 settings		Saffron City gym	金黄市道馆
 settings		BLAINE	夏伯
@@ -1623,3 +1625,247 @@ settings		Counted	计入
 settings		Not counted	不计入
 settings		Apps count as play time, as games do.	应用和游戏一样计入游戏时间。
 settings		Only games count. Time already counted stays.	只计入游戏。已计入的时间保留。
+# (Settings descriptions and choice hints, #211 + #233: translated by Majirefy, from their updated zh-cn.tsv 2026-12-03.
+# Some are for #233's shortened English, which only apply once that PR is in.)
+settings		How the menu looks. Your own themes go in banana/themes on the card.	菜单的外观。自定义主题放在卡上的 banana/themes 目录。
+settings		The colour of the text on the selection.	选中项上的文字颜色。
+settings		Dark or light, whichever reads better on the accent colour.	自动选择在强调色上更易阅读的深色或浅色。
+settings		Always dark text.	始终使用深色文字。
+settings		Always light text.	始终使用浅色文字。
+settings		The menu's clicks, and the cartridge sound when a game starts.	菜单的点击声，以及启动游戏时的卡带音效。
+settings		The menu plays its sounds.	菜单播放音效。
+settings		The menu is silent. Games keep their sound.	菜单静音。游戏声音不受影响。
+settings		Which systems are on the home row. A opens the list.	主屏上显示哪些系统。按 A 打开列表。
+settings		The top screen's gentle movement and shine.	上屏幕的轻微浮动与光泽效果。
+settings		The top screen moves and shines.	上屏幕保持浮动与光泽效果。
+settings		The top screen holds still, and saves a little battery.	上屏幕保持静止，节省一点电量。
+settings		How the battery shows on the top screen.	上屏幕上电池的显示方式。
+settings		Just the battery icon.	仅显示电池图标。
+settings		The icon, and how full it is in percent.	显示图标与电量百分比。
+settings		How the time shows on the top screen.	上屏幕上时间的显示方式。
+settings		Like 14:30.	例如 14:30。
+settings		Like 2:30 PM.	例如 2:30 PM。
+settings		The bananas and the cartridge as the handheld starts.	开机时显示的香蕉与卡带动画。
+settings		Plays as it starts, and backwards as it shuts down.	开机时播放，关机时反向播放。
+settings		Goes straight to the menu, and straight to black.	开机直接进入菜单，关机直接黑屏。
+settings		The covers Box art fetched. A game without one shows its own icon.	显示抓取到的游戏封面；没有封面的游戏显示自身图标。
+settings		Each game's own icon, as the DSi menu shows it.	显示每款游戏自身的图标，与 DSi 菜单一致。
+settings		Puts the handheld to sleep when you leave it alone. Your game pauses.	闲置时让掌机休眠，游戏会暂停。
+settings		Lowers the screens when you leave the handheld alone.	闲置时调暗屏幕亮度。
+settings		What happens when you close the lid.	合上翻盖时的操作。
+settings		It sleeps. Open the lid to carry on where you were.	进入休眠。掀开翻盖即可从原处继续。
+settings		The screens go dark, but the game keeps running.	屏幕熄灭，但游戏继续运行。
+settings		How the handheld wakes from sleep.	掌机从休眠中唤醒的方式。
+settings		Wakes up quickly.	快速唤醒。
+settings		Wakes up a little slower, the safest way. Chosen by itself if waking ever goes wrong.	唤醒稍慢但最安全。若唤醒曾出错，系统会自动切到此项。
+settings		Full brightness.	最高亮度。
+settings		Softer lights.	较柔和的灯光。
+settings		No lights.	关闭灯光。
+settings		DraStic: the fastest. Its own settings are on its page below.	DraStic：速度最快。其专属设置在下方页面中。
+settings		Banana's own, built on melonDS: the most accurate. Its own settings are on its page below.	Banana 模拟器（基于 melonDS）：最精确。其专属设置在下方页面中。
+settings		What quitting a game does.	退出游戏时的行为。
+settings		Quitting ends the game. Next time it starts from its title screen.	退出即结束游戏，下次从标题画面开始。
+settings		Quitting keeps your place, even through a shutdown. Next time the game carries on from there.	退出时保留当前进度（关机也保留），下次直接从该处继续。
+settings		Buttons	按键
+settings		What L2, R2, L3 and R3 do in DS games, the same in both emulators.	L2、R2、L3 和 R3 在 DS 游戏中的功能，两款模拟器通用。
+settings		SuperDrastic's own settings: picture, speed, sound and its hotkeys.	SuperDrastic 专属设置：画面、速度、声音与热键。
+settings		BananaDS's own settings: picture, speed, sound and its hotkeys.	BananaDS 专属设置：画面、速度、声音与热键。
+settings		How sharp DS games' 3D is drawn.	DS 游戏 3D 画面的清晰度。
+settings		Twice the DS's size: sharper 3D.	DS 原生尺寸的 2 倍：3D 更清晰。
+settings		The DS's own size: the lightest.	DS 原生尺寸：最轻量。
+settings		Three times the DS's size. Experimental: a busy 3D scene can slow down.	DS 原生尺寸的 3 倍。实验性：繁忙的 3D 场景可能降速。
+settings		Four times, the Plus screens' own size: the sharpest. Experimental: a busy 3D scene can slow down.	4 倍（Plus 屏幕原生尺寸）：最清晰。实验性：繁忙的 3D 场景可能降速。
+settings		Outlines drawn, as on a DS.	绘制轮廓线，与真实 DS 一致。
+settings		Outlines left out.	不绘制轮廓线。
+settings		The distance fog some games draw in 3D.	部分游戏在 3D 中绘制的远景雾效。
+settings		Fog drawn, as on a DS.	绘制雾效，与真实 DS 一致。
+settings		Fog left out.	不绘制雾效。
+settings		How DS frames line up with the screens.	DS 画面帧与屏幕刷新率的同步方式。
+settings		A new frame every screen refresh: the smoothest. Games run 0.3% fast, the sound matched.	每次屏幕刷新输出新帧：最流畅。游戏快 0.3%，声音同步。
+settings		The DS's own speed. A frame shows twice about every 6 seconds.	保持 DS 原生速度，约每 6 秒重复显示一帧。
+settings		How soon a press shows on the screens. Experimental.	按键响应显示在屏幕上的延迟。实验性。
+settings		Frames queued as usual: the steadiest.	常规帧队列：最稳定。
+settings		No frame queue: a press shows about two refreshes sooner.	无帧队列：按键约提前两次刷新显示。
+settings		How fast the processor runs in DS games.	DS 游戏中处理器的运行频率。
+settings		Finds the lowest speed each game runs at full speed, and remembers it.	为每款游戏寻找能全速运行的最低频率并记住。
+settings		Always the top speed. Uses more battery.	始终保持最高频率，耗电更多。
+settings		How closely the DS's two processors keep in step.	DS 两颗处理器的同步紧密度。
+settings		As melonDS does it. Works with every game.	按 melonDS 默认方式运行，兼容所有游戏。
+settings		About 10% faster, but it can break a game: Golden Sun: Dark Dawn loses its 3D world.	约快 10%，但可能导致部分游戏异常：《黄金太阳：黑暗黎明》会丢失 3D 场景。
+settings		Whether games hear the real microphone.	游戏是否接收真实麦克风的声音。
+settings		Games hear the microphone: blow or speak when a game asks.	游戏可听到麦克风：需要时可直接吹气或说话。
+settings		Games hear nothing. The in-game menu's Blow still works.	游戏听不到麦克风，但游戏内菜单的「吹气」仍可用。
+settings		How loud a sound must be to reach the game.	声音需要多大才能被游戏接收到。
+settings		Words and blows get through, the room's noise doesn't.	人声与吹气会被识别，环境噪声会被过滤。
+settings		Even quiet sounds get through.	较轻的声音也能被识别。
+settings		Only loud sounds get through.	只有很响的声音才会被识别。
+settings		Everything the microphone hears, the speaker's sound too.	麦克风拾取到的一切声音都会传入，包括扬声器声音。
+settings		No companion.	关闭伴侣。
+settings		A small icon in the touch screen's corner opens your battle, party, what to catch here, a guide and the Pokédex. The game keeps running.	触摸屏角落的小图标可打开对战、队伍、本地可捕获、指引与图鉴，游戏不会暂停。
+settings		Challenge mode	挑战模式
+settings		For a Nuzlocke-style run. Needs the NDS Pokémon companion on.	适用于 Nuzlocke 规则玩法。需开启 NDS 宝可梦伴侣。
+settings		The companion shows everything as usual.	伴侣按常规方式显示所有信息。
+settings		The companion keeps your first encounter on each route and the Pokémon you lost.	伴侣会记录每条路线的首次遭遇以及失去的宝可梦。
+settings		The buttons that do something in BananaDS's games.	在 BananaDS 游戏中可用的快捷键。
+settings		Twice the DS's size: sharper 3D, at full speed.	DS 原生尺寸的 2 倍：3D 更清晰且可全速运行。
+settings		How the DS's 3D is drawn alongside the game.	DS 3D 画面与游戏主逻辑的并行绘制方式。
+settings		Drawn beside the game: the faster way.	与游戏并行绘制：速度更快。
+settings		Drawn in step with the game. For a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games).	与游戏同步绘制。适用于开启并行后 3D 错屏或慢一帧的游戏（如勇者斗恶龙系列）。
+settings		Whether games hear the real microphone, and how loud a sound must be.	游戏是否接收真实麦克风声音，以及触发音量阈值。
+settings		No frame queue: a press shows about a refresh and a half sooner. Heavy scenes can stutter a little.	无帧队列：按键约提前 1.5 次刷新显示。繁重场景可能轻微卡顿。
+settings		The buttons that do something in SuperDrastic's games.	在 SuperDrastic 游戏中可用的快捷键。
+settings		Puts DraStic's buttons back as printed, F opening its menu. Press A twice.	将 DraStic 按键恢复为机身印刷标示，F 打开菜单。按 A 两次。
+settings		Which screen other systems' games play on.	其他系统游戏在哪个屏幕上运行。
+settings		Games play on the top screen.	游戏在上屏运行。
+settings		Games play on the bottom screen.	游戏在下屏运行。
+settings		How strict achievements are.	成就解锁的严格模式。
+settings		Save states, rewind and cheats still work.	仍可使用即时存档、回退和金手指。
+settings		Those are locked, and unlocks count as hardcore on retroachievements.org.	这些功能将被锁定，且解锁记录在 retroachievements.org 计为 Hardcore。
+settings		Quitting keeps your place. Next time the game carries on from there (not in Hardcore).	退出时保留当前进度，下次从该处继续（Hardcore 下不可用）。
+settings		Frontend	前端
+settings		What runs the systems other than the DS, N64 and PlayStation.	用于运行 DS、N64 和 PlayStation 以外系统的前端。
+settings		BananaFront for the systems tested on it, RetroArch for the rest.	已测试系统使用 BananaFront，其余使用 RetroArch。
+settings		BananaOS's own: lighter on the battery and quicker to start, with RetroArch's saves and settings.	BananaOS 自带前端：更省电、启动更快，兼容 RetroArch 的存档与设置。
+settings		Always RetroArch, with its own menu and Core Downloader.	始终使用 RetroArch，包含其自带菜单与核心下载器。
+settings		What the other screen shows while a game plays.	游戏运行时另一块屏幕显示的内容。
+settings		What the other screen shows while a game plays. A Commodore 64 or ZX Spectrum game also gets a touch keyboard there: put the game on the top screen.	游戏运行时另一块屏幕显示的内容。Commodore 64 或 ZX Spectrum 游戏还会在此显示触摸键盘（请将游戏设在上屏）。
+settings		Achievements and tiles to save, load, open the menu, fast-forward and quit (by touch on the bottom screen).	显示成就以及保存、读取、打开菜单、快进和退出磁贴（在下屏时支持触摸）。
+settings		The other screen stays dark.	另一块屏幕保持黑屏。
+settings		What the game panel does when you leave it alone.	游戏屏闲置一段时间后的行为。
+settings		It dims. A touch or a button lights it again.	屏幕调暗。触摸或按任意键重新点亮。
+settings		It turns off. A touch or a button lights it again.	屏幕关闭。触摸或按任意键重新点亮。
+settings		It stays on.	保持常亮。
+settings		How long the game panel waits before it dims or turns off.	游戏屏在调暗或关闭前等待的时长。
+settings		After 10 seconds without use.	无操作 10 秒后。
+settings		After 30 seconds without use.	无操作 30 秒后。
+settings		After a minute without use.	无操作 1 分钟后。
+settings		Your party and battles on the second screen, in the English GBA Pokémon games. Inspired by PokeDaisy.	在英文版 GBA 宝可梦游戏中，于第二屏幕显示队伍与对战信息。灵感来自 PokeDaisy。
+settings		Your party, and in a battle the foe and how each move does against it. Needs Second screen on.	显示队伍，对战时显示对手及各招式效果。需开启「第二屏幕」。
+settings		Detailed Pokémon pages	详细宝可梦页面
+settings		The DS companion's pages for the GBA Pokémon games: Ruby, Sapphire, Emerald, FireRed, LeafGreen and the ROM hacks Glazed, Gaia, Heart & Soul, Lazarus, Seaglass and SoulGold.	为 GBA 宝可梦游戏（红/蓝/绿宝石、火红/叶绿及 Glazed、Gaia、Heart & Soul、Lazarus、Seaglass、SoulGold 等改版）提供 DS 伴侣同款页面。
+settings		Battle, party, team score, what to catch here, a guide, the map, the Pokédex and a journey log. Needs the Pokémon companion on.	包含对战、队伍、队伍评分、本地可捕获、指引、地图、图鉴与冒险日志。需开启宝可梦伴侣。
+settings		The simpler party and battle views.	使用较简洁的队伍与对战视图。
+settings		For a Nuzlocke-style run, as on the DS companion.	适用于 Nuzlocke 规则玩法，与 DS 伴侣相同。
+settings		It keeps your first encounter in each area and the Pokémon you lost (Here and Log pages). Needs Detailed Pokémon pages on.	记录每个区域的首次遭遇及失去的宝可梦（「本地」与「日志」页）。需开启「详细宝可梦页面」。
+settings		Status, the fight, the map, the bag and your progress. Needs Second screen on.	显示状态、战斗、地图、背包与进度。需开启「第二屏幕」。
+settings		A look for RetroArch's games.	RetroArch 游戏的画面风格。
+settings		The picture as it is.	原始画面。
+settings		A handheld's LCD grid.	掌机 LCD 网格。
+settings		A CRT's scanlines.	CRT 电视扫描线。
+settings		Sharp pixels at any size.	任意尺寸下的锐利像素。
+settings		What fills the space around a game's picture.	游戏画面周围留白的填充方式。
+settings		Black around the picture.	画面周围保留黑边。
+settings		A quiet border in the menu's colours, the picture at a sharp size.	以菜单配色的淡边框填充，画面按清晰比例显示。
+settings		How soon the sound follows the game.	声音跟随画面的延迟程度。
+settings		The quickest. A busy game can crackle.	延迟最低，但繁忙游戏可能出现爆音。
+settings		The usual balance.	常规平衡设置。
+settings		The safest: no crackle, a little more delay.	最稳定：无爆音，延迟稍高。
+settings		VSync	垂直同步（VSync）
+settings		Whether frames wait for the screen's refresh.	绘制下一帧前是否等待屏幕刷新。
+settings		Nothing tears.	避免画面撕裂。
+settings		Games run as fast as they can. The screen can show a half-drawn frame.	游戏全速运行，屏幕可能出现画面撕裂。
+settings		Emulators	模拟器
+settings		Which emulator each system uses, where there is more than one.	为拥有多个模拟器的系统选择默认模拟器。
+settings		Each system's buttons: what L2, R2, L3 and R3 do, and A/B and X/Y swapped.	各系统的按键设置：L2、R2、L3、R3 功能，以及 A/B、X/Y 互换。
+settings		The wireless network.	无线网络。
+settings		Wi-Fi on. A on Networks joins one.	Wi-Fi 已开启。在「网络」上按 A 加入网络。
+settings		Wi-Fi off. Saves battery.	Wi-Fi 已关闭，更省电。
+settings		Bluetooth	蓝牙
+settings		Controllers, headphones and speakers.	手柄、耳机与扬声器。
+settings		Off: the radio unpowered, saving battery.	关：无线模块断电，更省电。
+settings		On. Bluetooth devices, below, pairs them.	开。通过下方的「蓝牙设备」进行配对。
+settings		The devices paired and around. A pairs, connects or disconnects one.	已配对及附近的设备。按 A 配对、连接或断开。
+settings		How sound plays on Bluetooth headphones.	蓝牙耳机的音频传输模式。
+settings		The sound as close to the picture as Bluetooth gets: for games.	蓝牙下尽可能贴近画面的低延迟音频，适合游戏。
+settings		The best sound the headphones have, a little later and a little more battery.	耳机支持的最高音质，延迟稍高且略微费电。
+settings		The card as a shared folder on your network, over Wi-Fi.	通过 Wi-Fi 将存储卡共享为局域网文件夹。
+settings		Not shared.	未共享。
+settings		A computer opens it as \\<address>\banana.	电脑可通过 \\<address>\banana 访问。
+settings		Who can open the shared card.	谁可以访问共享的存储卡。
+settings		The name and password below. Windows needs one.	使用下方的名称与密码（Windows 需要密码）。
+settings		Anyone on the network. Only on a network you trust.	局域网内任何人均可访问。仅在信任的网络使用。
+settings		A shell on the handheld from a computer, over Wi-Fi.	通过 Wi-Fi 从电脑远程登录掌机终端。
+settings		Off.	关。
+settings		On: ssh root@<address>.	开：ssh root@<address>。
+settings		Your games, box art and saves from a server at home: Romhost or RomM.	从家庭服务器（Romhost 或 RomM）获取游戏、封面与存档。
+settings		Your time zone, for the clock and your games. Summer time is included.	用于时钟与游戏的时区，含夏令时。
+settings		Updates	更新
+settings		Where covers come from.	游戏封面的获取来源。
+settings		libretro's collections.	libretro 图库。
+settings		libretro, then TwilightBoxart for the covers it lacks.	优先 libretro，缺失的封面再从 TwilightBoxart 获取。
+settings		TwilightBoxart first, where it has them.	优先使用 TwilightBoxart 的封面。
+settings		Games on the card in the second slot.	第二卡槽存储卡上的游戏。
+settings		Its games show with the others while it's in. exFAT or FAT32.	插卡时其游戏会与本卡游戏一同显示。支持 exFAT 或 FAT32。
+settings		Its games stay hidden.	隐藏该卡上的游戏。
+settings		The first boot's setup again, a step at a time.	逐步重新执行首次开机设置。
+settings		The buttons that do something everywhere, and in the menu.	全局及菜单中可用的快捷键。
+settings		Flight recorder	运行记录器
+settings		Records what the handheld does, in banana/logs/sessions on the card.	记录掌机的运行状态，保存在卡上的 banana/logs/sessions。
+settings		Not recording.	未记录。
+settings		Recording. Hold Select for 2 seconds to mark a moment.	正在记录。长按 Select 2 秒可标记时间点。
+settings		The buttons as printed.	按键按机身印刷标示。
+settings		A presses B, B presses A, X presses Y, Y presses X.	A 与 B 互换，X 与 Y 互换。
+settings		Games	游戏
+settings		What comes from the server.	从服务器同步的内容。
+settings		Games and their saves.	游戏及其存档。
+settings		Only the saves.	仅同步存档。
+settings		Where downloaded games go.	下载的游戏保存位置。
+settings		This card's roms folder.	本卡的 roms 文件夹。
+settings		The second card's roms folder, while it's in.	第二张卡的 roms 文件夹（插卡时）。
+settings		Whether save states sync too.	是否同时同步即时存档。
+settings		Only the games' own saves.	仅同步游戏自身存档。
+settings		Save states too (RomM). Quick-resume states never sync.	同时同步即时存档（RomM）。快速继续状态永不同步。
+settings		When syncing happens by itself.	自动触发同步的时机。
+settings		Only when you choose Sync now.	仅在你选择「立即同步」时。
+settings		After you leave a game.	退出游戏后。
+settings		After a game, and when Wi-Fi connects.	退出游戏后，以及连接 Wi-Fi 时。
+settings		Games to sync	要同步的游戏
+settings		Which of the server's games come to the card.	将服务器上的哪些游戏同步到卡上。
+settings		Every game of the systems above.	上述所选系统的全部游戏。
+settings		Only the games ticked in Choose games.	仅同步在「选择游戏」中勾选的游戏。
+settings		Choose games	选择游戏
+settings		The server's games, a system at a time. A ticks one, X ticks them all.	按系统浏览服务器上的游戏。按 A 勾选单个，按 X 全选。
+settings		Check certificate	校验证书
+settings		Whether an https server's certificate is checked.	是否校验 HTTPS 服务器的证书。
+settings		Checked, as a browser does.	像浏览器一样进行校验。
+settings		Not checked: for a server with its own certificate. Only on a network you trust.	不校验：适用于自签名证书的服务器。仅在信任的网络使用。
+settings		Unpairs the handheld. Games and saves stay on the card. Press A twice.	取消掌机配对。游戏与存档保留在卡上。按 A 两次。
+settings		How bright the top screen is. F + volume changes both screens, in games too.	上屏幕的亮度。按 F + 音量键可在任何地方（包括游戏中）同时调节双屏。
+settings		How bright the bottom screen is. F + volume changes both screens, in games too.	下屏幕的亮度。按 F + 音量键可在任何地方（包括游戏中）同时调节双屏。
+settings		The speakers or headphones. The volume keys change it anywhere.	扬声器或耳机音量。音量键可在任何地方调节。
+settings		Menu look	菜单外观
+settings		Motion, the battery and clock, the boot animation and the DS cartridges.	动态效果、电池与时钟、开机动画以及 DS 卡带显示。
+settings		DS cartridges	DS 卡带
+settings		What the DS cartridges on the bottom screen show.	下屏 DS 卡带上显示的内容。
+settings		Game icon	游戏图标
+settings		Green when on, red when the battery is low, amber while charging.	开机亮绿灯，低电量亮红灯，充电亮琥珀色灯。
+settings		Which emulator plays DS games. X on a game picks one for that game only.	运行 DS 游戏的模拟器。在某游戏上按 X 可单独指定。
+settings		The DS's language. Games with several languages start in it.	DS 本机语言。支持多语言的游戏会以此语言启动。
+settings		What DS games call you. Up to 10 characters.	DS 游戏中对你的称呼。最多 10 个字符。
+settings		Outlines around 3D models, as in Zelda, Kirby and Pokémon battles.	3D 模型周围的轮廓线（如塞尔达、星之卡比与宝可梦对战）。
+settings		NDS Pokémon companion (alpha)	NDS 宝可梦伴侣（Alpha）
+settings		A helper for DS Pokémon games on the touch screen. Early version, BananaDS only.	在触摸屏上为 DS 宝可梦游戏提供辅助。早期版本，仅支持 BananaDS。
+settings		Restores BananaDS's settings. Saves, states and game clocks stay. Press A twice.	恢复 BananaDS 的默认设置。存档、即时存档与游戏时钟保留。按 A 两次。
+settings		Restores DraStic's settings. Saves, states and cheats stay. Press A twice.	恢复 DraStic 的默认设置。存档、即时存档与金手指保留。按 A 两次。
+settings		Picture & sound	画面与声音
+settings		Shader, screen border, VSync and audio latency for RetroArch games.	RetroArch 游戏的着色器、屏幕边框、垂直同步与音频延迟。
+settings		Info about other GBA games on the second screen. Inspired by PokeDaisy.	在第二屏幕显示其他 GBA 游戏的信息。灵感来自 PokeDaisy。
+settings		Restores RetroArch's settings. Saves, states and your account stay. Press A twice.	恢复 RetroArch 的默认设置。存档、即时存档与账号保留。按 A 两次。
+settings		Networks nearby. A on one joins it.	附近的网络。在某网络上按 A 即可加入。
+settings		Share the card on your network: on or off, login, password and SSH.	在局域网共享存储卡：开关、登录方式、密码与 SSH。
+settings		Covers, title screens, genres and years: fetch them and pick their source.	封面、标题画面、类型与年份：获取内容并选择来源。
+settings		A new version from GitHub or the card. It starts on the next restart.	来自 GitHub 或存储卡的新版本，将在下次重启后启动。
+settings		Restarts into the version from before the last update. Press A twice.	重启进入上次更新前的版本。按 A 两次。
+settings		Covers, title screens, genres and years from libretro. Needs Wi-Fi.	从 libretro 获取封面、标题画面、类型与年份。需连接 Wi-Fi。
+settings		Restores menu, display, sound, power and network settings. Games and saves stay. Press A twice.	恢复菜单、显示、声音、电源与网络默认设置。游戏与存档保留。按 A 两次。
+settings		Restores every emulator setting. Games and saves stay. Press A twice.	恢复所有模拟器的默认设置。游戏与存档保留。按 A 两次。
+settings		The people behind this version of BananaOS.	参与制作此版本 BananaOS 的人员。
+settings		Developer options	开发者选项
+settings		Tools for tracking down problems, such as a recording of what the handheld does.	用于排查问题的工具，例如记录掌机运行状态。
+settings		Swap A/B and X/Y	互换 A/B 与 X/Y
+settings		Swaps the face buttons in both DS emulators.	在两款 DS 模拟器中互换面部按键。
+settings		L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.	将 L2、R2、L3、R3 恢复为 Banana 默认，A、B、X、Y 恢复为印刷标示。按 A 两次。
+settings		Sleeps like the power button does. Your game pauses. Press A twice.	如同按电源键一样休眠，游戏会暂停。按 A 两次。
+settings		Gets the server's games and syncs saves both ways. Your own files stay.	获取服务器上的游戏并双向同步存档。你自己的文件不受影响。
+settings		Systems	系统
+settings		Which systems sync here. Skipped systems stay as they are.	选择在此同步的系统。跳过的系统保持不变。
