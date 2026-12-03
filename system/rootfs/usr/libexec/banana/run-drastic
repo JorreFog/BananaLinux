@@ -15,6 +15,12 @@ if [ ! -x $D/drastic ]; then
         [ -e "$t" ] || cp -a "$f" "$t"
     done
 fi
+# DraStic isn't given a .7z: its game is unpacked first (nds-unpack). Everything keyed by the game's file name below
+# still uses "$1"; a .7z's unpacked game has the same name without the extension, so its saves go by it too
+GAME=$1
+case $1 in
+*.7z|*.7Z) . /usr/libexec/banana/nds-unpack; GAME=$(unpacked "$1" run-drastic) || exit 1 ;;
+esac
 cd $D
 # cfg_game <key> <value>: a game's own drastic.cfg line for this run (below), Settings' value kept beside it in
 # config/.<key>.settings (on the card before drastic.cfg changes) until cfg_back; nothing, and false, when the game
@@ -173,8 +179,8 @@ h=$(hires_of "$r")
 CH=
 cfg_game threaded_3d "$t" && { echo "run-drastic: ${1##*/} has its own Threaded 3D: $t" >&2; CH=1; }
 cfg_game hires_3d "$h" && { echo "run-drastic: ${1##*/} has its own 3D resolution: ${r}x (hires_3d $h)" >&2; CH=1; }
-[ -z "$CH" ] && exec $SD/superdrastic-run $D/drastic "$1"
-$SD/superdrastic-run $D/drastic "$1" &
+[ -z "$CH" ] && exec $SD/superdrastic-run $D/drastic "$GAME"
+$SD/superdrastic-run $D/drastic "$GAME" &
 P=$!
 # (a quit or a shutdown signals the whole process group, SuperDrastic too, which saves the resume state then: a second
 # TERM from here could cut that short. Passed on only if it is still running 5 s later, its own stop taking at most 4.)
