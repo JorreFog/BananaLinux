@@ -1220,6 +1220,8 @@ bananads		RetroAchievements login failed	Ошибка входа в RetroAchieve
 bananads		Check the account in Settings	Проверьте аккаунт в меню «Настройки»
 bananads		No password: enter it in Settings	Нет пароля: введите его в меню «Настройки»
 bananads		None	Нет
+# (#315: the in-game menu's Shader None, named as Settings names it: Vladislav (LVD) and Ruslan (Nestrahoff)'s own Settings line, not a draft)
+bananads		None (smooth)	Нет (сглаживание)
 bananads		Crisp	Чёткий (Crisp)
 bananads		Crisp + DS colours	Чёткий + цвета DS
 bananads		LCD grid	LCD сетка
