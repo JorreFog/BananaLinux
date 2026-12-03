@@ -501,5 +501,28 @@ printf '%s\n' "$OTHER" > "$PM/gamecontrollerdb.txt"
 check "$(pm)" "rgds|1|$ONE" "no line for the pad in the database: the mod's own one-stick line"
 check "$(cat "$PM/gamecontrollerdb.txt")" "$OTHER" "the database itself is left alone"
 
+echo "run-3ds: a kit's game starts even when BananaOS's program or the launcher's form doesn't fit (0.6.0)"
+# run-3ds with its program folders on a made-up card; the programs are stand-ins that say who ran and how it ended
+P3=$T/3ds; K3="$P3/roms/Pocket Native"; ID3=0004000000055D00
+mkdir -p "$P3/builtin" "$K3/pocket-native/games/$ID3" "$P3/data/cache"
+: > "$K3/pocket-native/games/$ID3/title.so"
+printf '#!/bin/sh\necho builtin >> "%s/ran"; exit ${BUILTIN_EXIT:-0}\n' "$P3" > "$P3/builtin/pocket-native"
+printf '#!/bin/sh\necho kit >> "%s/ran"; exit 0\n' "$P3" > "$K3/pocket-native/pocket-native"
+chmod +x "$P3/builtin/pocket-native" "$K3/pocket-native/pocket-native"
+sed -e "s|/data/store/apps/pocketnative|$P3/store|" -e "s|/usr/share/pocket-native|$P3/builtin|" -e "s|/data/cache/|$P3/data/cache/|g" \
+    -e "s|/data/home|$P3|" "$L/run-3ds" > "$P3/run-3ds"
+check "$(grep -c "$P3" "$P3/run-3ds")" "6" "(the test's copy of run-3ds has the made-up card's paths)"
+r3() { rm -f "$P3/ran"; sh "$P3/run-3ds" "$1" >/dev/null 2>&1; echo "$?:$(tr '\n' ' ' < "$P3/ran" 2>/dev/null)"; }
+printf '#!/bin/sh\nexec "$(dirname "$0")/pocket-native/run.sh" %s\n' "$ID3" > "$K3/Game.sh"
+check "$(r3 "$K3/Game.sh")" "0:builtin " "the kit's launcher: BananaOS's program, as before"
+mv "$P3/builtin" "$P3/builtin.away"
+check "$(r3 "$K3/Game.sh")" "0:kit " "no program in BananaOS (the RG DS before 0.6.0): the kit's own, from a folder with a space in its name"
+mv "$P3/builtin.away" "$P3/builtin"
+check "$(BUILTIN_EXIT=1 r3 "$K3/Game.sh")" "0:builtin kit " "BananaOS's program stops at the start: the kit's own program runs the game"
+printf '#!/bin/sh\necho launcher >> "%s/ran"\n' "$P3" > "$K3/Other.sh"
+check "$(r3 "$K3/Other.sh")" "0:launcher " "a launcher run-3ds doesn't read: run as the kit wrote it, as the ports folder does"
+printf '#!/bin/sh\necho launcher >> "%s/ran"\nexec "$(dirname "$0")/pocket-native/run.sh" 0004000000099900\n' "$P3" > "$K3/Gone.sh"
+check "$(r3 "$K3/Gone.sh" | cut -d: -f2)" "launcher " "a game not in the kit's games folder: its launcher as it is too"
+
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]

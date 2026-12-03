@@ -272,12 +272,13 @@
    "releasedate": "20261117T000000",
    "accent": "#d2463c",
    "summary": "Plays 3DS games rebuilt for the handheld on a PC: the program behind the Nintendo 3DS shelf.",
-   "description": "Pocket Native plays Nintendo 3DS games that its kit has rebuilt, on a PC, into programs made for this handheld: no emulated CPU, so games like Pokémon X/Y run here. It comes with BananaOS (RG DS Plus): install it here to get the newest version. No games come with it. On a Windows or Linux PC, get the kit from github.com/whovian64/pocket-native (its START_HERE guide), drop your own game dumps on Build a game, and copy the Pocket Native folder it makes as it is into roms/3ds on the card (the banana share's roms\\3ds folder): the games are on the Nintendo 3DS shelf, both screens, the bottom one touchable. Each game builds its shaders the first time it starts, so that start is slow. Your saves and settings stay in the card's Pocket Native folder. Made by whovian64, a fork of fearkov's Zakuro (free software, MIT); the Store follows its releases.",
+   "description": "Pocket Native plays Nintendo 3DS games that its kit has rebuilt, on a PC, into programs made for this handheld: no emulated CPU, so games like Pokémon X/Y run here. It comes with BananaOS: install it here to get the newest version. No games come with it. On a Windows or Linux PC, get the kit from github.com/whovian64/pocket-native (its START_HERE guide), drop your own game dumps on Build a game, and copy the Pocket Native folder it makes as it is into roms/3ds on the card (the banana share's roms\\3ds folder): the games are on the Nintendo 3DS shelf, both screens, the bottom one touchable. Each game builds its shaders the first time it starts, so that start is slow. Your saves and settings stay in the card's Pocket Native folder. Made by whovian64, a fork of fearkov's Zakuro (free software, MIT); the Store follows its releases.",
    "icon": "apps/pocketnative/icon.png",
    "screenshots": [
     "apps/pocketnative/screen.png"
    ],
    "devices": [
+    "rgds",
     "rgds-plus"
    ],
    "requires": {
