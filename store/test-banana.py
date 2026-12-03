@@ -361,7 +361,7 @@ print("RESULT installed " + ver)
                     tf.addfile(ti, io.BytesIO(data))
             return asset(z)
 
-        for i, tile, v in (("easycast", "EasyCast", "0.3.0"),):
+        for i, tile, v in (("easycast", "EasyCast", "0.3.0"), ("easypsp", "EasyPSP", "0.0.1")):
             ec = root + "/data/banana/" + i
             entry = root + "/data/store/tiles/%s.sh" % tile
             release("artmanul7/" + i, "v" + v, [easy_tgz(i, tile, v)])
