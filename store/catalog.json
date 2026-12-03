@@ -152,6 +152,219 @@
    }
   },
   {
+   "id": "pixelado-party",
+   "name": "Pixelado Party",
+   "tile": "Pixelado Party",
+   "kind": "app",
+   "developer": "Pixelado Dev",
+   "genre": "Multiplayer",
+   "players": "1-4",
+   "releasedate": "20261129T000000",
+   "accent": "#2f6fe0",
+   "summary": "Play DS and GBA games together: 2 to 4 handhelds on the same Wi-Fi, one party room.",
+   "description": "Multiplayer for two to four handhelds on the same Wi-Fi: one hosts a Party, the others join it, each with their own character and colour, and every handheld runs its own copy of the game as real DS consoles do. It plays the Nintendo DS and Game Boy Advance games in roms/nds and roms/gba on the card (the banana share's roms\\nds and roms\\gba folders) on cores of its own, built for multiplayer on BananaDS, melonDS and gpSP, so BananaOS's own emulators and settings stay as they are. GBA link play works in the games that support it (Pokémon FireRed, LeafGreen and Emerald, Ruby and Sapphire, Advance Wars); DS Download Play (beta) needs your own DS BIOS and firmware in bios. A library with covers, favorites, recents and play time, in English or Spanish. Its profiles, rooms and logs stay in the card's pixelado-party folder, also when the app is removed. Made by Pixelado Dev (free to use, not open source: its licence, EULA and notice come with it; the cores are GPL-3.0); it updates itself too, and the Store follows its releases.",
+   "icon": "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/brand/icon.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/images/pixelado-party-readme-room-host-640x480.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "pixeladodev/pixelado-party",
+    "tag_prefix": "v",
+    "asset": "pixelado-party-{version}.zip"
+   },
+   "package": {
+    "root": "pixelado-party",
+    "dest": "/storage/.config/rocknixds/pixelado-party",
+    "check": "cores/ds/pixelado-core-bananads",
+    "executable": [
+     "ui/pixelado-party",
+     "ui/party-room",
+     "cores/ds/pixelado-core-bananads",
+     "cores/ds/run-emu",
+     "cores/gba/pixelado-core-gpsp",
+     "update.py"
+    ],
+    "version_file": "manifest",
+    "version_match": "(?m)^app_version=([0-9][0-9.]*)",
+    "post_install": "post-install.sh",
+    "pre_remove": "pre-remove.sh"
+   },
+   "menu": {
+    "system": "pixeladoparty",
+    "folder": "/storage/.config/rocknixds/apps/pixelado-party",
+    "entry": "Pixelado Party.sh",
+    "launch": "tile.sh",
+    "ports": false,
+    "media": {
+     "image": "tile.png"
+    }
+   }
+  },
+  {
+   "id": "bananakana",
+   "name": "Banana Kana",
+   "tile": "Banana Kana",
+   "kind": "app",
+   "developer": "Parzival3971",
+   "genre": "Education",
+   "players": "1",
+   "releasedate": "20261121T000000",
+   "accent": "#ef8e5a",
+   "summary": "Learn hiragana and katakana: lessons and drills on top, stylus tracing on the touch screen.",
+   "description": "Learn the Japanese kana in 15 stages per script (105 hiragana and 119 katakana), each with a lesson: a memory hint, an animated stroke order and a practice trace. Drills for reading, word meanings, typing in romaji or on a kana keyboard, and writing with the stylus, scored stroke by stroke. Spaced review brings known kana and words back after 1 to 90 days, with mix-up drills for look-alikes, a 60-second timed challenge, 12 word packs (about 340 words), a daily goal and streak, achievements and Kitsu, a streak fox who grows with you. Prompts go on the top screen; answers, keyboards and the tracing canvas on the touch screen, and everything also works with the buttons. Your progress stays in the card's home/.config/banana-kana, also when the app is removed, and a backup copy beside the app is kept over updates and removes. Made by Parzival3971 for the RG DS Plus and the RG DS (free software, MIT); the Store follows its releases.",
+   "icon": "apps/bananakana/icon.png",
+   "screenshots": [
+    "apps/bananakana/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.6.0"
+   },
+   "release": {
+    "github": "Parzival3971/banana-kana",
+    "tag_prefix": "v",
+    "asset": "BananaKana-{version}-aarch64.zip"
+   },
+   "package": {
+    "root": ".",
+    "dest": "/storage/.config/rocknixds/bananakana",
+    "check": "BananaKana/banana_kana",
+    "keep": [
+     "BananaKana/progress-backup.txt"
+    ],
+    "executable": [
+     "Banana Kana.sh",
+     "BananaKana/banana_kana"
+    ],
+    "version_file": "BananaKana/VERSION",
+    "version_match": "([0-9][0-9.]*)"
+   },
+   "menu": {
+    "system": "bananakana",
+    "folder": "/storage/.config/rocknixds/apps/bananakana",
+    "entry": "Banana Kana.sh",
+    "launch": "Banana Kana.sh",
+    "ports": false,
+    "media": {
+     "image": "media/box/Banana Kana.png"
+    }
+   }
+  },
+  {
+   "id": "easycast",
+   "name": "EasyCast",
+   "tile": "EasyCast",
+   "kind": "app",
+   "developer": "artmanul7",
+   "genre": "Emulator",
+   "players": "1",
+   "releasedate": "20261129T000000",
+   "accent": "#1f7a3a",
+   "summary": "Dreamcast games at full speed: Flycast with Vulkan, made for the RG DS Plus.",
+   "description": "A Dreamcast emulator built on Flycast and made faster for this handheld: Dead or Alive 2, Soul Calibur, Crazy Taxi and Sonic Adventure 2 play at 60 FPS at the Dreamcast's own resolution on the RG DS Plus. The game plays on the screen you choose (top or bottom); the other one is switched off. Put games in roms/dreamcast on the card (the banana share's roms\\dreamcast folder) and the BIOS, if you have one, in bios/dc. Select + Up / Down sets the game screen's brightness. While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easycast/userdata, also when the app is removed. Made for the RG DS Plus; from 0.3.0 it has the fix for the RG DS's screens, not yet checked on one by its author. Made by artmanul7 (free software, GPL-2.0; the Mali driver is ARM's own); it updates itself too (Settings > About), and the Store follows its releases.",
+   "icon": "apps/easycast/icon.png",
+   "screenshots": [
+    "apps/easycast/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.6.0"
+   },
+   "release": {
+    "github": "artmanul7/easycast",
+    "tag_prefix": "v",
+    "asset": "easycast-{version}-bananaos-aarch64.tar.gz"
+   },
+   "package": {
+    "root": ".",
+    "dest": "/storage/banana/easycast",
+    "check": "current",
+    "keep": [
+     "userdata"
+    ],
+    "version_file": "current",
+    "version_match": "([0-9][0-9.]*)",
+    "setup": [
+     "python3",
+     "{package}/runtime/{version}/easycast_update.py",
+     "--setup",
+     "{package}"
+    ],
+    "setup_env": {
+     "EASYCAST_ROOT": "{dest}"
+    }
+   },
+   "menu": {
+    "system": "easycast",
+    "folder": "/storage/.config/rocknixds/apps/easycast",
+    "entry": "EasyCast.sh",
+    "ports": false
+   }
+  },
+  {
+   "id": "easypsp",
+   "name": "EasyPSP",
+   "tile": "EasyPSP",
+   "kind": "app",
+   "developer": "artmanul7",
+   "genre": "Emulator",
+   "players": "1",
+   "releasedate": "20261114T000000",
+   "accent": "#2a7d46",
+   "summary": "PSP games with Vulkan on the RG DS Plus: PPSSPP, ready to play.",
+   "description": "A ready-to-play PPSSPP for the RG DS Plus: the buttons mapped, the game on the screen you choose (top or bottom) with the other one switched off, Select + Menu quits and Select + Up / Down sets the brightness. Tekken 6 plays at 60 FPS at twice the PSP's resolution. Put games in roms/psp on the card (the banana share's roms\\psp folder). While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easypsp/userdata, also when the app is removed. RG DS Plus only. Made by artmanul7 (free software, GPL-2.0 or later; the Mali driver is ARM's own); it updates itself too (Settings > System > EasyPSP), and the Store follows its releases.",
+   "icon": "apps/easypsp/icon.png",
+   "screenshots": [
+    "apps/easypsp/screen.png"
+   ],
+   "devices": [
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.6.0"
+   },
+   "release": {
+    "github": "artmanul7/easypsp",
+    "tag_prefix": "v",
+    "asset": "easypsp-{version}-bananaos-aarch64.tar.gz"
+   },
+   "package": {
+    "root": ".",
+    "dest": "/storage/banana/easypsp",
+    "check": "current",
+    "keep": [
+     "userdata"
+    ],
+    "version_file": "current",
+    "version_match": "([0-9][0-9.]*)",
+    "setup": [
+     "python3",
+     "{package}/runtime/{version}/easypsp_update.py",
+     "--setup",
+     "{package}"
+    ],
+    "setup_env": {
+     "EASYPSP_ROOT": "{dest}"
+    }
+   },
+   "menu": {
+    "system": "easypsp",
+    "folder": "/storage/.config/rocknixds/apps/easypsp",
+    "entry": "EasyPSP.sh",
+    "ports": false
+   }
+  },
+  {
    "id": "dodakvarter",
    "name": "Döda Kvarter",
    "tile": "Döda Kvarter",
