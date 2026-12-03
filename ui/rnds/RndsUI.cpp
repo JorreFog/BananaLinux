@@ -350,6 +350,7 @@ namespace rnds
 		int pressedSide = -1;
 		int pressedArrow = -1;		// the game list's arrow held: 0 the previous game, 1 the next
 		bool railDrag = false;		// the finger is on the game list's rail: the cursor follows it
+		bool swiped = false;		// this touch has stepped the shelf or the list
 
 		// per-render model
 		std::vector<SysInfo> sysCache;
@@ -2392,6 +2393,7 @@ namespace rnds
 		if (down)
 		{
 			d->pointerDown = true;
+			d->swiped = false;
 			d->downX = cx; d->downY = cy;
 			d->pressedAction = 0; d->pressedSide = -1; d->pressedArrow = -1; d->railDrag = false;	// a lift that never came
 			int slot, side;
@@ -2411,6 +2413,7 @@ namespace rnds
 			if (x >= 0 && y >= 0) d->railTo(cx);	// (-1, -1): lifted off the panel, where the last move left it
 			return true;
 		}
+		if (d->swiped) return true;	// touchMove has moved it: no tap, no further step
 		float dx = cx - d->downX, dy = cy - d->downY;
 		if (std::fabs(dx) > 56 && std::fabs(dx) > std::fabs(dy) * 1.2f)
 		{
@@ -2430,10 +2433,17 @@ namespace rnds
 		d->pressedAction = 0; d->pressedSide = -1; d->pressedArrow = -1;
 	}
 
-	bool UI::touchMove(int screen, float x, float)
+	bool UI::touchMove(int screen, float x, float y)
 	{
-		if (screen != 1 || !d->pointerDown || !d->railDrag) return false;	// taps and swipes act when the finger lifts
-		d->railTo(x / d->s);
+		if (screen != 1 || !d->pointerDown) return false;
+		float cx = x / d->s;
+		if (d->railDrag) { d->railTo(cx); return true; }
+		float dx = cx - d->downX, dy = y / d->s - d->downY;
+		if (std::fabs(dx) <= 56 || std::fabs(dx) <= std::fabs(dy) * 1.2f) return false;
+		d->nudge(dx < 0 ? 1 : -1);
+		d->swiped = true;
+		d->downX = cx; d->downY = y / d->s;	// the next step is another 56 on from here
+		d->pressedAction = 0; d->pressedSide = -1; d->pressedArrow = -1;
 		return true;
 	}
 

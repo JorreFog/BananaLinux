@@ -189,8 +189,8 @@ text and fitted pictures are made once and kept, and the screens' unchanged part
 - Rotation and skew: elements stay upright rectangles.
 - Blur of what's behind an element, and blend modes other than normal.
 - Masks other than rounded corners.
-- Dragging a list sideways with a finger (a tap selects). A `grid` or `column` list of systems or games with
-  `scrollMode` `edge` or `center` (and no `loop`) can be dragged up and down; letting go selects a row in view.
+- Momentum after a flick. (A list of systems or games can be dragged: a `row` across, a `column` or `grid` up and
+  down, a `free` list either way, a step per `itemW` / `itemH`. Not with `scrollMode` `none`, nor `edge` with `loop`.)
 - Lists of other things than systems, games and hints (achievements, the settings).
 - Settings and the keyboard keep their own look (the theme's `colors`, `accent` and `fonts` still apply to them).
 - 3D: the Carts theme's rendered cartridges aren't available as an element.

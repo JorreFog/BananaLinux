@@ -200,12 +200,18 @@ namespace banana
 		struct Hit { int screen; float x0, y0, x1, y1; std::string source; int index; std::string action; };
 		std::vector<Hit> hits;
 
-		// the systems' and games' vertical lists of the last frame (device px): what a finger can drag up and down
-		struct DragList { int screen = 0; float x0 = 0, y0 = 0, x1 = 0, y1 = 0, row = 1, first = 0; int cols = 1, visible = 1, lines = 0; bool edge = false; std::string key; };
+		// the systems' and games' lists of the last frame (device px): what a finger can drag. A "line" is an item, or a
+		// grid's row; alongX / alongY: which ways it drags (a free list: either, as the theme places its items itself)
+		struct DragList
+		{
+			int screen = 0; float x0 = 0, y0 = 0, x1 = 0, y1 = 0, stepX = 1, stepY = 1, first = 0;
+			int cols = 1, visible = 1, lines = 0; bool alongX = false, alongY = false, edge = false, loop = false; std::string key;
+		};
 		std::vector<DragList> dragLists;
 		DragList drag;					// the one under the finger since it went down (key "": none)
 		bool dragging = false;			// the finger has moved far enough: the list follows it
-		float dragFrom = 0;				// where it stood then, in rows
+		bool dragX = false;				// ...across rather than up and down
+		float dragFrom = 0;				// where it stood then, in lines
 
 		// textures
 		struct TextTex { rnds::TexPtr tex; int padX = 0, padY = 0; float w = 0; uint64_t used = 0; };
@@ -1322,9 +1328,22 @@ namespace banana
 				first = (float)st.v;
 			}
 			int lines = dirn == "grid" ? (n + cols - 1) / cols : n;
-			if (active && !loop && (dirn == "grid" || dirn == "column") && (mode == "edge" || mode == "center") && stepY >= 1 && lines > (mode == "edge" ? visible : 1))
-				dragLists.push_back(DragList{ f.screen, f.x * s, f.y * s, (f.x + w * f.k) * s, (f.y + h * f.k) * s, stepY * f.k * s,
-					mode == "edge" ? first : posLine, dirn == "grid" ? cols : 1, visible, lines, mode == "edge", key + ".first" });
+			bool freeList = dirn == "free";
+			if (active && (freeList || mode == "center" || (mode == "edge" && !loop)) && (mode == "edge" && !freeList ? lines > visible : lines > 1))
+			{
+				DragList dl;
+				dl.screen = f.screen; dl.x0 = f.x * s; dl.y0 = f.y * s; dl.x1 = (f.x + w * f.k) * s; dl.y1 = (f.y + h * f.k) * s;
+				dl.stepX = std::max(1.0f, (freeList ? itemW : stepX) * f.k * s);
+				dl.stepY = std::max(1.0f, (freeList ? itemH : stepY) * f.k * s);
+				dl.edge = mode == "edge" && !freeList;
+				dl.loop = loop;
+				dl.first = dl.edge ? first : posLine;
+				dl.cols = dirn == "grid" ? cols : 1; dl.visible = visible; dl.lines = lines;
+				dl.alongX = freeList || dirn == "row";
+				dl.alongY = freeList || dirn != "row";
+				dl.key = key + ".first";
+				dragLists.push_back(dl);
+			}
 			// the items in view (and one more each side); a free list draws those within "range" of the cursor
 			int lo = 0, hi = n - 1;
 			if (dirn == "free") { int r = intIn(num(c, K("range"), 8), 0, 4096); int cc = std::max(0, cur); lo = cc - r; hi = cc + r; if (!loop) { lo = std::max(0, lo); hi = std::min(n - 1, hi); } }
@@ -1788,14 +1807,17 @@ namespace banana
 		const Impl::DragList& l = d->drag;
 		if (!d->dragging)
 		{
-			// further than a tap may wander, and more up or down than across
-			if (std::fabs(y - downY) <= 24 * d->s || std::fabs(y - downY) < std::fabs(x - downX)) return false;
+			// further than a tap may wander, the way this list goes
+			float ax = std::fabs(x - downX), ay = std::fabs(y - downY);
+			bool across = ax > ay;
+			if (std::max(ax, ay) <= 24 * d->s || !(across ? l.alongX : l.alongY)) return false;
 			d->dragging = true;
+			d->dragX = across;
 			d->dragFrom = l.first;
-			downY = y;	// (no jump by the distance it took to tell)
+			downX = x; downY = y;	// (no jump by the distance it took to tell)
 		}
-		float last = (float)std::max(0, l.edge ? l.lines - l.visible : l.lines - 1);
-		float at = std::min(std::max(0.0f, d->dragFrom - (y - downY) / l.row), last);
+		float at = d->dragFrom - (d->dragX ? (x - downX) / l.stepX : (y - downY) / l.stepY);
+		if (!l.loop) at = std::min(std::max(0.0f, at), (float)std::max(0, l.edge ? l.lines - l.visible : l.lines - 1));
 		if (l.edge)
 		{
 			auto& st = d->smoothed[l.key];
@@ -1807,23 +1829,30 @@ namespace banana
 		return true;
 	}
 
-	// the finger let go: the list settles on a whole row, and the selection comes with it
+	// the finger let go: the list settles on a whole line, and the selection comes with it
 	bool LayoutMenu::endDrag()
 	{
 		const Impl::DragList& l = d->drag;
 		d->dragging = false;
 		int n = d->count(), c = d->cursor();
 		if (n == 0) return true;
-		int row = c / l.cols, col = c % l.cols;
+		int line = c / l.cols, col = c % l.cols;
 		if (l.edge)
 		{
 			auto& st = d->smoothed[l.key];
 			int top = (int)std::lround(st.v);
 			st.target = top;
-			row = std::min(std::max(row, top), top + l.visible - 1);	// the nearest row in view
+			line = std::min(std::max(line, top), top + l.visible - 1);	// the nearest line in view
 		}
-		else row = (int)std::lround(d->scroll / l.cols);
-		int to = std::min(std::max(0, row * l.cols + col), n - 1);
+		else line = (int)std::lround(d->scroll / l.cols);
+		int to = line * l.cols + col;
+		if (l.loop)
+		{
+			int in = ((to % n) + n) % n;
+			d->scroll -= (float)(to - in);	// (the same place on the loop, so it settles the short way)
+			to = in;
+		}
+		else to = std::min(std::max(0, to), n - 1);
 		if (to != c)
 		{
 			if (mView == rnds::UI::HOME) { mSys = to; src->selectSystem(to); }
