@@ -254,6 +254,27 @@ check "$(nds "DSi Game [b] (USA).zip")" "bananads" "a zipped DSi-only .nds (in a
 check "$(nds "DSiWare (USA).zip")" "bananads" "a zipped .dsi to BananaDS"
 check "$(nds "DS Game (USA).zip")" "superdrastic" "a zipped DS game as Settings say"
 
+echo "run-nds, nds-unpack: .7z'd DS games"
+# 7zz as the image has it; a PC's 7z or 7za reads the same archives. None: skipped
+Z=$(command -v 7zz || command -v 7z || command -v 7za)
+if [ -z "$Z" ]; then echo "  skip: no 7zz, 7z or 7za"; else
+mkdir -p "$T/z7" "$D/roms/in/sub"; ln -sf "$Z" "$T/z7/7zz"
+pack() { (cd "$D/roms/in" && "$T/z7/7zz" a -bd "../$1" "$2" > /dev/null); }
+header "$D/roms/in/sub/DSi.nds" 3; pack "DSi (USA).7z" sub; rm -rf "$D/roms/in/sub"
+header "$D/roms/in/DS.nds" 0; pack "DS (USA).7z" DS.nds
+printf x > "$D/roms/in/Ware.dsi"; pack "Ware [a] (USA).7z" Ware.dsi
+echo readme > "$D/roms/in/readme.txt"; pack "Empty.7z" readme.txt
+n7() { (PATH=$T/z7:$PATH; nds "$1"); }
+check "$(n7 "DSi (USA).7z") $(n7 "Ware [a] (USA).7z") $(n7 "DS (USA).7z")" "bananads bananads superdrastic" "a 7z'd DSi .nds (in a folder) or .dsi to BananaDS, a DS game as Settings say"
+fn "$L/nds-unpack" unpack unpacked
+u7() { (PATH=$T/z7:$PATH BANANA_UNPACK_DIR=$D/cache; o=$(unpacked "$D/roms/$1" test 2>/dev/null); s=$?; echo "$o $s"); }
+check "$(u7 "DS (USA).7z")" "$D/cache/DS (USA).nds 0" "a .7z's game, named after the archive"
+check "$(cmp -s "$D/cache/DS (USA).nds" "$D/roms/in/DS.nds" && echo same)" "same" "...unpacked whole"
+check "$(u7 "Empty.7z")" " 1" "a .7z with no game in it fails"
+head -c 20 "$D/roms/DS (USA).7z" > "$D/roms/Cut.7z"
+check "$(u7 "Cut.7z") $([ -e "$D/cache/Cut.nds" ] && echo kept || echo none)" " 1 none" "a damaged .7z fails, no game kept"
+fi
+
 # a full card (writes past 2 KB fail: ulimit -f 4 with SIGXFSZ ignored, so a write returns an error as ENOSPC does and
 # nothing is killed for it - busybox awk then goes on and exits 0): nothing a script rewrites is left cut short, and
 # a backup it makes never replaces a whole one with a piece
@@ -348,7 +369,7 @@ printf '%s' "$id1" > "$T/mid/card"; rm -f "$T/mid/run"; machine_id "$T/mid/card"
 check "$(cat "$T/mid/card") $(cat "$T/mid/run" 2>/dev/null)" "$id1 $id1" "an id without its line end is that id still"
 
 echo "run-bananads: a zipped game is only kept when it unpacked whole"
-fn "$L/run-bananads" unpack
+fn "$L/nds-unpack" unpack
 # a stand-in for unzip: writes the game (cut short and failing with UNZIP_FAIL set, as on a full card)
 mkdir -p "$T/bin" "$T/unz"
 cat > "$T/bin/unzip" <<'EOF'

@@ -1,7 +1,7 @@
 (This file comes with BananaOS and every update replaces it: keep notes of your own in another file.)
 BANANA
 ======
-Games go in roms/<system>: roms/nds for Nintendo DS (.nds or .zip), roms/gba, roms/snes, ...
+Games go in roms/<system>: roms/nds for Nintendo DS (.nds, .zip or .7z), roms/gba, roms/snes, ...
 BIOS files go in bios/.
 Box art (optional): roms/<system>/media/box/<game file name>.png  (also media/cart, media/label),
 or an EmulationStation gamelist.xml with its images, as scrapers write them.

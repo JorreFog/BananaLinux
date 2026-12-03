@@ -236,7 +236,7 @@ namespace banana
 	{
 		std::string ext = path.substr(path.rfind('.') + 1);
 		for (char& c : ext) c = (char)tolower((unsigned char)c);
-		return ext == "nds" || (ext == "zip" && system == "nds");
+		return ext == "nds" || ((ext == "zip" || ext == "7z") && system == "nds");
 	}
 
 	// a system's folder: under the card's roms, or an absolute path (an app shipped with the system, whose one entry
@@ -1047,7 +1047,7 @@ namespace banana
 		std::string ext = lower(g.path.substr(g.path.rfind('.') + 1));
 		// the DS ROM's own icon on the cartridge: when there is no art (from inside a .zip too), or on every one when the
 		// owner picked the icons (DS cartridges: Game icon). Never over a source picked for the bottom screen
-		if ((ext == "nds" || (ext == "zip" && systemOf(i).id == "nds")) && !g.bottomPicked)
+		if (isDsRom(g.path, systemOf(i).id) && !g.bottomPicked)
 		{
 			if (dsCartIcons || bottomBox.empty()) r.rom = g.path;
 			if (dsCartIcons) r.cartArt = romIconCover(dataDir, g.path);	// ("" without an icon: the art, as before)

@@ -163,7 +163,7 @@ every `BANANADS_<KEY>` as the setting `<key>`, over `/data/bananads/bananads.con
 BANANADS_TOP      the top panel's connector            BANANADS_TOUCH       the bottom touchscreen's sysfs name
 BANANADS_DATA     /data/bananads                        BANANADS_LOGDIR      /data/banana/logs/bananads
 BANANADS_SAVES    /data/saves/nds                       BANANADS_STATES      /data/states/nds
-BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds or .zip)
+BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds, .zip or .7z)
 BANANADS_FRONTEND kms                                   BANANADS_LOG_FILE    logs/bananads/bananads.log (.1: the last)
 BANANADS_SAVE_DIR /data/saves/nds                       BANANADS_STATE_DIR   /data/states/nds
 BANANADS_RENDER_RENDERER gengis (always)                DSFLIP_SHADER_DIR    SuperDrastic's shaders

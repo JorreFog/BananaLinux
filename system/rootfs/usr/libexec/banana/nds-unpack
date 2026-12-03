@@ -1,0 +1,34 @@
+# Sourced by run-bananads and run-drastic. An archived DS game is unpacked once into the card's cache, named after
+# the archive (its saves and states then go by the name the menu shows), and unpacked again only when the archive is
+# newer. The DS companion looks for it there too.
+# unpack <zip> <cache folder> <game file>: the zip's game as <game file>. 2 when the zip didn't unpack whole, 1 when it
+# has no game. (unzip's own answer counts: on a full card, or from a damaged zip, the part of the game that came was
+# kept as the game, newer than its zip, so it was never unpacked again and the cut-short game was what started from
+# then on.)
+unpack() {
+    rm -rf "$2"/*.nds "$2/.unzip"    # one game unpacked at a time: they are large
+    mkdir -p "$2/.unzip" || return 2
+    case $1 in
+    # (-p: an empty password, so an encrypted archive fails instead of waiting to be asked)
+    *.7z|*.7Z) 7zz x -y -bd -p -o"$2/.unzip" -- "$1" </dev/null >/dev/null ;;
+    *) unzip -q -o "$1" -d "$2/.unzip" ;;
+    esac || { rm -rf "$2/.unzip"; return 2; }
+    # (a DSi game's .dsi or .cia too: BananaDS tells them by their contents, not their names)
+    _e=$(find "$2/.unzip" -type f \( -iname '*.nds' -o -iname '*.dsi' -o -iname '*.cia' \) | head -n 1)
+    [ -n "$_e" ] && mv -f "$_e" "$3"; rm -rf "$2/.unzip"
+    [ -f "$3" ]
+}
+# unpacked <archive> <launcher's name>: prints the unpacked game's path; fails, saying why, when there is none
+unpacked() {
+    _c=${BANANA_UNPACK_DIR:-/data/bananads/unzipped}; mkdir -p "$_c"
+    _n=${1##*/}; _n=$_c/${_n%.*}.nds
+    if [ ! -f "$_n" ] || [ "$1" -nt "$_n" ]; then
+        unpack "$1" "$_c" "$_n"
+        case $? in
+        0) ;;
+        2) echo "$2: $1 couldn't be unpacked (the card full, or the archive damaged?)" >&2; return 1 ;;
+        *) echo "$2: no .nds, .dsi or .cia in $1" >&2; return 1 ;;
+        esac
+    fi
+    echo "$_n"
+}
