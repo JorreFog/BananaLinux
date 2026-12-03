@@ -13,7 +13,12 @@
 /ui/tests/gamecomp-test
 /ui/tests/lang-test
 /ui/tests/input-test
+/ui/tests/boxart-pick-test
+/ui/tests/gbarun-test
 /ui/tests/lang-raw-test
+/ui/tests/settings-test
+/ui/tests/playtime-test
+/ui/tests/away-test
 /ui/tests/wav-test
 /ui/tests/gba-hidden-items
 /ui/tests/nds-pages-test
@@ -43,6 +48,7 @@ ui/tests/nds-logic-test
 ui/tests/nds-ram-test
 ui/tests/nds-romfile-test
 /ui/tests/eq-test
+/ui/tests/textfile-test
 /ui/libasound_module_pcm_banana_eq.so
 /ui/tests/ach-test
 /ui/rc-obj/

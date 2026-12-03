@@ -1226,6 +1226,8 @@ bananads		RetroAchievements login failed	Accesso a RetroAchievements non riuscit
 bananads		Check the account in Settings	Controlla l'account in Impostazioni
 bananads		No password: enter it in Settings	Nessuna password: inseriscila in Impostazioni
 bananads		None	Nessuno
+# (#315: the in-game menu's Shader None, named as Settings names it: Olympicus's own Settings line, not a draft)
+bananads		None (smooth)	Nessuno (morbido)
 bananads		Crisp	Nitido
 bananads		Crisp + DS colours	Nitido + colori DS
 bananads		LCD grid	Griglia LCD
@@ -1849,3 +1851,21 @@ settings		Forgetting the server...	Dimentico il server...
 settings		The server's certificate isn't trusted. For a certificate of your own making, turn off Check certificate below (or put your CA's certificate on the card as homesync_ca), then pair again.	Il certificato del server non è attendibile. Per un certificato fatto da te, disattiva Verifica certificato qui sotto (o metti il certificato della tua CA sulla scheda come homesync_ca), poi associa di nuovo.
 settings		Stopping the last pairing...	Fermo l'ultima associazione...
 settings		A sync is running. Wait for it to end, or stop it on Sync now, then pair.	È in corso una sincronizzazione. Attendi che finisca, o fermala da Sincronizza ora, poi associa.
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not Olympicus's: for them to check)
+settings		Swap A and B	Scambia A e B
+settings		Swap X and Y	Scambia X e Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	Scambia A e B in entrambi gli emulatori DS, per mani abituate all'altra disposizione.
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	Scambia X e Y in entrambi gli emulatori DS, per mani abituate all'altra disposizione.
+settings		A and B as printed.	A e B come stampati.
+settings		A presses B, B presses A.	A preme B, B preme A.
+settings		X and Y as printed.	X e Y come stampati.
+settings		X presses Y, Y presses X.	X preme Y, Y preme X.
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Attivo: A e B si scambiano di posto nei giochi di questo sistema e nel menu di RetroArch mentre uno è in esecuzione: per mani abituate all'altra disposizione. F + un pulsante resta come stampato.
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Attivo: X e Y si scambiano di posto nei giochi di questo sistema e nel menu di RetroArch mentre uno è in esecuzione: per mani abituate all'altra disposizione. F + un pulsante resta come stampato.
+# (the Apps in play time row below (#348) is a machine-translated draft, not Olympicus's: for them to check)
+settings		Apps in play time	App nel tempo di gioco
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Se il tempo passato nelle app (lo Store, Activity, Banana Player, PortMaster e le altre app dello Store) conta come tempo di gioco, nel menu e in Activity. I giochi e i port contano sempre.
+settings		Counted	Contate
+settings		Not counted	Non contate
+settings		Apps count as play time, as games do.	Le app contano come tempo di gioco, come i giochi.
+settings		Only games count. Time already counted stays.	Contano solo i giochi. Il tempo già contato resta.

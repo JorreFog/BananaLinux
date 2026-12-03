@@ -1227,6 +1227,8 @@ bananads		RetroAchievements login failed	RetroAchievements-kirjautuminen epäonn
 bananads		Check the account in Settings	Tarkista tili asetuksissa
 bananads		No password: enter it in Settings	Ei salasanaa: kirjoita se asetuksissa
 bananads		None	Ei mitään
+# (#315: the in-game menu's Shader None, named as Settings names it: HANHITSI's own Settings line, not a draft)
+bananads		None (smooth)	Ei mitään (pehmeä)
 bananads		Crisp	Terävä
 bananads		Crisp + DS colours	Terävä + DS-värit
 bananads		LCD grid	LCD-ruudukko
@@ -1849,3 +1851,21 @@ settings		Forgetting the server...	Unohdetaan palvelinta...
 settings		The server's certificate isn't trusted. For a certificate of your own making, turn off Check certificate below (or put your CA's certificate on the card as homesync_ca), then pair again.	Palvelimen varmenteeseen ei luoteta. Jos varmenne on itse tekemäsi, poista alta Tarkista varmenne käytöstä (tai laita varmentajasi varmenne kortille nimellä homesync_ca) ja parita uudelleen.
 settings		Stopping the last pairing...	Pysäytetään edellistä paritusta...
 settings		A sync is running. Wait for it to end, or stop it on Sync now, then pair.	Synkronointi on käynnissä. Odota sen päättymistä tai pysäytä se kohdasta Synkronoi nyt ja parita sitten.
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not HANHITSI's: for them to check)
+settings		Swap A and B	Vaihda A ja B
+settings		Swap X and Y	Vaihda X ja Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	Vaihtaa A:n ja B:n molemmissa DS-emulaattoreissa, toiseen asetteluun tottuneille käsille.
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	Vaihtaa X:n ja Y:n molemmissa DS-emulaattoreissa, toiseen asetteluun tottuneille käsille.
+settings		A and B as printed.	A ja B kuten painettu.
+settings		A presses B, B presses A.	A painaa B:tä, B painaa A:ta.
+settings		X and Y as printed.	X ja Y kuten painettu.
+settings		X presses Y, Y presses X.	X painaa Y:tä, Y painaa X:ää.
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Päällä: A ja B vaihtavat paikkaa tämän järjestelmän peleissä ja RetroArchin omassa valikossa pelin ollessa käynnissä: toiseen asetteluun tottuneille käsille. F + painike pysyy kuten painettu.
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Päällä: X ja Y vaihtavat paikkaa tämän järjestelmän peleissä ja RetroArchin omassa valikossa pelin ollessa käynnissä: toiseen asetteluun tottuneille käsille. F + painike pysyy kuten painettu.
+# (the Apps in play time row below (#348) is a machine-translated draft, not HANHITSI's: for them to check)
+settings		Apps in play time	Sovellukset peliajassa
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Lasketaanko sovelluksissa (Kauppa, Activity, Banana Player, PortMaster ja muut Kaupan sovellukset) vietetty aika peliajaksi valikossa ja Activityssä. Pelit ja portit lasketaan aina.
+settings		Counted	Lasketaan
+settings		Not counted	Ei lasketa
+settings		Apps count as play time, as games do.	Sovellukset lasketaan peliajaksi kuten pelit.
+settings		Only games count. Time already counted stays.	Vain pelit lasketaan. Jo laskettu aika säilyy.

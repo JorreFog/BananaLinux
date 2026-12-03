@@ -17,6 +17,7 @@
 #include <linux/input.h>
 #include "kms.h"
 #include "library.h"
+#include "away.h"
 #include "soft.h"
 #include "splash.h"
 #include "arrival.h"
@@ -42,6 +43,7 @@
 #include "layout.h"
 #include "nas.h"
 #include "gamesync.h"
+#include "gbarun.h"
 
 #include <algorithm>
 #include <atomic>
@@ -88,6 +90,14 @@ static double nowMs()
 	timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return ts.tv_sec * 1000.0 + ts.tv_nsec / 1e6;
+}
+
+// bananad's seconds away by now (#338, away.h: the lid shut, asleep, dark on the charger), on the same clock as nowMs
+static double awayNow()
+{
+	std::ifstream f("/run/banana/away");
+	std::string t((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+	return banana::awaySeconds(t, nowMs() / 1000);
 }
 
 static void logf(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -347,6 +357,62 @@ static const char* soundOf(Key k, rnds::UI::View before, rnds::UI::View after)
 	}
 }
 
+// what a finger did on the menu's bottom screen sounds as the button that does the same (#276: the home row and the game
+// lists were silent by touch, while Settings' rows weren't): a game or an app started is A's chime, a list opened A's
+// select, back B's, and the cursor on another tile (a tap on it, a swipe, the rail) the d-pad's scroll
+static const char* touchSound(rnds::UI::View before, int sysBefore, int gameBefore, rnds::UI::View after, int sys, int game)
+{
+	if (after != before)
+	{
+		if (after == rnds::UI::LAUNCH) return "ready";
+		return before == rnds::UI::LAUNCH || after == rnds::UI::HOME ? "back" : "select";
+	}
+	if (after == rnds::UI::HOME) return sys != sysBefore ? "scroll" : nullptr;
+	if (after == rnds::UI::LIBRARY) return game != gameBefore ? "scroll" : nullptr;
+	return nullptr;
+}
+
+// GBA DS's folder, where the Store or a hand install put it ("" not there): for a game whose own choice is GBA DS
+// (gbarun.h) when the list's line doesn't name it
+static std::string gbadsInstalled()
+{
+	for (const char* d : { "/data/store/apps/gbads", "/data/roms/ports/gba-ds" })
+		if (access((std::string(d) + "/launch.sh").c_str(), F_OK) == 0) return d;
+	return "";
+}
+
+// the line a Game Boy Advance game starts with (gbarun.h, #322): GBA DS's on the list gives a game a companion on
+// the game panel is for the list's own line; the game page's choice (banana/gba-per-game.conf) wins.
+//   conf the menu's settings.conf, data the card's banana/ folder, image the image's systems list
+static std::string gbaRunFor(Settings& sv, const std::map<std::string, std::string>& conf, const std::string& data,
+	const std::string& image, const std::string& rom, const std::string& listRun)
+{
+	const std::string choice = sv.gbaEmulator(rom.substr(rom.rfind('/') + 1));
+	const bool gbads = gbarun::isGbads(listRun);
+	if (!gbads && choice != "gbads") return listRun;	// (no GBA DS in it, and not asked for: nothing read, as before)
+	std::string dir = gbarun::gbadsDir(listRun);
+	if (dir.empty()) dir = gbadsInstalled();
+	auto on = [&](const char* k) { auto it = conf.find(k); return it != conf.end() && it->second == "on"; };
+	bool comp = false;
+	if (gbads && choice.empty())
+		comp = (on("pokemon_companion") && pkmn::Companion::knows(rom)) ||
+			(on("game_companion") && (!gcomp::findDef(data + "/companions", rom, nullptr, "gba").empty() ||
+				!gcomp::findDef("/usr/share/banana/companions", rom, nullptr, "gba").empty()));
+	std::string own;
+	{
+		std::ifstream f(data + "/systems.conf");
+		own = gbarun::markedRun(f);
+	}
+	if (own.empty())
+	{
+		std::ifstream f(image);
+		own = gbarun::sectionValue(f, "gba", "run");
+	}
+	std::string r = gbarun::pick(listRun, choice, comp, own, dir);
+	if (r != listRun) logf("gba: %s for this game (%s)", r.c_str(), choice.empty() ? "a companion's game" : ("its own choice: " + choice).c_str());
+	return r;
+}
+
 // a tile whose run is "banana:<page>" is one of the menu's own pages (systems.conf's [files]), not a program: A or X
 // on it opens the page at once, with no cartridge going in, and a launch of its entry (by touch, or the Carts and
 // layout themes' own start of an app) does the same. The page's name, or "" for a program
@@ -358,6 +424,15 @@ static bool openPage(Settings& st, const std::string& page)
 	if (page == "files") { st.openFiles(); return true; }
 	if (page == "bshare") { st.openBshare(); return true; }
 	return false;
+}
+
+// a game's (or an app's) play added to playstats.tsv as it ends (runGame, and the headless "gameend <seconds>"). Settings >
+// System > Apps in play time off (#348): an app's (the Store, Activity, Banana Player, PortMaster...: playtime.h) is left
+// out, so the play time and Activity count games only
+static void recordPlay(Host& lib, const std::string& data, int game, long secs, int achA, int achB)
+{
+	const bool apps = getConfValue(data + "/settings.conf", "playtime_apps", settingDefault("playtime_apps")) != "off";
+	lib.recordPlay(game, secs, achA, achB, apps);
 }
 
 // where the menu comes back to when a game or an app ends (runGame, and the headless "gameend"): a game to its
@@ -1063,7 +1138,27 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			logf("homeid %s: tile %d", id.c_str(), at);
 		}
 		else if (op == "lib") { int s = 0, g = 0; cs >> s >> g; lib.openLibrary(s); ui.setLibrary(s, g); }
+		else if (op == "games")
+		{
+			// games <system id>: that system's entries as the card has them ("@sd2/" before the second card's)
+			std::string id, all; cs >> id;
+			int at = -1;
+			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == id) at = i;
+			if (at >= 0) for (auto& g : lib.shelf(at).games) all += " [" + g.rel + "]";
+			logf("games %s:%s", id.c_str(), at < 0 ? " not on the shelf" : all.c_str());
+		}
+		// gbarun <rom>: the line a Game Boy Advance game would start with (gbarun.h), the shelf's [gba] line as the list's
+		else if (op == "gbarun")
+		{
+			std::string rom; std::getline(cs >> std::ws, rom);
+			int at = -1;
+			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == "gba") at = i;
+			if (at < 0) { logf("gbarun: no gba system"); return 2; }
+			logf("gbarun %s: %s", rom.c_str(), gbaRunFor(settings, readSettings(o.data), o.data, o.systems, rom, lib.shelf(at).def.run).c_str());
+		}
 		// ended <game>: the program started from the open shelf has ended (what the handheld's loop does then)
+		// gameclose: the game panel's game has ended (what runGame does with the panel then)
+		else if (op == "gameclose") { settings.gameClose(); logf("gameclose"); }
 		else if (op == "ended") { int g = 0; cs >> g; backFromGame(lib, ui, g); logf("ended: view %d sys %d", (int)ui.view(), ui.systemIndex()); }
 		else if (op == "wait") { double ms = 0; cs >> ms; now += ms; }
 		// sleep <ms>: as wait, but the time really passes (a helper process working meanwhile: the update download)
@@ -1086,13 +1181,16 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			testWifi.hasAddr = w == "online";
 		}
 		else if (op == "launchpath") { std::string p; std::getline(cs >> std::ws, p); if (!launchPath(lib, p)) logf("no game at %s", p.c_str()); }
-		// gameend: what the menu does when the game last started ends
+		// gameend [seconds]: what the menu does when the game last started ends; with seconds, its play recorded as
+		// runGame records it (playstats.tsv)
 		else if (op == "gameend")
 		{
 			if (lastLaunch < 0 && gateRom.empty()) { logf("gameend: nothing was launched"); return 2; }
 			// (the menu back as runGame brings it back; a game started some other way, a resume's, has no place to go back to)
 			if (lastLaunch >= 0)
 			{
+				long secs = 0;
+				if (cs >> secs) recordPlay(lib, o.data, lastLaunch, secs, -1, 0);
 				backFromGame(lib, ui, lastLaunch);
 				ui.update(now);
 				logf("gameend: view %d sys %d game %d (%s)", (int)ui.view(), ui.systemIndex(), ui.gameIndex(),
@@ -1306,8 +1404,11 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			}
 			else
 			{
+				auto before = ui.view();
+				int sysBefore = ui.systemIndex(), gameBefore = ui.gameIndex();
 				ui.touch(scr, x * k, y * k, true);
 				logf("touch %.0f %.0f: %s", x, y, ui.touch(scr, x * k, y * k, false) ? "used" : "unused");
+				if (const char* snd = touchSound(before, sysBefore, gameBefore, ui.view(), ui.systemIndex(), ui.gameIndex())) logf("touch sound: %s", snd);
 			}
 		}
 		else if (op == "gamepanel")
@@ -2764,9 +2865,20 @@ int main(int argc, char** argv)
 			dirty = true;
 			return;
 		}
-		if (ev.type == InputEvent::TOUCH_DOWN) { std::lock_guard<std::mutex> l(worker.uiLock); dirty |= ui->touch(ev.screen, ev.x, ev.y, true); return; }
-		if (ev.type == InputEvent::TOUCH_MOVE) { std::lock_guard<std::mutex> l(worker.uiLock); dirty |= ui->touchMove(ev.screen, ev.x, ev.y); return; }
-		if (ev.type == InputEvent::TOUCH_UP) { std::lock_guard<std::mutex> l(worker.uiLock); dirty |= ui->touch(ev.screen, ev.x, ev.y, false); return; }
+		if (ev.type == InputEvent::TOUCH_DOWN || ev.type == InputEvent::TOUCH_MOVE || ev.type == InputEvent::TOUCH_UP)
+		{
+			std::lock_guard<std::mutex> l(worker.uiLock);
+			auto before = ui->view();
+			int sysBefore = ui->systemIndex(), gameBefore = ui->gameIndex();
+			if (ev.type == InputEvent::TOUCH_MOVE) dirty |= ui->touchMove(ev.screen, ev.x, ev.y);
+			else dirty |= ui->touch(ev.screen, ev.x, ev.y, ev.type == InputEvent::TOUCH_DOWN);
+			const char* s = touchSound(before, sysBefore, gameBefore, ui->view(), ui->systemIndex(), ui->gameIndex());
+			// (a tap on one of the menu's own pages' tiles, Files: its page opens with no cartridge going in, as A's select)
+			int at = ui->systemIndex();
+			if (s && before == rnds::UI::HOME && ui->view() == rnds::UI::LAUNCH && at >= 0 && at < lib.systemCount() && !internalPage(lib.shelf(at).def).empty()) s = "select";
+			if (s) sound.play(s);
+			return;
+		}
 		if (ev.type == InputEvent::RELEASE) { if (rep.key == ev.key) rep.key = Key::NONE; return; }
 		if (ev.type == InputEvent::PRESS && (ev.key == Key::A || ev.key == Key::X))
 		{
@@ -2997,12 +3109,13 @@ int main(int argc, char** argv)
 		std::string rom = lib.gameAt(game).path;
 		gameRomPath = rom;
 		gameSysId = sd.id;
-		std::string cmd = replaceAll(replaceAll(sd.run, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
+		const std::string run = sd.id == "gba" ? gbaRunFor(settingsView, settings, o.data, "/etc/banana/systems.conf", rom, sd.run) : sd.run;
+		std::string cmd = replaceAll(replaceAll(run, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
 		const double letGo = nowMs();
 		logf("starting %s: %s", sd.id.c_str(), cmd.c_str());
 		{
 			// the recorder: the game, its system, how it's run (the launcher's name: run-retroarch, run-nds...)
-			std::string how = sd.run.substr(0, sd.run.find(' '));
+			std::string how = run.substr(0, run.find(' '));
 			how = how.substr(how.rfind('/') + 1);
 			recordEvent("game", "start: %s (%s, %s)", lib.gameAt(game).title.c_str(), sd.id.c_str(), how.c_str());
 		}
@@ -3026,9 +3139,9 @@ int main(int argc, char** argv)
 		// (settings.conf retroarch_panel) and its touch tiles too; the official PICO-8, when it is on the card, takes
 		// the panels itself.
 		// BananaFront (run-bananafront) takes the same lease, pipe and tiles: it answers RetroArch's commands
-		bool ra = sd.run.find("run-retroarch") != std::string::npos || sd.run.find("run-ps1") != std::string::npos ||
-			sd.run.find("run-bananafront") != std::string::npos ||
-			(sd.run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
+		bool ra = run.find("run-retroarch") != std::string::npos || run.find("run-ps1") != std::string::npos ||
+			run.find("run-bananafront") != std::string::npos ||
+			(run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
 		bool panel = ra && settings["retroarch_panel"] != "off" && disp.isOpen();
 		int gameScreen = 0, leaseFd = -1, cmdFd = -1, outFd = -1;
 		const char* OUT = "/run/banana/retroarch.out";	// RetroArch's stdout, for the Pokémon companion
@@ -3197,6 +3310,8 @@ int main(int argc, char** argv)
 		int saveLock = gamesync::holdSaves("/run/banana", 2000);
 		if (saveLock < 0) logf("game start: another sync is saving");
 		double start = nowMs();
+		// (#338: the time away from it, the lid shut or asleep, comes off the game's time at its end: bananad's count)
+		const double away0 = awayNow();
 		pid_t pid = fork();
 		// The parent lets go of its copy of the lease right away, whether the fork worked or not: the child has its own
 		// through the fd table it inherited, and a fork that failed (pid < 0) would otherwise leak the lease fd, which
@@ -3331,8 +3446,9 @@ int main(int argc, char** argv)
 			input.close();
 			disp.close();
 		}
-		long secs = (long)((nowMs() - start) / 1000);
-		logf("game ended after %ld s (status %d)", secs, status);
+		const double away1 = awayNow();
+		long secs = playSeconds(start, nowMs(), away0, away1);
+		logf("game ended after %ld s (status %d), not counting %.0f s away (the lid shut, asleep)", secs, status, away1 > away0 ? away1 - away0 : 0.0);
 		recordEvent("game", "ended after %ld s (status %d)", secs, status);
 		int openTries = 0;
 		for (; !disp.open(o.top, err) && openTries < 100; openTries++) usleep(50000);
@@ -3356,7 +3472,7 @@ int main(int argc, char** argv)
 		{
 			int achA = -1, achB = 0;
 			std::ifstream(PROGRESS) >> achA >> achB;
-			lib.recordPlay(game, secs, achA, achB);	// (a start that failed straight away isn't a play)
+			recordPlay(lib, o.data, game, secs, achA, achB);	// (a start that failed straight away isn't a play)
 		}
 		ui->dataChanged();
 		backFromGame(lib, *ui, game);

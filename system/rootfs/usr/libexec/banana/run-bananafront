@@ -95,6 +95,19 @@ export BANANAFRONT_DATA=/data/bananafront
 # the panel without a lease: RetroArch's video_monitor_index (2 the top, 1 the bottom); the other one dark
 L=/data/banana/logs; mkdir -p $L
 [ -f $L/bananafront.log ] && mv -f $L/bananafront.log $L/bananafront.1.log
+# a 50 Hz game with the panel at its rate (the C64's PAL machine: 50.125 fps): one frame a refresh, where it ran
+# time-paced with a repeated refresh in every six (judder) and 16.7 ms for a frame that had 20 on the machine. Same
+# pixel clock, a longer blank between frames; BananaFront tries the mode first, keeps the panel's when it's refused,
+# and puts it back at the end. RG DS Plus, 2026-11-28, stress-c64 with reSID fast: at 60 Hz 50.1 fps with 99 repeated
+# refreshes in 10 s, and 27 fps whenever schedutil let the clock fall to 1416 MHz (a 16 ms frame then missed every other
+# refresh); at 50.136 Hz 50.13 fps, 0 repeats, 0 late frames, 0 sound breaks in a full loop. (The RG DS's panel isn't
+# checked yet: Plus only.)
+#   match_rate <system> <device-tree model file>: 1 for a system whose games want the panel at their rate, else nothing
+match_rate() {
+    case $1 in c64) grep -qi plus "$2" 2>/dev/null && echo 1 ;; esac
+}
+m=$(match_rate "$BANANA_SYSTEM" /proc/device-tree/model)
+[ -n "$m" ] && export BANANAFRONT_MATCH_RATE=${BANANAFRONT_MATCH_RATE:-$m}
 [ -n "$BANANAFRONT_STATS" ] && set -- --stats "$BANANAFRONT_STATS" "$@"
 if [ -n "$BANANA_DRM_LEASE_FD" ]; then
     # the game panel (banana-ui keeps the other): its tiles' commands on stdin, the companions' replies on stdout

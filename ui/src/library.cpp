@@ -1,9 +1,12 @@
 #include "library.h"
+#include "pinyin_initials.h"
+#include "playtime.h"
 #include "theme.h"
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <dirent.h>
 #include <fstream>
@@ -233,7 +236,7 @@ namespace banana
 	{
 		std::string ext = path.substr(path.rfind('.') + 1);
 		for (char& c : ext) c = (char)tolower((unsigned char)c);
-		return ext == "nds" || (ext == "zip" && system == "nds");
+		return ext == "nds" || ((ext == "zip" || ext == "7z") && system == "nds");
 	}
 
 	// a system's folder: under the card's roms, or an absolute path (an app shipped with the system, whose one entry
@@ -391,6 +394,8 @@ namespace banana
 			std::ifstream f(dataDir + "/boxart-match.tsv");
 			while (std::getline(f, ln)) { size_t t = ln.find('\t'); if (t != std::string::npos) matched.insert(ln.substr(0, t)); }
 		}
+		// the screens' box art sources: settings.conf's boxart_top/boxart_bottom (and .<system>), the games' own
+		artPrefs.load({ dataDir + "/settings.conf" }, dataDir + "/boxart-pick.tsv");
 		titles.clear();
 		{
 			// <system>/<rel> TAB name TAB sort title (the game page's; either may be empty)
@@ -474,9 +479,11 @@ namespace banana
 			}
 			if (isDir)
 			{
-				// art and ES's own folders are not games
+				// art and ES's own folders are not games, nor Pocket Native's program folder (the 3DS shelf: its run.sh,
+				// power.sh and 3ds.sh beside the games' own <game>.sh one level up)
 				std::string ln = lower(name);
-				if (depth < maxDepth && ln != "media" && ln != "images" && ln != "videos" && ln != "manuals" && ln != "downloaded_images")
+				if (depth < maxDepth && ln != "media" && ln != "images" && ln != "videos" && ln != "manuals" && ln != "downloaded_images"
+					&& ln != "pocket-native")
 					listRoms(full, rel, exts, out, depth + 1, maxDepth);
 				continue;
 			}
@@ -528,7 +535,8 @@ namespace banana
 	std::vector<std::string> Library::roots() const
 	{
 		std::vector<std::string> r = { romRoot };
-		std::ifstream f("/run/banana/sd2/roms");
+		const char* run = getenv("BANANA_RUN");	// (the tests' stand-in for /run/banana, as Settings')
+		std::ifstream f(std::string(run ? run : "/run/banana") + "/sd2/roms");
 		std::string ln;
 		if (f && std::getline(f, ln) && !trim(ln).empty() && trim(ln) != romRoot) r.push_back(trim(ln));
 		return r;
@@ -665,8 +673,13 @@ namespace banana
 				std::vector<std::string> rels;
 				listRoms(dir, "", def.exts, rels, 0, def.flat ? 0 : 2);
 				auto gl = readGamelist(dir);
+				// PortMaster is the system card's (roms/ports/PortMaster there is where every port looks for it, and the
+				// Store installs and removes it). A second card with its entry too (a card PortMaster was once put on)
+				// made a second PortMaster on the Ports shelf, which started the same one and which nothing took away (#235)
+				bool ownPortMaster = ri > 0 && def.id == "ports" && exists(folderPath(rootList[0], def.folder) + "/PortMaster.sh");
 				for (auto& rel : rels)
 				{
+					if (ownPortMaster && rel == "PortMaster.sh") continue;
 					Game g;
 					g.rel = (ri > 0 ? "@sd2/" : "") + rel; g.path = dir + "/" + rel;
 					std::string base = rel.substr(rel.rfind('/') == std::string::npos ? 0 : rel.rfind('/') + 1);
@@ -695,6 +708,23 @@ namespace banana
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
 					if (g.cart.empty()) g.cart = media.find(dir, "cart", stem);
 					if (g.label.empty()) g.label = media.find(dir, "label", stem);
+					// a source picked for a screen (the game's, its system's, all games'): its cover from
+					// media/box-<source>, when the scrape fetched one; else the screen keeps the cover above
+					{
+						const std::string top = artPrefs.pick(def.id, g.rel, false), bottom = artPrefs.pick(def.id, g.rel, true);
+						const std::string scraped = g.box;
+						if (top != "auto")
+						{
+							std::string b = media.find(dir, boxart::mediaKind(top).c_str(), stem);
+							if (!b.empty()) { g.box = b; g.topPicked = true; }
+						}
+						if (bottom != "auto")
+						{
+							std::string b = media.find(dir, boxart::mediaKind(bottom).c_str(), stem);
+							if (!b.empty()) { g.boxBottom = b; g.bottomPicked = true; }
+						}
+						if (g.topPicked && !g.bottomPicked) g.boxBottom = scraped;	// (the bottom as it was)
+					}
 					std::string key = def.id + "/" + g.rel;
 					if (it != gl.end()) g.sort = it->second.sortname;
 					g.scraped = g.title;
@@ -760,10 +790,33 @@ namespace banana
 		return words;
 	}
 
+	// a Chinese name as the first letters of its pinyin (#212: "sed" finds 塞尔达, Sai Er Da, with no input method on the
+	// keyboard): each character that has one (pinyin_initials.h) becomes its letter, everything else stays, so a name
+	// with Latin in it still reads on. Empty when the name has no such character
+	static std::string pinyinInitials(const std::string& s)
+	{
+		std::string out;
+		bool any = false;
+		for (size_t i = 0; i < s.size();)
+		{
+			unsigned char c = (unsigned char)s[i];
+			if ((c & 0xf0) == 0xe0 && i + 2 < s.size() && ((unsigned char)s[i + 1] & 0xc0) == 0x80 && ((unsigned char)s[i + 2] & 0xc0) == 0x80)
+			{
+				unsigned cp = (c & 0x0fu) << 12 | ((unsigned char)s[i + 1] & 0x3fu) << 6 | ((unsigned char)s[i + 2] & 0x3fu);
+				char l = cp >= PINYIN_FIRST && cp <= PINYIN_LAST ? PINYIN_INITIALS[cp - PINYIN_FIRST] : '.';
+				if (l != '.') { out += l; any = true; i += 3; continue; }
+			}
+			out += s[i++];
+		}
+		return any ? out : std::string();
+	}
+
 	static bool searchMatch(const Game& g, const std::vector<SearchWord>& words)
 	{
 		if (words.empty()) return false;
 		std::string t = lower(g.title) + " " + lower(g.rel) + " " + lower(g.genre) + " " + g.year;
+		const std::string py = pinyinInitials(t);
+		if (!py.empty()) t += " " + py;
 		auto has = [&](const std::string& w) { return t.find(w) != std::string::npos; };
 		for (auto& w : words)
 			if (!has(w.word) && (w.genre.empty() || !std::all_of(w.genre.begin(), w.genre.end(), has))) return false;
@@ -896,11 +949,12 @@ namespace banana
 		return sh.def;
 	}
 
-	void Library::recordPlay(int game, long seconds, int achA, int achB)
+	void Library::recordPlay(int game, long seconds, int achA, int achB, bool countApps)
 	{
 		int sys = lib;
 		Game* g = sourceOf(lib, game, &sys);
 		if (!g) return;
+		if (!countApps && playtimeApp(shelves[sys].def.id, g->rel)) return;	// (#348: nothing written, not even the last play)
 		Stat& st = stats[shelves[sys].def.id + "/" + g->rel];
 		if (seconds >= 5)	// a start that failed straight away isn't a play
 		{
@@ -985,13 +1039,17 @@ namespace banana
 		r.last = relDay(g.last);
 		r.time = fmtTime(g.seconds);
 		r.box = g.box; r.cart = g.cart; r.label = g.label;
+		if (g.topPicked) r.topArt = g.box;
+		if (g.topPicked || g.bottomPicked) r.bottomBox = g.boxBottom;
+		r.bottomPicked = g.bottomPicked;
+		const std::string& bottomBox = g.topPicked || g.bottomPicked ? g.boxBottom : g.box;
 		if (r.box.empty() && isDsRom(g.path, systemOf(i).id)) r.box = romIconCover(dataDir, g.path);	// its own icon
 		std::string ext = lower(g.path.substr(g.path.rfind('.') + 1));
 		// the DS ROM's own icon on the cartridge: when there is no art (from inside a .zip too), or on every one when the
-		// owner picked the icons (DS cartridges: Game icon)
-		if (ext == "nds" || (ext == "zip" && systemOf(i).id == "nds"))
+		// owner picked the icons (DS cartridges: Game icon). Never over a source picked for the bottom screen
+		if (isDsRom(g.path, systemOf(i).id) && !g.bottomPicked)
 		{
-			if (dsCartIcons || g.box.empty()) r.rom = g.path;
+			if (dsCartIcons || bottomBox.empty()) r.rom = g.path;
 			if (dsCartIcons) r.cartArt = romIconCover(dataDir, g.path);	// ("" without an icon: the art, as before)
 		}
 		r.icon = themedIcon(systemOf(i).id, lookOf(systemOf(i).id).icon);

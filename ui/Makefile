@@ -8,7 +8,7 @@ CXXFLAGS ?= -O2
 override CXXFLAGS += -std=c++17 -Wall -Wno-unused-function
 override LDLIBS += -lpthread
 
-SRC = src/main.cpp src/recorder.cpp src/lang.cpp src/soft.cpp src/kms.cpp src/colors.cpp src/input.cpp src/library.cpp src/sound.cpp src/splash.cpp src/arrival.cpp src/settings.cpp src/speaker_eq.cpp src/settings_pal.cpp src/settings_defaults.cpp src/wifi.cpp src/bluetooth.cpp src/zip.cpp src/zipdir.cpp src/carts.cpp src/cart3d.cpp src/theme.cpp src/pokemon.cpp src/pokemap.cpp src/gamecomp.cpp src/vkbd.cpp src/json.cpp src/expr.cpp src/layout.cpp src/fileops.cpp src/settings_files.cpp src/complink.cpp src/bcomp.c rnds/RndsRaster.cpp rnds/RndsUI.cpp src/settings_gamepanel.cpp src/gamesync.cpp
+SRC = src/main.cpp src/recorder.cpp src/lang.cpp src/soft.cpp src/kms.cpp src/colors.cpp src/input.cpp src/library.cpp src/sound.cpp src/splash.cpp src/arrival.cpp src/settings.cpp src/speaker_eq.cpp src/settings_pal.cpp src/settings_defaults.cpp src/wifi.cpp src/bluetooth.cpp src/zip.cpp src/zipdir.cpp src/carts.cpp src/cart3d.cpp src/theme.cpp src/pokemon.cpp src/pokemap.cpp src/gamecomp.cpp src/vkbd.cpp src/json.cpp src/expr.cpp src/layout.cpp src/fileops.cpp src/settings_files.cpp src/settings_text.cpp src/textfile.cpp src/complink.cpp src/bcomp.c rnds/RndsRaster.cpp rnds/RndsUI.cpp src/settings_gamepanel.cpp src/gamesync.cpp
 # (the DS Pokémon companion: the overlay BananaDS shows, its pages, the ROM reader, the guide data)
 SRC += src/bovl.c src/nds/overlay.cpp src/nds/pages.cpp src/nds/model.cpp src/nds/nitro.cpp src/nds/rom.cpp src/nds/townmap.cpp src/nds/guide.cpp src/nds/ram.cpp src/nds/logic.cpp src/nds/session.cpp src/nds/romfile.cpp src/gba/gen3live.cpp src/gba/host.cpp src/gba/panel.cpp src/gba/gen3rom.cpp src/gba/hacks.cpp src/gba/gen3map.cpp src/gba/expansion.cpp
 # (Bshare's pages: its helper, banana-bshare, does the network)
@@ -44,9 +44,10 @@ UI_FLAGS += -I$(RC)/include
 banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 	$(CXX) $(CXXFLAGS) $(UI_FLAGS) $(LDFLAGS) -o $@ $(SRC) $(RC_OBJ) $(UI_LIBS) $(LDLIBS)
 
-# box art, title screens, genres and years from libretro's free collections (Settings and the first-time setup)
-banana-scrape: src/scrape.cpp
-	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ $< -lpthread -ldl
+# box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
+# first-time setup)
+banana-scrape: src/scrape.cpp src/boxart_pick.h src/json.cpp src/json.h
+	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/scrape.cpp src/json.cpp -lpthread -ldl
 
 # home server sync (Settings > Network > Home server): Romhost and RomM, games, box art and saves
 banana-sync: src/sync.cpp src/sync_core.cpp src/sync_romm.cpp src/save_adapt.cpp src/save_adapt.h src/save_paths.cpp src/save_paths.h src/save_vault.cpp src/save_vault.h src/sync_core.h src/sync_romm.h src/sync_util.h src/get_list.cpp src/get_list.h src/json.cpp src/json.h
@@ -115,13 +116,25 @@ ACH_SRC = tests/ach-test.cpp src/achievements.cpp src/json.cpp src/zipdir.cpp
 tests/ach-test: $(ACH_SRC) src/achievements.h src/settings_curl.h $(RC_OBJ)
 	$(CXX) $(CXXFLAGS) -Isrc -I$(RC)/include -o $@ $(ACH_SRC) $(RC_OBJ) -lz -lpthread -ldl
 
+# which box art each screen shows: a game's, a system's or all games' choice (tests/run.sh runs it)
+tests/boxart-pick-test: tests/boxart-pick-test.cpp src/boxart_pick.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/boxart-pick-test.cpp
+
 # the left stick's deadzone and hysteresis (tests/run.sh runs it)
 tests/input-test: tests/input-test.cpp src/input.cpp src/input.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/input-test.cpp src/input.cpp
 
+# the line a Game Boy Advance game starts with beside GBA DS (tests/run.sh runs it)
+tests/gbarun-test: tests/gbarun-test.cpp src/gbarun.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/gbarun-test.cpp
+
 # the speaker EQ's arithmetic: the profile parser, the filters against reference curves, headroom, stability (tests/run.sh runs it)
 tests/eq-test: tests/eq-test.c src/eq/eq.h
 	$(CC) $(CFLAGS) -O2 -Wall -Wextra -Wno-unused-function -Isrc -o $@ tests/eq-test.c -lm
+
+# the reader's text: encodings, line ends, a file that isn't text, the wrap (tests/run.sh runs it)
+tests/textfile-test: tests/textfile-test.cpp src/textfile.cpp src/textfile.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/textfile-test.cpp src/textfile.cpp
 
 # the menu's WAV reader on theme sounds (tests/run.sh runs it)
 tests/wav-test: tests/wav-test.cpp src/sound.cpp src/sound.h
@@ -130,6 +143,18 @@ tests/wav-test: tests/wav-test.cpp src/sound.cpp src/sound.h
 # the menu's language lookup on the shipped translations (tests/run.sh runs it)
 tests/lang-test: tests/lang-test.cpp src/lang.cpp src/lang.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/lang-test.cpp src/lang.cpp -lpthread
+
+# settings.conf made whole at the start: a card from before keeps its choices (tests/run.sh runs it)
+tests/settings-test: tests/settings-test.cpp src/settings_defaults.cpp src/settings_defaults.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/settings-test.cpp src/settings_defaults.cpp
+
+# which entries are apps for Settings > System > Apps in play time (tests/run.sh runs it)
+tests/playtime-test: tests/playtime-test.cpp src/playtime.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/playtime-test.cpp
+
+# a game's play time without the time away: the lid shut, asleep, dark on the charger (tests/run.sh runs it)
+tests/away-test: tests/away-test.cpp src/away.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/away-test.cpp
 
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui
@@ -160,7 +185,7 @@ install:
 
 clean:
 	rm -rf rc-obj
-	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/vault-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/paths-test tests/gamesync-test tests/ach-test
+	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/vault-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/paths-test tests/gamesync-test tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
 
 .PHONY: host install clean
 

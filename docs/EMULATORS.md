@@ -158,9 +158,11 @@ microphone, the menu, a DS button: controls_a, then controls_b), the screens' sw
 `DSFLIP_SWAP_BUTTONS`. DraStic's save and load state controls always have a button, joystick buttons 30 and 31 (no pad
 has them) when none of the four is set to them: SuperDrastic presses them for F + R and F + L, its menu's Save and
 Load and Quick resume (`buildroot/patches/superdrastic/0001-*`). Those lines of `drastic.cfg` are Banana's, set again
-at every start; the rest of DraStic's buttons stay its own menu's.
+at every start; the rest of DraStic's buttons stay its own menu's. **Swap A and B** and **Swap X and Y** (`nds_swap_ab`,
+`nds_swap_xy`; one row for both pairs before #343, so a card from then gets `nds_swap_xy` from `nds_swap_ab` at the
+menu's start, and the launchers read a missing `nds_swap_xy` as `nds_swap_ab`) swap each pair in both emulators.
 
-The other systems have a **Buttons** page too (Settings > Other systems > Buttons; one page for each system, `ra_btn_l2.<system>` ... `ra_btn_r3.<system>` and `ra_swap_ab.<system>`): L2,
+The other systems have a **Buttons** page too (Settings > Other systems > Buttons; one page for each system, `ra_btn_l2.<system>` ... `ra_btn_r3.<system>` `ra_swap_ab.<system>` and `ra_swap_xy.<system>`, the A/B and X/Y swaps, apart since #343 as on the DS page): L2,
 R2, L3 or R3 pressed alone does a job of RetroArch's instead of the game's button (fast-forward on and off, save or
 load a state, the menu, pause, a screenshot, nothing; R2 fast-forwards by default). RetroArch's own hotkeys only work
 with F held, so `run-retroarch` lists the jobs in `/run/banana/ra-buttons` and moves those buttons' RetroPad binds to
@@ -211,7 +213,7 @@ every `BANANADS_<KEY>` as the setting `<key>`, over `/data/bananads/bananads.con
 BANANADS_TOP      the top panel's connector            BANANADS_TOUCH       the bottom touchscreen's sysfs name
 BANANADS_DATA     /data/bananads                        BANANADS_LOGDIR      /data/banana/logs/bananads
 BANANADS_SAVES    /data/saves/nds                       BANANADS_STATES      /data/states/nds
-BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds or .zip)
+BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds, .zip or .7z)
 BANANADS_FRONTEND kms                                   BANANADS_LOG_FILE    logs/bananads/bananads.log (.1: the last)
 BANANADS_SAVE_DIR /data/saves/nds                       BANANADS_STATE_DIR   /data/states/nds
 BANANADS_RENDER_RENDERER gengis (always)                DSFLIP_SHADER_DIR    SuperDrastic's shaders

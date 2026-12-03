@@ -1220,6 +1220,8 @@ bananads		RetroAchievements login failed	Ошибка входа в RetroAchieve
 bananads		Check the account in Settings	Проверьте аккаунт в меню «Настройки»
 bananads		No password: enter it in Settings	Нет пароля: введите его в меню «Настройки»
 bananads		None	Нет
+# (#315: the in-game menu's Shader None, named as Settings names it: Vladislav (LVD) and Ruslan (Nestrahoff)'s own Settings line, not a draft)
+bananads		None (smooth)	Нет (сглаживание)
 bananads		Crisp	Чёткий (Crisp)
 bananads		Crisp + DS colours	Чёткий + цвета DS
 bananads		LCD grid	LCD сетка
@@ -1841,3 +1843,21 @@ settings		Forgetting the server...	Сервер забывается...
 settings		The server's certificate isn't trusted. For a certificate of your own making, turn off Check certificate below (or put your CA's certificate on the card as homesync_ca), then pair again.	Сертификат сервера не является доверенным. Для сертификата собственного изготовления выключите «Проверять сертификат» ниже (или поместите сертификат вашего ЦС на карту как homesync_ca), затем выполните сопряжение снова.
 settings		Stopping the last pairing...	Останавливается предыдущее сопряжение...
 settings		A sync is running. Wait for it to end, or stop it on Sync now, then pair.	Идет синхронизация. Дождитесь ее окончания или остановите ее в «Синхронизировать сейчас», затем выполните сопряжение.
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not Vladislav's and Ruslan's: for them to check)
+settings		Swap A and B	Поменять A и B
+settings		Swap X and Y	Поменять X и Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	Меняет местами A и B в обоих эмуляторах DS, для тех, кто привык к другой раскладке.
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	Меняет местами X и Y в обоих эмуляторах DS, для тех, кто привык к другой раскладке.
+settings		A and B as printed.	A и B как напечатано.
+settings		A presses B, B presses A.	A нажимает B, B нажимает A.
+settings		X and Y as printed.	X и Y как напечатано.
+settings		X presses Y, Y presses X.	X нажимает Y, Y нажимает X.
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Вкл.: A и B меняются местами в играх этой системы и в меню RetroArch, пока игра запущена: для тех, кто привык к другой раскладке. F + кнопка остаётся как напечатано.
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Вкл.: X и Y меняются местами в играх этой системы и в меню RetroArch, пока игра запущена: для тех, кто привык к другой раскладке. F + кнопка остаётся как напечатано.
+# (the Apps in play time row below (#348) is a machine-translated draft, not Vladislav's and Ruslan's: for them to check)
+settings		Apps in play time	Приложения во времени игры
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Считается ли время в приложениях (Store, Activity, Banana Player, PortMaster и другие приложения из Store) временем игры, в меню и в Activity. Игры и порты учитываются всегда.
+settings		Counted	Учитываются
+settings		Not counted	Не учитываются
+settings		Apps count as play time, as games do.	Приложения учитываются как время игры, как и игры.
+settings		Only games count. Time already counted stays.	Учитываются только игры. Уже учтённое время остаётся.

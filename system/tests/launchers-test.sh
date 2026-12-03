@@ -82,9 +82,45 @@ check "$(cmp -s config/drastic.cfg config/once && echo same)" "same" "twice chan
 printf 'nds_btn_l2 = save\nnds_btn_r2 = none\n' > "$T/settings.conf"
 sw=$(NDS_BUTTONS_SETTINGS=$T/settings.conf sh "$L/nds-buttons" drastic config/drastic.cfg)
 check "$(keys a | grep -o 'SAVE_STATE=[0-9]*\|FAST_FORWARD=[0-9]*' | tr '\n' ' ')$sw" "SAVE_STATE=1030 FAST_FORWARD=65535 " "L2 = save, R2 = nothing: save on L2, no fast forward, no swap button"
+# Swap A and B, Swap X and Y: two rows (#343); a card from before (nds_swap_ab alone) swaps both, as it did
+abxy() { grep -E "^controls_b\[CONTROL_INDEX_(A|B|X|Y)\]" config/drastic.cfg | sed 's/.*_INDEX_//; s/\] = /=/' | tr '\n' ' '; }
+nb() { NDS_BUTTONS_SETTINGS=$T/settings.conf sh "$L/nds-buttons" "$@"; }
+printf 'nds_swap_ab = on\nnds_swap_xy = off\n' > "$T/settings.conf"; nb drastic config/drastic.cfg >/dev/null
+check "$(nb swapab) $(nb swapxy) $(abxy)" "on off A=1024 B=1025 X=1026 Y=1027 " "A/B on, X/Y off: DraStic's A and B swapped, X and Y as printed"
+printf 'nds_swap_ab = off\nnds_swap_xy = on\n' > "$T/settings.conf"; nb drastic config/drastic.cfg >/dev/null
+check "$(nb swapab) $(nb swapxy) $(abxy)" "off on A=1025 B=1024 X=1027 Y=1026 " "A/B off, X/Y on: only X and Y swapped"
+printf 'nds_swap_ab = on\n' > "$T/settings.conf"; nb drastic config/drastic.cfg >/dev/null
+check "$(nb swapab) $(nb swapxy) $(abxy)" "on on A=1024 B=1025 X=1027 Y=1026 " "a card from before, nds_swap_ab on alone: both swapped as before"
+printf 'nds_swap_ab = on\nnds_swap_xy = on\nnds_swap_ab = off\n' > "$T/settings.conf"
+check "$(nb swapab) $(nb swapxy)" "off on" "the last line counts"
+: > "$T/settings.conf"; nb drastic config/drastic.cfg >/dev/null
+check "$(nb swapab) $(nb swapxy) $(abxy)" "off off A=1025 B=1024 X=1026 Y=1027 " "no lines: as printed"
+printf 'nds_swap_ab = on\nnds_swap_xy = on\n' > "$T/settings.conf"; NDS_RESET_SETTINGS=$T/settings.conf sh "$L/nds-reset" ds-buttons
+check "$(nb swapab) $(nb swapxy)" "off off" "Reset buttons puts both rows back to off"
 rm -f config/drastic.cfg; NDS_BUTTONS_SETTINGS=$T/settings.conf sh "$L/nds-buttons" drastic config/drastic.cfg >/dev/null
 check "$(ls config | grep -c drastic.cfg)" "0" "no drastic.cfg yet: nothing made"
 cd - >/dev/null || exit 1
+
+echo "run-bananads, run-retroarch: Swap A and B, Swap X and Y apart (#343)"
+fn "$L/run-bananads" swap_env
+benv() { (unset BANANADS_INPUT_A BANANADS_INPUT_B BANANADS_INPUT_X BANANADS_INPUT_Y; NDS_BUTTONS_SETTINGS=$T/settings.conf swap_env; echo "a=$BANANADS_INPUT_A b=$BANANADS_INPUT_B x=$BANANADS_INPUT_X y=$BANANADS_INPUT_Y"); }
+NDS_BUTTONS=$L/nds-buttons
+printf 'nds_swap_ab = on\nnds_swap_xy = off\n' > "$T/settings.conf"
+check "$(benv)" "a=b b=a x= y=" "BananaDS: A/B on, X/Y off"
+printf 'nds_swap_ab = off\nnds_swap_xy = on\n' > "$T/settings.conf"
+check "$(benv)" "a= b= x=y y=x" "BananaDS: X/Y alone"
+printf 'nds_swap_ab = on\n' > "$T/settings.conf"
+check "$(benv)" "a=b b=a x=y y=x" "BananaDS: a card from before swaps both"
+fn "$L/run-retroarch" swap_binds
+# (run-retroarch's setting(): the card's line, then the template's; here a made-up card)
+setting() { sed -n "/^ *$1 *= */{s///;h};\${x;p}" "$T/settings.conf"; }
+rab() { swap_binds "$1" | tr '\n' ' '; }
+printf 'ra_swap_ab.snes = on\nra_swap_xy.snes = off\nra_swap_ab.gba = on\nra_swap_xy.nes = on\n' > "$T/settings.conf"
+check "$(rab snes)" 'input_player1_a_btn = "0" input_player1_b_btn = "1" ' "RetroArch SNES: A/B alone"
+check "$(rab gba)" 'input_player1_a_btn = "0" input_player1_b_btn = "1" input_player1_x_btn = "3" input_player1_y_btn = "2" ' "RetroArch GBA: a card from before, both"
+check "$(rab nes)" 'input_player1_x_btn = "3" input_player1_y_btn = "2" ' "RetroArch NES: X/Y alone"
+check "[$(rab md)]" "[]" "RetroArch, no lines: nothing"
+unset -f setting
 
 echo "nds-saves: an empty save never goes over one with something in it (#96)"
 D=$T/data
@@ -295,6 +331,27 @@ check "$(nds "DSi Game [b] (USA).zip")" "bananads" "a zipped DSi-only .nds (in a
 check "$(nds "DSiWare (USA).zip")" "bananads" "a zipped .dsi to BananaDS"
 check "$(nds "DS Game (USA).zip")" "superdrastic" "a zipped DS game as Settings say"
 
+echo "run-nds, nds-unpack: .7z'd DS games"
+# 7zz as the image has it; a PC's 7z or 7za reads the same archives. None: skipped
+Z=$(command -v 7zz || command -v 7z || command -v 7za)
+if [ -z "$Z" ]; then echo "  skip: no 7zz, 7z or 7za"; else
+mkdir -p "$T/z7" "$D/roms/in/sub"; ln -sf "$Z" "$T/z7/7zz"
+pack() { (cd "$D/roms/in" && "$T/z7/7zz" a -bd "../$1" "$2" > /dev/null); }
+header "$D/roms/in/sub/DSi.nds" 3; pack "DSi (USA).7z" sub; rm -rf "$D/roms/in/sub"
+header "$D/roms/in/DS.nds" 0; pack "DS (USA).7z" DS.nds
+printf x > "$D/roms/in/Ware.dsi"; pack "Ware [a] (USA).7z" Ware.dsi
+echo readme > "$D/roms/in/readme.txt"; pack "Empty.7z" readme.txt
+n7() { (PATH=$T/z7:$PATH; nds "$1"); }
+check "$(n7 "DSi (USA).7z") $(n7 "Ware [a] (USA).7z") $(n7 "DS (USA).7z")" "bananads bananads superdrastic" "a 7z'd DSi .nds (in a folder) or .dsi to BananaDS, a DS game as Settings say"
+fn "$L/nds-unpack" unpack unpacked
+u7() { (PATH=$T/z7:$PATH BANANA_UNPACK_DIR=$D/cache; o=$(unpacked "$D/roms/$1" test 2>/dev/null); s=$?; echo "$o $s"); }
+check "$(u7 "DS (USA).7z")" "$D/cache/DS (USA).nds 0" "a .7z's game, named after the archive"
+check "$(cmp -s "$D/cache/DS (USA).nds" "$D/roms/in/DS.nds" && echo same)" "same" "...unpacked whole"
+check "$(u7 "Empty.7z")" " 1" "a .7z with no game in it fails"
+head -c 20 "$D/roms/DS (USA).7z" > "$D/roms/Cut.7z"
+check "$(u7 "Cut.7z") $([ -e "$D/cache/Cut.nds" ] && echo kept || echo none)" " 1 none" "a damaged .7z fails, no game kept"
+fi
+
 # a full card (writes past 2 KB fail: ulimit -f 4 with SIGXFSZ ignored, so a write returns an error as ENOSPC does and
 # nothing is killed for it - busybox awk then goes on and exits 0): nothing a script rewrites is left cut short, and
 # a backup it makes never replaces a whole one with a piece
@@ -417,6 +474,23 @@ check "$rc $(cmp -s "$D/drastic/backup/Game.dsv" "$D/saves/nds/Game.sav" && echo
 # File sharing keeps the Home server's pairing off the network: romsync.json holds the server's token, and the copy
 # written beside it while it is replaced (romsync.json.new) holds it too
 check "$(grep -c '^[[:space:]]*veto files = .*/\*romsync\.json\*/' "$L/share")" "1" "the share vetoes romsync.json and the copy beside it"
+# gw-meta on a full card (as above): the Game & Watch folder's gamelist.xml, with the scraper's entries, stays whole
+echo "a full card: gw-meta leaves gamelist.xml whole"
+GW=$T/gw; mkdir -p "$GW/run" "$GW/data" "$GW/roms"
+# a stand-in for MAME: its list of machines (the covers are never asked for: no artwork here)
+printf '%s\n' '#!/bin/sh' '[ "$1" = -listxml ] || exit 1' 'printf "<machine name=\"gnw_dkong2\">\n<description>Game &amp; Watch: Donkey Kong II</description>\n<year>1983</year>\n<manufacturer>Nintendo</manufacturer>\n</machine>\n"' > "$GW/mame"
+chmod +x "$GW/mame"
+: > "$GW/roms/gnw_dkong2.zip"
+gwlist() { printf '<?xml version="1.0"?>\n<gameList>\n'; i=0; while [ $i -lt 60 ]; do printf '\t<game>\n\t\t<path>./game%s.zip</path>\n\t\t<name>Game %s</name>\n\t\t<desc>What the scraper wrote about game %s.</desc>\n\t</game>\n' $i $i $i; i=$((i + 1)); done; printf '</gameList>\n'; }
+gw() { MAME=$GW/mame GW_META_RUN=$GW/run GW_META_DATA=$GW/data sh "$L/gw-meta" "$GW/roms" > /dev/null 2>&1; }
+gwlist > "$GW/roms/gamelist.xml"; want=$(wc -c < "$GW/roms/gamelist.xml" | tr -d ' ')
+( trap "" XFSZ; ulimit -f 4; gw )
+check "$(wc -c < "$GW/roms/gamelist.xml" | tr -d ' ') $(grep -c '</gameList>' "$GW/roms/gamelist.xml") $(ls "$GW/roms" | grep -c 'new$')" "$want 1 0" "gw-meta: gamelist.xml not cut short on a full card, no piece left beside it"
+gw
+check "$(grep -c '<game>' "$GW/roms/gamelist.xml") $(grep -c '<name>Donkey Kong II</name>' "$GW/roms/gamelist.xml") $(tail -n 1 "$GW/roms/gamelist.xml")" "61 1 </gameList>" "...and with room again the game's name is added to the 60 there"
+rm -f "$GW/roms/gamelist.xml"; gw
+check "$(grep -c '<game>' "$GW/roms/gamelist.xml") $(wc -l < "$GW/roms/gamelist.xml" | tr -d ' ')" "1 10" "no gamelist.xml yet: a new one"
+
 echo "rcS: the card the system booted from is the one the root is on"
 fn "$R/system/rootfs/etc/init.d/rcS" root_disk
 # a made-up /sys: the eMMC, this card in the first slot (mmcblk1), another Banana card in the second (mmcblk2)
@@ -447,9 +521,14 @@ machine_id "$T/mid/card2" "$T/mid/run2"
 check "$([ "$(cat "$T/mid/card2")" != "$id1" ] && echo other)" "other" "another card: another id"
 echo "not an id" > "$T/mid/card"; machine_id "$T/mid/card" "$T/mid/run"
 check "$(grep -cE '^[0-9a-f]{32}$' "$T/mid/card") $(cmp -s "$T/mid/card" "$T/mid/run" && echo same)" "1 same" "a file that isn't an id is made again"
+# (hex digits only, but not 32 of them: it passed as an id, was never copied and never made again)
+echo "0123456789abcdef" > "$T/mid/card"; rm -f "$T/mid/run"; machine_id "$T/mid/card" "$T/mid/run"
+check "$(grep -cE '^[0-9a-f]{32}$' "$T/mid/card") $(cmp -s "$T/mid/card" "$T/mid/run" && echo same)" "1 same" "an id cut short is made again"
+printf '%s' "$id1" > "$T/mid/card"; rm -f "$T/mid/run"; machine_id "$T/mid/card" "$T/mid/run"
+check "$(cat "$T/mid/card") $(cat "$T/mid/run" 2>/dev/null)" "$id1 $id1" "an id without its line end is that id still"
 
 echo "run-bananads: a zipped game is only kept when it unpacked whole"
-fn "$L/run-bananads" unpack
+fn "$L/nds-unpack" unpack
 # a stand-in for unzip: writes the game (cut short and failing with UNZIP_FAIL set, as on a full card)
 mkdir -p "$T/bin" "$T/unz"
 cat > "$T/bin/unzip" <<'EOF'
@@ -492,6 +571,152 @@ check "$(fg 'Golden Sun' "$G/sd2/roms/gba/Golden Sun.gba")" "$G/saves/Golden Sun
 gseed() { PATH="$T/seed/bin:$PATH" BANANA_ROOT=$G BANANA_RUN=$G/run sh "$L/gba-seed" "$1" 2> /dev/null; }
 gseed "$G/sd2/roms/gba/Golden Sun.gba"; gseed "$G/roms/gba/Tetris.gba"
 check "$(cat "$G/saves/gba/Golden Sun.srm") $(cat "$G/saves/Golden Sun.srm") $([ -e "$G/saves/gba/Tetris.srm" ] || echo none)" "save save none" "the seed copies it to saves/gba, the file staying; another system's is not taken"
+
+echo "run-port: a port on the second card runs with that card's ports at /roms/ports (#235)"
+# run-port itself down to where the port's place is settled, on a made-up pair of cards; what it prints then: the
+# script it would start, whose PortMaster is in /roms/ports, and what else is there
+PC=$T/portcards; SP=$PC/sys/roms/ports; CP=$PC/sd2/roms/ports
+mkdir -p "$PC/run/sd2" "$SP/PortMaster" "$SP/own" "$CP/PortMaster" "$CP/game"
+echo system > "$SP/PortMaster/which"; echo second > "$CP/PortMaster/which"; : > "$SP/Own.sh"; : > "$CP/Game.sh"
+{ sed -n '1,/^unset BANANA_PORT_NS$/p' "$L/run-port" | sed -e "s|^P=/data/roms/ports\$|P=$SP|" -e "s|/run/banana/sd2/roms|$PC/run/sd2/roms|" -e "s|/run/banana/port-pm|$PC/run/port-pm|"
+  echo 'echo "$1 $(cat $P/PortMaster/which 2>/dev/null): $(LC_ALL=C ls $P | tr "\n" " ")"'; } > "$PC/run-port"; chmod +x "$PC/run-port"
+check "$(grep -c "$PC" "$PC/run-port")" "3" "(the test's copy of run-port has the made-up cards' three paths)"
+port() { sh "$PC/run-port" "$1" 2>&1 | tail -n 1; }
+check "$(port "$CP/Game.sh")" "$CP/Game.sh system: Own.sh PortMaster own " "no second card named in /run: as before"
+echo "$PC/sd2/roms" > "$PC/run/sd2/roms"
+check "$(port "$SP/Own.sh")" "$SP/Own.sh system: Own.sh PortMaster own " "a port on this card: as before"
+if [ "$(id -u)" = 0 ] && unshare -m true 2>/dev/null; then
+    check "$(port "$CP/Game.sh")" "$SP/Game.sh system: Game.sh PortMaster game " "a port on the second card: its script and folder at /roms/ports, this card's PortMaster"
+    check "$(LC_ALL=C ls "$SP" | tr '\n' ' ')$(cat "$CP/PortMaster/which")" "Own.sh PortMaster own second" "...for the port alone: both cards as they were afterwards"
+    rm -rf "$CP/PortMaster"
+    check "$(port "$CP/Game.sh")" "$SP/Game.sh system: Game.sh PortMaster game " "a second card without PortMaster: this card's"
+    check "$(ls -A "$CP/PortMaster" | wc -l | tr -d ' ')" "0" "...and nothing of it written to the second card"
+    # a second card that can't be written (its switch, a worn card mounted read-only) and has no PortMaster folder:
+    # nowhere there to put this card's PortMaster, so the port runs with this card's /roms/ports, all of it
+    rm -rf "$CP/PortMaster"; mount --bind "$CP" "$CP" && mount -o remount,ro,bind "$CP"
+    check "$(port "$CP/Game.sh")" "$CP/Game.sh system: Own.sh PortMaster own " "a read-only second card without PortMaster: this card's /roms/ports as it is, not the second card's without PortMaster"
+    umount "$CP"
+    mv "$SP/PortMaster" "$PC/away"; mkdir -p "$CP/PortMaster"; echo second > "$CP/PortMaster/which"
+    check "$(port "$CP/Game.sh")" "$SP/Game.sh second: Game.sh PortMaster game " "no PortMaster on this card: the second card's own"
+    mv "$PC/away" "$SP/PortMaster"
+else
+    echo "  skipped: the second card's port itself (root and unshare -m are needed for its mounts)"
+    check "$(port "$CP/Game.sh")" "$CP/Game.sh system: Own.sh PortMaster own " "without unshare -m the port still starts, as before"
+fi
+
+echo "run-port: zip for ports, as Info-ZIP's (#275)"
+# the stand-in run-port puts last on PATH, on the lines ports run (GameMaker ports: zip -r -0 ./game.port ./assets/)
+Z=$R/system/rootfs/usr/share/banana/portmaster/bin/zip
+check "$(grep -c '^export PATH="$PATH:/usr/share/banana/portmaster/bin"$' "$L/run-port")" "1" "run-port puts the stand-ins' folder last on PATH"
+if command -v python3 >/dev/null; then
+    ZD=$T/zip; mkdir -p "$ZD/assets/sub" "$ZD/lib"
+    echo droid > "$ZD/assets/game.droid"; seq 1 500 > "$ZD/assets/sub/a.bin"; echo y > "$ZD/assets/place all game files here"
+    echo so > "$ZD/lib/libyoyo.so"; touch -d 1975-01-01 "$ZD/assets/sub/old"
+    # names <archive>: each entry's name, S for stored and D for deflated, and its size
+    names() { python3 -I -c 'import sys, zipfile
+for i in zipfile.ZipFile(sys.argv[1]).infolist(): print(i.filename, "SD"[i.compress_type != 0], i.file_size)' "$1" | tr '\n' ';'; }
+    (cd "$ZD" && python3 "$Z" -q -r -0 ./game.port ./assets/); check "$?" "0" "zip -r -0 ./game.port ./assets/ (a file from 1975 too)"
+    check "$(names "$ZD/game.port")" "assets/ S 0;assets/sub/ S 0;assets/game.droid S 6;assets/place all game files here S 2;assets/sub/a.bin S 1892;assets/sub/old S 0;" "...every file and folder under assets/, stored, no ./"
+    (cd "$ZD" && python3 "$Z" -q -r ./game.apk ./lib/ && python3 "$Z" -q -r -0 ./game.apk ./game.apk ./assets/ -x "assets/place all game files here" "assets/sub/*")
+    check "$(names "$ZD/game.apk")" "lib/ S 0;lib/libyoyo.so D 3;assets/ S 0;assets/game.droid S 6;" "an archive that is there: its entries kept, -x left out (assets/sub/ too, as Info-ZIP), not itself"
+    (cd "$ZD/assets" && python3 "$Z" -q -j ../game.apk sub/a.bin); check "$(names "$ZD/game.apk" | tr ';' '\n' | grep -c '^a.bin D 1892$')" "1" "-j: the name alone"
+    (cd "$ZD" && python3 "$Z" -q -r none.zip ./nothing 2>/dev/null); check "$?:$([ -e "$ZD/none.zip" ] && echo made)" "12:" "nothing to pack: exit 12 and no archive, as Info-ZIP"
+    (cd "$ZD" && python3 "$Z" -FF game.apk --out fixed.zip 2>/dev/null); check "$?" "16" "an option it doesn't know (-FF): exit 16, the archive left alone"
+    # a folder that is a link is gone into (Info-ZIP's way without -y), a link back up isn't gone round, a FIFO is left out
+    ZL=$T/ziplinks; mkdir -p "$ZL/assets/real" "$ZL/elsewhere"; echo in > "$ZL/elsewhere/f.txt"; echo r > "$ZL/assets/real/r.txt"
+    ln -s ../elsewhere "$ZL/assets/dirlink"; ln -s .. "$ZL/assets/real/up"; mkfifo "$ZL/assets/pipe"
+    (cd "$ZL" && timeout 20 python3 "$Z" -q -r -0 ./game.port ./assets/ 2>/dev/null); check "$?" "0" "a tree with a linked folder, a link back up and a FIFO: packed, not waited on for ever"
+    check "$(names "$ZL/game.port" | tr ';' '\n' | grep -c -e '^assets/dirlink/f.txt S 3$' -e '^assets/real/r.txt S 2$'):$(names "$ZL/game.port" | grep -c -e pipe -e 'up/assets')" "2:0" "...the linked folder's file is in, the FIFO and the way back up aren't"
+    # a quit while it writes (the port quit at its first start): the old archive whole, no temporary file left beside it
+    ZT=$T/zipterm; mkdir -p "$ZT/assets"; truncate -s 1500M "$ZT/assets/big"; echo old > "$ZT/keep.txt"
+    (cd "$ZT" && python3 "$Z" -q game.port keep.txt)
+    (cd "$ZT" && exec python3 "$Z" -q -r -6 ./game.port ./assets/) & zp=$!
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ls -A "$ZT" | grep -q '^\.zip-' && break; sleep 0.1; done
+    during=$(ls -A "$ZT" | grep -c '^\.zip-'); kill -TERM $zp; wait $zp; zrc=$?
+    check "$during:$zrc:$(ls -A "$ZT" | grep -c '^\.zip-'):$(names "$ZT/game.port")" "1:143:0:keep.txt D 4;" "a TERM while it writes: exit 143, its temporary file gone, the archive as it was"
+else
+    echo "  skipped: the zip stand-in (no python3)"
+fi
+
+echo "run-retroarch: the C64's reSID sampling set to fast once per card; a change after that is kept"
+fn "$L/run-retroarch" c64_resid_fast
+O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker
+c64_resid_fast "$O" "$M"
+check "$(cat "$O")" 'vice_resid_sampling = "fast"' "a card with no VICE options: the line written"
+printf 'vice_drive_true_emulation = "enabled"\nvice_resid_sampling = "resampling"\n' > "$O"; rm -f "$M"
+c64_resid_fast "$O" "$M"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "RetroArch's full .opt with the old default: replaced, the rest kept"
+sed -i 's/"fast"/"interpolation"/' "$O"; c64_resid_fast "$O" "$M"
+check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "the user's choice afterwards kept (the marker there)"
+echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plus only"
+fn "$L/run-bananafront" match_rate
+printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"
+check "$(match_rate c64 "$T/model-plus")/$(match_rate c64 "$T/model-rgds")/$(match_rate nes "$T/model-plus")/$(match_rate c64 "$T/none")" "1///" "c64 on the Plus: 1; the RG DS, another system, no model: none"
+echo "mod_BananaOS.txt: the pad's one stick, no phantom right stick for PortMaster and its ports (#337, #344)"
+# PortMaster's get_controls as its control.txt has it (2026.10.03): the GUID's lines of the database into the file
+# SDL and gptokeyb read (SDL_GAMECONTROLLERCONFIG_FILE), and that file's text in sdl_controllerconfig
+PM=$T/pm; mkdir -p "$PM"
+PAD='190000004b4800000111000000010000,retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b2,y:b3,platform:Linux,'
+ONE='190000004b4800000111000000010000,retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,start:b9,x:b2,y:b3,platform:Linux,'
+OTHER='03000000091200000031000011010000,OpenSimHardware OSH PB Controller,a:b0,b:b1,leftx:a0,lefty:a1,rightx:a2,righty:a3,platform:Linux,'
+printf '%s\n%s\n' "$OTHER" "$PAD" > "$PM/gamecontrollerdb.txt"
+cat > "$PM/control.txt" <<EOF
+SDLDBUSERFILE=$PM/gamecontrollerdb.txt
+get_controls() {
+  DEVICE="\${1}"; param_device="\${2}"
+  export SDL_GAMECONTROLLERCONFIG_FILE="$PM/out.txt"
+  if [[ ! -z \${DEVICE} ]]; then grep "\${SDLDBUSERFILE}" -e "\${DEVICE}" > $PM/out.txt; else cp "$PM/gamecontrollerdb.txt" $PM/out.txt; fi
+  sdl_controllerconfig="\$(< "\${SDL_GAMECONTROLLERCONFIG_FILE}")"
+}
+EOF
+MOD=$R/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt
+# a port's script: control.txt, the mod, get_controls; prints the name given, the file's lines, sdl_controllerconfig
+pm() { bash -c '. "$1/control.txt"; . "$2"; get_controls; printf "%s|%s|%s" "$param_device" "$(grep -c . "$SDL_GAMECONTROLLERCONFIG_FILE")" "$sdl_controllerconfig"' pm "$PM" "$MOD"; }
+out=$(pm)
+check "$out" "rgds|1|$ONE" "the pad's line as PortMaster's, without rightx/righty (ABS_RX/RY: a multiplexer's empty inputs), in the variable ports export"
+check "$(cat "$PM/out.txt")" "$ONE" "...and in the file SDL, PortMaster's menu and gptokeyb read"
+pm >/dev/null
+check "$(cat "$PM/out.txt")" "$ONE" "a second get_controls changes nothing"
+# a database without the pad's line: the one-stick line put in, not nothing
+printf '%s\n' "$OTHER" > "$PM/gamecontrollerdb.txt"
+check "$(pm)" "rgds|1|$ONE" "no line for the pad in the database: the mod's own one-stick line"
+check "$(cat "$PM/gamecontrollerdb.txt")" "$OTHER" "the database itself is left alone"
+
+echo "run-3ds: a kit's game starts even when BananaOS's program or the launcher's form doesn't fit (0.6.0)"
+# run-3ds with its program folders on a made-up card; the programs are stand-ins that say who ran and how it ended
+P3=$T/3ds; K3="$P3/roms/Pocket Native"; ID3=0004000000055D00
+mkdir -p "$P3/builtin" "$K3/pocket-native/games/$ID3" "$P3/data/cache"
+: > "$K3/pocket-native/games/$ID3/title.so"
+printf '#!/bin/sh\necho builtin >> "%s/ran"; exit ${BUILTIN_EXIT:-0}\n' "$P3" > "$P3/builtin/pocket-native"
+printf '#!/bin/sh\necho kit >> "%s/ran"; exit 0\n' "$P3" > "$K3/pocket-native/pocket-native"
+chmod +x "$P3/builtin/pocket-native" "$K3/pocket-native/pocket-native"
+sed -e "s|/data/store/apps/pocketnative|$P3/store|" -e "s|/usr/share/pocket-native|$P3/builtin|" -e "s|/data/cache/|$P3/data/cache/|g" \
+    -e "s|/data/home|$P3|" "$L/run-3ds" > "$P3/run-3ds"
+check "$(grep -c "$P3" "$P3/run-3ds")" "6" "(the test's copy of run-3ds has the made-up card's paths)"
+r3() { rm -f "$P3/ran"; sh "$P3/run-3ds" "$1" >/dev/null 2>&1; echo "$?:$(tr '\n' ' ' < "$P3/ran" 2>/dev/null)"; }
+printf '#!/bin/sh\nexec "$(dirname "$0")/pocket-native/run.sh" %s\n' "$ID3" > "$K3/Game.sh"
+check "$(r3 "$K3/Game.sh")" "0:builtin " "the kit's launcher: BananaOS's program, as before"
+mv "$P3/builtin" "$P3/builtin.away"
+check "$(r3 "$K3/Game.sh")" "0:kit " "no program in BananaOS (the RG DS before 0.6.0): the kit's own, from a folder with a space in its name"
+mv "$P3/builtin.away" "$P3/builtin"
+check "$(BUILTIN_EXIT=1 r3 "$K3/Game.sh")" "0:builtin kit " "BananaOS's program stops at the start: the kit's own program runs the game"
+printf '#!/bin/sh\necho launcher >> "%s/ran"\n' "$P3" > "$K3/Other.sh"
+check "$(r3 "$K3/Other.sh")" "0:launcher " "a launcher run-3ds doesn't read: run as the kit wrote it, as the ports folder does"
+printf '#!/bin/sh\necho launcher >> "%s/ran"\nexec "$(dirname "$0")/pocket-native/run.sh" 0004000000099900\n' "$P3" > "$K3/Gone.sh"
+check "$(r3 "$K3/Gone.sh" | cut -d: -f2)" "launcher " "a game not in the kit's games folder: its launcher as it is too"
+
+echo "run-store-app: an app that ends with Mali's driver loaded gets Panfrost back for the menu (EasyPSP, 0.6.0)"
+SA=$T/sapp; mkdir -p "$SA/bin" "$SA/mod" "$SA/app"
+printf '#!/bin/sh\necho "rmmod $*" >> "%s/log"; rmdir "%s/mod/$1"\n' "$SA" "$SA" > "$SA/bin/rmmod"
+printf '#!/bin/sh\necho "modprobe $*" >> "%s/log"; mkdir "%s/mod/$1"\n' "$SA" "$SA" > "$SA/bin/modprobe"
+chmod +x "$SA/bin/rmmod" "$SA/bin/modprobe"
+sa() { rm -f "$SA/log"; printf '%s\n' "$1" > "$SA/app/App.sh"
+    PATH="$SA/bin:$PATH" BANANA_SYS_MODULE="$SA/mod" sh "$L/run-store-app" "$SA/app/App.sh" >/dev/null 2>&1
+    echo "$(tr '\n' ' ' 2>/dev/null < "$SA/log")|$(LC_ALL=C ls "$SA/mod" | tr '\n' ' ')"; }
+mkdir -p "$SA/mod/panfrost"
+check "$(sa 'exit 0')" "|panfrost " "an app that leaves Panfrost alone: nothing done"
+check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'")" "rmmod mali_kbase modprobe panfrost |panfrost " "an app gone with Mali's driver loaded: Panfrost back"
+check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'; rmdir '$SA/mod/mali_kbase'; mkdir '$SA/mod/panfrost'")" "|panfrost " "an app that swapped back itself: nothing done"
 
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]
