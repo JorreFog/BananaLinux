@@ -170,10 +170,12 @@ fi
 # Settings > Other systems > Picture & sound > Shader: RetroArch's global preset, a reference to one of the image's presets. Only a
 # global.glslp Banana wrote (its first line) is changed or removed: one saved from RetroArch's own menu stays.
 GP=/data/retroarch/config/global.glslp
-look=$(setting ra_shader)
+# (the look for this system: Display appropriate gives each system its own, LCD or CRT, #273)
+look=$(/usr/libexec/banana/shader-look "$BANANA_SYSTEM")
 SHADE=/data/banana/.ra-shader
-# Only when Settings' value changed (or on a card from before the marker): a shader picked in RetroArch's own
-# menu is kept from launch to launch, as the comment above says.
+# Only when the look changed (or on a card from before the marker): a shader picked in RetroArch's own
+# menu is kept from launch to launch, as the comment above says. With Display appropriate the look changes with
+# the system too, so a Game Boy game after a Super Nintendo one gets the LCD preset back in place of the CRT one.
 if [ ! -f "$SHADE" ] || [ "$look" != "$(cat "$SHADE" 2>/dev/null)" ]; then
     case $look in
     lcd) SP=handheld/zfast-lcd.glslp ;;
