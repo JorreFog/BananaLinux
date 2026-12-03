@@ -545,5 +545,18 @@ check "$(r3 "$K3/Other.sh")" "0:launcher " "a launcher run-3ds doesn't read: run
 printf '#!/bin/sh\necho launcher >> "%s/ran"\nexec "$(dirname "$0")/pocket-native/run.sh" 0004000000099900\n' "$P3" > "$K3/Gone.sh"
 check "$(r3 "$K3/Gone.sh" | cut -d: -f2)" "launcher " "a game not in the kit's games folder: its launcher as it is too"
 
+echo "run-store-app: an app that ends with Mali's driver loaded gets Panfrost back for the menu (EasyPSP, 0.6.0)"
+SA=$T/sapp; mkdir -p "$SA/bin" "$SA/mod" "$SA/app"
+printf '#!/bin/sh\necho "rmmod $*" >> "%s/log"; rmdir "%s/mod/$1"\n' "$SA" "$SA" > "$SA/bin/rmmod"
+printf '#!/bin/sh\necho "modprobe $*" >> "%s/log"; mkdir "%s/mod/$1"\n' "$SA" "$SA" > "$SA/bin/modprobe"
+chmod +x "$SA/bin/rmmod" "$SA/bin/modprobe"
+sa() { rm -f "$SA/log"; printf '%s\n' "$1" > "$SA/app/App.sh"
+    PATH="$SA/bin:$PATH" BANANA_SYS_MODULE="$SA/mod" sh "$L/run-store-app" "$SA/app/App.sh" >/dev/null 2>&1
+    echo "$(tr '\n' ' ' 2>/dev/null < "$SA/log")|$(LC_ALL=C ls "$SA/mod" | tr '\n' ' ')"; }
+mkdir -p "$SA/mod/panfrost"
+check "$(sa 'exit 0')" "|panfrost " "an app that leaves Panfrost alone: nothing done"
+check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'")" "rmmod mali_kbase modprobe panfrost |panfrost " "an app gone with Mali's driver loaded: Panfrost back"
+check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'; rmdir '$SA/mod/mali_kbase'; mkdir '$SA/mod/panfrost'")" "|panfrost " "an app that swapped back itself: nothing done"
+
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]
