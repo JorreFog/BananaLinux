@@ -19,4 +19,13 @@ if kill -0 -$C 2>/dev/null; then
     for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 -$C 2>/dev/null || break; sleep 0.2; done
     kill -KILL -$C 2>/dev/null
 fi
+# an app that swaps the GPU's driver for its own (EasyCast and EasyPSP load Mali's mali_kbase for Vulkan) and ended
+# without swapping back (EasyPSP's launcher has no handler for the menu's TERM) would leave the menu without a GPU until
+# the next boot: Panfrost back in that case
+MOD=${BANANA_SYS_MODULE:-/sys/module}
+if [ ! -d "$MOD/panfrost" ] && [ -d "$MOD/mali_kbase" ]; then
+    echo "run-store-app: $1 left Mali's driver loaded: Panfrost back for the menu" >&2
+    rmmod mali_kbase 2>/dev/null
+    modprobe panfrost || echo "run-store-app: Panfrost couldn't be loaded: the menu has no GPU until a restart" >&2
+fi
 exit $S
