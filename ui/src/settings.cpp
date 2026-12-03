@@ -654,9 +654,12 @@ namespace banana
 		}
 		{
 			const char* PS = "Picture & sound";
+			// (#273: Display appropriate, each system the look of its own screen - one look for all put an LCD's grid
+			// over the console games or scanlines over the handheld ones. The system's "display" in systems.conf;
+			// usr/libexec/banana/shader-look picks the look for both frontends)
 			add(PS, "picture", "Shader", "A look for RetroArch's games.",
-				menu, "ra_shader", { "Off", "LCD", "CRT", "Sharp pixels" }, { "off", "lcd", "crt", "sharp" });
-			items.back().hints = { "The picture as it is.", "A handheld's LCD grid.", "A CRT's scanlines.", "Sharp pixels at any size." };
+				menu, "ra_shader", { "Off", "LCD", "CRT", "Sharp pixels", "Display appropriate" }, { "off", "lcd", "crt", "sharp", "auto" });
+			items.back().hints = { "The picture as it is.", "A handheld's LCD grid.", "A CRT's scanlines.", "Sharp pixels at any size.", "Each system as its own screen: an LCD's grid for the handhelds (Game Boy, GBA), a CRT's scanlines for the consoles (NES, Super Nintendo, Mega Drive, PlayStation...)." };
 			add(PS, "picture", "Screen border", "What fills the space around a game's picture.",
 				menu, "ra_border", { "Off", "On" }, { "off", "on" });
 			items.back().hints = { "Black around the picture.", "A quiet border in the menu's colours, the picture at a sharp size." };
