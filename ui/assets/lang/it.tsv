@@ -1226,6 +1226,8 @@ bananads		RetroAchievements login failed	Accesso a RetroAchievements non riuscit
 bananads		Check the account in Settings	Controlla l'account in Impostazioni
 bananads		No password: enter it in Settings	Nessuna password: inseriscila in Impostazioni
 bananads		None	Nessuno
+# (#315: the in-game menu's Shader None, named as Settings names it: Olympicus's own Settings line, not a draft)
+bananads		None (smooth)	Nessuno (morbido)
 bananads		Crisp	Nitido
 bananads		Crisp + DS colours	Nitido + colori DS
 bananads		LCD grid	Griglia LCD
