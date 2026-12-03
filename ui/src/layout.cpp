@@ -200,6 +200,13 @@ namespace banana
 		struct Hit { int screen; float x0, y0, x1, y1; std::string source; int index; std::string action; };
 		std::vector<Hit> hits;
 
+		// the systems' and games' vertical lists of the last frame (device px): what a finger can drag up and down
+		struct DragList { int screen = 0; float x0 = 0, y0 = 0, x1 = 0, y1 = 0, row = 1, first = 0; int cols = 1, visible = 1, lines = 0; bool edge = false; std::string key; };
+		std::vector<DragList> dragLists;
+		DragList drag;					// the one under the finger since it went down (key "": none)
+		bool dragging = false;			// the finger has moved far enough: the list follows it
+		float dragFrom = 0;				// where it stood then, in rows
+
 		// textures
 		struct TextTex { rnds::TexPtr tex; int padX = 0, padY = 0; float w = 0; uint64_t used = 0; };
 		std::map<std::string, TextTex> texts;
@@ -1300,8 +1307,12 @@ namespace banana
 			{
 				Smoothed& st = smoothed[key + ".first"];
 				double target = st.set ? st.target : std::max(0, lineOfCur - visible + 1);
-				if (lineOfCur < target) target = lineOfCur;
-				if (lineOfCur > target + visible - 1) target = lineOfCur - visible + 1;
+				// (not while a finger holds this list: it may be away from the selection until it lets go)
+				if (!(dragging && drag.key == key + ".first"))
+				{
+					if (lineOfCur < target) target = lineOfCur;
+					if (lineOfCur > target + visible - 1) target = lineOfCur - visible + 1;
+				}
 				double dt = st.set ? std::max(0.0, now - st.at) : 0;
 				if (!st.set) { st.set = true; st.v = target; }
 				st.target = target;
@@ -1311,6 +1322,9 @@ namespace banana
 				first = (float)st.v;
 			}
 			int lines = dirn == "grid" ? (n + cols - 1) / cols : n;
+			if (active && !loop && (dirn == "grid" || dirn == "column") && (mode == "edge" || mode == "center") && stepY >= 1 && lines > (mode == "edge" ? visible : 1))
+				dragLists.push_back(DragList{ f.screen, f.x * s, f.y * s, (f.x + w * f.k) * s, (f.y + h * f.k) * s, stepY * f.k * s,
+					mode == "edge" ? first : posLine, dirn == "grid" ? cols : 1, visible, lines, mode == "edge", key + ".first" });
 			// the items in view (and one more each side); a free list draws those within "range" of the cursor
 			int lo = 0, hi = n - 1;
 			if (dirn == "free") { int r = intIn(num(c, K("range"), 8), 0, 4096); int cc = std::max(0, cur); lo = cc - r; hi = cc + r; if (!loop) { lo = std::max(0, lo); hi = std::min(n - 1, hi); } }
@@ -1428,6 +1442,7 @@ namespace banana
 		void render()
 		{
 			hits.clear();
+			dragLists.clear();
 			usedTime = false;
 			smoothMoving = false;
 			Scope root;
@@ -1626,6 +1641,7 @@ namespace banana
 	bool LayoutMenu::press(Button b)
 	{
 		if (d->launchAt >= 0) return false;
+		touchCancel();
 		std::string v = mView == rnds::UI::HOME ? "home" : "library";
 		auto& map = d->input[v];
 		auto it = map.find(buttonName(b));
@@ -1718,12 +1734,23 @@ namespace banana
 		return false;
 	}
 
+	void LayoutMenu::touchCancel() { mDown = false; d->dragging = false; }
+
 	bool LayoutMenu::touch(int screen, float x, float y, bool down)
 	{
 		if (d->launchAt >= 0) return false;
-		if (down) { mDown = true; downX = x; downY = y; downScreen = screen; return false; }
+		if (down)
+		{
+			mDown = true; downX = x; downY = y; downScreen = screen;
+			d->dragging = false;
+			d->drag = Impl::DragList();
+			for (auto& l : d->dragLists)	// (the last drawn is on top)
+				if (l.screen == screen && x >= l.x0 && x < l.x1 && y >= l.y0 && y < l.y1) d->drag = l;
+			return false;
+		}
 		if (!mDown) return false;
 		mDown = false;
+		if (d->dragging) return endDrag();
 		if (screen != downScreen || std::fabs(x - downX) > 24 * d->s || std::fabs(y - downY) > 24 * d->s) return false;
 		// the topmost thing under the finger: the last drawn
 		for (auto it = d->hits.rbegin(); it != d->hits.rend(); ++it)
@@ -1755,7 +1782,57 @@ namespace banana
 		return false;
 	}
 
-	bool LayoutMenu::touchMove(int, float, float) { return false; }
+	bool LayoutMenu::touchMove(int screen, float x, float y)
+	{
+		if (!mDown || d->launchAt >= 0 || screen != downScreen || d->drag.key.empty()) return false;
+		const Impl::DragList& l = d->drag;
+		if (!d->dragging)
+		{
+			// further than a tap may wander, and more up or down than across
+			if (std::fabs(y - downY) <= 24 * d->s || std::fabs(y - downY) < std::fabs(x - downX)) return false;
+			d->dragging = true;
+			d->dragFrom = l.first;
+			downY = y;	// (no jump by the distance it took to tell)
+		}
+		float last = (float)std::max(0, l.edge ? l.lines - l.visible : l.lines - 1);
+		float at = std::min(std::max(0.0f, d->dragFrom - (y - downY) / l.row), last);
+		if (l.edge)
+		{
+			auto& st = d->smoothed[l.key];
+			st.v = st.target = at;
+			st.set = true;
+			st.at = d->now;
+		}
+		else d->scroll = at * l.cols;
+		return true;
+	}
+
+	// the finger let go: the list settles on a whole row, and the selection comes with it
+	bool LayoutMenu::endDrag()
+	{
+		const Impl::DragList& l = d->drag;
+		d->dragging = false;
+		int n = d->count(), c = d->cursor();
+		if (n == 0) return true;
+		int row = c / l.cols, col = c % l.cols;
+		if (l.edge)
+		{
+			auto& st = d->smoothed[l.key];
+			int top = (int)std::lround(st.v);
+			st.target = top;
+			row = std::min(std::max(row, top), top + l.visible - 1);	// the nearest row in view
+		}
+		else row = (int)std::lround(d->scroll / l.cols);
+		int to = std::min(std::max(0, row * l.cols + col), n - 1);
+		if (to != c)
+		{
+			if (mView == rnds::UI::HOME) { mSys = to; src->selectSystem(to); }
+			else { mGame = to; src->selectGame(to); }
+			d->moveDir = to > c ? 1 : -1;
+		}
+		d->movedAt = d->now;
+		return true;
+	}
 
 	void LayoutMenu::update(double t)
 	{
@@ -1768,8 +1845,11 @@ namespace banana
 		d->date = src->dateText();
 		float to = (float)d->cursor();
 		float k = 1 - (float)std::exp(-dt / std::max(1.0, d->scrollMs));
-		d->scroll += (to - d->scroll) * k;
-		if (std::fabs(to - d->scroll) < 0.002f) d->scroll = to;
+		if (!(d->dragging && !d->drag.edge))
+		{
+			d->scroll += (to - d->scroll) * k;
+			if (std::fabs(to - d->scroll) < 0.002f) d->scroll = to;
+		}
 		if (d->launchAt >= 0)
 		{
 			while (d->cuesDone < d->cues.size() && t - d->launchAt >= d->cues[d->cuesDone].second) src->cue(d->cues[d->cuesDone++].first);
