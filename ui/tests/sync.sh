@@ -1418,11 +1418,11 @@ if [ -x "$HERE/banana-ui" ]; then
     pkill -f "$HERE/tests/fake-sync.sh" 2>/dev/null
     rm -f "$BANANA_RUN/sync.status"
     # (the game page, X on a game in the library: Save sync, paired with RomM, after the DS rows (DS CPU speed the last), name,
-# sort and art)
+    # sort, each screen's box art and Box art)
     LC=$FX/data/homesync-local.txt; rm -f "$LC"
-    ug "lib 0 0; press x; wait 300; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; shot pg-sync; press right; wait 300; press b; wait 300"
+    ug "lib 0 0; press x; wait 300; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; shot pg-sync; press right; wait 300; press b; wait 300"
     grep -qx 'nds/Banana Kart DS.nds' "$LC" 2>/dev/null || bad "Save sync: the game's line not written: $(cat "$LC" 2>&1)"
-    ug "lib 0 0; press x; wait 300; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; press left; wait 300; press b; wait 300"
+    ug "lib 0 0; press x; wait 300; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; press down; press left; wait 300; press b; wait 300"
     grep -q 'Banana Kart' "$LC" && bad "Save sync on again left the line: $(cat "$LC")"
     rm -f "$FX/data/romsync.json"
     unset BANANA_RUN
