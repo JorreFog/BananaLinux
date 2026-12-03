@@ -128,6 +128,9 @@ namespace banana
 		// (tests: what the GBA Pokémon companion's panel shows: "game" (the tiles), "pages:<page>", "" without one; the
 		// game companion's: "game" or "gc:<page>")
 		std::string gamePanelView() const;
+		// a Game Boy Advance game's own emulator (the game page; banana/gba-per-game.conf, "<ROM file name> = banana|gbads",
+		// no line: as the list; gbarun.h)
+		std::string gbaEmulator(const std::string& romName) { return perGame("gba-per-game.conf", romName); }
 		// a button pressed while the game runs (its evdev code; the game has it too): F shows the menu (its tiles, where
 		// F's combos are printed), a button whose job is Companion (Settings > Other systems > Buttons > Game Boy
 		// Advance: Back's, by default) switches between the menu and the companion. True: the panel changed
@@ -302,7 +305,8 @@ namespace banana
 		std::string pgTitle, pgRom;
 		int pgRow = 0, pgTop = 0, pgEmu = 0, pgShader = 0, pg3d = 0, pgMic = 0, pgRes = 0, pgTiming = 0, pgCpu = 0;	// (pg3d, pgMic, pgRes, pgTiming, pgCpu: 0 as in Settings)
 		bool pgNds = true;
-		enum PgRow { PG_EMU, PG_SHADER, PG_3D, PG_MIC, PG_NAME, PG_SORT, PG_ART, PG_DELETE, PG_RES, PG_TIMING, PG_CPU, PG_ACH, PG_GUIDE, PG_ART_TOP, PG_ART_BOTTOM };
+		enum PgRow { PG_EMU, PG_SHADER, PG_3D, PG_MIC, PG_NAME, PG_SORT, PG_ART, PG_DELETE, PG_RES, PG_TIMING, PG_CPU, PG_ACH, PG_GUIDE, PG_ART_TOP, PG_ART_BOTTOM, PG_GBA };
+		int pgGba = 0;	// a Game Boy Advance game's own emulator (PG_GBA, with GBA DS on the card): 0 as the list, GBA_EMUS
 		bool pgDelAll = false, pgDelArmed = false;	// Delete game: its saves, states and art too; A pressed once
 		std::string pgPath;	// the game's file (Box art: banana-scrape --match)
 		std::string pgScraped;	// the game's title without its own name (the page's name compares with it)

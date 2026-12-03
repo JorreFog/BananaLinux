@@ -1167,6 +1167,12 @@ namespace banana::pkmn
 		}
 	}
 
+	bool Companion::knows(const std::string& rom)
+	{
+		std::vector<uint8_t> h = readRom(rom, 0x400);
+		return detectGame(h.data(), h.size()) || (crcMatters(h.data(), h.size()) && anyWithCode(h.data(), h.size()));
+	}
+
 	bool Companion::open(const std::string& rom)
 	{
 		close();
