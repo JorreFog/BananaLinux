@@ -16,6 +16,7 @@
 /ui/tests/boxart-pick-test
 /ui/tests/gbarun-test
 /ui/tests/lang-raw-test
+/ui/tests/settings-test
 /ui/tests/wav-test
 /ui/tests/gba-hidden-items
 /ui/tests/nds-pages-test

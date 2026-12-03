@@ -873,15 +873,21 @@ namespace banana
 			const std::vector<std::string> values = { "swap", "ff", "blow", "save", "load", "menu", "a", "b", "x", "y", "l", "r", "start", "select", "none" };
 			const char* help = "In a DS game, in both emulators. Swap screens: as F + SELECT. Fast-forward: on, and off again. Blow on the mic: the game hears a blow while it is held, the microphone on or off. Save and load state: as F + R and F + L. F + a button and HOME keep their own (the Hotkeys page).";
 			buttonRows(DB, "nds", help, menu, "nds_btn_", "", names, values);
-			add(DB, "nds", "Swap A/B and X/Y", "Swaps the face buttons in both DS emulators, for hands used to the other layout.",
+			// (one row for both pairs before #343; players asked for A and B swapped with X and Y as printed. A card
+			// from before has nds_swap_xy made from nds_swap_ab at the start: normalizeSettings)
+			add(DB, "nds", "Swap A and B", "Swaps A and B in both DS emulators, for hands used to the other layout.",
 				menu, "nds_swap_ab", { "Off", "On" }, { "off", "on" });
-			items.back().hints = { "The buttons as printed.", "A presses B, B presses A, X presses Y, Y presses X." };
+			items.back().hints = { "A and B as printed.", "A presses B, B presses A." };
+			add(DB, "nds", "Swap X and Y", "Swaps X and Y in both DS emulators, for hands used to the other layout.",
+				menu, "nds_swap_xy", { "Off", "On" }, { "off", "on" });
+			items.back().hints = { "X and Y as printed.", "X presses Y, Y presses X." };
 			add(DB, "nds", "Reset buttons", "Puts L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.",
 				"", "nds-reset-ds-buttons", { "" }, { "" }, Item::ACTION);
 		}
 		// the other systems' buttons (Other systems > Buttons): a page for each system, its L2, R2, L3 and R3's jobs and
-		// Swap A/B and X/Y in banana/settings.conf (ra_btn_l2.<system>... ra_swap_ab.<system>; run-retroarch). No line:
-		// the image's template (R2 fast-forwards in the 2D systems' games), else the game's own and as printed
+		// Swap A and B, Swap X and Y in banana/settings.conf (ra_btn_l2.<system>... ra_swap_ab.<system>, ra_swap_xy.<system>;
+		// run-retroarch). No line: the image's template (R2 fast-forwards in the 2D systems' games), else the game's own
+		// and as printed
 		{
 			const char* RB = "Other systems buttons";
 			for (const auto& sys : RA_SYSTEMS)
@@ -908,8 +914,11 @@ namespace banana
 				}
 				else
 					buttonRows(sec.c_str(), "gamepad", help, menu, "ra_btn_", "." + id, names, values);
-				add(sec.c_str(), "gamepad", "Swap A/B and X/Y", "On: A and B swap places, and X and Y, in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
+				// (two rows since #343, ra_swap_xy.<system> made from ra_swap_ab.<system> on a card from before)
+				add(sec.c_str(), "gamepad", "Swap A and B", "On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
 					menu, ("ra_swap_ab." + id).c_str(), { "Off", "On" }, { "off", "on" });
+				add(sec.c_str(), "gamepad", "Swap X and Y", "On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
+					menu, ("ra_swap_xy." + id).c_str(), { "Off", "On" }, { "off", "on" });
 			}
 		}
 		const char* PW = "Power";
