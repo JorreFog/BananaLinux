@@ -258,6 +258,60 @@
    }
   },
   {
+   "id": "easycast",
+   "name": "EasyCast",
+   "tile": "EasyCast",
+   "kind": "app",
+   "developer": "artmanul7",
+   "genre": "Emulator",
+   "players": "1",
+   "releasedate": "20261129T000000",
+   "accent": "#1f7a3a",
+   "summary": "Dreamcast games at full speed: Flycast with Vulkan, made for the RG DS Plus.",
+   "description": "A Dreamcast emulator built on Flycast and made faster for this handheld: Dead or Alive 2, Soul Calibur, Crazy Taxi and Sonic Adventure 2 play at 60 FPS at the Dreamcast's own resolution on the RG DS Plus. The game plays on the screen you choose (top or bottom); the other one is switched off. Put games in roms/dreamcast on the card (the banana share's roms\\dreamcast folder) and the BIOS, if you have one, in bios/dc. Select + Up / Down sets the game screen's brightness. While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easycast/userdata, also when the app is removed. Made for the RG DS Plus; from 0.3.0 it has the fix for the RG DS's screens, not yet checked on one by its author. Made by artmanul7 (free software, GPL-2.0; the Mali driver is ARM's own); it updates itself too (Settings > About), and the Store follows its releases.",
+   "icon": "apps/easycast/icon.png",
+   "screenshots": [
+    "apps/easycast/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.6.0"
+   },
+   "release": {
+    "github": "artmanul7/easycast",
+    "tag_prefix": "v",
+    "asset": "easycast-{version}-bananaos-aarch64.tar.gz"
+   },
+   "package": {
+    "root": ".",
+    "dest": "/storage/banana/easycast",
+    "check": "current",
+    "keep": [
+     "userdata"
+    ],
+    "version_file": "current",
+    "version_match": "([0-9][0-9.]*)",
+    "setup": [
+     "python3",
+     "{package}/runtime/{version}/easycast_update.py",
+     "--setup",
+     "{package}"
+    ],
+    "setup_env": {
+     "EASYCAST_ROOT": "{dest}"
+    }
+   },
+   "menu": {
+    "system": "easycast",
+    "folder": "/storage/.config/rocknixds/apps/easycast",
+    "entry": "EasyCast.sh",
+    "ports": false
+   }
+  },
+  {
    "id": "dodakvarter",
    "name": "Döda Kvarter",
    "tile": "Döda Kvarter",
