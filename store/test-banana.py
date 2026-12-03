@@ -265,6 +265,62 @@ def main(cli):
               and os.path.exists(root + "/data/store/apps/pp-pre-removed"),
               "remove Pixelado Party: its pre-remove.sh ran, tile and folder gone")
 
+        # Banana Kana (Parzival3971/banana-kana): a ports-style zip (Banana Kana.sh, BananaKana/, media/box/ side by side,
+        # the script finding the folder beside itself): root "." installs all of it together; the progress backup
+        # beside the app (BananaKana/progress-backup.txt, a keep inside a folder) is kept over an update and a remove
+        def kana_zip(v):
+            z = os.path.join(t, "dl", "v" + v, "BananaKana-%s-aarch64.zip" % v)
+            os.makedirs(os.path.dirname(z), exist_ok=True)
+            with zipfile.ZipFile(z, "w") as zf:
+                zf.writestr("BananaKana/", "")
+                zf.writestr("BananaKana/VERSION", v + "\n")
+                zf.writestr("BananaKana/banana_kana", "elf %s\n" % v)
+                zf.writestr("BananaKana/data/kana.tsv", "a\n")
+                zf.writestr("Banana Kana.sh", "#!/bin/sh\nDIR=\"$(cd \"$(dirname \"$0\")\" && pwd)/BananaKana\"\n"
+                            "cd \"$DIR\" && exec ./banana_kana\n")
+                zf.write(os.path.join(HERE, "apps/bananakana/icon.png"), "media/box/Banana Kana.png")
+            return asset(z)
+
+        release("Parzival3971/banana-kana", "v0.9.0", [kana_zip("0.9.0")])
+        o = run("refresh")
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.5.4.1\n")
+        o = run("install", "bananakana")
+        check("Needs BananaOS 0.6.0" in o, "Banana Kana on a BananaOS before 0.6.0 refused: " + o.strip().splitlines()[-1])
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0\n")
+        o = run("install", "bananakana")
+        check(o.strip().splitlines()[-1] == "DONE 0.9.0", "install Banana Kana (RG DS): " + o.strip().splitlines()[-1])
+        bk = root + "/data/store/apps/bananakana"
+        check(os.access(bk + "/Banana Kana.sh", os.X_OK) and os.access(bk + "/BananaKana/banana_kana", os.X_OK)
+              and os.path.isfile(bk + "/media/box/Banana Kana.png"),
+              "the whole zip in /data/store/apps/bananakana: its script beside its folder, both runnable")
+        check(not os.path.exists(bk + "/VERSION"), "no VERSION of the Store's own beside it (its own is BananaKana/VERSION)")
+        entry = root + "/data/store/tiles/Banana Kana.sh"
+        text = open(entry).read() if os.path.exists(entry) else ""
+        check("exec '%s/Banana Kana.sh'" % bk in text, "the Apps shelf's entry starts its own Banana Kana.sh")
+        gl = open(root + "/data/store/tiles/gamelist.xml").read()
+        check("<path>./Banana Kana.sh</path>" in gl and "<image>./images/Banana Kana.png</image>" in gl,
+              "its line and picture in the shelf's list")
+        check(row("bananakana")[5:8] == ["0.9.0", "0.9.0", "installed"], "list: 0.9.0 installed")
+        os.makedirs(bk + "/BananaKana", exist_ok=True)
+        with open(bk + "/BananaKana/progress-backup.txt", "w") as f:
+            f.write("progress\n")
+        release("Parzival3971/banana-kana", "v0.9.1", [kana_zip("0.9.1")])
+        run("refresh")
+        o = run("update", "bananakana")
+        check(o.strip().splitlines()[-1] == "DONE 0.9.1", "update Banana Kana: " + o.strip().splitlines()[-1])
+        check(os.path.isfile(bk + "/BananaKana/banana_kana") and open(bk + "/BananaKana/banana_kana").read() == "elf 0.9.1\n"
+              and open(bk + "/BananaKana/progress-backup.txt").read() == "progress\n",
+              "the new program, the progress backup kept")
+        o = run("remove", "bananakana")
+        left = sorted(os.path.relpath(os.path.join(dp, f), bk) for dp, _, fs in os.walk(bk) for f in fs) \
+            if os.path.isdir(bk) else []
+        check(o.strip().endswith("DONE") and not os.path.exists(entry) and left == ["BananaKana/progress-backup.txt"],
+              "remove Banana Kana: its tile and program gone, the progress backup alone left: %s" % left)
+        check(row("bananakana")[7:8] == ["install"], "list: Banana Kana to install again")
+        shutil.rmtree(bk, ignore_errors=True)
+
         with open(root + "/etc/banana/version", "w") as f:
             f.write("0.4.2\n")
         env["RNDS_STORE_DEVICE"] = "rgds-plus"

@@ -205,6 +205,59 @@
    }
   },
   {
+   "id": "bananakana",
+   "name": "Banana Kana",
+   "tile": "Banana Kana",
+   "kind": "app",
+   "developer": "Parzival3971",
+   "genre": "Education",
+   "players": "1",
+   "releasedate": "20261121T000000",
+   "accent": "#ef8e5a",
+   "summary": "Learn hiragana and katakana: lessons and drills on top, stylus tracing on the touch screen.",
+   "description": "Learn the Japanese kana in 15 stages per script (105 hiragana and 119 katakana), each with a lesson: a memory hint, an animated stroke order and a practice trace. Drills for reading, word meanings, typing in romaji or on a kana keyboard, and writing with the stylus, scored stroke by stroke. Spaced review brings known kana and words back after 1 to 90 days, with mix-up drills for look-alikes, a 60-second timed challenge, 12 word packs (about 340 words), a daily goal and streak, achievements and Kitsu, a streak fox who grows with you. Prompts go on the top screen; answers, keyboards and the tracing canvas on the touch screen, and everything also works with the buttons. Your progress stays in the card's home/.config/banana-kana, also when the app is removed, and a backup copy beside the app is kept over updates and removes. Made by Parzival3971 for the RG DS Plus and the RG DS (free software, MIT); the Store follows its releases.",
+   "icon": "apps/bananakana/icon.png",
+   "screenshots": [
+    "apps/bananakana/screen.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "requires": {
+    "bananaos": "0.6.0"
+   },
+   "release": {
+    "github": "Parzival3971/banana-kana",
+    "tag_prefix": "v",
+    "asset": "BananaKana-{version}-aarch64.zip"
+   },
+   "package": {
+    "root": ".",
+    "dest": "/storage/.config/rocknixds/bananakana",
+    "check": "BananaKana/banana_kana",
+    "keep": [
+     "BananaKana/progress-backup.txt"
+    ],
+    "executable": [
+     "Banana Kana.sh",
+     "BananaKana/banana_kana"
+    ],
+    "version_file": "BananaKana/VERSION",
+    "version_match": "([0-9][0-9.]*)"
+   },
+   "menu": {
+    "system": "bananakana",
+    "folder": "/storage/.config/rocknixds/apps/bananakana",
+    "entry": "Banana Kana.sh",
+    "launch": "Banana Kana.sh",
+    "ports": false,
+    "media": {
+     "image": "media/box/Banana Kana.png"
+    }
+   }
+  },
+  {
    "id": "dodakvarter",
    "name": "Döda Kvarter",
    "tile": "Döda Kvarter",
