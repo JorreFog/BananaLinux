@@ -13,13 +13,18 @@ L=$1
 [ -f "$L" ] || { echo "run-3ds: no $L" >&2; exit 1; }
 # the launcher the kit wrote: exec "$(dirname "$0")/pocket-native/run.sh" <title id>
 ID=$(sed -n 's/.*pocket-native\/run\.sh"* *\([0-9A-Fa-f]\{16\}\).*/\1/p' "$L" | head -n 1)
-[ -n "$ID" ] || { echo "run-3ds: $L is not a Pocket Native game's launcher" >&2; exit 1; }
 K=$(cd "$(dirname "$L")" && pwd)/pocket-native
 G=$K/games/$ID
-[ -f "$G/title.so" ] || { echo "run-3ds: no game $ID in $K/games" >&2; exit 1; }
+# a launcher this doesn't read, or a game not where it says: started as the ports folder starts it, the kit's own
+# launcher as it is (a kit's game that ran from ports but not from the shelf, 0.6.0)
+if [ -z "$ID" ] || [ ! -f "$G/title.so" ]; then
+    echo "run-3ds: $L ${ID:+(game $ID not in $K/games) }started as the kit wrote it" >&2
+    command -v bash >/dev/null && exec bash "$L"
+    exec sh "$L"
+fi
 R=/data/store/apps/pocketnative
-[ -x $R/pocket-native ] || R=/usr/share/pocket-native
-[ -x $R/pocket-native ] || R=$K
+[ -x "$R/pocket-native" ] || R=/usr/share/pocket-native
+[ -x "$R/pocket-native" ] || R=$K
 mkdir -p "$G/data" "$K/config"
 export HOME=/data/home XDG_RUNTIME_DIR=/run TERM=linux
 export ZAKURO_FAST=1 ZAKURO_KMS=1 ZAKURO_DATA="$G/data" ZAKURO_RECOMPILED="$G/title.so"
@@ -54,11 +59,16 @@ play() {
 }
 echo "run-3ds: $ID with $R/pocket-native" >&2
 while true; do
-    play $R; S=$?
+    T0=$(cut -d. -f1 /proc/uptime)
+    play "$R"; S=$?
     # the game's menu Reset asks for a new start (status 3)
     [ $S -eq 3 ] && continue
-    if [ $S -ne 0 ] && [ "$R" != "$K" ] && [ -x "$K/pocket-native" ] && grep -q "of the interface" "$G/data/log.txt" 2>/dev/null; then
-        echo "run-3ds: the game is newer than $R's program, with the kit's own" >&2
+    # BananaOS's program didn't take the game (built for a newer interface than it reads, or gone within 10 s of
+    # the start): once more with the program from the kit's own folder, the one the kit built the game with
+    if [ $S -ne 0 ] && [ "$R" != "$K" ] && [ -x "$K/pocket-native" ] && { grep -q "of the interface" "$G/data/log.txt" 2>/dev/null ||
+        [ $(( $(cut -d. -f1 /proc/uptime) - T0 )) -lt 10 ]; }; then
+        cp -f "$G/data/log.txt" "$G/data/log-builtin.txt" 2>/dev/null
+        echo "run-3ds: $R's program stopped ($S) at the start, with the kit's own" >&2
         R=$K; continue
     fi
     break
