@@ -1552,3 +1552,10 @@ settings		X and Y as printed.	X и Y как напечатано.
 settings		X presses Y, Y presses X.	X нажимает Y, Y нажимает X.
 settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Вкл.: A и B меняются местами в играх этой системы и в меню RetroArch, пока игра запущена: для тех, кто привык к другой раскладке. F + кнопка остаётся как напечатано.
 settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Вкл.: X и Y меняются местами в играх этой системы и в меню RetroArch, пока игра запущена: для тех, кто привык к другой раскладке. F + кнопка остаётся как напечатано.
+# (the Apps in play time row below (#348) is a machine-translated draft, not Vladislav's and Ruslan's: for them to check)
+settings		Apps in play time	Приложения во времени игры
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Считается ли время в приложениях (Store, Activity, Banana Player, PortMaster и другие приложения из Store) временем игры, в меню и в Activity. Игры и порты учитываются всегда.
+settings		Counted	Учитываются
+settings		Not counted	Не учитываются
+settings		Apps count as play time, as games do.	Приложения учитываются как время игры, как и игры.
+settings		Only games count. Time already counted stays.	Учитываются только игры. Уже учтённое время остаётся.

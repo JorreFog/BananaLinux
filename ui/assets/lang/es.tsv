@@ -2543,3 +2543,10 @@ settings		X and Y as printed.	X e Y como están impresos.
 settings		X presses Y, Y presses X.	X pulsa Y, Y pulsa X.
 settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Activado: A y B intercambian sus puestos en los juegos de este sistema y en el propio menú de RetroArch mientras uno está en marcha: para manos acostumbradas a la otra distribución. F + un botón sigue como está impreso.
 settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Activado: X e Y intercambian sus puestos en los juegos de este sistema y en el propio menú de RetroArch mientras uno está en marcha: para manos acostumbradas a la otra distribución. F + un botón sigue como está impreso.
+# (the Apps in play time row below (#348) is a machine-translated draft, not Pixelado Dev's: for them to check)
+settings		Apps in play time	Apps en el tiempo de juego
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Si el tiempo pasado en apps (Store, Activity, Banana Player, PortMaster y las demás apps de Store) cuenta como tiempo de juego, en el menú y en Activity. Los juegos y los ports siempre cuentan.
+settings		Counted	Se cuentan
+settings		Not counted	No se cuentan
+settings		Apps count as play time, as games do.	Las apps cuentan como tiempo de juego, igual que los juegos.
+settings		Only games count. Time already counted stays.	Solo cuentan los juegos. El tiempo ya contado se queda.

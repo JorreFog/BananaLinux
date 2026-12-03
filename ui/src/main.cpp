@@ -419,6 +419,15 @@ static bool openPage(Settings& st, const std::string& page)
 	return false;
 }
 
+// a game's (or an app's) play added to playstats.tsv as it ends (runGame, and the headless "gameend <seconds>"). Settings >
+// System > Apps in play time off (#348): an app's (the Store, Activity, Banana Player, PortMaster...: playtime.h) is left
+// out, so the play time and Activity count games only
+static void recordPlay(Host& lib, const std::string& data, int game, long secs, int achA, int achB)
+{
+	const bool apps = getConfValue(data + "/settings.conf", "playtime_apps", settingDefault("playtime_apps")) != "off";
+	lib.recordPlay(game, secs, achA, achB, apps);
+}
+
 // where the menu comes back to when a game or an app ends (runGame, and the headless "gameend"): a game to its
 // system's list with the cursor on it; an app ("[app]" in the theme's systems.cfg: Activity, the Store, Döda Kvarter)
 // to the home row on its tile, where A started it. Its one-entry list, the game card the app's entry is drawn as,
@@ -992,10 +1001,13 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			if (at < 0) { logf("gbarun: no gba system"); return 2; }
 			logf("gbarun %s: %s", rom.c_str(), gbaRunFor(settings, readSettings(o.data), o.data, o.systems, rom, lib.shelf(at).def.run).c_str());
 		}
-		// gameend: the last launched game (or app) has ended, the menu back as runGame brings it back
+		// gameend [seconds]: the last launched game (or app) has ended, the menu back as runGame brings it back; with
+		// seconds, its play recorded as runGame records it (playstats.tsv)
 		else if (op == "gameend")
 		{
 			if (lastLaunch < 0) { logf("gameend: nothing was launched"); return 2; }
+			long secs = 0;
+			if (cs >> secs) recordPlay(lib, o.data, lastLaunch, secs, -1, 0);
 			backFromGame(lib, ui, lastLaunch);
 			ui.update(now);
 			logf("gameend: view %d sys %d game %d (%s)", (int)ui.view(), ui.systemIndex(), ui.gameIndex(),
@@ -3231,7 +3243,7 @@ int main(int argc, char** argv)
 		{
 			int achA = -1, achB = 0;
 			std::ifstream(PROGRESS) >> achA >> achB;
-			lib.recordPlay(game, secs, achA, achB);	// (a start that failed straight away isn't a play)
+			recordPlay(lib, o.data, game, secs, achA, achB);	// (a start that failed straight away isn't a play)
 		}
 		ui->dataChanged();
 		backFromGame(lib, *ui, game);

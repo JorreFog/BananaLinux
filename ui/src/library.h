@@ -85,7 +85,8 @@ namespace banana
 		const Game& gameAt(int game) const { return shelves[lib].games[game]; }
 		// after a game ran: one more play, its time, now as its last play; and its RetroAchievements progress when the
 		// emulator wrote it (unlocked total in /run/banana/ra-progress, docs/EMULATORS.md), achB 0 when it didn't
-		void recordPlay(int game, long seconds, int achA = -1, int achB = 0);
+		// countApps false: an app's play (playtime.h) not recorded (Settings > System > Apps in play time, #348)
+		void recordPlay(int game, long seconds, int achA = -1, int achB = 0, bool countApps = true);
 		std::function<void(const std::string&)> onCue;
 		bool twelveHour = false;
 

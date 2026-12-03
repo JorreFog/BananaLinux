@@ -1616,3 +1616,10 @@ settings		X and Y as printed.	X 和 Y 按印刷标示。
 settings		X presses Y, Y presses X.	按 X 即 Y，按 Y 即 X。
 settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	开启：在此系统的游戏中以及游戏运行时 RetroArch 自己的菜单中交换 A 和 B，适合习惯另一种布局的玩家。F + 按键保持按印刷标示。
 settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	开启：在此系统的游戏中以及游戏运行时 RetroArch 自己的菜单中交换 X 和 Y，适合习惯另一种布局的玩家。F + 按键保持按印刷标示。
+# (the Apps in play time row below (#348) is a machine-translated draft, not Majirefy's: for them to check)
+settings		Apps in play time	应用计入游戏时间
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	在应用（商店、Activity、Banana Player、PortMaster 及其他商店应用）中花费的时间是否计入游戏时间，包括菜单和 Activity 中。游戏和移植游戏始终计入。
+settings		Counted	计入
+settings		Not counted	不计入
+settings		Apps count as play time, as games do.	应用和游戏一样计入游戏时间。
+settings		Only games count. Time already counted stays.	只计入游戏。已计入的时间保留。

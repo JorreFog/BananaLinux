@@ -1561,3 +1561,10 @@ settings		X and Y as printed.	X ja Y kuten painettu.
 settings		X presses Y, Y presses X.	X painaa Y:tä, Y painaa X:ää.
 settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Päällä: A ja B vaihtavat paikkaa tämän järjestelmän peleissä ja RetroArchin omassa valikossa pelin ollessa käynnissä: toiseen asetteluun tottuneille käsille. F + painike pysyy kuten painettu.
 settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Päällä: X ja Y vaihtavat paikkaa tämän järjestelmän peleissä ja RetroArchin omassa valikossa pelin ollessa käynnissä: toiseen asetteluun tottuneille käsille. F + painike pysyy kuten painettu.
+# (the Apps in play time row below (#348) is a machine-translated draft, not HANHITSI's: for them to check)
+settings		Apps in play time	Sovellukset peliajassa
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Lasketaanko sovelluksissa (Kauppa, Activity, Banana Player, PortMaster ja muut Kaupan sovellukset) vietetty aika peliajaksi valikossa ja Activityssä. Pelit ja portit lasketaan aina.
+settings		Counted	Lasketaan
+settings		Not counted	Ei lasketa
+settings		Apps count as play time, as games do.	Sovellukset lasketaan peliajaksi kuten pelit.
+settings		Only games count. Time already counted stays.	Vain pelit lasketaan. Jo laskettu aika säilyy.
