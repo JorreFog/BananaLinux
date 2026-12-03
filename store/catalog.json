@@ -152,6 +152,59 @@
    }
   },
   {
+   "id": "pixelado-party",
+   "name": "Pixelado Party",
+   "tile": "Pixelado Party",
+   "kind": "app",
+   "developer": "Pixelado Dev",
+   "genre": "Multiplayer",
+   "players": "1-4",
+   "releasedate": "20261129T000000",
+   "accent": "#2f6fe0",
+   "summary": "Play DS and GBA games together: 2 to 4 handhelds on the same Wi-Fi, one party room.",
+   "description": "Multiplayer for two to four handhelds on the same Wi-Fi: one hosts a Party, the others join it, each with their own character and colour, and every handheld runs its own copy of the game as real DS consoles do. It plays the Nintendo DS and Game Boy Advance games in roms/nds and roms/gba on the card (the banana share's roms\\nds and roms\\gba folders) on cores of its own, built for multiplayer on BananaDS, melonDS and gpSP, so BananaOS's own emulators and settings stay as they are. GBA link play works in the games that support it (Pokémon FireRed, LeafGreen and Emerald, Ruby and Sapphire, Advance Wars); DS Download Play (beta) needs your own DS BIOS and firmware in bios. A library with covers, favorites, recents and play time, in English or Spanish. Its profiles, rooms and logs stay in the card's pixelado-party folder, also when the app is removed. Made by Pixelado Dev (free to use, not open source: its licence, EULA and notice come with it; the cores are GPL-3.0); it updates itself too, and the Store follows its releases.",
+   "icon": "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/brand/icon.png",
+   "screenshots": [
+    "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/images/pixelado-party-readme-room-host-640x480.png"
+   ],
+   "devices": [
+    "rgds",
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "pixeladodev/pixelado-party",
+    "tag_prefix": "v",
+    "asset": "pixelado-party-{version}.zip"
+   },
+   "package": {
+    "root": "pixelado-party",
+    "dest": "/storage/.config/rocknixds/pixelado-party",
+    "check": "cores/ds/pixelado-core-bananads",
+    "executable": [
+     "ui/pixelado-party",
+     "ui/party-room",
+     "cores/ds/pixelado-core-bananads",
+     "cores/ds/run-emu",
+     "cores/gba/pixelado-core-gpsp",
+     "update.py"
+    ],
+    "version_file": "manifest",
+    "version_match": "(?m)^app_version=([0-9][0-9.]*)",
+    "post_install": "post-install.sh",
+    "pre_remove": "pre-remove.sh"
+   },
+   "menu": {
+    "system": "pixeladoparty",
+    "folder": "/storage/.config/rocknixds/apps/pixelado-party",
+    "entry": "Pixelado Party.sh",
+    "launch": "tile.sh",
+    "ports": false,
+    "media": {
+     "image": "tile.png"
+    }
+   }
+  },
+  {
    "id": "dodakvarter",
    "name": "Döda Kvarter",
    "tile": "Döda Kvarter",

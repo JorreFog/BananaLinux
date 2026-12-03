@@ -209,6 +209,65 @@ def main(cli):
         o = run("remove", "bananaplayer")
         check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(bp + "/bin/banana-player"),
               "remove Banana Player: its tile and program gone")
+        # ---- 0.6.0: apps whose releases are laid out their own way ----
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0\n")
+
+        def asset(z):
+            return {"name": os.path.basename(z), "size": os.path.getsize(z),
+                    "digest": "sha256:" + hashlib.sha256(open(z, "rb").read()).hexdigest()}
+
+        def release(repo, tag, assets):
+            api = os.path.join(t, "api", repo + ".json")
+            os.makedirs(os.path.dirname(api), exist_ok=True)
+            with open(api, "w") as f:
+                json.dump([{"tag_name": tag, "body": tag, "assets": assets}], f)
+
+        # Pixelado Party (pixeladodev/pixelado-party): its zip as released, the app's folder with its own app.json
+        # (check, launch tile.sh, post_install, pre_remove) beside its "Pixelado Party.sh"; its version in manifest
+        def pixelado_zip(v):
+            z = os.path.join(t, "dl", "v" + v, "pixelado-party-%s.zip" % v)
+            os.makedirs(os.path.dirname(z), exist_ok=True)
+            with zipfile.ZipFile(z, "w") as zf:
+                zf.writestr("Pixelado Party.sh", "#!/bin/sh\nexec sh /data/store/apps/pixelado-party/tile.sh\n")
+                zf.writestr("INSTALL.txt", "copy it\n")
+                zf.writestr("pixelado-party/app.json", json.dumps({"check": "cores/ds/pixelado-core-bananads",
+                            "launch": "tile.sh", "post_install": "post-install.sh", "pre_remove": "pre-remove.sh"}))
+                zf.writestr("pixelado-party/manifest", "app_version=%s\nbananaos=0.5.3.4\n" % v)
+                zf.writestr("pixelado-party/tile.sh", "#!/bin/sh\necho party\n")
+                zf.writestr("pixelado-party/post-install.sh", "#!/bin/sh\necho \"$RNDS_STORE_VERSION\" > post-installed\n")
+                zf.writestr("pixelado-party/pre-remove.sh", "#!/bin/sh\ntouch \"$(dirname \"$0\")/../pp-pre-removed\"\n")
+                zf.writestr("pixelado-party/ui/pixelado-party", "elf\n")
+                zf.writestr("pixelado-party/cores/ds/pixelado-core-bananads", "elf\n")
+                zf.write(os.path.join(HERE, "apps/ereaderds/icon.png"), "pixelado-party/tile.png")
+            return asset(z)
+
+        release("pixeladodev/pixelado-party", "v0.1.1", [pixelado_zip("0.1.1")])
+        env["RNDS_STORE_DEVICE"] = "rgds"
+        o = run("refresh")
+        check(o.strip().endswith("OK"), "refresh with Pixelado Party's release: " + o.strip())
+        o = run("install", "pixelado-party")
+        check(o.strip().splitlines()[-1] == "DONE 0.1.1", "install Pixelado Party (RG DS): " + o.strip().splitlines()[-1])
+        pp = root + "/data/store/apps/pixelado-party"
+        check(os.access(pp + "/tile.sh", os.X_OK) and os.access(pp + "/ui/pixelado-party", os.X_OK)
+              and os.access(pp + "/cores/ds/pixelado-core-bananads", os.X_OK),
+              "Pixelado Party in /data/store/apps/pixelado-party, its scripts and programs runnable")
+        check(open(pp + "/post-installed").read() == "0.1.1\n", "its post-install.sh ran")
+        entry = root + "/data/store/tiles/Pixelado Party.sh"
+        text = open(entry).read() if os.path.exists(entry) else ""
+        check("exec '%s/tile.sh'" % pp in text, "the Apps shelf's Pixelado Party.sh starts its tile.sh")
+        check(row("pixelado-party")[5:8] == ["0.1.1", "0.1.1", "installed"], "list: 0.1.1 installed (manifest)")
+        with open(pp + "/manifest", "w") as f:
+            f.write("app_version=0.1.2\n")
+        check(row("pixelado-party")[5:8] == ["0.1.2", "0.1.1", "installed"], "updated by itself: 0.1.2 installed")
+        o = run("remove", "pixelado-party")
+        check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(pp)
+              and os.path.exists(root + "/data/store/apps/pp-pre-removed"),
+              "remove Pixelado Party: its pre-remove.sh ran, tile and folder gone")
+
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.4.2\n")
+        env["RNDS_STORE_DEVICE"] = "rgds-plus"
         # the apps that come with the system
         hidden = root + "/data/store/hidden-systems"
 
