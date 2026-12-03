@@ -435,6 +435,35 @@ echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plu
 fn "$L/run-bananafront" match_rate
 printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"
 check "$(match_rate c64 "$T/model-plus")/$(match_rate c64 "$T/model-rgds")/$(match_rate nes "$T/model-plus")/$(match_rate c64 "$T/none")" "1///" "c64 on the Plus: 1; the RG DS, another system, no model: none"
+echo "mod_BananaOS.txt: the pad's one stick, no phantom right stick for PortMaster and its ports (#337, #344)"
+# PortMaster's get_controls as its control.txt has it (2026.10.03): the GUID's lines of the database into the file
+# SDL and gptokeyb read (SDL_GAMECONTROLLERCONFIG_FILE), and that file's text in sdl_controllerconfig
+PM=$T/pm; mkdir -p "$PM"
+PAD='190000004b4800000111000000010000,retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b2,y:b3,platform:Linux,'
+ONE='190000004b4800000111000000010000,retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,start:b9,x:b2,y:b3,platform:Linux,'
+OTHER='03000000091200000031000011010000,OpenSimHardware OSH PB Controller,a:b0,b:b1,leftx:a0,lefty:a1,rightx:a2,righty:a3,platform:Linux,'
+printf '%s\n%s\n' "$OTHER" "$PAD" > "$PM/gamecontrollerdb.txt"
+cat > "$PM/control.txt" <<EOF
+SDLDBUSERFILE=$PM/gamecontrollerdb.txt
+get_controls() {
+  DEVICE="\${1}"; param_device="\${2}"
+  export SDL_GAMECONTROLLERCONFIG_FILE="$PM/out.txt"
+  if [[ ! -z \${DEVICE} ]]; then grep "\${SDLDBUSERFILE}" -e "\${DEVICE}" > $PM/out.txt; else cp "$PM/gamecontrollerdb.txt" $PM/out.txt; fi
+  sdl_controllerconfig="\$(< "\${SDL_GAMECONTROLLERCONFIG_FILE}")"
+}
+EOF
+MOD=$R/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt
+# a port's script: control.txt, the mod, get_controls; prints the name given, the file's lines, sdl_controllerconfig
+pm() { bash -c '. "$1/control.txt"; . "$2"; get_controls; printf "%s|%s|%s" "$param_device" "$(grep -c . "$SDL_GAMECONTROLLERCONFIG_FILE")" "$sdl_controllerconfig"' pm "$PM" "$MOD"; }
+out=$(pm)
+check "$out" "rgds|1|$ONE" "the pad's line as PortMaster's, without rightx/righty (ABS_RX/RY: a multiplexer's empty inputs), in the variable ports export"
+check "$(cat "$PM/out.txt")" "$ONE" "...and in the file SDL, PortMaster's menu and gptokeyb read"
+pm >/dev/null
+check "$(cat "$PM/out.txt")" "$ONE" "a second get_controls changes nothing"
+# a database without the pad's line: the one-stick line put in, not nothing
+printf '%s\n' "$OTHER" > "$PM/gamecontrollerdb.txt"
+check "$(pm)" "rgds|1|$ONE" "no line for the pad in the database: the mod's own one-stick line"
+check "$(cat "$PM/gamecontrollerdb.txt")" "$OTHER" "the database itself is left alone"
 
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]
