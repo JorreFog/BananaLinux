@@ -715,7 +715,12 @@ namespace rnds
 		// what goes on a cartridge's label: the real card's label art (its scan), else the label art the media tool
 		// made from the cover, else the cover without its NINTENDO DS strip
 		struct CartArt { std::string scan, label, box, rom, icon; };
-		static CartArt artOf(const GameInfo& g) { return CartArt{ g.cart, g.label, g.box, g.rom, g.icon }; }
+		// (a source picked for the bottom screen: its cover alone; else the bottom's own cover in the box's place)
+		static CartArt artOf(const GameInfo& g)
+		{
+			if (g.bottomPicked && !g.bottomBox.empty()) return CartArt{ "", "", g.bottomBox, "", g.icon };
+			return CartArt{ g.cart, g.label, g.bottomBox.empty() ? g.box : g.bottomBox, g.rom, g.icon };
+		}
 		static Bitmap labelArt(const CartArt& a)
 		{
 			if (!a.scan.empty())
@@ -1454,8 +1459,10 @@ namespace rnds
 		BoxCss plateBox()
 		{
 			BoxCss b; b.key = "plate"; b.radius = 18; b.border = 3; b.borderColor = EDGE; b.bg = Color::hex(accent.base);
-			b.bands = { Band{ 0, 14, Color::hex(accent.light) }, Band{ 150, -1, Color::hex(accent.dark) } };
-			b.shadows = { inset(0, -8, 0, Color(0, 0, 0, 0.35f)), outer(4, 4, SHADE40) };
+			// (Banana, #164: as Settings' picked row, a straight highlight on top, the accent, one curved shade at the foot.
+			// It had a straight dark band there too, with the curved shade showing behind it)
+			b.bands = { Band{ 0, 14, Color::hex(accent.light) } };
+			b.shadows = { inset(0, -8, 0, Color::hex(accent.low)), outer(4, 4, SHADE40) };
 			return b;
 		}
 		BoxCss slotBox(bool on)

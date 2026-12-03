@@ -3,6 +3,7 @@
 // files, how to start them), their look (icon, colour, maker) from the theme's rnds/systems.cfg, games from the ROM
 // folders, names and art from an EmulationStation gamelist.xml when there is one (a card scraped on ROCKNIX keeps
 // its art) or from media/<kind>/<rom name>.png, and play counts, play time and favourites from Banana's own files.
+#include "boxart_pick.h"
 #include "../rnds/RndsUI.h"
 #include <ctime>
 #include <functional>
@@ -27,7 +28,9 @@ namespace banana
 		std::string path, rel, title, genre, year;	// rel: the path under the system's folder
 		std::string scraped;	// the title before the game page's own name (gamelist.xml's, or the file's)
 		std::string sort;		// the sort title, when it isn't the title (gamelist.xml's sortname, or the game page's)
-		std::string box, cart, label;
+		std::string box, cart, label;	// box: the top screen's cover
+		std::string boxBottom;			// the bottom screen's cover when a source was picked for either screen
+		bool topPicked = false, bottomPicked = false;	// a source's cover found for that screen (boxart_pick.h)
 		int plays = 0;
 		long seconds = 0;
 		time_t last = 0;
@@ -138,6 +141,7 @@ namespace banana
 		struct Stat { int plays = 0; long seconds = 0; time_t last = 0; int achA = -1, achB = 0; };
 		std::map<std::string, Stat> stats;			// "<system>/<rel>"
 		std::map<std::string, Titles> titles;
+		boxart::Prefs artPrefs;				// which source's cover each screen shows (Settings > System > Box art)
 		std::set<std::string> matched;				// "<system>/<file name without .ext>": a cover picked by name (#28)		// "<system>/<rel>": the game page's name and sort title
 		int lib = 0, home = 0, launchGame = -1;
 		bool changed = false;

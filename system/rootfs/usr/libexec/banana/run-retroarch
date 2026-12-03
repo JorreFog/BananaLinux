@@ -9,6 +9,19 @@ setting() {
     [ -n "$v" ] || v=$(sed -n "/^ *$1 *= */{s///;h};\${x;p}" /etc/banana/settings.conf 2>/dev/null)
     printf '%s' "$v"
 }
+# The Commodore 64 (VICE x64sc, both frontends read its .opt): reSID's "fast" sampling, set once per card (marker
+# c64-resid-fast); a change in the core's options after that is kept. Its default, "resampling", cost 19-21 ms of CPU
+# a frame on the RG DS Plus (2026-11-28, tools/stress-roms/c64): 27 frames a second of 50 and the sound breaking up
+# ~100 times in 10 s; "interpolation" 16.3 ms, still too slow; "fast" 12 ms, the full 50. (Once, not only when the line
+# is missing: RetroArch writes every option to the .opt, so a card that ran the C64 there has "resampling" in it.)
+#   c64_resid_fast <.opt> <marker>
+c64_resid_fast() {
+    [ -f "$2" ] && return 0
+    mkdir -p "${1%/*}"
+    { grep -v '^vice_resid_sampling = ' "$1" 2>/dev/null; echo 'vice_resid_sampling = "fast"'; } > "$1.new" && mv -f "$1.new" "$1" &&
+        touch "$2"
+}
+[ "$BANANA_SYSTEM" = c64 ] && c64_resid_fast "/data/retroarch/config/VICE x64sc/VICE x64sc.opt" /data/banana/.c64-resid-fast && sync
 # Settings > Other systems > Frontend (ra_frontend): BananaOS's own BananaFront instead of RetroArch for the 2D
 # systems (the same cores, saves, states and settings; RetroArch stays as the fallback). Auto: BananaFront only for the
 # systems checked on it (BF_SYSTEMS, both handhelds: stress ROM at least as fast, saves carried over, a game played);

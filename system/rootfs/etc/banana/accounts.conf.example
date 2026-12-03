@@ -4,3 +4,7 @@ ra_user=
 ra_password=
 ss_user=
 ss_password=
+# igdb_*: IGDB's API (Settings > System > Box art > IGDB login): a Twitch developer application's Client ID and
+# Client Secret (dev.twitch.tv/console/apps, free; BananaOS has none of its own to share)
+igdb_client_id=
+igdb_client_secret=
