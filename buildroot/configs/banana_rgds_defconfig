@@ -81,6 +81,7 @@ BR2_PACKAGE_BANANAD=y
 BR2_PACKAGE_SUPERDRASTIC=y
 BR2_PACKAGE_DRASTIC=y
 BR2_PACKAGE_BANANADS=y
+BR2_PACKAGE_BANANATUBE=y
 BR2_PACKAGE_BANANAFRONT=y
 # the 3DS shelf: Pocket Native's handheld program (the games come from its PC kit; the RG DS too since 0.6.0: a
 # tester's kit games ran from ports but not from the shelf, which had only the kit's own program to fall back on)
