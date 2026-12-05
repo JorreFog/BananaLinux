@@ -49,13 +49,32 @@ done
 
 echo "pstore-copy: the last boot's records on the card, once, never over another"
 P=$T/pstore L=$T/logs
-mkdir -p "$P"
+mkdir -p "$P" "$T/bin"
+# a sync that says it ran: the copy must be durable before the record is erased
+cat > "$T/bin/sync" <<'EOF'
+#!/bin/sh
+: > "$MARK"
+EOF
+chmod +x "$T/bin/sync"
+MARK=$T/synced
+PATH=$T/bin:$PATH
+export PATH MARK
 printf 'console: the last boot\n' > "$P/console-ramoops-0"
 printf 'dmesg: the panic\n' > "$P/dmesg-ramoops-0"
 BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-1 sh $X/pstore-copy
 check "$(cat "$L/pstore-boot-1/console-ramoops-0" 2>/dev/null)" "console: the last boot" "the console record, under its kernel name"
 check "$(cat "$L/pstore-boot-1/dmesg-ramoops-0" 2>/dev/null)" "dmesg: the panic" "a dmesg record too"
 check "$(ls -A "$P" | wc -l | tr -d ' ')" 0 "the records erased once copied"
+check "$([ -e "$MARK" ] && echo synced)" synced "the copy reached the card before the erase"
+# a copy that fails leaves the only copy where it is (the card, or a page-cache write, is not the record)
+mkdir -p "$T/failbin"
+printf '#!/bin/sh\nexit 1\n' > "$T/failbin/cp"
+chmod +x "$T/failbin/cp"
+printf 'console: the copy cannot land\n' > "$P/console-ramoops-0"
+# (/bin/sh: this shell's `sh` may have a `cp` builtin, which the shim can't stand in for)
+PATH="$T/failbin:$PATH" BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-fail /bin/sh $X/pstore-copy
+check "$(cat "$P/console-ramoops-0" 2>/dev/null)" "console: the copy cannot land" "a failed copy keeps the pstore record"
+rm -rf "$T/failbin" "$P/console-ramoops-0" "$L/pstore-boot-fail"
 # a same-named file already there: the newer record beside it, the older kept
 printf 'console: later in the same boot\n' > "$P/console-ramoops-0"
 BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-1 sh $X/pstore-copy
@@ -70,6 +89,18 @@ check "$(cat "$L/pstore-boot-1/console-ramoops-0" 2>/dev/null)" "console: the la
 # nothing in pstore: no folder for the boot
 BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-3 sh $X/pstore-copy
 check "$([ -e "$L/pstore-boot-3" ] && echo made)" "" "no folder for a boot with nothing to copy"
+# a crash loop's folders: the last 10 boots kept, the oldest removed
+touch -t 201901010000 "$L/pstore-boot-1"
+touch -t 201906010000 "$L/pstore-boot-2"
+for i in 3 4 5 6 7 8 9 10 11 12; do
+    mkdir -p "$L/pstore-boot-$i"
+    touch -t 2020010100$(printf '%02d' "$i") "$L/pstore-boot-$i"
+done
+printf 'console: after many boots\n' > "$P/console-ramoops-0"
+BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-13 sh $X/pstore-copy
+check "$(find "$L" -maxdepth 1 -type d -name 'pstore-*' | wc -l | tr -d ' ')" 10 "ten boot folders kept"
+check "$([ -e "$L/pstore-boot-1" ] && echo kept)" "" "the oldest boot's folder removed"
+check "$([ -e "$L/pstore-boot-13" ] && echo kept)" kept "the newest boot's folder kept"
 
 echo "init: boot-log copies after mounting pstore, and not at shutdown"
 check "$(grep -Fxc '[ "$1" = off ] || /usr/libexec/banana/pstore-copy' $X/boot-log)" 1 "boot-log copies at boot only"

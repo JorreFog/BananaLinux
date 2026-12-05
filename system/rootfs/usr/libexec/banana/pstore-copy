@@ -4,11 +4,13 @@
 # the console, a panic's own output included, then any of this boot's own before this copy; dmesg-ramoops-N is what a
 # panic or an oops wrote at the time). Run by boot-log at boot, after rcS mounts pstore. Not at shutdown: the console
 # zone then holds this boot's own messages, which the next boot would read as the reset's. A name already taken keeps
-# the older file and copies beside it, and each record is erased after its copy, its memory freed and pstore ready
-# for this boot's own.
+# the older file and copies beside it, and each record is erased after its copy has reached the card (sync: pstore's
+# erase frees the only other copy, and a page-cache write is not on the card yet). The card keeps the last
+# BANANA_PSTORE_KEEP (10) boots' folders: a crash loop must not fill it.
 P=${BANANA_PSTORE:-/sys/fs/pstore}
 L=${BANANA_LOGS:-/data/banana/logs}
 B=${BANANA_BOOT_ID:-$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)}
+K=${BANANA_PSTORE_KEEP:-10}
 [ -n "$B" ] && [ -d "$P" ] || exit 0
 D=$L/pstore-$B
 for _f in "$P"/*; do
@@ -26,6 +28,13 @@ for _f in "$P"/*; do
         _t=$_t.$_i
     fi
     cp "$_f" "$_t.new" 2>/dev/null && mv -f "$_t.new" "$_t" || { rm -f "$_t.new"; continue; }
+    # (durable before the erase: the copy in the page cache can still be lost with the reset)
+    sync 2>/dev/null || true
     rm -f "$_f"
 done
+# (newest first by mtime; the boot ids themselves say nothing about age)
+if [ -n "$_made" ]; then
+    ls -1dt "$L"/pstore-* 2>/dev/null | tail -n +$((K + 1)) |
+        while IFS= read -r _d; do rm -rf "$_d"; done
+fi
 exit 0
