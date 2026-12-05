@@ -20,6 +20,7 @@ namespace banana
 {
 	static_assert(sizeof(drmModeModeInfo) == 68, "mode size");
 	static_assert(kAtomicAllowModeset == DRM_MODE_ATOMIC_ALLOW_MODESET, "the retry's flag is libdrm's");
+	static_assert(kAtomicNonblock == DRM_MODE_ATOMIC_NONBLOCK, "the retry drops libdrm's nonblocking flag");
 
 	// a display failure, on the menu's log (banana-ui's stderr: logs/banana-ui.log, or /dev/kmsg for rcS's
 	// --panels-on); the prefix the other display lines here use
@@ -284,9 +285,9 @@ namespace banana
 		const uint32_t commitFlags = DRM_MODE_ATOMIC_ALLOW_MODESET | DRM_MODE_ATOMIC_NONBLOCK | DRM_MODE_PAGE_FLIP_EVENT;
 		for (int s = 0; s < 2 && ok; s++)
 		{
-			// a failed commit (the panel's power-up, its mode, a property) is retried once with ALLOW_MODESET, and
-			// both the failure and the retry's outcome are logged with the panel's connector and CRTC: a dark panel
-			// beside a working one had nothing said about it
+			// a failed commit (the panel's power-up, its mode, a property) is retried once after a delay, blocking
+			// and with ALLOW_MODESET; both the failure and the retry's outcome are logged with the panel's connector
+			// and CRTC: a dark panel beside a working one had nothing said about it
 			CommitResult r = commitWithRetry(
 				[&](uint32_t f) { return drmModeAtomicCommit(fd, req[s], f, &lightWaiting); },
 				commitFlags,
@@ -295,8 +296,9 @@ namespace banana
 					const char* what = attempt == 1 ? "atomic commit failed"
 						: result == 0 ? "atomic commit retry succeeded" : "atomic commit retry failed";
 					if (attempt == 1)
-						displayLog("%s (panel %d, connector %s id %u, CRTC %u, flags 0x%x): %s (%d); retrying once%s",
-							what, s, p[s].connName.c_str(), p[s].conn, p[s].crtc, f, e ? strerror(e) : "no errno", e,
+						displayLog("%s (panel %d, connector %s id %u, CRTC %u, flags 0x%x): %s (%d); retrying once "
+							"blocking in %d ms%s", what, s, p[s].connName.c_str(), p[s].conn, p[s].crtc, f,
+							e ? strerror(e) : "no errno", e, kRetryDelayMs,
 							(f & kAtomicAllowModeset) ? " (ALLOW_MODESET already set)" : " with ALLOW_MODESET");
 					else if (result == 0)
 						displayLog("%s (panel %d, connector %s id %u, CRTC %u, flags 0x%x)",
