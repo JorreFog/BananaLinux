@@ -620,10 +620,10 @@
    "developer": "Majirefy",
    "genre": "Media",
    "players": "1",
-   "releasedate": "20261205T120000",
+   "releasedate": "20261205T200000",
    "accent": "#FB7299",
    "summary": "Bilibili on both screens: video on top, touch UI and comments below.",
-   "description": "A native dual-screen Bilibili client for BananaOS on the RG DS Plus. The top screen plays the video and shows the selected video's info; the bottom screen has the feed, search, comments, history, favourites and a touch control panel. Sign in by QR code to sync your account. Comments support finger scrolling, expanding replies and loading more pages. Built-in libmpv with software decoding; 720p AVC playback is the recommended mode on current BananaOS kernels. Requires an internet connection for Bilibili. Video and danmaku stay local to the app folder, and data/cache are kept across updates.",
+   "description": "A native dual-screen Bilibili client for BananaOS on the RG DS Plus. The top screen plays the video and shows the selected video's info; the bottom screen has the feed, search, comments, history, favourites and a touch control panel. The 1.1 UI is GPU-composited: cached top/cards/chrome/comment layers are blended on the bottom EGL/GBM surface and the two panel flips are batched, while a complete software fallback is retained. Sign in by QR code to sync your account. Comments support finger scrolling, expanding replies and loading more pages. Built-in libmpv with software decoding; 720p AVC playback is the recommended mode on current BananaOS kernels. Requires an internet connection for Bilibili. Video and danmaku stay local to the app folder, and data/cache are kept across updates.",
    "icon": "apps/bilinana/icon.png",
    "screenshots": [
     "apps/bilinana/screen-home.png",
