@@ -101,7 +101,9 @@
     "entry": "GBADS.sh",
     "launch": "launch.sh",
     "ports": false,
-    "media": {"image": "images/icon.png"}
+    "media": {
+     "image": "images/icon.png"
+    }
    }
   },
   {
@@ -608,6 +610,58 @@
     "entry": "PortMaster.sh",
     "launch": "PortMaster.sh",
     "ports": false
+   }
+  },
+  {
+   "id": "bilinana",
+   "name": "Bilinana",
+   "tile": "Bilinana",
+   "kind": "app",
+   "developer": "Majirefy",
+   "genre": "Media",
+   "players": "1",
+   "releasedate": "20261205T120000",
+   "accent": "#FB7299",
+   "summary": "Bilibili on both screens: video on top, touch UI and comments below.",
+   "description": "A native dual-screen Bilibili client for BananaOS on the RG DS Plus. The top screen plays the video and shows the selected video's info; the bottom screen has the feed, search, comments, history, favourites and a touch control panel. Sign in by QR code to sync your account. Comments support finger scrolling, expanding replies and loading more pages. Built-in libmpv with software decoding; 720p AVC playback is the recommended mode on current BananaOS kernels. Requires an internet connection for Bilibili. Video and danmaku stay local to the app folder, and data/cache are kept across updates.",
+   "icon": "apps/bilinana/icon.png",
+   "screenshots": [
+    "apps/bilinana/screen-home.png",
+    "apps/bilinana/screen-player.png",
+    "apps/bilinana/screen-settings.png"
+   ],
+   "devices": [
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "Majirefy/Bilinana",
+    "tag_prefix": "v",
+    "asset": "Bilinana-{version}-aarch64.zip"
+   },
+   "package": {
+    "root": "Bilinana",
+    "dest": "/storage/.config/rocknixds/bilinana",
+    "check": "bin/bilinana",
+    "keep": [
+     "data",
+     "cache"
+    ],
+    "executable": [
+     "launch.sh",
+     "bin/bilinana"
+    ],
+    "version_file": "VERSION",
+    "version_match": "([0-9]+[.][0-9]+[.][0-9]+)"
+   },
+   "menu": {
+    "system": "bilinana",
+    "folder": "/storage/.config/rocknixds/apps/bilinana",
+    "entry": "Bilinana.sh",
+    "launch": "launch.sh",
+    "ports": false,
+    "media": {
+     "image": "assets/icon-256.png"
+    }
    }
   }
  ]
