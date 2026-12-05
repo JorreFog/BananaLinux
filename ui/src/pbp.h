@@ -1,7 +1,8 @@
 #pragma once
 // A PlayStation game's own name: a PBP has no game name in its file name (EBOOT.PBP, or a serial), only in the
-// PARAM.SFO its header points at. banana-scrape matches the game by that TITLE (a folder's EBOOT.PBP otherwise matches
-// nothing), falling back to the file's name when the PBP is malformed or has no usable TITLE.
+// PARAM.SFO its header points at. banana-scrape matches the game by that TITLE when the file's stem says nothing
+// itself (EBOOT, GAME, a serial), falling back to the stem when the PBP is malformed or has no usable TITLE. A stem
+// that names the game (with its region tags, say) is kept: the TITLE has less of that.
 //   PBP:  "\0PBP", the PARAM.SFO's offset at byte 8, ICON0's at 12 (the SFO ends before it), little-endian
 //   SFO:  "\0PSF", key table's and data table's offsets at 8 and 12, the entry count at 16, entries from 20:
 //         key offset (u16, into the key table), format (u16), data length (u32), data capacity (u32), data offset
@@ -130,14 +131,26 @@ namespace banana
 			return detail::sfoTitle((const unsigned char*)sfo.data(), sfo.size());
 		}
 
-		// the name banana-scrape matches a game by: a .pbp's TITLE, else its file name without the extension
+		// EBOOT, GAME, or a serial like SLUS-12345: a stem that names no game itself, so the TITLE is the better name
+		inline bool genericStem(const std::string& stem)
+		{
+			if (stem.empty()) return true;
+			std::string n;
+			for (char c : stem) if (isalnum((unsigned char)c)) n += (char)tolower((unsigned char)c);
+			if (n == "eboot" || n == "game" || n == "boot" || n == "start") return true;
+			if (n.size() != 9) return false;
+			for (std::size_t i = 0; i < 4; i++) if (!isalpha((unsigned char)n[i])) return false;
+			for (std::size_t i = 4; i < 9; i++) if (!isdigit((unsigned char)n[i])) return false;
+			return true;
+		}
+		// the name banana-scrape matches a game by: a generic .pbp stem's TITLE, else its file name without the extension
 		inline std::string scrapeName(const std::string& path, const std::string& stem)
 		{
 			std::size_t dot = path.rfind('.'), slash = path.rfind('/');
 			if (dot == std::string::npos || (slash != std::string::npos && dot < slash) || dot + 1 == path.size()) return stem;
 			std::string ext = path.substr(dot + 1);
 			for (char& c : ext) c = (char)tolower((unsigned char)c);
-			if (ext != "pbp") return stem;
+			if (ext != "pbp" || !genericStem(stem)) return stem;
 			std::string title = titleFromFile(path);
 			return title.empty() ? stem : title;
 		}

@@ -1,4 +1,5 @@
-// A PBP's own name (pbp.h): PARAM.SFO's TITLE as banana-scrape's match name, UTF-8 kept, and malformed or cut-short
+// A PBP's own name (pbp.h): PARAM.SFO's TITLE as banana-scrape's match name for a generic stem, a name that says
+// something kept instead, UTF-8 kept, and malformed or cut-short
 // files falling back to the file's name without reading past their end.
 #include "pbp.h"
 #include <cstdint>
@@ -100,7 +101,15 @@ int main(int argc, char** argv)
 	expect(scrapeName(eboot, "EBOOT"), "A Distinctive Game Title", "the scrape's name for EBOOT.PBP");
 	writeFile(dir + "/GAME.PBP", good);
 	expect(scrapeName(dir + "/GAME.PBP", "GAME"), "A Distinctive Game Title", "an upper-case .PBP");
+	writeFile(dir + "/SLUS-12345.PBP", good);
 	expect(scrapeName(dir + "/EBOOT.bin", "EBOOT"), "EBOOT", "a PBP's bytes under another extension");
+	expect(scrapeName(dir + "/SLUS-12345.PBP", "SLUS-12345"), "A Distinctive Game Title", "a serial's TITLE");
+	// a stem that names the game is kept: the TITLE carries no region tags, and a kana TITLE matches nothing
+	// (both files are written, so this is the TITLE against the stem and not the missing-file fallback)
+	writeFile(dir + "/Some Game (USA).PBP", good);
+	expect(scrapeName(dir + "/Some Game (USA).PBP", "Some Game (USA)"), "Some Game (USA)", "a game's own stem, its region tags kept");
+	writeFile(dir + "/Some Game (Japan).PBP", pbp(sfo({ { "TITLE", "\xe3\x82\xaf\xe3\x83\xa9\xe3\x83\x83\xe3\x82\xb7\xe3\x83\xa5" } })));
+	expect(scrapeName(dir + "/Some Game (Japan).PBP", "Some Game (Japan)"), "Some Game (Japan)", "a kana TITLE does not replace a stem that names the game");
 	expect(scrapeName(dir + "/NoSuchGame.pbp", "NoSuchGame"), "NoSuchGame", "a .pbp that can't be opened");
 
 	// malformed: no title, no crash, no read past the end
@@ -138,6 +147,9 @@ int main(int argc, char** argv)
 	expect(scrapeName(eboot, "EBOOT"), "EBOOT", "the fallback name for a non-UTF-8 TITLE");
 	unlink(eboot.c_str());
 	unlink((dir + "/GAME.PBP").c_str());
+	unlink((dir + "/SLUS-12345.PBP").c_str());
+	unlink((dir + "/Some Game (USA).PBP").c_str());
+	unlink((dir + "/Some Game (Japan).PBP").c_str());
 
 	if (!fails) fprintf(stderr, "pbp-test: all passed\n");
 	return fails ? 1 : 0;
