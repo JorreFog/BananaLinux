@@ -4,6 +4,9 @@
 # in dmesg.1.txt). Run by rcS 20 s after boot and by rcK at shutdown, so the file is complete either way.
 L=/data/banana/logs
 mkdir -p $L 2>/dev/null || exit 0
+# the crash records the last reset left in RAM (rcS mounted pstore before this run). Not at shutdown: the console
+# one is this boot's own then, saved instead by the next boot's run, as any reset's is
+[ "$1" = off ] || /usr/libexec/banana/pstore-copy
 # The battery when the handheld was turned off and when it came on again (#34: does it charge while off?):
 # logs/battery-while-off.txt, a line a boot. rcK runs this with "off" to note it at shutdown.
 bat() {

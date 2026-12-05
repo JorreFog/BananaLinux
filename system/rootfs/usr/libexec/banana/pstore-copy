@@ -1,0 +1,31 @@
+#!/bin/sh
+# The crash records the kernel kept in RAM across a reset (ramoops), to the card: pstore's files, by boot and by the
+# name the kernel gave each, in logs/pstore-<boot id>/ (console-ramoops-0 starts with what the boot before printed to
+# the console, a panic's own output included, then any of this boot's own before this copy; dmesg-ramoops-N is what a
+# panic or an oops wrote at the time). Run by boot-log at boot, after rcS mounts pstore. Not at shutdown: the console
+# zone then holds this boot's own messages, which the next boot would read as the reset's. A name already taken keeps
+# the older file and copies beside it, and each record is erased after its copy, its memory freed and pstore ready
+# for this boot's own.
+P=${BANANA_PSTORE:-/sys/fs/pstore}
+L=${BANANA_LOGS:-/data/banana/logs}
+B=${BANANA_BOOT_ID:-$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)}
+[ -n "$B" ] && [ -d "$P" ] || exit 0
+D=$L/pstore-$B
+for _f in "$P"/*; do
+    # (nothing in pstore: no empty folder on the card for this boot)
+    [ -f "$_f" ] || continue
+    if [ -z "$_made" ]; then
+        mkdir -p "$D" 2>/dev/null || exit 0
+        _made=1
+    fi
+    _t=$D/${_f##*/}
+    # (a second run of this boot, or a same-named file already there: keep both, the older under its name)
+    if [ -e "$_t" ]; then
+        _i=1
+        while [ -e "$_t.$_i" ]; do _i=$((_i + 1)); done
+        _t=$_t.$_i
+    fi
+    cp "$_f" "$_t.new" 2>/dev/null && mv -f "$_t.new" "$_t" || { rm -f "$_t.new"; continue; }
+    rm -f "$_f"
+done
+exit 0
