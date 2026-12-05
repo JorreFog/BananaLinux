@@ -50,22 +50,25 @@ done
 echo "pstore-copy: the last boot's records on the card, once, never over another"
 P=$T/pstore L=$T/logs
 mkdir -p "$P" "$T/bin"
-# a sync that says it ran: the copy must be durable before the record is erased
+# a sync that says what it saw: the copy must be durable before the record is erased, so the record is still
+# in RAM when the sync runs (the erase follows it)
 cat > "$T/bin/sync" <<'EOF'
 #!/bin/sh
-: > "$MARK"
+ls -A "$P" 2>/dev/null | wc -l > "$MARK"
 EOF
 chmod +x "$T/bin/sync"
 MARK=$T/synced
 PATH=$T/bin:$PATH
-export PATH MARK
+export PATH MARK P
 printf 'console: the last boot\n' > "$P/console-ramoops-0"
 printf 'dmesg: the panic\n' > "$P/dmesg-ramoops-0"
 BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-1 sh $X/pstore-copy
 check "$(cat "$L/pstore-boot-1/console-ramoops-0" 2>/dev/null)" "console: the last boot" "the console record, under its kernel name"
 check "$(cat "$L/pstore-boot-1/dmesg-ramoops-0" 2>/dev/null)" "dmesg: the panic" "a dmesg record too"
 check "$(ls -A "$P" | wc -l | tr -d ' ')" 0 "the records erased once copied"
-check "$([ -e "$MARK" ] && echo synced)" synced "the copy reached the card before the erase"
+_synced=$(cat "$MARK" 2>/dev/null)
+case "$_synced" in ''|*[!0-9]*) _synced=0 ;; esac
+check "$([ "$_synced" -gt 0 ] && echo synced)" synced "the copy reached the card before the record was erased"
 # a copy that fails leaves the only copy where it is (the card, or a page-cache write, is not the record)
 mkdir -p "$T/failbin"
 printf '#!/bin/sh\nexit 1\n' > "$T/failbin/cp"
@@ -75,6 +78,15 @@ printf 'console: the copy cannot land\n' > "$P/console-ramoops-0"
 PATH="$T/failbin:$PATH" BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-fail /bin/sh $X/pstore-copy
 check "$(cat "$P/console-ramoops-0" 2>/dev/null)" "console: the copy cannot land" "a failed copy keeps the pstore record"
 rm -rf "$T/failbin" "$P/console-ramoops-0" "$L/pstore-boot-fail"
+# the card is full: the copy half-written and failed, so the record stays and no half-copied file is left behind
+mkdir -p "$T/fullbin"
+printf '#!/bin/sh\nprintf half > "$2"\nexit 1\n' > "$T/fullbin/cp"
+chmod +x "$T/fullbin/cp"
+printf 'console: the card is full\n' > "$P/console-ramoops-0"
+PATH="$T/fullbin:$PATH" BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-full /bin/sh $X/pstore-copy
+check "$(cat "$P/console-ramoops-0" 2>/dev/null)" "console: the card is full" "a copy that fails half-way keeps the pstore record"
+check "$(ls -A "$L/pstore-boot-full" 2>/dev/null | wc -l | tr -d ' ')" 0 "and leaves no half-copied file behind"
+rm -rf "$T/fullbin" "$P/console-ramoops-0" "$L/pstore-boot-full"
 # a same-named file already there: the newer record beside it, the older kept
 printf 'console: later in the same boot\n' > "$P/console-ramoops-0"
 BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-1 sh $X/pstore-copy
@@ -101,6 +113,32 @@ BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-13 sh $X/pstore-copy
 check "$(find "$L" -maxdepth 1 -type d -name 'pstore-*' | wc -l | tr -d ' ')" 10 "ten boot folders kept"
 check "$([ -e "$L/pstore-boot-1" ] && echo kept)" "" "the oldest boot's folder removed"
 check "$([ -e "$L/pstore-boot-13" ] && echo kept)" kept "the newest boot's folder kept"
+# this boot's own folder is never one of the ones removed: the folders on the card are dated by the system's clock,
+# and a clock that moved back leaves them in the future
+L2=$T/logs2
+mkdir -p "$L2"
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do mkdir -p "$L2/pstore-old-$i"; done
+touch -t 209901010000 "$L2"/pstore-old-*
+printf 'console: the clock moved back\n' > "$P/console-ramoops-0"
+BANANA_PSTORE=$P BANANA_LOGS=$L2 BANANA_BOOT_ID=boot-clock sh $X/pstore-copy
+check "$([ -e "$L2/pstore-boot-clock" ] && echo kept)" kept "this boot's own folder kept, whatever the clock says"
+check "$(find "$L2" -maxdepth 1 -type d -name 'pstore-*' | wc -l | tr -d ' ')" 10 "still ten folders"
+# a keep count of zero still keeps this boot's own folder (the record just copied)
+L3=$T/logs3
+mkdir -p "$L3"
+printf 'console: keep nothing else\n' > "$P/console-ramoops-0"
+BANANA_PSTORE_KEEP=0 BANANA_PSTORE=$P BANANA_LOGS=$L3 BANANA_BOOT_ID=boot-zero sh $X/pstore-copy
+check "$([ -e "$L3/pstore-boot-zero" ] && echo kept)" kept "this boot's own folder kept, a keep count of zero"
+check "$(find "$L3" -maxdepth 1 -type d -name 'pstore-*' | wc -l | tr -d ' ')" 1 "and nothing else"
+# a keep count that is not a number: the cap still runs (a broken count would leave the card to fill up)
+L4=$T/logs4
+mkdir -p "$L4"
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do mkdir -p "$L4/pstore-old-$i"; done
+printf 'console: a keep count of words\n' > "$P/console-ramoops-0"
+BANANA_PSTORE_KEEP=words BANANA_PSTORE=$P BANANA_LOGS=$L4 BANANA_BOOT_ID=boot-words sh $X/pstore-copy
+check "$(find "$L4" -maxdepth 1 -type d -name 'pstore-*' | wc -l | tr -d ' ')" 10 "a keep count of not a number keeps ten folders"
+check "$([ -e "$L4/pstore-boot-words" ] && echo kept)" kept "and this boot's own folder"
+rm -f "$P/console-ramoops-0"
 
 echo "init: boot-log copies after mounting pstore, and not at shutdown"
 check "$(grep -Fxc '[ "$1" = off ] || /usr/libexec/banana/pstore-copy' $X/boot-log)" 1 "boot-log copies at boot only"

@@ -6,11 +6,16 @@
 # zone then holds this boot's own messages, which the next boot would read as the reset's. A name already taken keeps
 # the older file and copies beside it, and each record is erased after its copy has reached the card (sync: pstore's
 # erase frees the only other copy, and a page-cache write is not on the card yet). The card keeps the last
-# BANANA_PSTORE_KEEP (10) boots' folders: a crash loop must not fill it.
+# BANANA_PSTORE_KEEP (10) boots' folders: a crash loop must not fill it. This boot's own folder is one of
+# them, always: the folders are dated by the system's clock, which can be wrong, and the record in it is the one just
+# copied.
 P=${BANANA_PSTORE:-/sys/fs/pstore}
 L=${BANANA_LOGS:-/data/banana/logs}
 B=${BANANA_BOOT_ID:-$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)}
 K=${BANANA_PSTORE_KEEP:-10}
+# (a count that is a number, and at least this boot's own folder)
+case $K in ''|*[!0-9]*) K=10 ;; esac
+[ "$K" -ge 1 ] || K=1
 [ -n "$B" ] && [ -d "$P" ] || exit 0
 D=$L/pstore-$B
 for _f in "$P"/*; do
@@ -32,9 +37,15 @@ for _f in "$P"/*; do
     sync 2>/dev/null || true
     rm -f "$_f"
 done
-# (newest first by mtime; the boot ids themselves say nothing about age)
+# (the newest K folders, by mtime: the boot ids themselves say nothing about age. This boot's own folder is
+# one of them and is never one of the ones removed: its date is the system's clock, which can be wrong)
 if [ -n "$_made" ]; then
-    ls -1dt "$L"/pstore-* 2>/dev/null | tail -n +$((K + 1)) |
-        while IFS= read -r _d; do rm -rf "$_d"; done
+    _n=0
+    ls -1dt "$L"/pstore-* 2>/dev/null | while IFS= read -r _d; do
+        [ "${_d##*/}" = "${D##*/}" ] && continue
+        _n=$((_n + 1))
+        [ "$_n" -le $((K - 1)) ] && continue
+        rm -rf "$_d"
+    done
 fi
 exit 0
