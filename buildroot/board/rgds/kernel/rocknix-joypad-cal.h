@@ -20,6 +20,7 @@
 
 struct jp_cal_params {
 	int hold_samples;	/* samples an endpoint must persist */
+	int allow_partial;	/* learn an endpoint short of full scale */
 	int min_span;		/* smallest credible travel, scaled units */
 	int tolerance;		/* endpoint plateau tolerance, scaled units */
 	int full_span_pos;	/* travel that already reaches full scale */
@@ -256,9 +257,10 @@ static inline void jp_cal_shift_center(struct jp_cal_axis *cal, int shift)
  * Track one direction.  A value that already reaches full scale is adopted
  * immediately: it proves the stick is healthy and must never receive gain,
  * even if the user only touched the end stop briefly.  A shorter endpoint is
- * adopted only after it has been held for hold_samples, which filters flicks
- * through the middle of the travel.  Once committed, a farther sample widens
- * the endpoint directly (that can only lower the gain).
+ * adopted only when partial learning is enabled and after it has been held
+ * for hold_samples, which filters flicks through the middle of the travel.
+ * Once committed, a farther sample widens the endpoint directly (that can
+ * only lower the gain).
  */
 static inline void jp_cal_side_update(int delta, int *span, int *cand,
 				      unsigned int *hold, int full_span,
@@ -282,7 +284,7 @@ static inline void jp_cal_side_update(int delta, int *span, int *cand,
 		return;
 	}
 
-	if (!allow_partial) {
+	if (!allow_partial || !params->allow_partial) {
 		*cand = delta;
 		*hold = 0;
 		return;
@@ -329,6 +331,28 @@ static inline void jp_cal_update(struct jp_cal_axis *cal, int delta,
 				   &cal->hold_neg, params->full_span_neg,
 				   allow_partial, params);
 	}
+}
+
+/*
+ * A rest reading is accepted only in the middle third of the ADC's raw range:
+ * a stick held at an end stop when a program opens the device must not become
+ * the new centre.  On a healthy stick at rest this re-centres on every open,
+ * as the original driver did; the learned spans move with the centre.
+ */
+static inline int jp_cal_recenter_on_open(struct jp_cal_axis *cal,
+					  int *center, int value, int max)
+{
+	long long diff = (long long)value - max;
+
+	if (max <= 0)
+		return 0;
+	if (diff < 0)
+		diff = -diff;
+	if (diff > max / 3)
+		return 0;
+	jp_cal_shift_center(cal, value - *center);
+	*center = value;
+	return 1;
 }
 
 static inline void jp_center_track_reset(struct jp_center_track *track)

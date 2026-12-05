@@ -51,6 +51,16 @@
 #define STICK_CAL_REST_SPREAD_DIV	2
 #define STICK_CAL_REST_MOVE_DIV		2
 
+/*
+ * Learning a short endpoint is off by default: a healthy stick held at a
+ * partial tilt (walking, a racing line) would commit that point as its limit
+ * and saturate there.  Only units proven short on evtest should enable it.
+ */
+static bool stick_partial_cal;
+module_param(stick_partial_cal, bool, 0644);
+MODULE_PARM_DESC(stick_partial_cal,
+		 "learn stick endpoints short of full scale (default off)");
+
 struct bt_adc {
 	/* report value (mV) */
 	int value;
@@ -451,6 +461,7 @@ static void joypad_stick_params(const struct bt_adc *adc, int deadzone,
 	int required = required_p > required_n ? required_p : required_n;
 
 	params->hold_samples = hold_samples;
+	params->allow_partial = stick_partial_cal;
 	params->tolerance = deadzone / 2;
 	if (params->tolerance < 1)
 		params->tolerance = 1;
@@ -719,6 +730,9 @@ static void joypad_open(struct input_polled_dev *poll_dev)
 			adc->cal = adc->value;
 			adc->cal_initialized = true;
 			jp_cal_reset(&adc->stick);
+		} else {
+			jp_cal_recenter_on_open(&adc->stick, &adc->cal,
+						adc->value, adc->max);
 		}
 		/* New session: keep learned spans, drop partial windows. */
 		jp_cal_reset_candidates(&adc->stick);

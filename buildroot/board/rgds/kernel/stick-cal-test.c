@@ -45,10 +45,19 @@ static struct jp_cal_params make_params(int hold)
 	struct jp_cal_params params;
 
 	params.hold_samples = hold;
+	params.allow_partial = 1;
 	params.tolerance = DEADZONE / 2;
 	params.min_span = REQUIRED / 2;
 	params.full_span_pos = jp_cal_full_span(REQUIRED, DEADZONE, ADC_MAX);
 	params.full_span_neg = params.full_span_pos;
+	return params;
+}
+
+static struct jp_cal_params make_partial_params(int hold)
+{
+	struct jp_cal_params params = make_params(hold);
+
+	params.allow_partial = 1;
 	return params;
 }
 
@@ -76,6 +85,34 @@ static int new_pipeline(int raw, int center, const struct jp_cal_axis *cal)
 }
 
 /* Original driver pipeline, for the "healthy stick is unchanged" check. */
+static int new_pipeline2(int rawx, int rawy, int centerx, int centery,
+			 const struct jp_cal_axis *calx,
+			 const struct jp_cal_axis *caly)
+{
+	int x = rawx - centerx, y = rawy - centery;
+	int spanx = x >= 0 ? calx->span_pos : calx->span_neg;
+	int spany = y >= 0 ? caly->span_pos : caly->span_neg;
+	int gainx = jp_cal_gain_q16(spanx, DEADZONE, ADC_MAX, REQUIRED,
+				    JP_GAIN_MAX);
+	int gainy = jp_cal_gain_q16(spany, DEADZONE, ADC_MAX, REQUIRED,
+				    JP_GAIN_MAX);
+
+	jp_radial_deadzone(&x, &y, DEADZONE, ADC_MAX);
+	x = jp_apply_gain(x, gainx, ADC_MAX);
+	y = jp_apply_gain(y, gainy, ADC_MAX);
+	return jp_tune_clamp(y, TUNING, ADC_MAX) * 100000 +
+	       (jp_tune_clamp(x, TUNING, ADC_MAX) + ADC_MAX);
+}
+
+static int old_pipeline2(int rawx, int rawy, int centerx, int centery)
+{
+	int x = rawx - centerx, y = rawy - centery;
+
+	jp_radial_deadzone(&x, &y, DEADZONE, ADC_MAX);
+	return jp_tune_clamp(y, TUNING, ADC_MAX) * 100000 +
+	       (jp_tune_clamp(x, TUNING, ADC_MAX) + ADC_MAX);
+}
+
 static int old_pipeline(int raw, int center)
 {
 	int value = raw - center;
@@ -286,10 +323,33 @@ static void test_recenter_hysteresis(void)
 	CHECK_EQ(cal.span_neg, 0x7fffffff - 40);
 }
 
-static void test_partial_endpoints_are_filtered(void)
+static void test_partial_endpoints_off_by_default(void)
 {
 	struct jp_cal_axis cal;
 	struct jp_cal_params params = make_params(HOLD_SAMPLES);
+	const int center = 1800;
+	int raw, i;
+
+	params.allow_partial = 0;
+	jp_cal_reset(&cal);
+
+	/* A healthy stick held at half tilt for a long time is not its limit. */
+	for (i = 0; i < 600; i++)
+		jp_cal_update(&cal, 450, 1, &params);
+	CHECK_EQ(cal.span_pos, 0);
+	for (raw = 1000; raw <= 2600; raw++)
+		CHECK_EQ(new_pipeline(raw, center, &cal),
+			 old_pipeline(raw, center));
+
+	/* Full scale is still adopted at once. */
+	jp_cal_update(&cal, 800, 1, &params);
+	CHECK_EQ(cal.span_pos, 800);
+}
+
+static void test_partial_endpoints_are_filtered(void)
+{
+	struct jp_cal_axis cal;
+	struct jp_cal_params params = make_partial_params(HOLD_SAMPLES);
 	int i;
 
 	jp_cal_reset(&cal);
@@ -415,13 +475,59 @@ static void test_deadzone_boundary_unchanged(void)
 	CHECK(new_pipeline(center + DEADZONE + 1, center, &cal) > 0);
 }
 
+static void test_open_recentering(void)
+{
+	struct jp_cal_axis cal;
+	int center = 1800;
+
+	jp_cal_reset(&cal);
+	cal.span_pos = 600;
+	cal.span_neg = 700;
+
+	/* A rest reading near the ADC midpoint re-centres and moves the spans. */
+	CHECK(jp_cal_recenter_on_open(&cal, &center, 1750, ADC_MAX));
+	CHECK_EQ(center, 1750);
+	CHECK_EQ(cal.span_pos, 650);
+	CHECK_EQ(cal.span_neg, 650);
+
+	/* A stick held at its end stop does not become the centre. */
+	CHECK(!jp_cal_recenter_on_open(&cal, &center, 300, ADC_MAX));
+	CHECK_EQ(center, 1750);
+	CHECK_EQ(cal.span_pos, 650);
+}
+
+static void test_healthy_diagonal_unchanged(void)
+{
+	struct jp_cal_axis calx, caly;
+	struct jp_cal_params params = make_params(HOLD_SAMPLES);
+	const int cx = 1800, cy = 1800;
+	int i;
+
+	params.allow_partial = 0;
+	jp_cal_reset(&calx);
+	jp_cal_reset(&caly);
+
+	/* A full diagonal's 707 per axis must not become a learned endpoint. */
+	for (i = 0; i < 600; i++) {
+		jp_cal_update(&calx, 707, 1, &params);
+		jp_cal_update(&caly, -707, 1, &params);
+	}
+	CHECK_EQ(calx.span_pos, 0);
+	CHECK_EQ(caly.span_neg, 0);
+	CHECK_EQ(new_pipeline2(2507, 1093, cx, cy, &calx, &caly),
+		 old_pipeline2(2507, 1093, cx, cy));
+}
+
 int main(void)
 {
 	test_full_range_stick_unchanged();
 	test_asymmetric_travel_reaches_full();
 	test_center_offset_balanced();
 	test_recenter_hysteresis();
+	test_partial_endpoints_off_by_default();
 	test_partial_endpoints_are_filtered();
+	test_open_recentering();
+	test_healthy_diagonal_unchanged();
 	test_gain_math();
 	test_large_values_are_safe();
 	test_deadzone_boundary_unchanged();
