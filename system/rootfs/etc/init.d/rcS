@@ -7,7 +7,12 @@ mount -t sysfs sysfs /sys
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
 # both panels powered up now, beside the rest of the boot: the menu waited for that at its start (the RG DS Plus's
 # panels ~1.2 s, the RG DS's ~0.3 s); its own start then finds them lit. Only the display, nothing on the card
-banana-ui --panels-on </dev/null >/dev/null 2>&1 &
+# Its lines go to the kernel log, kept by boot-log as logs/dmesg.txt (banana.console=1 puts them on the console too):
+# /run and /data, where the menu's own log is, aren't mounted yet at this line. A failed light-up leaves one panel (or
+# both) dark, and a line or two says why; at most 64 lines, so a repeating failure can't flood the log
+banana-ui --panels-on </dev/null 2>&1 | head -n 64 | while IFS= read -r l || [ -n "$l" ]; do
+    printf '<3>panels-on: %s\n' "$l" > /dev/kmsg 2>/dev/null
+done &
 mkdir -p /dev/pts /dev/shm
 mount -t devpts devpts /dev/pts
 mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm
