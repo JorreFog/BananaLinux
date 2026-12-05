@@ -731,8 +731,15 @@ static void joypad_open(struct input_polled_dev *poll_dev)
 			adc->cal_initialized = true;
 			jp_cal_reset(&adc->stick);
 		} else {
+			/* Off by default: the reading is the centre, as before
+			 * this calibration existed, so a stick held while the
+			 * device was opened recovers at the next open.  With
+			 * partial learning on, a held stick must not become the
+			 * centre short endpoints are measured from.
+			 */
 			jp_cal_recenter_on_open(&adc->stick, &adc->cal,
-						adc->value, adc->max);
+						adc->value, adc->max,
+						stick_partial_cal);
 		}
 		/* New session: keep learned spans, drop partial windows. */
 		jp_cal_reset_candidates(&adc->stick);

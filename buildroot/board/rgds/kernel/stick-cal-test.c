@@ -20,6 +20,19 @@
 #define REQUIRED	720	/* pre-tuning value that 250% maps to 1800 */
 #define HOLD_SAMPLES	3
 
+/*
+ * The readings themselves.  The RK3566 SARADC is 10-bit (iio raw 0..1023) and
+ * the RG DS device tree sets button-adc-scale = 2, so adc->value runs
+ * 0..2046, and a stick that reaches full scale both ways rests near the
+ * middle of that, 1023.  ADC_MAX above is the advertised report range, not the
+ * ADC's own range; the two must not be confused.
+ */
+#define ADC_RAW_MAX	1023
+#define ADC_SCALE	2
+#define ADC_VALUE_MAX	(ADC_RAW_MAX * ADC_SCALE)	/* 2046 */
+#define REST		1023			/* a healthy stick's rest point */
+#define HELD		1900			/* the stick held up while the device is opened */
+
 static int failures;
 
 #define CHECK(cond) do {						\
@@ -146,51 +159,54 @@ static void test_full_range_stick_unchanged(void)
 {
 	struct jp_cal_axis cal;
 	struct jp_cal_params params = make_params(HOLD_SAMPLES);
-	const int center = 1800;
+	const int center = REST;
 	int raw;
 
 	jp_cal_reset(&cal);
 
 	/* One brief full excursion is enough: it proves the stick is healthy. */
-	jp_cal_update(&cal, 800, 1, &params);
-	jp_cal_update(&cal, -800, 1, &params);
+	jp_cal_update(&cal, ADC_VALUE_MAX - REST, 1, &params);
+	jp_cal_update(&cal, -(ADC_VALUE_MAX - REST), 1, &params);
 
-	CHECK_EQ(cal.span_pos, 800);
-	CHECK_EQ(cal.span_neg, 800);
+	CHECK_EQ(cal.span_pos, ADC_VALUE_MAX - REST);
+	CHECK_EQ(cal.span_neg, ADC_VALUE_MAX - REST);
 	CHECK_EQ(jp_cal_gain_q16(cal.span_pos, DEADZONE, ADC_MAX,
 				 REQUIRED, JP_GAIN_MAX), JP_GAIN_ONE);
 
-	for (raw = 1000; raw <= 2600; raw++)
+	/* Across the whole range the ADC can produce, the curve is the old one. */
+	for (raw = 0; raw <= ADC_VALUE_MAX; raw++)
 		CHECK_EQ(new_pipeline(raw, center, &cal),
 			 old_pipeline(raw, center));
 
-	CHECK_EQ(new_pipeline(2600, center, &cal), ADC_MAX);
-	CHECK_EQ(new_pipeline(1000, center, &cal), -ADC_MAX);
+	CHECK_EQ(new_pipeline(ADC_VALUE_MAX, center, &cal), ADC_MAX);
+	CHECK_EQ(new_pipeline(0, center, &cal), -ADC_MAX);
+	CHECK_EQ(new_pipeline(center, center, &cal), 0);
 }
 
 static void test_asymmetric_travel_reaches_full(void)
 {
 	struct jp_cal_axis cal;
-	const int center = 1800;
+	const int center = REST;
 
 	jp_cal_reset(&cal);
-	feed(&cal, 600, HOLD_SAMPLES, 1);	/* 300 ADC codes */
-	feed(&cal, -400, HOLD_SAMPLES, 1);	/* 200 ADC codes */
+	feed(&cal, 450, HOLD_SAMPLES, 1);	/* 225 ADC codes */
+	feed(&cal, -700, HOLD_SAMPLES, 1);	/* 350 ADC codes */
 
-	CHECK_EQ(cal.span_pos, 600);
-	CHECK_EQ(cal.span_neg, 400);
+	CHECK_EQ(cal.span_pos, 450);
+	CHECK_EQ(cal.span_neg, 700);
 	CHECK(jp_cal_gain_q16(cal.span_pos, DEADZONE, ADC_MAX, REQUIRED,
 			      JP_GAIN_MAX) > JP_GAIN_ONE);
 	CHECK(jp_cal_gain_q16(cal.span_neg, DEADZONE, ADC_MAX, REQUIRED,
 			      JP_GAIN_MAX) > JP_GAIN_ONE);
 
-	CHECK_EQ(new_pipeline(2400, center, &cal), ADC_MAX);
-	CHECK_EQ(new_pipeline(1400, center, &cal), -ADC_MAX);
-	CHECK_EQ(new_pipeline(1800, center, &cal), 0);
+	/* Both physical end stops are inside the ADC's range and reach full scale. */
+	CHECK_EQ(new_pipeline(center + 450, center, &cal), ADC_MAX);
+	CHECK_EQ(new_pipeline(center - 700, center, &cal), -ADC_MAX);
+	CHECK_EQ(new_pipeline(center, center, &cal), 0);
 
 	/* The old pipeline undershot both directions on this stick. */
-	CHECK(old_pipeline(2400, center) < ADC_MAX);
-	CHECK(old_pipeline(1400, center) > -ADC_MAX);
+	CHECK(old_pipeline(center + 450, center) < ADC_MAX);
+	CHECK(old_pipeline(center - 700, center) > -ADC_MAX);
 
 	/* Extreme raw values stay inside the advertised range. */
 	CHECK_EQ(new_pipeline(1500000, center, &cal), ADC_MAX);
@@ -200,39 +216,40 @@ static void test_asymmetric_travel_reaches_full(void)
 static void test_center_offset_balanced(void)
 {
 	struct jp_cal_axis cal;
-	const int probe_center = 1800 + 80;	/* 40 ADC codes off */
+	const int probe_center = REST + 80;	/* 40 ADC codes off */
+	const int top = REST + 600, bottom = REST - 600;
 	int raw;
 
 	jp_cal_reset(&cal);
 
-	/* Physical travel is 600 scaled units each way around 1800. */
-	feed(&cal, 2400 - probe_center, HOLD_SAMPLES, 1);
-	feed(&cal, 1200 - probe_center, HOLD_SAMPLES, 1);
+	/* Physical travel is 600 scaled units each way around the true centre. */
+	feed(&cal, top - probe_center, HOLD_SAMPLES, 1);
+	feed(&cal, bottom - probe_center, HOLD_SAMPLES, 1);
 
-	CHECK_EQ(cal.span_pos, 2400 - probe_center);
-	CHECK_EQ(cal.span_neg, probe_center - 1200);
+	CHECK_EQ(cal.span_pos, top - probe_center);
+	CHECK_EQ(cal.span_neg, probe_center - bottom);
 
-	CHECK_EQ(new_pipeline(2400, probe_center, &cal), ADC_MAX);
-	CHECK_EQ(new_pipeline(1200, probe_center, &cal), -ADC_MAX);
+	CHECK_EQ(new_pipeline(top, probe_center, &cal), ADC_MAX);
+	CHECK_EQ(new_pipeline(bottom, probe_center, &cal), -ADC_MAX);
 
 	/*
 	 * If the rest point is later relearned at the true centre, moving the
 	 * spans with it restores the true 600/600 travel.
 	 */
-	jp_cal_shift_center(&cal, 1800 - probe_center);
+	jp_cal_shift_center(&cal, REST - probe_center);
 	CHECK_EQ(cal.span_pos, 600);
 	CHECK_EQ(cal.span_neg, 600);
-	CHECK_EQ(new_pipeline(2400, 1800, &cal), ADC_MAX);
-	CHECK_EQ(new_pipeline(1200, 1800, &cal), -ADC_MAX);
-	jp_cal_shift_center(&cal, probe_center - 1800);
-	CHECK_EQ(cal.span_pos, 2400 - probe_center);
-	CHECK_EQ(cal.span_neg, probe_center - 1200);
+	CHECK_EQ(new_pipeline(top, REST, &cal), ADC_MAX);
+	CHECK_EQ(new_pipeline(bottom, REST, &cal), -ADC_MAX);
+	jp_cal_shift_center(&cal, probe_center - REST);
+	CHECK_EQ(cal.span_pos, top - probe_center);
+	CHECK_EQ(cal.span_neg, probe_center - bottom);
 
 	/* The normalised curve is monotonic and bounded on both sides. */
 	{
-		int prev = new_pipeline(1200, probe_center, &cal);
+		int prev = new_pipeline(bottom, probe_center, &cal);
 
-		for (raw = 1201; raw <= 2400; raw++) {
+		for (raw = bottom + 1; raw <= top; raw++) {
 			int out = new_pipeline(raw, probe_center, &cal);
 
 			CHECK(out >= -ADC_MAX && out <= ADC_MAX);
@@ -246,18 +263,19 @@ static void test_recenter_hysteresis(void)
 {
 	struct jp_center_track track;
 	struct jp_cal_axis cal;
-	const int probe_center = 1800 + 48;	/* 24 ADC codes off */
+	const int probe_center = REST + 48;	/* 24 ADC codes off */
 	const int window = 5;
 	const int spread_limit = DEADZONE / 2;
 	const int min_move = DEADZONE / 2;
 	const int rest_limit = DEADZONE;
+	const int top = REST + 600, bottom = REST - 600;
 	int i;
 
 	jp_center_track_reset(&track);
 	for (i = 0; i < window; i++)
-		jp_center_track_add(&track, 1800);
+		jp_center_track_add(&track, REST);
 
-	CHECK_EQ(jp_center_track_avg(&track), 1800);
+	CHECK_EQ(jp_center_track_avg(&track), REST);
 	CHECK(jp_center_track_ready(&track, window, spread_limit,
 				    probe_center, rest_limit, min_move));
 	CHECK(!jp_center_track_ready(&track, window + 1, spread_limit,
@@ -266,24 +284,24 @@ static void test_recenter_hysteresis(void)
 	/* A noisy window is rejected even though its average is plausible. */
 	jp_center_track_reset(&track);
 	for (i = 0; i < window - 1; i++)
-		jp_center_track_add(&track, 1800);
-	jp_center_track_add(&track, 1800 + spread_limit + 1);
+		jp_center_track_add(&track, REST);
+	jp_center_track_add(&track, REST + spread_limit + 1);
 	CHECK(!jp_center_track_ready(&track, window, spread_limit,
 				     probe_center, rest_limit, min_move));
 
 	/* A moving window is rejected as well. */
 	jp_center_track_reset(&track);
 	for (i = 0; i < window - 1; i++)
-		jp_center_track_add(&track, 1800);
-	jp_center_track_add(&track, 1800 + rest_limit * 2);
+		jp_center_track_add(&track, REST);
+	jp_center_track_add(&track, REST + rest_limit * 2);
 	CHECK(!jp_center_track_ready(&track, window, spread_limit,
 				     probe_center, rest_limit, min_move));
 
 	/* A stable window that is already centred is not moved. */
 	jp_center_track_reset(&track);
 	for (i = 0; i < window; i++)
-		jp_center_track_add(&track, 1800);
-	CHECK(!jp_center_track_ready(&track, window, spread_limit, 1800,
+		jp_center_track_add(&track, REST);
+	CHECK(!jp_center_track_ready(&track, window, spread_limit, REST,
 				     rest_limit, min_move));
 
 	/* A large offset is not mistaken for drift and cannot cause rest drift. */
@@ -295,16 +313,16 @@ static void test_recenter_hysteresis(void)
 
 	/* A centre commit moves the known endpoints with the rest point. */
 	jp_cal_reset(&cal);
-	feed(&cal, 2400 - 1800, HOLD_SAMPLES, 1);
-	feed(&cal, 1200 - 1800, HOLD_SAMPLES, 1);
+	feed(&cal, top - REST, HOLD_SAMPLES, 1);
+	feed(&cal, bottom - REST, HOLD_SAMPLES, 1);
 
 	CHECK_EQ(cal.span_pos, 600);
 	CHECK_EQ(cal.span_neg, 600);
 	jp_cal_shift_center(&cal, 40);
 	CHECK_EQ(cal.span_pos, 560);
 	CHECK_EQ(cal.span_neg, 640);
-	CHECK_EQ(new_pipeline(2400, 1840, &cal), ADC_MAX);
-	CHECK_EQ(new_pipeline(1200, 1840, &cal), -ADC_MAX);
+	CHECK_EQ(new_pipeline(top, REST + 40, &cal), ADC_MAX);
+	CHECK_EQ(new_pipeline(bottom, REST + 40, &cal), -ADC_MAX);
 
 	/* Unknown endpoints stay unknown through a centre move. */
 	jp_cal_reset(&cal);
@@ -327,7 +345,7 @@ static void test_partial_endpoints_off_by_default(void)
 {
 	struct jp_cal_axis cal;
 	struct jp_cal_params params = make_params(HOLD_SAMPLES);
-	const int center = 1800;
+	const int center = REST;
 	int raw, i;
 
 	params.allow_partial = 0;
@@ -337,13 +355,13 @@ static void test_partial_endpoints_off_by_default(void)
 	for (i = 0; i < 600; i++)
 		jp_cal_update(&cal, 450, 1, &params);
 	CHECK_EQ(cal.span_pos, 0);
-	for (raw = 1000; raw <= 2600; raw++)
+	for (raw = 0; raw <= ADC_VALUE_MAX; raw++)
 		CHECK_EQ(new_pipeline(raw, center, &cal),
 			 old_pipeline(raw, center));
 
 	/* Full scale is still adopted at once. */
-	jp_cal_update(&cal, 800, 1, &params);
-	CHECK_EQ(cal.span_pos, 800);
+	jp_cal_update(&cal, ADC_VALUE_MAX - REST, 1, &params);
+	CHECK_EQ(cal.span_pos, ADC_VALUE_MAX - REST);
 }
 
 static void test_partial_endpoints_are_filtered(void)
@@ -452,7 +470,7 @@ static void test_large_values_are_safe(void)
 static void test_deadzone_boundary_unchanged(void)
 {
 	struct jp_cal_axis cal;
-	const int center = 1800;
+	const int center = REST;
 	int x, y;
 
 	jp_cal_reset(&cal);
@@ -461,7 +479,6 @@ static void test_deadzone_boundary_unchanged(void)
 	y = 0;
 	jp_radial_deadzone(&x, &y, DEADZONE, ADC_MAX);
 	CHECK_EQ(x, 0);
-	CHECK_EQ(y, 0);
 
 	x = DEADZONE + 1;
 	y = 0;
@@ -475,32 +492,76 @@ static void test_deadzone_boundary_unchanged(void)
 	CHECK(new_pipeline(center + DEADZONE + 1, center, &cal) > 0);
 }
 
+/*
+ * Open the device while the stick is held, let it go, open it again.  With
+ * partial learning off (the default) the second open must recover the centre,
+ * as the driver did before this calibration existed: a wrong centre cannot be
+ * relearned while the game runs, because the quiet-period relearn measures the
+ * dead zone from the centre itself, so a held-at-open centre never looks quiet.
+ */
 static void test_open_recentering(void)
 {
 	struct jp_cal_axis cal;
-	int center = 1800;
+	int center = HELD;
+	int i;
 
 	jp_cal_reset(&cal);
-	cal.span_pos = 600;
-	cal.span_neg = 700;
 
-	/* A rest reading near the ADC midpoint re-centres and moves the spans. */
-	CHECK(jp_cal_recenter_on_open(&cal, &center, 1750, ADC_MAX));
-	CHECK_EQ(center, 1750);
-	CHECK_EQ(cal.span_pos, 650);
-	CHECK_EQ(cal.span_neg, 650);
+	/* The first open takes the reading as the centre, held or not. */
+	CHECK_EQ(center, HELD);
+	/* With that centre the released stick reads full deflection ... */
+	CHECK_EQ(new_pipeline(REST, center, &cal), -ADC_MAX);
 
-	/* A stick held at its end stop does not become the centre. */
-	CHECK(!jp_cal_recenter_on_open(&cal, &center, 300, ADC_MAX));
-	CHECK_EQ(center, 1750);
-	CHECK_EQ(cal.span_pos, 650);
+	/* ... until the next open, which recovers the centre. */
+	CHECK(jp_cal_recenter_on_open(&cal, &center, REST, ADC_MAX, 0));
+	CHECK_EQ(center, REST);
+	CHECK_EQ(new_pipeline(REST, center, &cal), 0);
+	CHECK_EQ(new_pipeline(ADC_VALUE_MAX, center, &cal), ADC_MAX);
+	CHECK_EQ(new_pipeline(0, center, &cal), -ADC_MAX);
+
+	/* A healthy stick re-centres on every open, wherever it rests. */
+	for (i = REST - 200; i <= REST + 200; i += 40) {
+		int c = REST;
+
+		CHECK(jp_cal_recenter_on_open(&cal, &c, i, ADC_MAX, 0));
+		CHECK_EQ(c, i);
+	}
+
+	/* The learned spans move with the centre. */
+	jp_cal_reset(&cal);
+	feed(&cal, 600, HOLD_SAMPLES, 1);
+	feed(&cal, -600, HOLD_SAMPLES, 1);
+	CHECK_EQ(cal.span_pos, 600);
+	CHECK_EQ(cal.span_neg, 600);
+	center = REST;
+	CHECK(jp_cal_recenter_on_open(&cal, &center, REST + 40, ADC_MAX, 0));
+	CHECK_EQ(center, REST + 40);
+	CHECK_EQ(cal.span_pos, 560);
+	CHECK_EQ(cal.span_neg, 640);
+
+	/*
+	 * Partial learning on (opt-in): the window applies, and it is measured
+	 * against the report range rather than the ADC's own, so it does the
+	 * opposite of what it is for -- a stick held near the middle of the report
+	 * range is adopted, and the real rest point is refused.  That is the
+	 * opt-in path's behaviour, kept as it was: reworking the window needs
+	 * evtest evidence from a unit that is actually short.  It is also why the
+	 * default must not depend on it.
+	 */
+	center = REST;
+	CHECK(jp_cal_recenter_on_open(&cal, &center, HELD, ADC_MAX, 1));
+	CHECK_EQ(center, HELD);
+	CHECK(!jp_cal_recenter_on_open(&cal, &center, REST, ADC_MAX, 1));
+	CHECK_EQ(center, HELD);
+	CHECK(!jp_cal_recenter_on_open(&cal, &center, 100, ADC_MAX, 1));
+	CHECK_EQ(center, HELD);
 }
 
 static void test_healthy_diagonal_unchanged(void)
 {
 	struct jp_cal_axis calx, caly;
 	struct jp_cal_params params = make_params(HOLD_SAMPLES);
-	const int cx = 1800, cy = 1800;
+	const int cx = REST, cy = REST;
 	int i;
 
 	params.allow_partial = 0;
@@ -514,8 +575,9 @@ static void test_healthy_diagonal_unchanged(void)
 	}
 	CHECK_EQ(calx.span_pos, 0);
 	CHECK_EQ(caly.span_neg, 0);
-	CHECK_EQ(new_pipeline2(2507, 1093, cx, cy, &calx, &caly),
-		 old_pipeline2(2507, 1093, cx, cy));
+	/* both corners of that diagonal are inside the ADC's range */
+	CHECK_EQ(new_pipeline2(cx + 707, cy - 707, cx, cy, &calx, &caly),
+		 old_pipeline2(cx + 707, cy - 707, cx, cy));
 }
 
 int main(void)

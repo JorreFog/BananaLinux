@@ -334,15 +334,38 @@ static inline void jp_cal_update(struct jp_cal_axis *cal, int delta,
 }
 
 /*
- * A rest reading is accepted only in the middle third of the ADC's raw range:
- * a stick held at an end stop when a program opens the device must not become
- * the new centre.  On a healthy stick at rest this re-centres on every open,
- * as the original driver did; the learned spans move with the centre.
+ * Re-centre when a program opens the device.
+ *
+ * With partial endpoint learning off -- the default, and the only mode a
+ * healthy unit runs in -- the reading becomes the centre on every open, as
+ * the driver did before this calibration existed.  A stick that was held
+ * while the device was opened is then corrected by the next open, once it has
+ * been let go, and the learned spans move with the centre.  That recovery is
+ * the whole point of re-centring at open, so it must not depend on where the
+ * reading falls.
+ *
+ * With partial learning on, a stick held at an end stop must not become the
+ * centre from which short endpoints are then measured, so the reading is
+ * adopted only inside a window.  That window is measured against @max, the
+ * advertised report range, and not against the ADC's own range (0..2046 at
+ * scale 2, where a healthy stick rests near 1023): it accepts
+ * [max - max/3, max + max/3] = [1200, 2400].  A real rest point falls outside
+ * it, and a stick held near the middle of the report range falls inside it --
+ * the opposite of what the window is for.  It is kept as it was, because
+ * reworking it needs evtest evidence from a unit that is actually short; that
+ * is also why the default must not depend on it.
  */
 static inline int jp_cal_recenter_on_open(struct jp_cal_axis *cal,
-					  int *center, int value, int max)
+					  int *center, int value, int max,
+					  int allow_partial)
 {
 	long long diff = (long long)value - max;
+
+	if (!allow_partial) {
+		jp_cal_shift_center(cal, value - *center);
+		*center = value;
+		return 1;
+	}
 
 	if (max <= 0)
 		return 0;
