@@ -4,6 +4,9 @@
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
+# the crash records of the last reset, in RAM (ramoops): mounted early so boot-log, 20 s in, finds them; a kernel
+# with no pstore or no ramoops node (QEMU) has nothing to fill it, and the empty mount is harmless
+mount -t pstore pstore /sys/fs/pstore 2>/dev/null
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
 # both panels powered up now, beside the rest of the boot: the menu waited for that at its start (the RG DS Plus's
 # panels ~1.2 s, the RG DS's ~0.3 s); its own start then finds them lit. Only the display, nothing on the card

@@ -1,0 +1,51 @@
+#!/bin/sh
+# The crash records the kernel kept in RAM across a reset (ramoops), to the card: pstore's files, by boot and by the
+# name the kernel gave each, in logs/pstore-<boot id>/ (console-ramoops-0 starts with what the boot before printed to
+# the console, a panic's own output included, then any of this boot's own before this copy; dmesg-ramoops-N is what a
+# panic or an oops wrote at the time). Run by boot-log at boot, after rcS mounts pstore. Not at shutdown: the console
+# zone then holds this boot's own messages, which the next boot would read as the reset's. A name already taken keeps
+# the older file and copies beside it, and each record is erased after its copy has reached the card (sync: pstore's
+# erase frees the only other copy, and a page-cache write is not on the card yet). The card keeps the last
+# BANANA_PSTORE_KEEP (10) boots' folders: a crash loop must not fill it. This boot's own folder is one of
+# them, always: the folders are dated by the system's clock, which can be wrong, and the record in it is the one just
+# copied.
+P=${BANANA_PSTORE:-/sys/fs/pstore}
+L=${BANANA_LOGS:-/data/banana/logs}
+B=${BANANA_BOOT_ID:-$(cat /proc/sys/kernel/random/boot_id 2>/dev/null)}
+K=${BANANA_PSTORE_KEEP:-10}
+# (a count that is a number, and at least this boot's own folder)
+case $K in ''|*[!0-9]*) K=10 ;; esac
+[ "$K" -ge 1 ] || K=1
+[ -n "$B" ] && [ -d "$P" ] || exit 0
+D=$L/pstore-$B
+for _f in "$P"/*; do
+    # (nothing in pstore: no empty folder on the card for this boot)
+    [ -f "$_f" ] || continue
+    if [ -z "$_made" ]; then
+        mkdir -p "$D" 2>/dev/null || exit 0
+        _made=1
+    fi
+    _t=$D/${_f##*/}
+    # (a second run of this boot, or a same-named file already there: keep both, the older under its name)
+    if [ -e "$_t" ]; then
+        _i=1
+        while [ -e "$_t.$_i" ]; do _i=$((_i + 1)); done
+        _t=$_t.$_i
+    fi
+    cp "$_f" "$_t.new" 2>/dev/null && mv -f "$_t.new" "$_t" || { rm -f "$_t.new"; continue; }
+    # (durable before the erase: the copy in the page cache can still be lost with the reset)
+    sync 2>/dev/null || true
+    rm -f "$_f"
+done
+# (the newest K folders, by mtime: the boot ids themselves say nothing about age. This boot's own folder is
+# one of them and is never one of the ones removed: its date is the system's clock, which can be wrong)
+if [ -n "$_made" ]; then
+    _n=0
+    ls -1dt "$L"/pstore-* 2>/dev/null | while IFS= read -r _d; do
+        [ "${_d##*/}" = "${D##*/}" ] && continue
+        _n=$((_n + 1))
+        [ "$_n" -le $((K - 1)) ] && continue
+        rm -rf "$_d"
+    done
+fi
+exit 0
