@@ -16,6 +16,7 @@
 #include <linux/of.h>
 #include <linux/pwm.h>
 #include "rocknix-joypad.h"
+#include "rocknix-joypad-cal.h"
 
 #include <linux/kthread.h>
 #include <linux/tty.h>
@@ -38,6 +39,28 @@
 /* We add a 5s inactivity timeout for re-opening ttyS1 */
 #define MIYOO_SERIAL_INACTIVITY_TIMEOUT (5 * HZ)
 
+/*
+ * Runtime stick calibration.  The endpoints a stick can physically reach are
+ * learned while it is used; there is no per-unit calibration store available
+ * to this driver, so everything is relearned after each boot.
+ */
+#define STICK_CAL_HOLD_MS		300
+#define STICK_CAL_SETTLE_MS		10000
+#define STICK_CAL_REST_MS		5000
+#define STICK_CAL_REST_LIMIT_DZ		1
+#define STICK_CAL_REST_SPREAD_DIV	2
+#define STICK_CAL_REST_MOVE_DIV		2
+
+/*
+ * Learning a short endpoint is off by default: a healthy stick held at a
+ * partial tilt (walking, a racing line) would commit that point as its limit
+ * and saturate there.  Only units proven short on evtest should enable it.
+ */
+static bool stick_partial_cal;
+module_param(stick_partial_cal, bool, 0644);
+MODULE_PARM_DESC(stick_partial_cal,
+		 "learn stick endpoints short of full scale (default off)");
+
 struct bt_adc {
 	/* report value (mV) */
 	int value;
@@ -55,6 +78,11 @@ struct bt_adc {
 	int amux_ch;
 	/* adc data tuning value([percent), p = positive, n = negative */
 	int tuning_p, tuning_n;
+	/* runtime endpoint calibration, in scaled ADC units */
+	struct jp_cal_axis stick;
+	/* samples collected while the stick sits at rest */
+	struct jp_center_track rest;
+	bool cal_initialized;
 };
 
 struct analog_mux {
@@ -227,6 +255,9 @@ struct joypad {
 	/* For detecting inactivity on the Miyoo TTY */
 	unsigned long last_data_jiffies;
 
+	/* first open has sampled the rest position, start learning later */
+	bool cal_started;
+	unsigned long cal_learn_after;
 };
 
 extern struct input_dev * joypad_input_g;
@@ -405,65 +436,226 @@ static void joypad_gpio_check(struct input_polled_dev *poll_dev)
 }
 
 /*----------------------------------------------------------------------------*/
+static int joypad_stick_required(const struct bt_adc *adc, bool positive)
+{
+	int tuning = positive ? adc->tuning_p : adc->tuning_n;
+	long long required;
+
+	if (tuning <= 0)
+		return adc->max;
+
+	required = ((long long)adc->max * 100 + tuning - 1) / tuning;
+	if (required > adc->max)
+		required = adc->max;
+	if (required < 1)
+		required = 1;
+	return (int)required;
+}
+
+static void joypad_stick_params(const struct bt_adc *adc, int deadzone,
+				struct jp_cal_params *params,
+				unsigned int hold_samples)
+{
+	int required_p = joypad_stick_required(adc, true);
+	int required_n = joypad_stick_required(adc, false);
+	int required = required_p > required_n ? required_p : required_n;
+
+	params->hold_samples = hold_samples;
+	params->allow_partial = stick_partial_cal;
+	params->tolerance = deadzone / 2;
+	if (params->tolerance < 1)
+		params->tolerance = 1;
+	params->min_span = required / 2;
+	if (params->min_span < 1)
+		params->min_span = 1;
+	params->full_span_pos = jp_cal_full_span(required_p, deadzone,
+						 adc->max);
+	params->full_span_neg = jp_cal_full_span(required_n, deadzone,
+						 adc->max);
+}
+
+static int joypad_stick_gain(const struct bt_adc *adc, int value, int deadzone)
+{
+	bool positive = value >= 0;
+	int span = positive ? adc->stick.span_pos : adc->stick.span_neg;
+
+	return jp_cal_gain_q16(span, deadzone, adc->max,
+			       joypad_stick_required(adc, positive),
+			       JP_GAIN_MAX);
+}
+
+static int joypad_stick_tuning(const struct bt_adc *adc, int value)
+{
+	return value < 0 ? adc->tuning_n : adc->tuning_p;
+}
+
+static unsigned int joypad_ms_to_samples(const struct joypad *joypad,
+					 unsigned int ms)
+{
+	unsigned int interval = joypad->poll_interval > 0 ?
+				(unsigned int)joypad->poll_interval : 5U;
+	unsigned int samples = (ms + interval - 1) / interval;
+
+	return samples ? samples : 1;
+}
+
+/*
+ * Learn the endpoints as the stick reaches further, and slowly re-centre when
+ * both axes have been quiet and stable near their current centre for a long
+ * time.  Endpoint updates are applied before the centre update, and the
+ * committed spans move with the centre so calibration survives a small rest
+ * drift.
+ */
+static void joypad_stick_learn(struct joypad *joypad, struct bt_adc *adcx,
+			       struct bt_adc *adcy, int vx, int vy)
+{
+	int deadzone = joypad->bt_adc_deadzone;
+	int rest_limit, spread_limit, min_move;
+	unsigned int rest_samples;
+	struct jp_cal_params params;
+	int dx = vx - adcx->cal;
+	int dy = vy - adcy->cal;
+	bool quiet;
+
+	if (deadzone <= 0)
+		deadzone = 1;
+
+	joypad_stick_params(adcx, deadzone, &params,
+			    joypad_ms_to_samples(joypad, STICK_CAL_HOLD_MS));
+	jp_cal_update(&adcx->stick, dx,
+		      time_after_eq(jiffies, joypad->cal_learn_after), &params);
+
+	joypad_stick_params(adcy, deadzone, &params,
+			    joypad_ms_to_samples(joypad, STICK_CAL_HOLD_MS));
+	jp_cal_update(&adcy->stick, dy,
+		      time_after_eq(jiffies, joypad->cal_learn_after), &params);
+
+	rest_limit = deadzone * STICK_CAL_REST_LIMIT_DZ;
+	spread_limit = deadzone / STICK_CAL_REST_SPREAD_DIV;
+	if (spread_limit < 1)
+		spread_limit = 1;
+	min_move = deadzone / STICK_CAL_REST_MOVE_DIV;
+	if (min_move < 1)
+		min_move = 1;
+	rest_samples = joypad_ms_to_samples(joypad, STICK_CAL_REST_MS);
+
+	/* Both axes must look settled; holding a direction is not "at rest". */
+	quiet = dx >= -rest_limit && dx <= rest_limit &&
+		dy >= -rest_limit && dy <= rest_limit;
+	if (quiet) {
+		jp_center_track_add(&adcx->rest, vx);
+		jp_center_track_add(&adcy->rest, vy);
+	} else {
+		jp_center_track_reset(&adcx->rest);
+		jp_center_track_reset(&adcy->rest);
+	}
+
+	if (adcx->rest.count >= rest_samples &&
+	    adcy->rest.count >= rest_samples) {
+		if (jp_center_track_ready(&adcx->rest, rest_samples,
+					  spread_limit, adcx->cal,
+					  rest_limit, min_move) &&
+		    jp_center_track_ready(&adcy->rest, rest_samples,
+					  spread_limit, adcy->cal,
+					  rest_limit, min_move)) {
+			int new_x = jp_center_track_avg(&adcx->rest);
+			int new_y = jp_center_track_avg(&adcy->rest);
+
+			jp_cal_shift_center(&adcx->stick, new_x - adcx->cal);
+			jp_cal_shift_center(&adcy->stick, new_y - adcy->cal);
+			adcx->cal = new_x;
+			adcy->cal = new_y;
+			dev_info_ratelimited(joypad->dev,
+				"stick centre relearned: X %d Y %d\n",
+				adcx->cal, adcy->cal);
+		}
+		jp_center_track_reset(&adcx->rest);
+		jp_center_track_reset(&adcy->rest);
+	}
+}
+
+/*----------------------------------------------------------------------------*/
 static void joypad_adc_check(struct input_polled_dev *poll_dev)
 {
 	struct joypad *joypad = poll_dev->private;
 	int nbtn;
-	int mag;
 
 	/* Assumes an even number of axes and that joystick axis pairs are sequential */
 	/* e.g. left stick Y immediately follows left stick X */
 	for (nbtn = 0; nbtn < joypad->amux_count; nbtn += 2) {
 		struct bt_adc *adcx = &joypad->adcs[nbtn];
 		struct bt_adc *adcy = &joypad->adcs[nbtn + 1];
+		int vx, vy;
 
 		/* Read first joystick axis */
-		adcx->value = joypad_adc_read(joypad->amux, adcx);
-		if (!adcx->value) {
+		vx = joypad_adc_read(joypad->amux, adcx);
+		if (!vx) {
 			//dev_err(joypad->dev, "saradc channels[%d]! adc->value : %d\n", nbtn, adc->value);
 			continue;
 		}
-		adcx->value = adcx->value - adcx->cal;
 
 		/* Read second joystick axis */
-		adcy->value = joypad_adc_read(joypad->amux, adcy);
-		if (!adcy->value) {
+		vy = joypad_adc_read(joypad->amux, adcy);
+		if (!vy) {
 			//dev_err(joypad->dev, "saradc channels[%d]! adc->value : %d\n", nbtn, adc->value);
 			continue;
 		}
-		adcy->value = adcy->value - adcy->cal;
 
-		/* Scaled Radial Deadzone */
-		/* https://web.archive.org/web/20190129113357/http://www.third-helix.com/2013/04/12/doing-thumbstick-dead-zones-right.html */
-		mag = int_sqrt((adcx->value * adcx->value) + (adcy->value * adcy->value));
-		if (joypad->bt_adc_deadzone) {
-			if (mag <= joypad->bt_adc_deadzone) {
-				adcx->value = 0;
-				adcy->value = 0;
-			}
-			else {
-				/* Assumes adcx->max == -adcx->min == adcy->max == -adcy->min */
-				/* Order of operations is critical to avoid integer overflow */
-				adcx->value = (((adcx->max * adcx->value) / mag) * (mag - joypad->bt_adc_deadzone)) / (adcx->max - joypad->bt_adc_deadzone);
-				adcy->value = (((adcy->max * adcy->value) / mag) * (mag - joypad->bt_adc_deadzone)) / (adcy->max - joypad->bt_adc_deadzone);
-			}
+		/*
+		 * The first successful read after boot is the only one that sets
+		 * the rest reference without a full rest window; later opens keep
+		 * the learned centre (and the spans measured from it).
+		 */
+		if (!adcx->cal_initialized) {
+			adcx->cal = vx;
+			adcx->cal_initialized = true;
+			jp_cal_reset(&adcx->stick);
+			jp_center_track_reset(&adcx->rest);
+		}
+		if (!adcy->cal_initialized) {
+			adcy->cal = vy;
+			adcy->cal_initialized = true;
+			jp_cal_reset(&adcy->stick);
+			jp_center_track_reset(&adcy->rest);
+		}
+		if (!joypad->cal_started) {
+			joypad->cal_started = true;
+			joypad->cal_learn_after =
+				jiffies + msecs_to_jiffies(STICK_CAL_SETTLE_MS);
 		}
 
-		/* adc data tuning */
-		if (adcx->tuning_n && adcx->value < 0)
-			adcx->value = ADC_DATA_TUNING(adcx->value, adcx->tuning_n);
-		if (adcx->tuning_p && adcx->value > 0)
-			adcx->value = ADC_DATA_TUNING(adcx->value, adcx->tuning_p);
-		if (adcy->tuning_n && adcy->value < 0)
-			adcy->value = ADC_DATA_TUNING(adcy->value, adcy->tuning_n);
-		if (adcy->tuning_p && adcy->value > 0)
-			adcy->value = ADC_DATA_TUNING(adcy->value, adcy->tuning_p);
+		joypad_stick_learn(joypad, adcx, adcy, vx, vy);
 
-		/* Clamp to [min, max] */
-		adcx->value = adcx->value > adcx->max ? adcx->max : adcx->value;
-		adcx->value = adcx->value < adcx->min ? adcx->min : adcx->value;
-		adcy->value = adcy->value > adcy->max ? adcy->max : adcy->value;
-		adcy->value = adcy->value < adcy->min ? adcy->min : adcy->value;
+		adcx->value = vx - adcx->cal;
+		adcy->value = vy - adcy->cal;
+
+		/*
+		 * Scaled Radial Deadzone
+		 * https://web.archive.org/web/20190129113357/http://www.third-helix.com/2013/04/12/doing-thumbstick-dead-zones-right.html
+		 *
+		 * Applied before the calibration gain, so its physical size and
+		 * feel do not change when an endpoint is normalised.
+		 */
+		jp_radial_deadzone(&adcx->value, &adcy->value,
+				   joypad->bt_adc_deadzone, adcx->max);
+
+		/* Normalise each direction to the travel the tuning gain expects. */
+		if (adcx->value)
+			adcx->value = jp_apply_gain(adcx->value,
+				joypad_stick_gain(adcx, adcx->value,
+						  joypad->bt_adc_deadzone),
+				adcx->max);
+		if (adcy->value)
+			adcy->value = jp_apply_gain(adcy->value,
+				joypad_stick_gain(adcy, adcy->value,
+						  joypad->bt_adc_deadzone),
+				adcy->max);
+
+		/* adc data tuning, then clamp to [min, max] */
+		adcx->value = jp_tune_clamp(adcx->value,
+			joypad_stick_tuning(adcx, adcx->value), adcx->max);
+		adcy->value = jp_tune_clamp(adcy->value,
+			joypad_stick_tuning(adcy, adcy->value), adcy->max);
 
 		input_report_abs(poll_dev->input,
 			adcx->report_type,
@@ -534,7 +726,24 @@ static void joypad_open(struct input_polled_dev *poll_dev)
 			dev_err(joypad->dev, "saradc channels[%d]!\n", nbtn);
 			continue;
 		}
-		adc->cal = adc->value;
+		if (!adc->cal_initialized) {
+			adc->cal = adc->value;
+			adc->cal_initialized = true;
+			jp_cal_reset(&adc->stick);
+		} else {
+			/* Off by default: the reading is the centre, as before
+			 * this calibration existed, so a stick held while the
+			 * device was opened recovers at the next open.  With
+			 * partial learning on, a held stick must not become the
+			 * centre short endpoints are measured from.
+			 */
+			jp_cal_recenter_on_open(&adc->stick, &adc->cal,
+						adc->value, adc->max,
+						stick_partial_cal);
+		}
+		/* New session: keep learned spans, drop partial windows. */
+		jp_cal_reset_candidates(&adc->stick);
+		jp_center_track_reset(&adc->rest);
 	}
 	/* buttons status sync */
 	joypad_adc_check(poll_dev);
