@@ -488,6 +488,26 @@ c64_resid_fast "$O" "$M"
 check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "RetroArch's full .opt with the old default: replaced, the rest kept"
 sed -i 's/"fast"/"interpolation"/' "$O"; c64_resid_fast "$O" "$M"
 check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "the user's choice afterwards kept (the marker there)"
+echo "run-ps1: three swapchain images for PCSX-ReARMed (R111); the two the other systems get stay"
+# run-ps1 with its paths in a made-up root; run-retroarch is a stand-in that says it was handed over to
+P1="$T/ps1"; mkdir -p "$P1/lib" "$P1/bin" "$P1/root/config/PCSX-ReARMed" "$P1/root/config/Snes9x"
+: > "$P1/lib/pcsx_rearmed_libretro.so"
+printf '#!/bin/sh\necho "run-retroarch $*"\n' > "$P1/bin/run-retroarch"; chmod +x "$P1/bin/run-retroarch"
+printf 'video_max_swapchain_images = "2"\n' > "$P1/root/config/Snes9x/Snes9x.cfg"
+sed -e "s|/usr/lib/libretro/|$P1/lib/|g" -e "s|/data/retroarch|$P1/root|g" -e "s|/usr/libexec/banana/|$P1/bin/|g" "$L/run-ps1" > "$P1/run-ps1"
+PCfg="$P1/root/config/PCSX-ReARMed/PCSX-ReARMed.cfg"
+psxrun() { sh "$P1/run-ps1" "$P1/game.chd" 2>/dev/null; }
+check "$(psxrun)" "run-retroarch pcsx_rearmed $P1/game.chd" "run-ps1 still hands the game to run-retroarch"
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"3"' "the PS1 core's override: three images"
+check "$(grep -c '^video_max_swapchain_images = ' "$PCfg")" "1" "...once, not again at a second start"
+rm -f "$P1/root/.banana-psx-swapchain-1"; sed -i '/^ *video_max_swapchain_images *=/d' "$PCfg"
+psxrun >/dev/null
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"3"' "a card from before this: three, its PS1 defaults already written"
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$P1/root/config/Snes9x/Snes9x.cfg")" '"2"' "a non-PS1 core's override: still two"
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$R/system/rootfs/etc/banana/retroarch.cfg")" '"2"' "retroarch.cfg, every other system's: still two"
+sed -i 's/^video_max_swapchain_images = "3"/video_max_swapchain_images = "2"/' "$PCfg"
+psxrun >/dev/null
+check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"2"' "a value saved from RetroArch's menu afterwards is kept"
 echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plus only"
 fn "$L/run-bananafront" match_rate
 printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"
