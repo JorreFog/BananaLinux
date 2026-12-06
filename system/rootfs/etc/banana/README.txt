@@ -65,4 +65,5 @@ Threaded 3D), nds-per-game-mic.conf (the microphone).
 A game's own name and sort title (X on any game in the library): banana/game-titles.tsv, one
 "<system>/<game's file> TAB name TAB sort title" a line; scraping box art again leaves it alone. A gamelist.xml's
 <sortname> sorts the game too.
-Logs: banana/logs/.
+Logs: banana/logs/. After a crash or a reset, banana/logs/pstore-<boot>/ holds the kernel's own account of the
+boot before: its console's last lines, and the dmesg of a panic or an oops.

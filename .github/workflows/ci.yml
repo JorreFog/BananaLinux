@@ -80,6 +80,8 @@ jobs:
       - name: DS launchers (run-drastic's drastic.cfg changes, nds-saves, against a made-up card)
         # (as root: run-port's mounts for a port on the second card, in a namespace of their own)
         run: sudo sh system/tests/launchers-test.sh
+      - name: Crash records (ramoops in both device trees, boot-log's copy of pstore against made-up files)
+        run: sh system/tests/pstore-test.sh
       - name: Shell scripts parse
         run: for f in system/rootfs/etc/init.d/* system/rootfs/usr/bin/* system/rootfs/usr/libexec/banana/* system/rootfs/etc/banana/sleep.d/* buildroot/board/rgds/*.sh tools/*.sh; do case "$(head -n 1 "$f")" in '#!'*python*) continue;; esac; sh -n "$f" || exit 1; done
       # past parsing: what ShellCheck calls a warning or an error in the same scripts, read as dash (the nearest it
