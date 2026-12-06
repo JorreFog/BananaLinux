@@ -20,23 +20,52 @@ stop() { [ -f "$1" ] || return 0; p=$(cat "$1"); [ -n "$p" ] && [ -d /proc/$p ] 
 # straight away): one at a time. A second wpa_supplicant started beside the first fails on the control socket and,
 # leaving, deletes the first one's pid file, after which every scan started a third and found nothing until a
 # restart. The daemons get the lock's fd closed (9>&-), or they'd hold it for good.
-case $1 in up|down|restart|scan) exec 9>/run/banana/wifi.lock; flock 9 ;; esac
+# A down signals any in-progress up via DOWN_REQ before waiting up to 6 s for the lock: an up waiting on wlan0
+# aborts within 0.5 s, and an up inside wpa_supplicant tears down on return. If down still times out (e.g. a hung
+# driver), it logs the timeout and leaves DOWN_REQ set so a late-finishing up still tears down instead of leaving
+# wpa_supplicant running across suspend.
+DOWN_REQ=/run/banana/wifi-down-req
+LOCK_GOT=1
+case $1 in
+up|restart) rm -f "$DOWN_REQ"; exec 9>/run/banana/wifi.lock; flock 9 ;;
+scan) exec 9>/run/banana/wifi.lock; flock 9 ;;
+down)
+    : > "$DOWN_REQ"
+    exec 9>/run/banana/wifi.lock
+    if ! flock -w 6 9; then
+        LOCK_GOT=0
+        echo "wifi: down timed out waiting for wifi.lock (6 s); proceeding" >&2
+    fi
+    ;;
+esac
 running() { $W ping 2>/dev/null | grep -q PONG; }	# whether one answers, pid file or not
 # the wpa_cli running this script on events (also one whose pid file wasn't written yet when a down came)
 actions() { for p in $(pidof wpa_cli); do tr '\0' ' ' < /proc/$p/cmdline 2>/dev/null | grep -q " -a /usr/libexec/banana/wifi " && echo $p; done; }
 up() {
-    for i in 1 2 3 4 5 6 7 8 9 10; do [ -d /sys/class/net/wlan0 ] && break; sleep 0.5; done
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+        [ -f "$DOWN_REQ" ] && return 0
+        [ -d /sys/class/net/wlan0 ] && break
+        sleep 0.5
+    done
+    [ -f "$DOWN_REQ" ] && return 0
     [ -d /sys/class/net/wlan0 ] || return 1
     if running; then
+        [ -f "$DOWN_REQ" ] && return 0
         pidof wpa_supplicant > /run/banana/wpa.pid
         [ -n "$(actions)" ] || $W -a /usr/libexec/banana/wifi -B -P /run/banana/wpa_cli.pid 9>&-
+        [ -f "$DOWN_REQ" ] && { down; return 0; }
         return 0
     fi
     # with no known network in reach, scans back off from every 3 s to every 5 min (the radio mostly asleep)
     { echo "ctrl_interface=$CTRL"; echo "update_config=0"; echo "autoscan=exponential:3:300"; [ -f $CONF ] && cat $CONF; } > /run/banana/wpa.conf
+    [ -f "$DOWN_REQ" ] && return 0
     ip link set wlan0 up
+    [ -f "$DOWN_REQ" ] && { ip link set wlan0 down 2>/dev/null; return 0; }
     wpa_supplicant -B -i wlan0 -c /run/banana/wpa.conf -P /run/banana/wpa.pid 9>&- || return 1
+    [ -f "$DOWN_REQ" ] && { down; return 0; }
     $W -a /usr/libexec/banana/wifi -B -P /run/banana/wpa_cli.pid 9>&-
+    [ -f "$DOWN_REQ" ] && { down; return 0; }
+    return 0
 }
 down() {
     rm -f /run/banana/wpa_cli.pid
@@ -53,14 +82,15 @@ down() {
 }
 case $1 in
 up) up || exit 1 ;;
-down) down ;;
+down) down; [ "$LOCK_GOT" = 1 ] && rm -f "$DOWN_REQ" ;;
 restart)
     down
     sleep 0.2
     up || exit 1
     ;;
 scan)
-    cold=; running || { up || exit 1; cold=1; }
+    [ -f "$DOWN_REQ" ] && exit 0
+    cold=; running || { up || exit 1; [ -f "$DOWN_REQ" ] && exit 0; cold=1; }
     flock -u 9
     $W scan >/dev/null      # FAIL-BUSY while one is running: its results come all the same
     sleep 3
