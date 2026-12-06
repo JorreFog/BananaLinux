@@ -111,9 +111,9 @@ In the pull request, say the same, and which of the commands above you ran.
 
 ## Translations
 
-The languages are `ui/assets/lang/<code>.tsv` (Spanish, Finnish, Italian, Russian and Simplified Chinese so far):
-tab-separated lines of part, context, English, translation, with the language's name and the translator's at the
-top. The menu, the settings, BananaDS and SuperDrastic all read the same file.
+The languages are `ui/assets/lang/<code>.tsv` (Spanish, Finnish, Italian, Brazilian Portuguese, Russian and
+Simplified Chinese so far): tab-separated lines of part, context, English, translation, with the language's name and
+the translator's at the top. The menu, the settings, BananaDS and SuperDrastic all read the same file.
 
 - **A new language:** open an issue to ask for the translation document, a Word file with every line on screen,
   where it is shown and a column to fill in. `tools/lang-from-docx.py <document> <code> ui/assets/lang/<code>.tsv`
