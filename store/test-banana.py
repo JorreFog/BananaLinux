@@ -587,6 +587,8 @@ print("RESULT installed " + ver)
             files = [
                 ("scripts/device/power.sh", "#!/bin/sh\n# power " + ver + "\n", 0o755),
                 ("titles/0004000000055D00/profile.toml", "name = 'Pokemon X " + ver + "'\n", 0o644),
+                ("titles/0004000000055D00/shaders.txt", "pc-only-shaders\n", 0o644),
+                ("titles/0004000000055D00/overrides/memcpy.c", "/* pc-only */\n", 0o644),
                 ("bin/aarch64/THIRD_PARTY_LICENSES.txt", "third-party\n", 0o644),
                 ("LICENSE", "MIT\n", 0o644),
                 ("CREDITS.md", "credits\n", 0o644),
@@ -630,8 +632,10 @@ print("RESULT installed " + ver)
               and open(pnd + "/titles/0004000000055D00/profile.toml").read() == "name = 'Pokemon X 0.6.6'\n"
               and open(pnd + "/VERSION").read().strip() == "0.6.6"
               and all(os.path.isfile(pnd + "/" + lf) for lf in ("THIRD_PARTY_LICENSES.txt", "LICENSE", "CREDITS.md", "OFL.txt"))
-              and not os.path.exists(pnd + "/3dsrecomp") and not os.path.exists(pnd + "/pocket-native-kit.exe"),
-              "upstream runtime, power.sh, titles, licenses and VERSION in /data/store/apps/pocketnative")
+              and not os.path.exists(pnd + "/3dsrecomp") and not os.path.exists(pnd + "/pocket-native-kit.exe")
+              and not os.path.exists(pnd + "/titles/0004000000055D00/shaders.txt")
+              and not os.path.exists(pnd + "/titles/0004000000055D00/overrides"),
+              "upstream runtime, power.sh, handheld-only profiles, licenses and VERSION in /data/store/apps/pocketnative")
         check(not any(n.lower().startswith("pocket") for n in os.listdir(root + "/data/store/tiles")), "no Apps shelf tile for it")
         check(row("pocketnative")[5:8] == ["0.6.6", "0.6.6", "installed"],
               "list: Pocket Native 0.6.6 installed after migration: %s" % row("pocketnative")[5:8])
