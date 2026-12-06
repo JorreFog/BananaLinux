@@ -550,12 +550,19 @@ mkdir -p "$P3/builtin" "$K3/pocket-native/games/$ID3" "$P3/data/cache"
 printf '#!/bin/sh\necho builtin >> "%s/ran"; exit ${BUILTIN_EXIT:-0}\n' "$P3" > "$P3/builtin/pocket-native"
 printf '#!/bin/sh\necho kit >> "%s/ran"; exit 0\n' "$P3" > "$K3/pocket-native/pocket-native"
 chmod +x "$P3/builtin/pocket-native" "$K3/pocket-native/pocket-native"
-sed -e "s|/data/store/apps/pocketnative|$P3/store|" -e "s|/usr/share/pocket-native|$P3/builtin|" -e "s|/data/cache/|$P3/data/cache/|g" \
-    -e "s|/data/home|$P3|" "$L/run-3ds" > "$P3/run-3ds"
-check "$(grep -c "$P3" "$P3/run-3ds")" "6" "(the test's copy of run-3ds has the made-up card's paths)"
+sed -e "s|/data/store/apps/pocketnative|$P3/store|g" -e "s|/usr/share/pocket-native|$P3/builtin|g" -e "s|/data/cache/|$P3/data/cache/|g" \
+    -e "s|/data/home|$P3|g" "$L/run-3ds" > "$P3/run-3ds"
+check "$(grep -c "$P3" "$P3/run-3ds")" "9" "(the test's copy of run-3ds has the made-up card's paths)"
 r3() { rm -f "$P3/ran"; sh "$P3/run-3ds" "$1" >/dev/null 2>&1; echo "$?:$(tr '\n' ' ' < "$P3/ran" 2>/dev/null)"; }
 printf '#!/bin/sh\nexec "$(dirname "$0")/pocket-native/run.sh" %s\n' "$ID3" > "$K3/Game.sh"
 check "$(r3 "$K3/Game.sh")" "0:builtin " "the kit's launcher: BananaOS's program, as before"
+# upstream Store binary (no titles/ or power.sh in store dir): falls back to kit's titles/ and built-in power.sh
+mkdir -p "$P3/store" "$K3/pocket-native/titles"
+printf '#!/bin/sh\necho "store|$POCKET_NATIVE_TITLES|$POCKET_NATIVE_POWER" >> "%s/ran"; exit 0\n' "$P3" > "$P3/store/pocket-native"
+printf '#!/bin/sh\necho "power:$1" >> "%s/ran"\n' "$P3" > "$P3/builtin/power.sh"
+chmod +x "$P3/store/pocket-native" "$P3/builtin/power.sh"
+check "$(r3 "$K3/Game.sh")" "0:store|$K3/pocket-native/titles|$P3/builtin/power.sh power:normal " "upstream Store binary falls back to kit titles/ and built-in power.sh"
+rm -rf "$P3/store" "$P3/builtin/power.sh" "$K3/pocket-native/titles"
 mv "$P3/builtin" "$P3/builtin.away"
 check "$(r3 "$K3/Game.sh")" "0:kit " "no program in BananaOS (the RG DS before 0.6.0): the kit's own, from a folder with a space in its name"
 mv "$P3/builtin.away" "$P3/builtin"
