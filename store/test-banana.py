@@ -361,15 +361,35 @@ print("RESULT installed " + ver)
                     tf.addfile(ti, io.BytesIO(data))
             return asset(z)
 
-        for i, tile, v in (("easycast", "EasyCast", "0.3.0"), ("easypsp", "EasyPSP", "0.0.1")):
+        for i, tile, v in (("easycast", "EasyCast", "0.3.0"), ("easypsp", "EasyPSP", "0.0.2")):
             ec = root + "/data/banana/" + i
             entry = root + "/data/store/tiles/%s.sh" % tile
             release("artmanul7/" + i, "v" + v, [easy_tgz(i, tile, v)])
             env["RNDS_STORE_DEVICE"] = "rgds"
             run("refresh")
             if i == "easypsp":
-                o = run("install", i)
-                check("Not made for this handheld" in o and not os.path.exists(ec), "EasyPSP on the RG DS refused")
+                # EasyPSP 0.0.2 runs on the RG DS too (its menus made smaller for the 640x480 panels); the entry was
+                # left the Plus's alone from 0.0.1, so the Store said "Not for this device" there
+                check(row(i)[7:8] == ["install"], "EasyPSP on the RG DS: offered, not unsupported: %s" % row(i)[7:8])
+                # a copy from Install-EasyPSP.sh 0.0.1 on the RG DS, settings and saves in userdata: the Store's
+                # update keeps them and the version before stays as its previous
+                os.makedirs(ec + "/runtime/0.0.1")
+                os.makedirs(ec + "/userdata/home/psp/SAVEDATA")
+                with open(ec + "/current", "w") as f:
+                    f.write("0.0.1\n")
+                with open(ec + "/userdata/home/psp/SAVEDATA/save.bin", "w") as f:
+                    f.write("mine\n")
+                check(row(i)[5:8] == ["0.0.1", v, "update"], "the RG DS's 0.0.1 found, %s offered: %s" % (v, row(i)[5:8]))
+                o = run("update", i)
+                check(o.strip().splitlines()[-1] == "DONE " + v, "update EasyPSP on the RG DS: " + o.strip().splitlines()[-1])
+                check(open(ec + "/userdata/home/psp/SAVEDATA/save.bin").read() == "mine\n"
+                      and open(ec + "/previous").read() == "0.0.1\n" and open(ec + "/current").read() == v + "\n",
+                      "the RG DS: its saves kept, 0.0.1 as its previous, %s current" % v)
+                o = run("remove", i)
+                check(o.strip().endswith("DONE") and not os.path.exists(entry)
+                      and open(ec + "/userdata/home/psp/SAVEDATA/save.bin").read() == "mine\n",
+                      "remove EasyPSP on the RG DS: its tile gone, its saves stay")
+                shutil.rmtree(ec)
             env["RNDS_STORE_DEVICE"] = "rgds-plus"
             # a fresh install: by its own installer, from the unpacked package
             o = run("install", i)
