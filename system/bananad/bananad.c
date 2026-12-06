@@ -366,11 +366,17 @@ static int headphones_in(void)
 	return 0;
 }
 
-static void drain_inputs(void)
+static int drain_inputs(void)
 {
+	int saw_power = 0;
 	struct input_event ev[64];
-	for (int i = 0; i < ndev; i++)
-		while (read(devfd[i], ev, sizeof ev) > 0) {}
+	for (int i = 0; i < ndev; i++) {
+		ssize_t r;
+		while ((r = read(devfd[i], ev, sizeof ev)) > 0)
+			for (int k = 0; k < r / (ssize_t)sizeof ev[0]; k++)
+				if (ev[k].type == EV_KEY && ev[k].code == KEY_POWER) saw_power = 1;
+	}
+	return saw_power;
 }
 
 /* ---- sleep ------------------------------------------------------------------------------------------------------
@@ -929,7 +935,7 @@ static void suspend_now(const char *why)
 	sync();
 	if (sleep_fallback > 1) sleep_fallback = 1;	/* deep again (devices one at a time), see sleep_fallback */
 	sleep_mode();
-	int cycles = 0, rtc_wakes = 0, failures = 0, dark = 0, dark_lid = 0;
+	int cycles = 0, rtc_wakes = 0, failures = 0, dark = 0, dark_active = 0, dark_lid = 0;
 	double asleep = 0, dark_from = 0, led_at = 0;
 	int dark_cap = -1;	/* the battery when the dark state began (a charger that can't keep up: it falls from there) */
 	const char *woke = "?";
@@ -947,6 +953,7 @@ static void suspend_now(const char *why)
 		 * from a sleep), or the charger is pulled out (then a real sleep). Since 0.4.2 a power-button sleep too, not
 		 * only the lid's (#8: the light went out when the handheld was put to sleep on the charger). */
 		if (charger_online()) {
+			dark_active = 1;
 			/* (no Power off after sleeping here: nothing drains, the charging light would go out, and the handheld is
 			 * picked up charged; unplugged, the deadline starts at the real sleep) */
 			off_at = 0;
@@ -978,6 +985,8 @@ static void suspend_now(const char *why)
 			if (!dark_lid && lid_closed) dark_lid = 1;	/* shut meanwhile: opening it wakes too */
 			continue;
 		}
+		/* unplugged after dark while charging: measure "ms to suspend" from unplug, not from dark entry */
+		if (dark_active) { dark_active = 0; t0 = mono(); }
 		/* the RTC alarm: the sooner of the battery check and the deadline (passed: woken for it, or anything else
 		 * after it with the lid shut, and the game is saved and the handheld shut down). One reading of the clock for
 		 * the check and the alarm: read again for the alarm, a second that ticked over in between gave an alarm of 0 s,
@@ -1009,6 +1018,9 @@ static void suspend_now(const char *why)
 		clock_gettime(CLOCK_BOOTTIME, &b0);	/* BOOTTIME counts the time asleep, MONOTONIC doesn't */
 		if (cycles == 0) sleep_log("sleep (%s): %.0f ms to suspend%s", why, (t_in - t0) * 1000, game ? ", game paused" : "");
 		rec_flush();	/* (the recording on the card before the sleep) */
+		drain_inputs();	/* clear pre-suspend events so a KEY_POWER drained after wake is from this wake */
+		read_lid();
+		int lid_at_sleep = lid_closed;
 		int r = write_file("/sys/power/state", "mem");
 		int err = errno;
 		clock_gettime(CLOCK_BOOTTIME, &b1);
@@ -1050,7 +1062,7 @@ static void suspend_now(const char *why)
 		}
 		read_lid();
 		if (lid_closed && cfg.lid_sleep) { woke = "lid shut"; continue; }	/* not meant: back to sleep */
-		woke = lid_closed ? "power button" : "lid opened";
+		woke = (lid_at_sleep && !lid_closed) ? "lid opened" : NULL;
 		break;
 	}
 	/* awake: the game and the menu first. From here on back to the loop (a TERM now: the recording written out there) */
@@ -1068,8 +1080,9 @@ static void suspend_now(const char *why)
 	hooks("post", 1);
 	panel_off_again();
 	/* the press that woke us comes in now: it is not a new request. Draining also drops the lid-open event, so the
-	 * lid's state is read from the kernel instead */
-	drain_inputs();
+	 * lid's state is read from the kernel instead; a KEY_POWER seen here attributes the wake to the power button */
+	int woke_power = drain_inputs();
+	if (!woke) woke = woke_power ? "power button" : "other";
 	in_sleep = 0;	/* (read_lid ends the time away when the lid is open: #338) */
 	read_lid();
 	if (!lid_closed) lid_retry_off = 0;	/* (the lid's opening was drained above: what its event would have done) */
