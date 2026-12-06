@@ -44,7 +44,7 @@ banana-ui: $(SRC) $(wildcard src/*.h src/fetch/*.h rnds/*.h) $(RC_OBJ)
 
 # box art, title screens, genres and years from libretro's free collections, TwilightBoxart and IGDB (Settings and the
 # first-time setup)
-banana-scrape: src/scrape.cpp src/boxart_pick.h src/json.cpp src/json.h
+banana-scrape: src/scrape.cpp src/boxart_pick.h src/pbp.h src/json.cpp src/json.h
 	$(CXX) $(CXXFLAGS) $(LDFLAGS) -o $@ src/scrape.cpp src/json.cpp -lpthread -ldl
 
 # home server sync (Settings > Network > Home server): Romhost and RomM, games, box art and saves
@@ -108,6 +108,10 @@ tests/ach-test: $(ACH_SRC) src/achievements.h src/settings_curl.h $(RC_OBJ)
 tests/boxart-pick-test: tests/boxart-pick-test.cpp src/boxart_pick.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/boxart-pick-test.cpp
 
+# a PBP's own name from its PARAM.SFO, as the scrape matches it (tests/run.sh runs it)
+tests/pbp-test: tests/pbp-test.cpp src/pbp.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pbp-test.cpp
+
 # the left stick's deadzone and hysteresis (tests/run.sh runs it)
 tests/input-test: tests/input-test.cpp src/input.cpp src/input.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/input-test.cpp src/input.cpp
@@ -144,6 +148,11 @@ tests/playtime-test: tests/playtime-test.cpp src/playtime.h
 tests/away-test: tests/away-test.cpp src/away.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/away-test.cpp
 
+# a failed atomic commit's one retry (blocking, after a delay, with ALLOW_MODESET), its flags and its log lines
+# (tests/run.sh runs it)
+tests/kms-retry-test: tests/kms-retry-test.cpp src/kms_retry.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/kms-retry-test.cpp
+
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui
 	install -D -m 755 banana-leaseshim.so $(DESTDIR)/usr/lib/banana/banana-leaseshim.so
@@ -173,7 +182,9 @@ install:
 
 clean:
 	rm -rf rc-obj
+	rm -f tests/kms-retry-test
 	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
+	rm -f tests/pbp-test
 
 .PHONY: host install clean
 
