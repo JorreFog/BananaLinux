@@ -1018,7 +1018,7 @@ static void suspend_now(const char *why)
 		clock_gettime(CLOCK_BOOTTIME, &b0);	/* BOOTTIME counts the time asleep, MONOTONIC doesn't */
 		if (cycles == 0) sleep_log("sleep (%s): %.0f ms to suspend%s", why, (t_in - t0) * 1000, game ? ", game paused" : "");
 		rec_flush();	/* (the recording on the card before the sleep) */
-		drain_inputs();	/* clear pre-suspend events so a KEY_POWER drained after wake is from this wake */
+		drain_inputs();	/* clear pre-suspend events so an earlier KEY_POWER is not misattributed on wake */
 		read_lid();
 		int lid_at_sleep = lid_closed;
 		int r = write_file("/sys/power/state", "mem");
@@ -1079,8 +1079,12 @@ static void suspend_now(const char *why)
 	undim();
 	hooks("post", 1);
 	panel_off_again();
-	/* the press that woke us comes in now: it is not a new request. Draining also drops the lid-open event, so the
-	 * lid's state is read from the kernel instead; a KEY_POWER seen here attributes the wake to the power button */
+	/* drain evdev after wake so the wake press is not handled as a new sleep request. Draining also drops the
+	 * lid-open event, so the lid's state is read from the kernel above ("lid opened" takes precedence when the lid
+	 * was shut at sleep). Otherwise, "power button" means a KEY_POWER event was observed on /dev/input between the
+	 * pre-suspend drain and this post-wake drain — evidence of a press around the wake, not kernel IRQ proof of
+	 * wake causation (a press just before freeze, right after wake, or from an external HID keyboard also emits
+	 * KEY_POWER, while a hardware pwrkey wake that delivers no evdev KEY_POWER logs "other"). */
 	int woke_power = drain_inputs();
 	if (!woke) woke = woke_power ? "power button" : "other";
 	in_sleep = 0;	/* (read_lid ends the time away when the lid is open: #338) */

@@ -58,3 +58,27 @@ else
 fi
 rm -rf /sys/class/power_supply/charger
 stop
+
+echo "wake-attribution 5. pre-suspend KEY_POWER during pre hooks is drained and does not misattribute a later non-button wake"
+L0=$(wc -l < /data/banana/logs/sleep.log 2>/dev/null || echo 0)
+cat > /etc/banana/sleep.d/99-test-pre-power <<'EOF'
+#!/bin/sh
+[ "$1" = pre ] || exit 0
+python3 -c '
+import struct
+with open("/dev/input/event0", "wb", buffering=0) as f:
+    for v in (1, 0):
+        f.write(struct.pack("@llHHi", 0, 0, 1, 116, v))
+        f.write(struct.pack("@llHHi", 0, 0, 0, 0, 0))
+'
+EOF
+chmod +x /etc/banana/sleep.d/99-test-pre-power
+echo 0 > /run/test/lid
+start
+ev $EV_KEY $KEY_POWER 1; ev $EV_KEY $KEY_POWER 0
+asleep && ok "suspended after pre-hook injected KEY_POWER" || bad "no suspend with pre-hook KEY_POWER"
+wake; sleep 0.2
+rm -f /etc/banana/sleep.d/99-test-pre-power
+SLOG=$(tail -n +$((L0 + 1)) /data/banana/logs/sleep.log)
+printf '%s\n' "$SLOG" | grep -q 'awake (other)' && ok "pre-suspend KEY_POWER drained before suspend; non-button wake attributed to 'other'" || bad "expected 'awake (other)', got: $(printf '%s\n' "$SLOG" | grep 'awake' | tail -n 1)"
+stop
