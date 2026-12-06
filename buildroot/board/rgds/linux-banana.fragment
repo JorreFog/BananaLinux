@@ -1,5 +1,7 @@
 # Banana's changes over ROCKNIX's RK3566 kernel config (linux-rocknix.config): a kernel that boots straight to a
 # read-only squashfs root, with nothing on the boot path the menu doesn't need.
+# Note on fragment order: every defconfig's BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES lists linux-banana-otg.fragment
+# AFTER this file so its OTG dual-role options override "# CONFIG_USB_GADGET is not set" below; keep that order.
 CONFIG_LOCALVERSION="-banana"
 # no initramfs: root=PARTLABEL=banana-root, mounted by the kernel itself
 CONFIG_INITRAMFS_SOURCE=""

@@ -518,6 +518,9 @@ without it, so a DS game only gets as far as its launcher).
 `tools/sync-rocknix-hw.sh`: those of its kernel patches that touch what the two handhelds have (in ROCKNIX's
 order; the ones for other handhelds' device trees, panels and drivers are left out, since the kernel builds every
 Rockchip device tree and a patch for another handheld's can assume ROCKNIX patches Banana hasn't), the RG DS and
-RG DS Plus device trees, its kernel config (Banana's changes are in `linux-banana.fragment`), the generic DSI panel
+RG DS Plus device trees, its kernel config (Banana's base changes are in `linux-banana.fragment`, followed in
+`BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES` by `linux-banana-otg.fragment` — fragment order matters because Buildroot
+merges them in listed order and the OTG fragment overrides `# CONFIG_USB_GADGET is not set` from the base fragment),
+the generic DSI panel
 and joypad drivers (built in via `external.mk`), the input-polldev patch the joypad driver needs, its U-Boot
 patches, and the RK3568 BL31 it boots with. A newer ROCKNIX is one command and a diff.
