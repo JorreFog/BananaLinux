@@ -498,20 +498,17 @@
     "bananaos": "0.5.4.1"
    },
    "release": {
-    "github": "JorreFog/pocket-native",
-    "tag_prefix": "pocketnative-v",
-    "asset": "pocket-native-bananaos-{version}-aarch64.zip"
+    "github": "whovian64/pocket-native",
+    "tag_prefix": "v",
+    "asset": "pocket-native-bin-{version}-linux.tar.gz"
    },
    "package": {
-    "root": "pocket-native",
+    "root": "aarch64",
     "dest": "/storage/.config/rocknixds/pocketnative",
     "check": "pocket-native",
     "executable": [
-     "pocket-native",
-     "power.sh"
-    ],
-    "version_file": "VERSION",
-    "version_match": "([0-9][0-9.]*)"
+     "pocket-native"
+    ]
    }
   },
   {
