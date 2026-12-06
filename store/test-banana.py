@@ -563,10 +563,13 @@ print("RESULT installed " + ver)
         o = run("remove", "pokedaisy")
         check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(pdd), "remove PokeDaisy: entry and app gone")
         check(open(root + "/data/apps/pokedaisy/saves/game.sav").read() == "a save\n", "PokeDaisy's saves untouched")
-        # Pocket Native (the 3DS shelf's program): official upstream whovian64/pocket-native releases
-        # (pocket-native-bin-{version}-linux.tar.gz, aarch64/ subdir) into /data/store/apps/pocketnative
-        # (run-3ds takes it before the image's /usr/share/pocket-native); no tile of its own, the games are on the
-        # 3DS shelf; the kit's folder, saves and config in roms/3ds are never touched.
+        # Pocket Native (the 3DS shelf's program): official upstream whovian64/pocket-native kit archive
+        # (pocket-native-kit-{version}.zip, installed via setup into /data/store/apps/pocketnative with the full
+        # runtime layout: pocket-native, power.sh, titles/, VERSION, licenses) so existing v0.6.0/v0.6.0.1 run-3ds
+        # works without a firmware update; no tile of its own, the games are on the 3DS shelf; the kit's folder,
+        # saves and config in roms/3ds are never touched.
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0\n")
         pn_kit = root + "/data/roms/3ds/Pocket Native"
         os.makedirs(pn_kit + "/pocket-native/games/0004000000055D00/data")
         os.makedirs(pn_kit + "/pocket-native/config")
@@ -577,22 +580,30 @@ print("RESULT installed " + ver)
         with open(pn_kit + "/pocket-native/config/settings.toml", "w") as f:
             f.write("layout = 'BigTop'\n")
 
-        def make_pn_tar(ver):
-            path = os.path.join(t, "dl", "v" + ver, "pocket-native-bin-%s-linux.tar.gz" % ver)
+        def make_pn_kit(ver, broken=False):
+            path = os.path.join(t, "dl", "v" + ver, "pocket-native-kit-%s.zip" % ver)
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with tarfile.open(path, "w:gz") as tf:
-                for name, data_b, mode in (
-                    ("./aarch64/pocket-native", ("pn-" + ver + "\n").encode(), 0o755),
-                    ("./aarch64/THIRD_PARTY_LICENSES.txt", b"MIT\n", 0o644),
-                    ("./3dsrecomp", b"host-only\n", 0o755),
-                ):
-                    ti = tarfile.TarInfo(name)
-                    ti.size = len(data_b)
-                    ti.mode = mode
-                    tf.addfile(ti, io.BytesIO(data_b))
+            prefix = "pocket-native-kit-%s/" % ver
+            files = [
+                ("scripts/device/power.sh", "#!/bin/sh\n# power " + ver + "\n", 0o755),
+                ("titles/0004000000055D00/profile.toml", "name = 'Pokemon X " + ver + "'\n", 0o644),
+                ("bin/aarch64/THIRD_PARTY_LICENSES.txt", "third-party\n", 0o644),
+                ("LICENSE", "MIT\n", 0o644),
+                ("CREDITS.md", "credits\n", 0o644),
+                ("assets/fonts/OFL.txt", "OFL\n", 0o644),
+                ("bin/3dsrecomp", "host-only\n", 0o755),
+                ("pocket-native-kit.exe", "windows-only\n", 0o644),
+            ]
+            if not broken:
+                files.insert(0, ("bin/aarch64/pocket-native", "pn-" + ver + "\n", 0o755))
+            with zipfile.ZipFile(path, "w") as zf:
+                for name, body, mode in files:
+                    zi = zipfile.ZipInfo(prefix + name)
+                    zi.external_attr = (0o100000 | mode) << 16
+                    zf.writestr(zi, body)
             return path
 
-        pn66 = make_pn_tar("0.6.6")
+        pn66 = make_pn_kit("0.6.6")
         api = os.path.join(t, "api", "whovian64", "pocket-native.json")
         os.makedirs(os.path.dirname(api), exist_ok=True)
         pn_rels = [{"tag_name": "v0.6.6", "body": "Pocket Native 0.6.6", "assets": [
@@ -615,21 +626,35 @@ print("RESULT installed " + ver)
         o = run("update", "pocketnative")
         check(o.strip().splitlines()[-1] == "DONE 0.6.6", "migrate Pocket Native 0.6.1 -> 0.6.6: " + o.strip().splitlines()[-1])
         check(os.access(pnd + "/pocket-native", os.X_OK) and open(pnd + "/pocket-native").read() == "pn-0.6.6\n"
+              and os.access(pnd + "/power.sh", os.X_OK) and "power 0.6.6" in open(pnd + "/power.sh").read()
+              and open(pnd + "/titles/0004000000055D00/profile.toml").read() == "name = 'Pokemon X 0.6.6'\n"
               and open(pnd + "/VERSION").read().strip() == "0.6.6"
-              and os.path.isfile(pnd + "/THIRD_PARTY_LICENSES.txt")
-              and not os.path.exists(pnd + "/3dsrecomp"),
-              "upstream aarch64 binary and generated VERSION in /data/store/apps/pocketnative")
+              and all(os.path.isfile(pnd + "/" + lf) for lf in ("THIRD_PARTY_LICENSES.txt", "LICENSE", "CREDITS.md", "OFL.txt"))
+              and not os.path.exists(pnd + "/3dsrecomp") and not os.path.exists(pnd + "/pocket-native-kit.exe"),
+              "upstream runtime, power.sh, titles, licenses and VERSION in /data/store/apps/pocketnative")
         check(not any(n.lower().startswith("pocket") for n in os.listdir(root + "/data/store/tiles")), "no Apps shelf tile for it")
         check(row("pocketnative")[5:8] == ["0.6.6", "0.6.6", "installed"],
               "list: Pocket Native 0.6.6 installed after migration: %s" % row("pocketnative")[5:8])
         check(open(pn_kit + "/pocket-native/games/0004000000055D00/data/main").read() == "a 3ds save\n"
               and open(pn_kit + "/pocket-native/config/settings.toml").read() == "layout = 'BigTop'\n",
               "saves and config untouched by migration")
-        # 2) Subsequent upstream update (0.6.6 -> 0.6.7)
-        pn67 = make_pn_tar("0.6.7")
-        pn_rels.insert(0, {"tag_name": "v0.6.7", "body": "Pocket Native 0.6.7", "assets": [
-            {"name": os.path.basename(pn67), "size": os.path.getsize(pn67),
-             "digest": "sha256:" + hashlib.sha256(open(pn67, "rb").read()).hexdigest()}]})
+        # 2) Failed/incomplete upstream update preserves previous working 0.6.6 installation
+        pn_bad = make_pn_kit("0.6.7", broken=True)
+        pn_rels.insert(0, {"tag_name": "v0.6.7", "body": "Pocket Native 0.6.7 broken", "assets": [
+            {"name": os.path.basename(pn_bad), "size": os.path.getsize(pn_bad),
+             "digest": "sha256:" + hashlib.sha256(open(pn_bad, "rb").read()).hexdigest()}]})
+        with open(api, "w") as f:
+            json.dump(pn_rels, f)
+        run("refresh")
+        o = run("update", "pocketnative")
+        check("FAIL" in o and "DONE" not in o, "broken Pocket Native update refused: " + o.strip().splitlines()[-1])
+        check(open(pnd + "/pocket-native").read() == "pn-0.6.6\n" and open(pnd + "/VERSION").read().strip() == "0.6.6"
+              and not os.path.exists(pnd + ".new") and not os.path.exists(pnd + ".old"),
+              "failed update preserves previous working 0.6.6 installation cleanly")
+        # 3) Subsequent valid upstream update (0.6.6 -> 0.6.7)
+        pn67 = make_pn_kit("0.6.7")
+        pn_rels[0]["assets"][0]["size"] = os.path.getsize(pn67)
+        pn_rels[0]["assets"][0]["digest"] = "sha256:" + hashlib.sha256(open(pn67, "rb").read()).hexdigest()
         with open(api, "w") as f:
             json.dump(pn_rels, f)
         run("refresh")
@@ -637,11 +662,13 @@ print("RESULT installed " + ver)
               "list: Pocket Native 0.6.6 -> 0.6.7 update offered: %s" % row("pocketnative")[5:8])
         o = run("update", "pocketnative")
         check(o.strip().splitlines()[-1] == "DONE 0.6.7", "update Pocket Native 0.6.6 -> 0.6.7: " + o.strip().splitlines()[-1])
-        check(open(pnd + "/pocket-native").read() == "pn-0.6.7\n" and open(pnd + "/VERSION").read().strip() == "0.6.7",
-              "Pocket Native updated to 0.6.7")
+        check(open(pnd + "/pocket-native").read() == "pn-0.6.7\n"
+              and open(pnd + "/titles/0004000000055D00/profile.toml").read() == "name = 'Pokemon X 0.6.7'\n"
+              and open(pnd + "/VERSION").read().strip() == "0.6.7",
+              "Pocket Native updated to 0.6.7 with updated profiles")
         check(row("pocketnative")[5:8] == ["0.6.7", "0.6.7", "installed"],
               "list: Pocket Native 0.6.7 installed: %s" % row("pocketnative")[5:8])
-        # 3) Remove and fresh install from upstream
+        # 4) Remove and fresh install from upstream
         o = run("remove", "pocketnative")
         check(o.strip().endswith("DONE") and not os.path.exists(pnd), "remove Pocket Native: the program gone")
         check(open(pn_kit + "/Game.sh").read() == "the user's game\n"
@@ -652,15 +679,17 @@ print("RESULT installed " + ver)
               "list: Pocket Native 0.6.7 to install fresh: %s" % row("pocketnative")[5:8])
         o = run("install", "pocketnative")
         check(o.strip().splitlines()[-1] == "DONE 0.6.7", "fresh install Pocket Native: " + o.strip().splitlines()[-1])
-        check(os.access(pnd + "/pocket-native", os.X_OK) and open(pnd + "/VERSION").read().strip() == "0.6.7",
-              "fresh install places executable pocket-native and VERSION")
+        check(os.access(pnd + "/pocket-native", os.X_OK) and os.access(pnd + "/power.sh", os.X_OK)
+              and os.path.isfile(pnd + "/titles/0004000000055D00/profile.toml")
+              and open(pnd + "/VERSION").read().strip() == "0.6.7",
+              "fresh install places executable pocket-native, power.sh, titles and VERSION")
         o = run("remove", "pocketnative")
         check(o.strip().endswith("DONE") and not os.path.exists(pnd), "remove Pocket Native after fresh install")
         with open(root + "/etc/banana/version", "w") as f:
-            f.write("0.5.4\n")
+            f.write("0.5.4.1\n")
         run("refresh")
         o = run("install", "pocketnative")
-        check("DONE" not in o, "a BananaOS before 0.5.4.1 (no run-3ds) can't install it: " + o.strip().splitlines()[-1])
+        check("DONE" not in o, "a BananaOS before 0.6.0 (no setup installer) can't install it: " + o.strip().splitlines()[-1])
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
         cat["apps"].append({"id": "shelf", "name": "Apps", "builtin": {"system": "storeapps"}})
