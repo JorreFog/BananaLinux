@@ -22,9 +22,11 @@ stop() { [ -f "$1" ] || return 0; p=$(cat "$1"); [ -n "$p" ] && [ -d /proc/$p ] 
 # restart. The daemons get the lock's fd closed (9>&-), or they'd hold it for good.
 # A down signals any in-progress up via DOWN_REQ before waiting up to 6 s for the lock: an up waiting on wlan0
 # aborts within 0.5 s, and an up inside wpa_supplicant tears down on return. If down still times out (e.g. a hung
-# driver), it logs the timeout and leaves DOWN_REQ set so a late-finishing up still tears down instead of leaving
-# wpa_supplicant running across suspend.
+# driver), it logs the timeout to stderr and sleep.log and leaves DOWN_REQ set so a late-finishing up still tears
+# down (and clears DOWN_REQ) instead of leaving wpa_supplicant running across suspend. Cancellation is cooperative
+# (checked between commands), so a single command blocked past 6 s cannot be interrupted before modprobe -r runs.
 DOWN_REQ=/run/banana/wifi-down-req
+SLEEP_LOG=${WIFI_SLEEP_LOG:-/data/banana/logs/sleep.log}
 LOCK_GOT=1
 case $1 in
 up|restart) rm -f "$DOWN_REQ"; exec 9>/run/banana/wifi.lock; flock 9 ;;
@@ -34,7 +36,9 @@ down)
     exec 9>/run/banana/wifi.lock
     if ! flock -w 6 9; then
         LOCK_GOT=0
-        echo "wifi: down timed out waiting for wifi.lock (6 s); proceeding" >&2
+        msg="wifi: down timed out waiting for wifi.lock (6 s); proceeding"
+        echo "$msg" >&2
+        [ -d "$(dirname "$SLEEP_LOG")" ] && printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" >> "$SLEEP_LOG" 2>/dev/null || :
     fi
     ;;
 esac
@@ -81,16 +85,22 @@ down() {
     ip link set wlan0 down 2>/dev/null
 }
 case $1 in
-up) up || exit 1 ;;
+up)
+    up; rc=$?
+    [ -f "$DOWN_REQ" ] && rm -f "$DOWN_REQ"
+    [ "$rc" = 0 ] || exit 1
+    ;;
 down) down; [ "$LOCK_GOT" = 1 ] && rm -f "$DOWN_REQ" ;;
 restart)
     down
     sleep 0.2
-    up || exit 1
+    up; rc=$?
+    [ -f "$DOWN_REQ" ] && rm -f "$DOWN_REQ"
+    [ "$rc" = 0 ] || exit 1
     ;;
 scan)
-    [ -f "$DOWN_REQ" ] && exit 0
-    cold=; running || { up || exit 1; [ -f "$DOWN_REQ" ] && exit 0; cold=1; }
+    rm -f "$DOWN_REQ"
+    cold=; running || { up || exit 1; [ -f "$DOWN_REQ" ] && { rm -f "$DOWN_REQ"; exit 0; }; cold=1; }
     flock -u 9
     $W scan >/dev/null      # FAIL-BUSY while one is running: its results come all the same
     sleep 3
