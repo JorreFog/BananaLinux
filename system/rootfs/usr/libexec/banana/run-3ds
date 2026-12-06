@@ -45,9 +45,13 @@ if [ -f "$G/vertex/precache.txt" ] && [ "${MEM:-0}" -lt 2000000 ] && [ -z "$POCK
         echo "run-3ds: the precache list set aside (precache.txt.off): too many shaders at once for ${MEM} kB" >&2
 fi
 # power.sh is Pocket Native's Power setting (governors, GPU floor); BananaOS's clock profile for the shelf (perf in
-# systems.conf) is in place before this runs, and power.sh normal puts back what it found
+# systems.conf) is in place before this runs, and power.sh normal puts back what it found. Upstream Store releases ship
+# only the aarch64 binary, so titles/ and power.sh fall back to the kit's folder and /usr/share/pocket-native.
 play() {
-    export POCKET_NATIVE_TITLES="$1/titles" POCKET_NATIVE_POWER="$1/power.sh"
+    T="$1/titles"; [ -d "$T" ] || T="$K/titles"; [ -d "$T" ] || T=/usr/share/pocket-native/titles
+    PW="$1/power.sh"; [ -x "$PW" ] || PW=/usr/share/pocket-native/power.sh; [ -x "$PW" ] || PW="$K/power.sh"
+    if [ -d "$T" ]; then export POCKET_NATIVE_TITLES="$T"; else unset POCKET_NATIVE_TITLES; fi
+    if [ -x "$PW" ]; then export POCKET_NATIVE_POWER="$PW"; else unset POCKET_NATIVE_POWER; fi
     cd "$G" || return 1
     "$1/pocket-native" "$G/game.3ds" > "$G/data/log.txt" 2>&1 &
     P=$!
@@ -73,6 +77,6 @@ while true; do
     fi
     break
 done
-[ -x "$R/power.sh" ] && "$R/power.sh" normal >/dev/null 2>&1
+[ -x "$PW" ] && "$PW" normal >/dev/null 2>&1
 [ $S -ne 0 ] && echo "exit status $S" >> "$G/data/log.txt"
 exit $S
