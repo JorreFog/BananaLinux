@@ -60,6 +60,14 @@ int main()
 	expect(value(d, "ra_swap_xy.snes"), "(none)", "SNES: X/Y bogus dropped (no line: off)");
 	expect(settingValid("ra_swap_xy.snes", "on") ? "y" : "n", "y", "ra_swap_xy.<system> is a system's own key");
 
+	// Shader's Display appropriate (#273): kept at the start, as the other looks are; a look it doesn't have is off
+	card(d, "ra_shader = auto\n");
+	normalizeSettings(d);
+	expect(value(d, "ra_shader"), "auto", "Shader: Display appropriate kept");
+	card(d, "ra_shader = bogus\n");
+	normalizeSettings(d);
+	expect(value(d, "ra_shader"), "off", "Shader: a look it doesn't have put back to off");
+
 	// a new card: both off
 	unlink((d + "/settings.conf").c_str());
 	normalizeSettings(d);

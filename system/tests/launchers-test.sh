@@ -585,5 +585,23 @@ check "$(sa 'exit 0')" "|panfrost " "an app that leaves Panfrost alone: nothing 
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'")" "rmmod mali_kbase modprobe panfrost |panfrost " "an app gone with Mali's driver loaded: Panfrost back"
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'; rmdir '$SA/mod/mali_kbase'; mkdir '$SA/mod/panfrost'")" "|panfrost " "an app that swapped back itself: nothing done"
 
+echo "shader-look: Shader's look per system, Display appropriate by the system's display in systems.conf (#273)"
+SL=$T/sl; mkdir -p "$SL/data/banana" "$SL/run"
+# look <ra_shader> <system> [merged list]: the look shader-look gives, against the image's own systems.conf and
+# settings.conf (BANANA_ETC) and a made-up card
+look() { printf 'ra_shader = %s\n' "$1" > "$SL/data/banana/settings.conf"
+    BANANA_ROOT=$SL/data BANANA_ETC=$R/system/rootfs/etc/banana BANANA_SYSTEMS=${3:-$SL/run/none} sh "$L/shader-look" "$2"; }
+check "$(look lcd snes) $(look crt gba) $(look sharp nes) $(look off gb)" "lcd crt sharp off" "one look for every system, as before"
+check "$(look auto gba) $(look auto gbc) $(look auto gb)" "lcd lcd lcd" "Display appropriate: the Game Boys get the LCD"
+check "$(look auto nes) $(look auto snes) $(look auto megadrive) $(look auto psx) $(look auto n64)" "crt crt crt crt crt" "... the consoles the CRT"
+check "$(look auto pico-8) $(look auto nosuch) $(look auto '')" "off off off" "... a system with no display (or none) nothing"
+check "$(look bogus snes)" "off" "a value Settings doesn't have: off"
+: > "$SL/data/banana/settings.conf"
+check "$(BANANA_ROOT=$SL/data BANANA_ETC=$R/system/rootfs/etc/banana BANANA_SYSTEMS=$SL/run/none sh "$L/shader-look" gba)" "off" "no line on the card: the template's off"
+# the merged list the menu writes, with a card's [system] changes: its display wins, read as banana-ui reads it
+printf '[gba]\ndisplay = handheld\n\n[ PCEngine ]\n  DISPLAY =  Console \n\n[snes]\ndisplay = console\ndisplay = handheld\n' > "$SL/run/systems.conf"
+check "$(look auto pcengine "$SL/run/systems.conf") $(look auto snes "$SL/run/systems.conf")" "crt lcd" "a card's own system and display (any case, spaces, the later line)"
+check "$(look auto megadrive "$SL/run/systems.conf")" "off" "the merged list is the one read: a system it leaves without display gets none"
+
 echo "launchers-test: $passed passed, $failed failed"
 [ $failed = 0 ]

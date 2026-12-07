@@ -197,7 +197,8 @@ nothing more, in the same files, so a game goes on in either:
   always stay on RetroArch.
 - **Picture:** the game panel by banana-ui's DRM lease (+ a free overlay plane for pop-ups), else DRM master on the
   panel RetroArch's `video_monitor_index` names. The display plane scales the core's own picture (no GPU); with
-  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder).
+  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder);
+  `auto` (Display appropriate) takes each system's look from its `display` in systems.conf, by `shader-look`.
 - **Sound:** ALSA `default` at 48 kHz, `ra_audio_latency`'s buffer, dynamic rate control against the panel's refresh.
 - **Files:** RetroArch's names and formats: saves `/data/saves/<game>.srm` (`/data/saves/gba` for every GBA
   core), states `/data/states/<core>/<game>.state[N]` (RASTATE in RZIP) + `.png` thumbnails, `.state.auto` for Quick

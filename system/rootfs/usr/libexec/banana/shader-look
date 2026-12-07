@@ -1,0 +1,44 @@
+#!/bin/sh
+# The look Settings > Other systems > Picture & sound > Shader (ra_shader) gives one system's games, for both
+# frontends (run-bananafront and run-retroarch ask here, so the two always agree): off, lcd, crt or sharp.
+#   shader-look <system>       e.g. shader-look gba
+# Display appropriate (auto): the look of the screen the system was made for, from its "display" in systems.conf:
+# handheld is lcd, console is crt, and a system with none (or another value) is off. One look for every system put
+# an LCD's grid over the Super Nintendo or scanlines over the Game Boy (#273); the card's banana/systems.conf changes
+# a system's display like any other key.
+# (BANANA_ROOT: the data partition, BANANA_SYSTEMS: the merged list, BANANA_ETC: the image's files; the tests' own)
+D=${BANANA_ROOT:-/data}
+E=${BANANA_ETC:-/etc/banana}
+# setting <key>: the card's value, else the image's template (as the launchers' own)
+setting() {
+    v=$(sed -n "/^ *$1 *= */{s///;h};\${x;p}" "$D/banana/settings.conf" 2>/dev/null)
+    [ -n "$v" ] || v=$(sed -n "/^ *$1 *= */{s///;h};\${x;p}" "$E/settings.conf" 2>/dev/null)
+    printf '%s' "$v"
+}
+# system_key <system> <key>: that key of the system in the systems list, read as systems-merge and banana-ui read it
+# (the id and the key in any case, spaces around them, the later line winning). The merged list the menu made at its
+# start, which has the card's changes; else the image's
+system_key() {
+    f=${BANANA_SYSTEMS:-/run/banana/systems.conf}
+    [ -s "$f" ] || f=$E/systems.conf
+    awk -v id="$1" -v key="$2" '
+function trim(s) { sub(/^[ \t\r]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
+{
+    ln = trim($0)
+    if (ln == "" || substr(ln, 1, 1) == "#") next
+    if (substr(ln, 1, 1) == "[") { cur = tolower(trim(substr(ln, 2, length(ln) - 2))) == tolower(id); next }
+    eq = index(ln, "=")
+    if (cur && eq && tolower(trim(substr(ln, 1, eq - 1))) == key) v = trim(substr(ln, eq + 1))
+}
+END { print v }' "$f" 2>/dev/null
+}
+look=$(setting ra_shader)
+if [ "$look" = auto ]; then
+    case $(system_key "$1" display | tr 'A-Z' 'a-z') in
+    handheld) look=lcd ;;
+    console) look=crt ;;
+    *) look=off ;;
+    esac
+fi
+case $look in lcd|crt|sharp) ;; *) look=off ;; esac
+printf '%s\n' "$look"
