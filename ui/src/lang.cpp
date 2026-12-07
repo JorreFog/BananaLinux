@@ -27,7 +27,10 @@ namespace banana::lang
 				{
 					size_t e = s.find('}', i);
 					bool name = e != std::string::npos && e > i + 1;
-					for (size_t k = i + 1; name && k < e; k++) name = (s[k] >= 'a' && s[k] <= 'z') || s[k] == '_';
+					// (camelCase too: the files' slots are {clipWhat}, {pickNote}, {PLUS_SHADER_NOTE}...; a name with a
+					// dot or a space stays text, as a theme's {sys.title} or an example in a help line does)
+					for (size_t k = i + 1; name && k < e; k++)
+						name = (s[k] >= 'a' && s[k] <= 'z') || (s[k] >= 'A' && s[k] <= 'Z') || s[k] == '_' || (k > i + 1 && isdigit((unsigned char)s[k]));
 					if (name) { flush(); out.push_back({ s.substr(i, e - i + 1), true, true }); i = e + 1; continue; }
 				}
 				if (s[i] == '%' && i + 1 < s.size())
@@ -251,6 +254,12 @@ namespace banana::lang
 		auto fixed = [](const Pattern& p) { size_t n = 0; for (auto& x : p.en) if (!x.slot) n += x.text.size(); return n; };
 		std::stable_sort(patterns.begin(), patterns.end(), [&](const Pattern& x, const Pattern& y) { return fixed(x) > fixed(y); });
 		return true;
+	}
+
+	const std::vector<std::string>& uiParts()
+	{
+		static const std::vector<std::string> parts{ "menu", "settings", "systems", "files" };
+		return parts;
 	}
 
 	const Info& current() { return cur; }
