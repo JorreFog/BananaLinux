@@ -478,19 +478,25 @@ else
     echo "  skipped: the zip stand-in (no python3)"
 fi
 
-echo "run-retroarch: C64 VICE defaults seeded once, replacing stock values and preserving custom choices"
+echo "run-retroarch: C64 VICE defaults seeded only when missing and preserved on repeat runs"
 fn "$L/run-retroarch" c64_resid_fast c64_vice_defaults
 O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker; V=$T/c64/vice-marker
 c64_resid_fast "$O" "$M"; c64_vice_defaults "$O" "$V"
 check "$(tr '\n' '|' < "$O")" 'vice_resid_sampling = "fast"|vice_drive_sound_emulation = "disabled"|vice_autoloadwarp = "enabled"|' "a card with no VICE options gets fast SID, quiet drive and automatic loading warp"
 printf 'vice_drive_true_emulation = "enabled"\nvice_drive_sound_emulation = "20%%"\nvice_autoloadwarp = "disabled"\n' > "$O"; rm -f "$V"
 c64_vice_defaults "$O" "$V"
-check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_drive_sound_emulation = "disabled"|vice_autoloadwarp = "enabled"|' "stock VICE defaults replaced and unrelated options kept"
-printf 'vice_drive_sound_emulation = "50%%"\nvice_autoloadwarp = "disk_mute"\n' > "$O"; rm -f "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_drive_sound_emulation = "20%"|vice_autoloadwarp = "disabled"|' "existing stock-valued options remain untouched"
+printf 'vice_drive_sound_emulation = "20%%"\n' > "$O"; rm -f "$V"
 c64_vice_defaults "$O" "$V"
-check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "50%"|vice_autoloadwarp = "disk_mute"|' "user core-option choices remain intact"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "20%"|vice_autoloadwarp = "enabled"|' "a missing option is seeded without changing a present stock-valued option"
+printf 'vice_drive_sound_emulation = "50%%"\nvice_autoloadwarp = "disk_mute"\nvice_resid_sampling = "fast"\n' > "$O"; rm -f "$V"
+c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "50%"|vice_autoloadwarp = "disk_mute"|vice_resid_sampling = "fast"|' "custom VICE options remain intact"
 sed -i 's/"fast"/"interpolation"/' "$O"; c64_resid_fast "$O" "$M"
-check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "a later user choice is kept once seeded"
+check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "a later reSID choice is kept once seeded"
+printf 'vice_drive_sound_emulation = "100%%"\nvice_autoloadwarp = "tape"\n' > "$O"
+c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "100%"|vice_autoloadwarp = "tape"|' "repeat migration leaves later option changes alone"
 test -f "$V" || fail "C64 VICE defaults marker written"
 echo "run-ps1: three swapchain images for PCSX-ReARMed (R111); the two the other systems get stay"
 # run-ps1 with its paths in a made-up root; run-retroarch is a stand-in that says it was handed over to

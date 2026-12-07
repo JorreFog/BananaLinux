@@ -21,20 +21,14 @@ c64_resid_fast() {
     { grep -v '^vice_resid_sampling = ' "$1" 2>/dev/null; echo 'vice_resid_sampling = "fast"'; } > "$1.new" && mv -f "$1.new" "$1" &&
         touch "$2"
 }
-# VICE's stock drive-sound and autoload-warp options for the C64: seed once, including cards already configured for
-# fast reSID; only replace stock defaults so existing non-default user choices survive.
+# VICE's stock drive-sound and autoload-warp options for the C64: seed missing options once; existing .opt values cannot
+# be distinguished from explicit user choices and are left alone.
 c64_vice_defaults() {
     [ -f "$2" ] && return 0
     mkdir -p "${1%/*}"
     cat "$1" 2>/dev/null | awk '
-        /^vice_drive_sound_emulation = / {
-            if ($0 == "vice_drive_sound_emulation = \"20%\"") $0 = "vice_drive_sound_emulation = \"disabled\""
-            sound = 1
-        }
-        /^vice_autoloadwarp = / {
-            if ($0 == "vice_autoloadwarp = \"disabled\"") $0 = "vice_autoloadwarp = \"enabled\""
-            warp = 1
-        }
+        /^vice_drive_sound_emulation = / { sound = 1 }
+        /^vice_autoloadwarp = / { warp = 1 }
         { print }
         END {
             if (!sound) print "vice_drive_sound_emulation = \"disabled\""
