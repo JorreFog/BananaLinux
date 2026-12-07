@@ -54,6 +54,8 @@
 #include <unistd.h>
 #endif
 
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "stb_truetype.h"
 #include "activity-font.h"
 #include "activity-logo.h"
 
@@ -590,6 +592,117 @@ static uint32_t upperCp(uint32_t cp)
 	return cp;
 }
 
+/* ---- the language and the CJK fallback (#405) ---- */
+/* The menu's language (settings.conf "language") and the data of the translations, ui/assets/lang/<code>.tsv, which the
+   image installs in /usr/share/banana/lang beside the assets directory. A label with no translation stays English. */
+static std::string gLanguage;
+static std::string gAssets = "/usr/share/banana/rnds";
+static std::map<std::string, std::string> gTr;	// the English label in capitals -> its translation
+
+static std::string asciiUpper(const std::string &s)
+{
+	std::string r = s;
+	for (auto &ch : r) {
+		if (ch >= 'a' && ch <= 'z') ch = (char)(ch - 32);
+	}
+	return r;
+}
+
+/* The lines of the parts the menu has, and an "activity" part for what only Activity says; those come first. A label is
+   found by its English text whatever its case (the menu's "Today" is Activity's "TODAY"). */
+static void loadTranslations()
+{
+	gTr.clear();
+	if (gLanguage.empty() || gLanguage == "en") return;
+	for (char ch : gLanguage) {
+		if (!((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-')) return;
+	}
+	std::ifstream f((gAssets + "/../lang/" + gLanguage + ".tsv").c_str());
+	std::string line;
+	std::map<std::string, std::string> own;
+	while (std::getline(f, line)) {
+		if (line.empty() || line[0] == '#') continue;
+		size_t a = line.find('\t'), b = a == std::string::npos ? a : line.find('\t', a + 1);
+		size_t c = b == std::string::npos ? b : line.find('\t', b + 1);
+		if (c == std::string::npos || b != a + 1) continue;	// (no context: the plain lines)
+		std::string part = line.substr(0, a), en = line.substr(b + 1, c - b - 1), tr = line.substr(c + 1);
+		while (!tr.empty() && (tr.back() == '\r' || tr.back() == '\n')) tr.pop_back();
+		if (en.empty() || tr.empty()) continue;
+		if (part == "activity") own[asciiUpper(en)] = tr;
+		else if (part == "menu" || part == "settings" || part == "systems") gTr.emplace(asciiUpper(en), tr);
+	}
+	for (auto &kv : own) gTr[kv.first] = kv.second;
+}
+
+static std::string tr(const std::string &en)
+{
+	auto it = gTr.find(asciiUpper(en));
+	return it == gTr.end() ? en : it->second;
+}
+
+/* Fusion Pixel (the CJK font the menu uses), read when a glyph the baked Pixelify lacks is first drawn: it is 7 MB.
+   Drawn at a whole multiple of 12 px, as the menu does, and as 1 bit like the baked glyphs. */
+struct CjkGlyph { std::vector<uint8_t> bits; int w = 0, h = 0, ox = 0, oy = 0, adv = 0; };
+struct CjkFont {
+	bool tried = false, ok = false;
+	std::vector<unsigned char> data;
+	stbtt_fontinfo info;
+	std::map<uint64_t, CjkGlyph> cache;
+
+	bool open()
+	{
+		if (tried) return ok;
+		tried = true;
+		FILE *f = fopen((gAssets + "/fonts/fusion-pixel-12px-proportional-zh_hans.ttf").c_str(), "rb");
+		if (!f) return false;
+		unsigned char buf[65536];
+		size_t n;
+		while ((n = fread(buf, 1, sizeof(buf), f)) > 0) data.insert(data.end(), buf, buf + n);
+		fclose(f);
+		ok = !data.empty() && stbtt_InitFont(&info, data.data(), stbtt_GetFontOffsetForIndex(data.data(), 0)) != 0;
+		return ok;
+	}
+
+	static int sizeFor(int devPx)
+	{
+		int m = (int)std::floor(devPx / 12.0 + 0.3);	// (rounded up from 20 px it would be 24 and run into the line below)
+		return 12 * (m < 1 ? 1 : m);
+	}
+
+	/* null when the font has no such character. asc: the baked font's ascent (the baseline is that far below the top). */
+	const CjkGlyph *get(uint32_t cp, int devPx, int asc)
+	{
+		if (cp < 0x80 || !open()) return nullptr;
+		int size = sizeFor(devPx);
+		uint64_t key = ((uint64_t)cp << 16) | (uint64_t)size;
+		auto it = cache.find(key);
+		if (it != cache.end()) return it->second.adv < 0 ? nullptr : &it->second;
+		CjkGlyph g;
+		int idx = stbtt_FindGlyphIndex(&info, (int)cp);
+		if (idx == 0) {
+			g.adv = -1;
+		} else {
+			float sc = stbtt_ScaleForMappingEmToPixels(&info, (float)size);
+			int adv, lsb, x0, y0, x1, y1;
+			stbtt_GetGlyphHMetrics(&info, idx, &adv, &lsb);
+			g.adv = (int)std::lround(adv * sc);
+			stbtt_GetGlyphBitmapBox(&info, idx, sc, sc, &x0, &y0, &x1, &y1);
+			g.w = x1 - x0;
+			g.h = y1 - y0;
+			g.ox = x0;
+			g.oy = asc + y0;
+			if (g.w > 0 && g.h > 0) {
+				g.bits.assign((size_t)g.w * g.h, 0);
+				stbtt_MakeGlyphBitmap(&info, g.bits.data(), g.w, g.h, g.w, sc, sc, idx);
+				for (auto &v : g.bits) v = v >= 128 ? 255 : 0;
+			}
+		}
+		auto ins = cache.emplace(key, std::move(g)).first;
+		return ins->second.adv < 0 ? nullptr : &ins->second;
+	}
+};
+static CjkFont gCjk;
+
 /* ---- canvas: the drawing primitive the menu is built from ---- */
 struct BoxStyle {
 	uint32_t fill = 0;
@@ -751,8 +864,9 @@ public:
 		for (auto cp : cps) {
 			if (up) cp = upperCp(cp);
 			const AFGlyph *g = findGlyph(f, cp);
-			if (!g) g = findGlyph(f, '?');
-			total += g ? g->adv : U(px) / 2;
+			const CjkGlyph *cg = g ? nullptr : gCjk.get(cp, U(px), f->asc);
+			if (!g && !cg) g = findGlyph(f, '?');
+			total += cg ? cg->adv : g ? g->adv : U(px) / 2;
 			n++;
 		}
 		total += U(ls) * (n > 0 ? n - 1 : 0);
@@ -774,8 +888,9 @@ public:
 			int t = 0;
 			for (size_t i = 0; i < v.size(); i++) {
 				const AFGlyph *g = findGlyph(f, v[i]);
-				if (!g) g = findGlyph(f, '?');
-				t += g ? g->adv : U(px) / 2;
+				const CjkGlyph *cg = g ? nullptr : gCjk.get(v[i], U(px), f->asc);
+				if (!g && !cg) g = findGlyph(f, '?');
+				t += cg ? cg->adv : g ? g->adv : U(px) / 2;
 				if (i + 1 < v.size()) t += lsDev;
 			}
 			return t;
@@ -798,6 +913,17 @@ public:
 		int pen = x0;
 		for (size_t i = 0; i < cps.size(); i++) {
 			const AFGlyph *g = findGlyph(f, cps[i]);
+			const CjkGlyph *cg = g ? nullptr : gCjk.get(cps[i], U(px), f->asc);
+			if (cg) {
+				for (int row = 0; row < cg->h; row++) {
+					for (int col = 0; col < cg->w; col++) {
+						if (cg->bits[(size_t)row * cg->w + col]) blend(pen + cg->ox + col, y0 + cg->oy + row, color, 255);
+					}
+				}
+				pen += cg->adv;
+				if (i + 1 < cps.size()) pen += lsDev;
+				continue;
+			}
 			if (!g) g = findGlyph(f, '?');
 			if (!g) continue;
 			if (g->w > 0) {
@@ -896,11 +1022,11 @@ static std::string fmtDateLong(time_t t)
 	return buf;
 }
 
-static std::string fmtWeekday(time_t t)
+static std::string fmtWeekday(time_t t, bool english = false)
 {
 	struct tm tm;
 	localTime(t, &tm);
-	return WEEKDAYS[tm.tm_wday];
+	return english ? std::string(WEEKDAYS[tm.tm_wday]) : tr(WEEKDAYS[tm.tm_wday]);	// (english: cut to 3 letters, which a translation can't be)
 }
 
 static std::string fmtDateNumeric(time_t t)
@@ -2138,7 +2264,7 @@ void App::drawStatus(Canvas &c)
 	plate.shadowA = 229;
 	c.box(124, 19, 132, 26, plate);
 	drawLogo(c, 132, 22);
-	c.text("ACTIVITY", 157, 24, 16, 0xfffaf0, true, 0, 0, 1.4f);
+	c.text(tr("ACTIVITY"), 157, 24, 16, 0xfffaf0, true, 0, 0, 1.4f);
 	int cw = c.text(clock, 622, 20, 20, C_INK, true, 2);
 	c.text(date, 622 - cw - 8, 20, 19, C_INK, false, 2);
 }
@@ -2502,11 +2628,11 @@ void App::drawTimelineTop(Canvas &c)
 	if (dayOffset == 0) {
 		BoxStyle b = chipStyle(true);
 		c.box(532, 84, 66, 22, b);
-		c.text("TODAY", 565, 89, 12, C_KBD_INK, true, 1, 0, 0.8f);
+		c.text(tr("TODAY"), 565, 89, 12, C_KBD_INK, true, 1, 0, 0.8f);
 	} else if (dayOffset == -1) {
 		BoxStyle b = chipStyle(false);
 		c.box(514, 84, 84, 22, b);
-		c.text("YESTERDAY", 556, 89, 12, C_MUTED, true, 1, 0, 0.8f);
+		c.text(tr("YESTERDAY"), 556, 89, 12, C_MUTED, true, 1, 0, 0.8f);
 	}
 
 	c.text(fmtWeekday((time_t)day), 42, 116, 13, gAccent.base, false, 0, 0, 1.6f, true);
@@ -2626,8 +2752,8 @@ void App::drawTrendsTop(Canvas &c)
 		       1.2f, true);
 	}
 	drawStat(c, 330, 118, std::to_string(aggAll.days.size()), "DAYS PLAYED");
-	drawStat(c, 468, 118, std::to_string(aggAll.game.size()), "GAMES");
-	drawStat(c, 330, 176, std::to_string(aggAll.sys.size()), "SYSTEMS");
+	drawStat(c, 468, 118, std::to_string(aggAll.game.size()), tr("GAMES"));
+	drawStat(c, 330, 176, std::to_string(aggAll.sys.size()), tr("SYSTEMS"));
 	drawStat(c, 468, 176, fmtTotal(aggAll.longest), "LONGEST");
 	c.fill(c.U(316), c.U(120), c.U(2), c.U(92), C_LINE, 60);
 	c.fill(c.U(42), c.U(228), c.U(556), c.U(2), C_LINE, 70);
@@ -2738,7 +2864,7 @@ void App::drawLibraryBottom(Canvas &c)
 		sub += " \xC2\xB7 " + relTime(g.last, now);
 		drawBubble(c, g.title, sub);
 	} else {
-		drawBubble(c, "NO GAMES", "Nothing to show for this filter");
+		drawBubble(c, tr("NO GAMES"), "Nothing to show for this filter");
 	}
 
 	drawNextCard(c, 24, 158, 588, 44);
@@ -2792,7 +2918,7 @@ void App::drawTimelineBottom(Canvas &c)
 		if (diff != 0) {
 			std::string dd = fmtDuration(diff >= 0 ? diff : -diff);
 			sub += std::string(" \xC2\xB7 ") + (diff >= 0 ? "+" : "-") + dd + " VS " +
-			       fmtWeekday((time_t)(day - 86400)).substr(0, 3);
+			       fmtWeekday((time_t)(day - 86400), true).substr(0, 3);
 		}
 	}
 	drawBubble(c, fmtWeekday((time_t)day) + " " + fmtDateLong((time_t)day), sub);
@@ -2851,7 +2977,7 @@ void App::drawTrendsBottom(Canvas &c)
 
 	drawRail(c, 160, 380, cursor, n);
 	drawFooter(c, "Y", sortLabel(sortMode, true), ACT_SORT,
-		   { std::make_pair(std::string("SELECT"), std::string("Library")),
+		   { std::make_pair(std::string("SELECT"), std::string(tr("Library"))),
 		     std::make_pair(std::string("START"), std::string("Exit")) },
 		   "A", "Refresh", ACT_REFRESH);
 }
@@ -2932,6 +3058,7 @@ static void loadAccent(const std::string &root, const std::string &forced)
 		std::string v = trimStr(line.substr(eq + 1));
 		if (key == "accent") setAccentName(v);
 		else if (key == "timezone") tz = v;
+		else if (key == "language") gLanguage = v;
 	}
 	if (!forced.empty()) setAccentName(forced);
 #ifndef _WIN32
@@ -3002,6 +3129,10 @@ int main(int argc, char **argv)
 	}
 
 	loadAccent(a.root, a.accent);
+	if (const char *as = getenv("BANANA_ASSETS")) {
+		if (*as) gAssets = as;
+	}
+	loadTranslations();
 	gSheetFill = mixColor(gAccent.base, 0.34, 0x15141a);
 
 	App app;

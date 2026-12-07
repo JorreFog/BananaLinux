@@ -40,6 +40,8 @@ python3 -I "$HERE/tools/test-bubble.py" "$T/activity" > "$T/bubble.log" 2>&1 || 
 
 # the status row's battery percentage stays left of the battery box (#367), at a full and a one-digit charge
 python3 -I "$HERE/tools/test-status.py" "$T/activity" > "$T/status.log" 2>&1 || bad "the status row: $(tail -n 3 "$T/status.log" | tr '\n' ' ')"
+# CJK game names and the translated labels (#405)
+python3 -I "$HERE/tools/test-cjk.py" "$T/activity" "$HERE/../../../ui/assets/rnds" > "$T/cjk.log" 2>&1 || bad "CJK names and labels: $(grep -v '^ok' "$T/cjk.log" | tail -n 3 | tr '\n' ' ')"
 
 [ $fail = 0 ] && echo "activity sync-test: all passed"
 exit $fail
