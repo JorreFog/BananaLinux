@@ -750,6 +750,8 @@ namespace banana
 						if (!l.empty()) g.label = l;
 					}
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
+					// A PICO-8 PNG cart carries its own label when no cover was supplied.
+					if (g.box.empty() && base.size() > 7 && lower(base.substr(base.size() - 7)) == ".p8.png") g.box = g.path;
 					if (g.cart.empty()) g.cart = media.find(dir, "cart", stem);
 					if (g.label.empty()) g.label = media.find(dir, "label", stem);
 					// a source picked for a screen (the game's, its system's, all games'): its cover from

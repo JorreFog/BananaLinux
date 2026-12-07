@@ -9,6 +9,7 @@
 #include <condition_variable>
 #include <cstdint>
 #include <map>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <thread>
@@ -22,6 +23,7 @@ namespace banana
 		explicit Sound(const std::string& dir);
 		~Sound();
 		void play(const std::string& name, bool closeAfter = false);	// closeAfter: the device closed once it has played
+		void reload(const std::string& dir);	// reload the current theme's sounds
 		// close the device now (a game is starting); wait: until it is closed, else the close goes on in the sound thread
 		// (a game opening the device meanwhile waits in the kernel for it, while everything before its open goes on)
 		void release(bool wait = true);
@@ -29,11 +31,11 @@ namespace banana
 
 	private:
 		struct Clip { std::vector<int16_t> pcm; int rate = 44100, channels = 2; };
-		std::map<std::string, Clip> clips;
+		std::map<std::string, std::shared_ptr<const Clip>> clips;
 		std::thread th;
 		std::mutex m;
 		std::condition_variable cv;
-		std::string queued;
+		std::shared_ptr<const Clip> queued;
 		bool stop = false, closeNow = false, closeAfterQueued = false;
 		void run();
 	};
