@@ -1695,6 +1695,14 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			settings.touch(x1 * k, y1 * k, true);
 			logf("swipe %.0f %.0f -> %.0f %.0f: settings result %d", x1, y1, x2, y2, (int)settings.touch(x2 * k, y2 * k, false));
 		}
+		else if (op == "unlink")
+		{
+			// unlink <path>: remove a test file after a completed headless shot
+			std::string path;
+			std::getline(cs >> std::ws, path);
+			if (path.empty() || std::remove(path.c_str()) != 0) { logf("unlink %s: %s", path.c_str(), strerror(errno)); return 1; }
+			logf("unlink %s", path.c_str());
+		}
 		else if (op == "shot" || op == "snap")
 		{
 			// snap: the menu as one frame on the device shows it, its pictures' loads finished once (a shot settles

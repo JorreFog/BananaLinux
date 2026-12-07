@@ -391,12 +391,8 @@ if marker not in theme:
     raise SystemExit("canvas theme library marker missing")
 output.write_text(theme.replace(marker, insert, 1))
 PY
-gl_script="lib 1 0; wait 5000; shot ux-lru-first"
+gl_script="lib 1 0; wait 5000; shot ux-lru-first; unlink $OUT/lru-wallpaper.png"
 for i in $(seq 200); do gl_script="$gl_script; press down; wait 40; snap ux-lru-$i"; done
-(
-    sleep 5.5
-    rm -f "$OUT/lru-wallpaper.png"
-) &
 "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
     --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$LRUFX/roms" --data "$LRUFX/data" \
     --theme "$LRUTHEME" --script "$gl_script" 2> "$OUT/$size-lru.log" || { echo "FAIL $size: banana-ui (image cache) exited $?"; fail=1; }
