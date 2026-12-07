@@ -6617,7 +6617,7 @@ namespace banana
 			break;
 		case SL_TZ:
 			r.push_back({ "Next", "", SA_NEXT });
-			if (tz) r.push_back({ "Time zone", tz->names[tz->at] + " (" + clockNow() + ")", SA_TZ });
+			if (tz) r.push_back({ "Time zone", lang::tr(tz->names[tz->at]) + " (" + clockNow() + ")", SA_TZ });
 			break;
 		case SL_NAME:
 			if (!dsName().empty()) { r.push_back({ "Next", "", SA_NEXT }); r.push_back({ "Change the name", dsName(), SA_NAME }); }
@@ -6672,6 +6672,8 @@ namespace banana
 		auto ch = setupChoices();
 		for (size_t i = 0; i < ch.size(); i++) r += (i ? "|" : "") + ch[i].label;
 		r += " link=" + std::to_string(tLink) + " net=" + std::to_string(tNet) + " time=" + std::to_string(tTime) + " ra=" + std::to_string(raKind);
+		r += " values=";
+		for (size_t i = 0; i < ch.size(); i++) r += (i ? "|" : "") + ch[i].value;
 		return r;
 	}
 

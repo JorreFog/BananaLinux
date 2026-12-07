@@ -126,11 +126,10 @@ namespace banana
 		return trim(r);
 	}
 
-	static std::map<std::string, GlEntry> readGamelist(const std::string& dir)
+	static void readGamelistFile(const std::string& dir, const std::string& file, std::map<std::string, GlEntry>& out, bool fallback)
 	{
-		std::map<std::string, GlEntry> out;
-		std::ifstream f(dir + "/gamelist.xml");
-		if (!f) return out;
+		std::ifstream f(file);
+		if (!f) return;
 		std::stringstream ss;
 		ss << f.rdbuf();
 		std::string x = ss.str();
@@ -155,8 +154,33 @@ namespace banana
 			e.name = xmlText(b, "name"); e.sortname = xmlText(b, "sortname"); e.genre = xmlText(b, "genre"); e.date = xmlText(b, "releasedate");
 			e.image = rel(xmlText(b, "image")); e.thumb = rel(xmlText(b, "thumbnail"));
 			e.cart = rel(xmlText(b, "cartridge")); e.boxback = rel(xmlText(b, "boxback"));
-			out[path] = e;
+			if (!fallback) { out[path] = std::move(e); continue; }
+			auto it = out.find(path);
+			if (it == out.end()) { out.emplace(std::move(path), std::move(e)); continue; }
+			// A user's gamelist wins field by field; a name-only entry need not hide a port's own artwork.
+			GlEntry& current = it->second;
+			if (current.name.empty()) current.name = e.name;
+			if (current.sortname.empty()) current.sortname = e.sortname;
+			if (current.genre.empty()) current.genre = e.genre;
+			if (current.date.empty()) current.date = e.date;
+			if (current.image.empty() && current.thumb.empty()) { current.image = e.image; current.thumb = e.thumb; }
+			if (current.cart.empty()) current.cart = e.cart;
+			if (current.boxback.empty()) current.boxback = e.boxback;
 		}
+	}
+
+	// PortMaster's installed gameinfo.xml paths are relative to the ports root, like gamelist.xml.
+	static std::map<std::string, GlEntry> readGamelist(const std::string& dir, bool ports)
+	{
+		std::map<std::string, GlEntry> out;
+		readGamelistFile(dir, dir + "/gamelist.xml", out, false);
+		if (ports)
+			if (DIR* d = opendir(dir.c_str()))
+			{
+				while (dirent* e = readdir(d))
+					if (e->d_name[0] != '.') readGamelistFile(dir, dir + "/" + e->d_name + "/gameinfo.xml", out, true);
+				closedir(d);
+			}
 		return out;
 	}
 
@@ -692,7 +716,7 @@ namespace banana
 				std::string dir = folderPath(rootList[ri], def.folder);
 				std::vector<std::string> rels;
 				listRoms(dir, "", def.exts, rels, 0, def.flat ? 0 : 2);
-				auto gl = readGamelist(dir);
+				auto gl = readGamelist(dir, def.id == "ports");
 				// PortMaster is the system card's (roms/ports/PortMaster there is where every port looks for it, and the
 				// Store installs and removes it). A second card with its entry too (a card PortMaster was once put on)
 				// made a second PortMaster on the Ports shelf, which started the same one and which nothing took away (#235)
@@ -726,6 +750,8 @@ namespace banana
 						if (!l.empty()) g.label = l;
 					}
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
+					// A PICO-8 PNG cart carries its own label when no cover was supplied.
+					if (g.box.empty() && base.size() > 7 && lower(base.substr(base.size() - 7)) == ".p8.png") g.box = g.path;
 					if (g.cart.empty()) g.cart = media.find(dir, "cart", stem);
 					if (g.label.empty()) g.label = media.find(dir, "label", stem);
 					// a source picked for a screen (the game's, its system's, all games'): its cover from
