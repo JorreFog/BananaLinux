@@ -164,6 +164,9 @@ tests/sd2-race-test: tests/sd2-race-test.cpp src/library.cpp src/library.h
 # PICO-8 cart artwork and cover precedence
 tests/pico8-art-test: tests/pico8-art-test.cpp src/library.cpp src/library.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pico8-art-test.cpp src/library.cpp -lpthread
+# PortMaster's installed gameinfo artwork and its precedence against gamelist.xml
+tests/portmaster-art-test: tests/portmaster-art-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/portmaster-art-test.cpp src/library.cpp -lpthread
 
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui

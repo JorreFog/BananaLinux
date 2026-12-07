@@ -102,6 +102,7 @@ make -s -C "$HERE" tests/away-test >/dev/null && "$HERE/tests/away-test" 2> "$OU
 make -s -C "$HERE" tests/lang-test >/dev/null && "$HERE/tests/lang-test" "$HERE/assets/lang" 2> "$OUT/lang-test.log" || { echo "FAIL the menu's languages: $(grep FAIL "$OUT/lang-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/sd2-race-test >/dev/null && "$HERE/tests/sd2-race-test" "$OUT" 2> "$OUT/sd2-race-test.log" || { echo "FAIL the second card boot race: $(grep FAIL "$OUT/sd2-race-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/pico8-art-test >/dev/null && "$HERE/tests/pico8-art-test" "$OUT" 2> "$OUT/pico8-art-test.log" || { echo "FAIL PICO-8 cart artwork: $(grep FAIL "$OUT/pico8-art-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/portmaster-art-test >/dev/null && "$HERE/tests/portmaster-art-test" 2> "$OUT/portmaster-art-test.log" || { echo "FAIL PortMaster artwork: $(grep FAIL "$OUT/portmaster-art-test.log" | head -3)"; fail=1; }
 # every icon the theme's systems.cfg names is there (Poketool's tile pointed at the old Bank & Trade logo)
 awk '!/^#/ && NF >= 3 && $2 != "-" { print $2 }' "$HERE/assets/rnds/systems.cfg" | while read -r ic; do
     [ -f "$HERE/assets/rnds/icons/$ic" ] || { echo "FAIL systems.cfg: no icons/$ic"; exit 1; }
