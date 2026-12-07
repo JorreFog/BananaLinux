@@ -91,9 +91,10 @@ namespace banana
 
 		std::string duration(int64_t s)
 		{
-			if (s < 60) return std::to_string(s) + " s";
-			if (s < 3600) return std::to_string(s / 60) + " min";
-			return std::to_string(s / 3600) + " h " + std::to_string(s / 60 % 60) + " min";
+			// (one line of its own, so the translations' "%d s", "%d min" and "%d h %d min" find it: #364)
+			if (s < 60) return lang::tr(std::to_string(s) + " s");
+			if (s < 3600) return lang::tr(std::to_string(s / 60) + " min");
+			return lang::tr(std::to_string(s / 3600) + " h " + std::to_string(s / 60 % 60) + " min");
 		}
 
 		// a file's date for its row
