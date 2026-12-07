@@ -1342,5 +1342,7 @@ for size in 640x480 1024x768; do
         --script "ndsoverlay" 2> "$OUT/$size-ndsoverlay.log" ||
         { echo "FAIL $size: the DS companion's overlay: $(grep -h 'FAIL\|ndsoverlay:' "$OUT/$size-ndsoverlay.log" | head -2)"; fail=1; }
 done
+# systems.conf's pick (main.cpp pickRun) and its integration with gbaRunFor (#322)
+OUT="$OUT" FX="$FX" sh "$HERE/tests/pick-test.sh" || fail=1
 [ $fail = 0 ] && echo "banana-ui: all checks passed ($OUT)"
 exit $fail
