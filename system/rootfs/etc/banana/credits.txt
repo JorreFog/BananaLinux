@@ -17,6 +17,7 @@ marlupatrocinio = Dev
 
 [Translations]
 Majirefy = 简体中文 translation (Simplified Chinese)
+Majirefy, Zhimiao = 繁體中文 translation (Traditional Chinese)
 Vladislav (LVD) = Русский translation (Russian)
 Ruslan (Nestrahoff) = Русский translation (Russian)
 Olympicus = Italiano translation (Italian)
