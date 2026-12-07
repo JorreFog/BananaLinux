@@ -16,7 +16,7 @@ int main(int argc, char** argv)
 	const char* langs[] = { "fi", "it", "pt-br", "ru", "zh-cn", "zh-hant" };
 	for (const char* code : langs)
 	{
-		if (!lang::load(argv[1], code, { "menu", "settings", "systems" }) || !lang::active())
+		if (!lang::load(argv[1], code, lang::uiParts()) || !lang::active())
 		{ fprintf(stderr, "FAIL %s: not loaded\n", code); fails++; continue; }
 		std::string c = code;
 		// the key caps: the button's name as printed on the device (a chip "START  Settings")
@@ -25,8 +25,25 @@ int main(int argc, char** argv)
 		// the line itself still translates ("Start" on a button's label)
 		expect(lang::tr("Start") == "Start" ? "untranslated" : "translated", "translated", (c + ": Start").c_str());
 	}
+	// the Files manager's words come with the menu's parts (#404)
+	lang::load(argv[1], "zh-cn", lang::uiParts());
+	expect(lang::tr("Mark"), "标记", "zh-cn: Files' Mark");
+	expect(lang::tr("Unmark"), "取消标记", "zh-cn: Files' Unmark");
+	expect(lang::tr("Actions"), "操作", "zh-cn: Files' Actions");
+	expect(lang::tr("Folder"), "文件夹", "zh-cn: Files' Folder");
+	// (#404) a slot's name may be camelCase: the clipboard's line and the actions' own line are such
+	expect(lang::tr("In the clipboard: 1 item. to download, from Card A banana/roms."),
+		"剪贴板中：待下载 1 item.，来自 Card A banana/roms。", "zh-cn: the clipboard line's camelCase slot");
+	// (the actions' line takes the note after them: a space stands in for an empty one, taken off after; the lead's
+	// line takes the actions as its value, so the lead is translated first)
+	{
+		const std::string actions = "copy, move, rename, delete, unpack, a new folder. B goes up.";
+		std::string line = lang::tr("A opens it, Y marks, X: " + actions);
+		line = lang::tr(line + " ");
+		expect(line, "A 打开，Y 标记，X：复制、移动、重命名、删除、解压、新建文件夹。B 返回上一级。 ", "zh-cn: the actions after the lead");
+	}
 	// a capitals line with no line of its own still takes the same line's translation in another case (4a67ccc)
-	lang::load(argv[1], "fi", { "menu", "settings", "systems" });
+	lang::load(argv[1], "fi", lang::uiParts());
 	expect(lang::tr("RESUME"), "Jatka", "fi: RESUME (capitals) as Resume");
 	expect(lang::tr("Settings"), "Asetukset", "fi: Settings");
 	lang::load(argv[1], "en", {});

@@ -9,7 +9,7 @@ CYR = ["а", "б", "ц", "д", "е", "ф", "г", "х", "и", "й", "к", "л", "
 CY = {}
 for a, b in zip(LAT, CYR): CY[a] = b; CY[a.upper()] = b.upper()
 CY["O"], CY["P"] = "Ю", "Р"	# (Pixelify Sans has no capital О and П)
-TOKEN = re.compile(r"(\{[a-z_]+\}|%[-+ #0]*\d*(?:\.\d+)?[lhzj]*[dsuxXfgceip%])")
+TOKEN = re.compile(r"(\{[A-Za-z_][A-Za-z0-9_]*\}|%[-+ #0]*\d*(?:\.\d+)?[lhzj]*[dsuxXfgceip%])")
 def word(w):
     c = "".join(CY.get(ch, ch) for ch in w)
     letters = sum(ch.isalpha() for ch in w)
