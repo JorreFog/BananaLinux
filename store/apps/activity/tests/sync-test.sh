@@ -38,5 +38,8 @@ run "$E"
 # the Library's bubble on the 1024x768 panels (#251): an accented title drawn whole, a long one kept inside the bubble
 python3 -I "$HERE/tools/test-bubble.py" "$T/activity" > "$T/bubble.log" 2>&1 || bad "the Library bubble: $(tail -n 3 "$T/bubble.log" | tr '\n' ' ')"
 
+# CJK game names and the translated labels (#405)
+python3 -I "$HERE/tools/test-cjk.py" "$T/activity" "$HERE/../../../ui/assets/rnds" > "$T/cjk.log" 2>&1 || bad "CJK names and labels: $(grep -v '^ok' "$T/cjk.log" | tail -n 3 | tr '\n' ' ')"
+
 [ $fail = 0 ] && echo "activity sync-test: all passed"
 exit $fail
