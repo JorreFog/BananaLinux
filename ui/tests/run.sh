@@ -620,6 +620,46 @@ PY
             [ "$(convert "$f" -format '%[fx:standard_deviation>0.01]' info:)" = 1 ] || { echo "FAIL $size: $f is blank"; fail=1; }
         done
     done
+    # layout touch drag: a free list draws items around scroll mid-drag past "range" (not blanking out),
+    # scrollMode "none" and "edge" with "loop" stay fixed, and non-looping "edge" drags into view
+    drag_theme() {
+        cat > "$OUT/drag-theme.json" <<EOF
+{ "name": "DragTest", "screens": { "home": { "top": { "type": "rect", "w": 640, "h": 480, "fill": "#000000" },
+  "bottom": { "type": "group", "w": 640, "h": 480, "children": [
+    { "type": "rect", "w": 640, "h": 480, "fill": "#000000" },
+    { "type": "list", "source": "systems", "direction": "$1", "scrollMode": "$2", "loop": $3, "range": 1,
+      "x": 0, "y": 100, "w": 640, "h": 200, "itemW": $4, "itemH": 100,
+      "item": { "type": "rect", "x": "=320 + pos * 320 - 40", "y": 60, "w": 80, "h": 80, "fill": "#ff0000" } }
+  ] } } } }
+EOF
+    }
+    drag_run() {
+        "$HERE/banana-ui" --headless "$OUT/$size-drag-$1-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
+            --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$FX/roms" --data "$FX/data" --theme "$OUT/drag-theme.json" \
+            --script "$2" 2> "$OUT/$size-drag-$1.log" || { echo "FAIL $size: banana-ui (drag $1) exited $?"; fail=1; }
+    }
+    drag_theme free center false 160
+    drag_run free-center "home 0; touchdown 1 600 200; touchmove 1 560 200; touchmove 1 80 200; shot mid; touchup 1 80 200"
+    grep -q "touchup 80 200: used, view 0 sys 3" "$OUT/$size-drag-free-center.log" ||
+        { echo "FAIL $size: free list drag didn't settle on sys 3: $(cat "$OUT/$size-drag-free-center.log")"; fail=1; }
+    [ "$(convert "$OUT/$size-drag-free-center-mid-bot.png" -format '%[fx:maxima>0.5]' info:)" = 1 ] ||
+        { echo "FAIL $size: free list blanked out mid-drag past range"; fail=1; }
+    drag_theme free none false 160
+    drag_run free-none "home 0; touchdown 1 600 200; touchmove 1 100 200; touchup 1 100 200"
+    grep -q "touchmove 100 200: unused" "$OUT/$size-drag-free-none.log" && grep -q "touchup 100 200: unused, view 0 sys 0" "$OUT/$size-drag-free-none.log" ||
+        { echo "FAIL $size: free list with scrollMode none dragged: $(cat "$OUT/$size-drag-free-none.log")"; fail=1; }
+    drag_theme free edge true 160
+    drag_run free-edge-loop "home 0; touchdown 1 600 200; touchmove 1 100 200; touchup 1 100 200"
+    grep -q "touchmove 100 200: unused" "$OUT/$size-drag-free-edge-loop.log" && grep -q "touchup 100 200: unused, view 0 sys 0" "$OUT/$size-drag-free-edge-loop.log" ||
+        { echo "FAIL $size: free list with scrollMode edge + loop dragged: $(cat "$OUT/$size-drag-free-edge-loop.log")"; fail=1; }
+    drag_theme column edge false 640
+    drag_run col-edge "home 0; touchdown 1 320 260; touchmove 1 320 220; touchmove 1 320 20; touchup 1 320 20"
+    grep -q "touchmove 320 20: used" "$OUT/$size-drag-col-edge.log" && grep -q "touchup 320 20: used, view 0 sys 2" "$OUT/$size-drag-col-edge.log" ||
+        { echo "FAIL $size: column edge drag failed: $(cat "$OUT/$size-drag-col-edge.log")"; fail=1; }
+    drag_theme column none false 640
+    drag_run col-none "home 0; touchdown 1 320 260; touchmove 1 320 20; touchup 1 320 20"
+    grep -q "touchmove 320 20: unused" "$OUT/$size-drag-col-none.log" && grep -q "touchup 320 20: unused, view 0 sys 0" "$OUT/$size-drag-col-none.log" ||
+        { echo "FAIL $size: column with scrollMode none dragged: $(cat "$OUT/$size-drag-col-none.log")"; fail=1; }
     # the game panel with the Pokémon companion (a made-up Emerald with made-up icons, RetroArch's replies from the
     # decoder's test): its pages from the start - the made-up ROM is none of the games the pages read, so "Not
     # supported" alone, as for a ROM hack not in the list -, Back to game (the tiles, no tabs of the pages), a battle

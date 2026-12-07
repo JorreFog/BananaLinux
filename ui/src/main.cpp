@@ -1241,6 +1241,26 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 				if (const char* snd = touchSound(before, sysBefore, gameBefore, ui.view(), ui.systemIndex(), ui.gameIndex())) logf("touch sound: %s", snd);
 			}
 		}
+		else if (op == "touchdown" || op == "touchmove" || op == "touchup")
+		{
+			// touchdown / touchmove / touchup <screen> <x> <y>: a finger's drag, in px of a 640x480 panel
+			int scr = 1; float x = 0, y = 0;
+			cs >> scr >> x >> y;
+			float k = o.h / 480.0f;
+			if (op == "touchdown")
+			{
+				settle(); ui.render();
+				logf("touchdown %.0f %.0f: %s", x, y, ui.touch(scr, x * k, y * k, true) ? "used" : "unused");
+			}
+			else if (op == "touchmove")
+				logf("touchmove %.0f %.0f: %s", x, y, ui.touchMove(scr, x * k, y * k) ? "used" : "unused");
+			else
+			{
+				bool used = ui.touch(scr, x * k, y * k, false);
+				logf("touchup %.0f %.0f: %s, view %d sys %d game %d", x, y, used ? "used" : "unused",
+					(int)ui.view(), ui.systemIndex(), ui.gameIndex());
+			}
+		}
 		else if (op == "gamepanel")
 		{
 			// gamepanel <screen> <rom>: the game panel for a RetroArch game on the other screen, with the Pokémon
