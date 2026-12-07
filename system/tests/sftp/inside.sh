@@ -113,6 +113,11 @@ ln -s /tmp/banana-ssh-test /data/banana/ssh
 check "root SSH refuses a symlink key directory" '! /usr/libexec/banana/ssh up >/dev/null 2>&1 && [ ! -e /tmp/banana-ssh-test/authorized_keys ]'
 rm /data/banana/ssh
 mv /data/banana/ssh.saved /data/banana/ssh
+mv /data/banana/ssh/authorized_keys /data/banana/ssh/authorized_keys.saved
+ln -s /tmp/banana-ssh-test /data/banana/ssh/authorized_keys
+check "root SSH refuses symlink authorized_keys" '! /usr/libexec/banana/ssh up >/dev/null 2>&1 && [ ! -e /tmp/banana-ssh-test ]'
+rm /data/banana/ssh/authorized_keys
+mv /data/banana/ssh/authorized_keys.saved /data/banana/ssh/authorized_keys
 /usr/libexec/banana/ssh down
 /usr/libexec/banana/share up; sleep 0.5
 check "mode s" '[ "$(dmode)" = s ]'

@@ -26,7 +26,7 @@ key_dir() {
     [ -d /data/banana ] || { [ ! -e /data/banana ] && mkdir /data/banana; } || return 1
     [ ! -L "$D" ] || return 1
     [ -d "$D" ] || { [ ! -e "$D" ] && mkdir "$D"; } || return 1
-    [ -d "$D" ] && [ ! -L "$D" ]
+    [ -d "$D" ] && [ ! -L "$D" ] && [ ! -L "$D/authorized_keys" ] && [ ! -L "$D/host_key_ed25519" ]
 }
 # dropbear as root's keys and the share's account ask for: r (root's keys), s (the share's password), both or neither.
 # A change starts it again with its options for it (the sessions open stay: they are processes of their own)
