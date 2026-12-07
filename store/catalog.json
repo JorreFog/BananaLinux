@@ -321,13 +321,14 @@
    "players": "1",
    "releasedate": "20261114T000000",
    "accent": "#2a7d46",
-   "summary": "PSP games with Vulkan on the RG DS Plus: PPSSPP, ready to play.",
-   "description": "A ready-to-play PPSSPP for the RG DS Plus: the buttons mapped, the game on the screen you choose (top or bottom) with the other one switched off, Select + Menu quits and Select + Up / Down sets the brightness. Tekken 6 plays at 60 FPS at twice the PSP's resolution. Put games in roms/psp on the card (the banana share's roms\\psp folder). While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easypsp/userdata, also when the app is removed. RG DS Plus only. Made by artmanul7 (free software, GPL-2.0 or later; the Mali driver is ARM's own); it updates itself too (Settings > System > EasyPSP), and the Store follows its releases.",
+   "summary": "PSP games with Vulkan on the RG DS and RG DS Plus: PPSSPP, ready to play.",
+   "description": "A ready-to-play PPSSPP for the RG DS and RG DS Plus: the buttons mapped, the game on the screen you choose (top or bottom) with the other one switched off, Select + Menu quits and Select + Up / Down sets the brightness. Tekken 6 plays at 60 FPS at twice the PSP's resolution on the RG DS Plus; on the RG DS its menus are made smaller to fit the 640x480 screens. Put games in roms/psp on the card (the banana share's roms\\psp folder). While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easypsp/userdata, also when the app is removed. Made by artmanul7 (free software, GPL-2.0 or later; the Mali driver is ARM's own); it updates itself too (Settings > System > EasyPSP), and the Store follows its releases.",
    "icon": "apps/easypsp/icon.png",
    "screenshots": [
     "apps/easypsp/screen.png"
    ],
    "devices": [
+    "rgds",
     "rgds-plus"
    ],
    "requires": {
