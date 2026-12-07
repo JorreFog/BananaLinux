@@ -28,6 +28,14 @@ run() {
     BANANA_SCRAPE_LIBRETRO="$U/libretro" BANANA_SCRAPE_META="$U/meta" BANANA_SCRAPE_IGDB="$U/igdb" \
     BANANA_SCRAPE_IGDB_IMG="$U/img" BANANA_SCRAPE_TWITCH="$U/twitch/token" "$SCRAPE" "$@" 2>> "$OUT/scrape.err"
 }
+# the same, with the thumbnail site's listing gone (its root 404) and GitHub's repository serving the index and art
+ghrun() {
+    BANANA_DATA="$OUT/data" BANANA_RUN="$OUT/run" BANANA_ROMS="$OUT/roms" BANANA_SYSTEMS="$OUT/systems.conf" \
+    BANANA_SD2="$OUT/no-sd2" BANANA_ETC_SETTINGS="$OUT/etc-settings.conf" \
+    BANANA_SCRAPE_LIBRETRO="$U/nosite" BANANA_SCRAPE_LIBRETRO_GH="$U/gh_raw" \
+    BANANA_SCRAPE_LIBRETRO_GH_API="${GH_API:-$U/gh_api}" BANANA_SCRAPE_META="$U/meta" BANANA_SCRAPE_IGDB="$U/igdb" \
+    BANANA_SCRAPE_IGDB_IMG="$U/img" BANANA_SCRAPE_TWITCH="$U/twitch/token" "$SCRAPE" "$@" 2>> "$OUT/scrape.err"
+}
 # the picture's colour: r, g or b (whichever channel leads), "none" without a picture
 colour() {
     [ -f "$1" ] || { echo none; return; }
@@ -86,6 +94,35 @@ printf 'boxart_source = igdb\n' > "$OUT/etc-settings.conf"
 : > "$OUT/data/settings.conf"
 run --force
 [ "$(colour "$M/box/$YP")" = b ] || bad "5: Box art from IGDB first didn't put IGDB's cover in media/box: $(colour "$M/box/$YP")"
+
+# 6: thumbnails.libretro.com's directory listings are gone (#371): the collection's GitHub tree supplies the names and
+# GitHub Raw the pictures, the tree kept a week, and an unreadable index says so instead of "no matches"
+printf 'boxart_source = libretro\n' > "$OUT/etc-settings.conf"
+: > "$OUT/data/settings.conf"
+rm -rf "$M" "$OUT/data/cache/libretro-Nintendo_-_Game_Boy_Advance-Named_Boxarts.idx" \
+    "$OUT/data/cache/libretro-Nintendo_-_Game_Boy_Advance-Named_Titles.idx"
+ghrun --force
+[ "$(colour "$M/box/$YP")" = r ] || bad "6: GitHub's cover not in media/box: $(colour "$M/box/$YP")"
+[ "$(cat "$OUT/run/scrape.status" 2>/dev/null)" = "done 1 2" ] || bad "6: status \"$(cat "$OUT/run/scrape.status" 2>/dev/null)\""
+grep -q 'GET /gh_api/Nintendo_-_Game_Boy_Advance/git/trees/master' "$OUT/port.log" || bad "6: the tree API not asked for the index"
+grep -q 'GET /gh_raw/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Yellow Planet (USA).png' "$OUT/port.log" || bad "6: the picture not from GitHub Raw"
+# the index kept: a second scan asks the tree API for nothing
+q=$(count 'GET /gh_api/Nintendo_-_Game_Boy_Advance/git/trees/')
+ghrun --force
+[ "$(count 'GET /gh_api/Nintendo_-_Game_Boy_Advance/git/trees/')" = "$q" ] || bad "6: the index fetched again inside its week"
+ghrun --search gba "Yellow" | grep -q '^NAME.Yellow Planet (USA)$' || bad "6: a search doesn't read the kept index"
+# a root that answers but no tree: the status names the index, not a completed scan with no matches
+rm -f "$OUT/data/cache/libretro-Nintendo_-_Game_Boy_Advance-Named_Boxarts.idx" \
+    "$OUT/data/cache/libretro-Nintendo_-_Game_Boy_Advance-Named_Titles.idx"
+GH_API="$U/gh_api_dead" ghrun --force
+[ "$(cat "$OUT/run/scrape.status" 2>/dev/null)" = "error the cover list couldn't be read" ] || bad "6: a dead index reported \"$(cat "$OUT/run/scrape.status" 2>/dev/null)\""
+r=$(GH_API="$U/gh_api_dead" ghrun --search gba "Yellow")
+[ "$r" = "ERROR the cover list couldn't be read" ] || bad "6: a search with a dead index said \"$r\""
+# neither the site nor GitHub's API answering is no connection, for the scan and for a search (the game page's hint)
+GH_API="$U/nothing" ghrun --force
+[ "$(cat "$OUT/run/scrape.status" 2>/dev/null)" = "error no connection" ] || bad "6: no connection reported \"$(cat "$OUT/run/scrape.status" 2>/dev/null)\""
+r=$(GH_API="$U/nothing" ghrun --search gba "Yellow")
+[ "$r" = "ERROR no connection" ] || bad "6: a search with no connection said \"$r\""
 
 [ $fail = 0 ] && echo "scrape-test: all passed" >&2
 exit $fail
