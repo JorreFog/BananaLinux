@@ -25,8 +25,12 @@ screen), reads it back and compares the hash, copies the kernel and device tree 
 `a/`), checks those too, and only then rewrites `extlinux.conf`'s `DEFAULT` (a tiny file, renamed over the old one).
 The running system is never touched; a failure at any step leaves everything as it was; the new system runs from
 the restart. `Previous version` switches `DEFAULT` back to the other slot, so a version that misbehaves is one
-restart away from the one before it. Each update is a line in `banana/logs/updates.log`, and the new device tree
-is retuned by `banana-panel-tune` on its first boot. `tools/qemu-boot.sh` applies an update in the VM and boots
+restart away from the one before it. A system built with `boot-confirm` is put on trial instead: `rcS` records the
+attempt in `/boot/trial`, `banana-ui` writes `/run/banana/boot-ok` at the menu, and a trial that hasn't confirmed
+after 120 s (or whose second start never saw the menu) goes back to the previous slot by itself, with the reason in
+`/boot/rolled-back` and `boot-progress.txt` beside the usual logs. See [BOOT-GUARD.md](BOOT-GUARD.md). Each update
+is a line in `banana/logs/updates.log`, and the new device tree is retuned by `banana-panel-tune` on its first
+boot. `tools/qemu-boot.sh` applies an update in the VM and boots
 the other slot, reading `extlinux.conf` as U-Boot does.
 
 Over the air (#69): the Update page's first row asks GitHub. `update check` reads the release list
@@ -52,11 +56,14 @@ nothing is downloaded). `ui/tests/ota.sh` runs all of it against a stand-in serv
    buttons (ROCKNIX's ADC joypad driver), the touchscreens, the RK817 codec and the speaker amplifiers, the battery.
    Wi-Fi and Panfrost are modules, loaded by rcS after the menu is up (there is no udev; bananad loads the
    drivers USB devices ask for, an Xbox pad's xpad, from their uevents' MODALIAS, as udev would). No fbcon, no VTs, no boot logo.
-4. busybox init runs `/etc/init.d/rcS`: mount `/proc`, `/sys`, `/run`, `/tmp`, the data partition; start
-   `bananad`; set the menu's clocks. Wi-Fi, the clock and the rest go to the background.
+4. busybox init runs `/etc/init.d/rcS`: mount `/proc`, `/sys`, `/run`, `/tmp`, the boot partition and the data
+   partition; run `boot-guard early` before `/data` (a trial system gets its start counted and its wait started);
+   start `bananad` and `boot-guard progress`; set the menu's clocks. Wi-Fi, the clock and the rest go to the
+   background.
 5. init starts `banana-ui`. It opens the panels and plays the boot animation from its first frame while another
    thread reads the library and builds the menu; when both are done it dissolves into the menu (four steps of an
    ordered dither in the animation's own pixel size). `splash = off` in settings.conf goes straight to the menu.
+   The menu writes `/run/banana/boot-ok` there, which ends a trial boot.
 
 What is worth measuring on the device: U-Boot to kernel, kernel to init (the MMC probe and `rootwait`), and init
 to the menu's first frame. The kernel's `initcall_debug` and banana-ui's log (it logs the library scan's time)

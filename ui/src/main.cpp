@@ -2627,6 +2627,9 @@ int main(int argc, char** argv)
 	}
 	else irisToMenu(disp, be, *ui);
 	bootMark("banana-ui: the menu");
+	// the boot guard's confirmation (#90): a system on trial stays once this file is here, and a boot that never gets
+	// here is the one that goes back.
+	if (FILE* f = fopen("/run/banana/boot-ok", "w")) fclose(f);
 	recordEvent("menu", "up");
 
 	// the bottom panel's idle dim (settings.conf's bottom_idle_seconds / bottom_dim_percent): the bottom backlight's

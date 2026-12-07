@@ -66,8 +66,9 @@ make_update() {    # make_update <dir>
     off=$(part_offset 2)
     size=$(python3 -c "import struct, sys; f = open(sys.argv[1], 'rb'); f.seek($off + 40); print(struct.unpack('<Q', f.read(8))[0])" "$CARD")
     dd if="$CARD" of="$U/rootfs.squashfs" bs=1M iflag=skip_bytes,count_bytes skip=$off count=$size status=none
+    printf '1\n' > "$U/boot-confirm"    # the system in slot a has one: the update is a trial
     echo qemu-test > "$U/VERSION"; echo "$BOARD" > "$U/board"
-    (cd "$U" && sha256sum Image $DTBS rootfs.squashfs > sha256sums)
+    (cd "$U" && sha256sum Image $DTBS rootfs.squashfs boot-confirm > sha256sums)
     tar -C "$1" -cf "$U.tar" "$(basename "$U")"; rm -rf "$U"
     ls -la "$U.tar" | awk '{print $5, $9}'
 }
@@ -293,8 +294,13 @@ for i in $(seq 120); do kill -0 $QEMU 2>/dev/null || break; sleep 0.5; done
 kill -0 $QEMU 2>/dev/null && { bad "no restart after the update"; kill $QEMU; } || ok "restarted after the update"
 wait $QEMU 2>/dev/null || true
 boot fourth
-grep -q "rcS: slot b booted" "$OUT/serial.log" && ok "the fourth boot ran slot b: the update" || bad "the fourth boot didn't run slot b"
+grep -q "rcS: slot b booted" "$OUT/serial.log" && ok "the fourth boot ran slot b: the update" || bad "the fourth boot didn't say it ran slot b"
 shot fourth-menu
+if mtype -i "$CARD@@$BOOT_AT" ::/trial >/dev/null 2>&1; then
+    bad "the fourth boot's menu didn't confirm the update (trial still on the card)"
+else
+    ok "the fourth boot's menu confirmed the update (trial cleared)"
+fi
 # Start > System > Updates (its first row) > Previous version (Up: its last row) > A twice: back to slot a from the
 # next boot
 key s pgup ret ret up ret ret
@@ -302,11 +308,21 @@ for i in $(seq 120); do kill -0 $QEMU 2>/dev/null || break; sleep 0.5; done
 kill -0 $QEMU 2>/dev/null && { bad "no restart from Previous version"; kill $QEMU; } || ok "restarted from Previous version"
 wait $QEMU 2>/dev/null || true
 boot fifth
-grep -q "rcS: slot a booted" "$OUT/serial.log" && ok "the fifth boot ran slot a again: the version before the update" || bad "the fifth boot didn't run slot a"
+grep -q "rcS: slot a booted" "$OUT/serial.log" && ok "the fifth boot ran slot a again: the version before the update" || bad "the fifth boot didn't say it ran slot a"
+if mtype -i "$CARD@@$BOOT_AT" ::/trial >/dev/null 2>&1; then
+    bad "the fifth boot's menu didn't confirm the version before the update (trial still on the card)"
+else
+    ok "the fifth boot's menu confirmed the version before the update (trial cleared)"
+fi
 shutdown_from_settings fifth
 show_logs() {
     echo "--- the card's logs/boot.txt"; cat "$DATA/banana/logs/boot.txt" 2>/dev/null || true
     [ -f "$DATA/banana/logs/boot.txt" ] && ok "logs/boot.txt written" || bad "no logs/boot.txt"
+    for f in boot-progress.txt boot-progress.1.txt; do
+        [ -s "$DATA/banana/logs/$f" ] && ok "logs/$f written" || bad "no logs/$f"
+    done
+    grep -q "boot complete: the menu is up" "$DATA/banana/logs/boot-progress.txt" 2>/dev/null &&
+        ok "logs/boot-progress.txt says the menu came up" || bad "logs/boot-progress.txt doesn't say the menu came up"
     ls "$DATA/banana/logs/" | tr '\n' ' '; echo
     echo "--- logs/updates.log"; cat "$DATA/banana/logs/updates.log" 2>/dev/null || echo "(none)"
 }

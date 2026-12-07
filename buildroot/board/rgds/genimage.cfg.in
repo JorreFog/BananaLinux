@@ -2,10 +2,12 @@
 # kernel and device tree of each slot in a/ and b/, extlinux.conf naming the one to boot), two root slots (the
 # squashfs system in a; b empty until the first update, which writes the new system there and switches to it),
 # and the data partition (exFAT, the rest of the card), made on the first boot so the image stays small.
+# a/boot-confirm says this build's system can confirm its own boot (the guard's boot-ok): an update to it is on trial
 image boot.vfat {
 	vfat {
 		label = "BANANA-BOOT"
 		file a/Image { image = "Image.lz4" }
+		file a/boot-confirm { image = "boot-confirm" }
 @DTBFILES@
 		file extlinux/extlinux.conf { image = "extlinux.conf" }
 	}
