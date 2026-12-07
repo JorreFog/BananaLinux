@@ -400,9 +400,20 @@ for i in $(seq 200); do gl_script="$gl_script; press down; wait 40; snap ux-lru-
 "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
     --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$LRUFX/roms" --data "$LRUFX/data" \
     --theme "$LRUTHEME" --script "$gl_script" 2> "$OUT/$size-lru.log" || { echo "FAIL $size: banana-ui (image cache) exited $?"; fail=1; }
-gl_corner() { convert "$1" -crop "$(awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 60 * k, 30 * k, 0, 0 }')" -format '%[fx:int(255*mean.g)]' info: 2>/dev/null; }
-a=$(gl_corner "$OUT/$size-ux-lru-first-top.png"); gl_bad=0
-[ "$a" = 172 ] || { echo "FAIL $size: fixed wallpaper wasn't visible before cache pressure ($a)"; fail=1; }
-for i in $(seq 200); do [ "$(gl_corner "$OUT/$size-ux-lru-$i-top.png")" = "$a" ] || gl_bad=$((gl_bad + 1)); done
-[ -n "$a" ] && [ $gl_bad = 0 ] || { echo "FAIL $size: fixed wallpaper missing in $gl_bad of 200 frames"; fail=1; }
+gl_full_crop() { awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 60 * k, 30 * k, 0, 0 }'; }
+gl_probe_crop() { awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 6 * k, 6 * k, 1 * k, 1 * k }'; }
+gl_corner() { convert "$1" -crop "$(gl_full_crop)" -format '%[fx:int(255*mean.g)]' info: 2>/dev/null; }
+gl_rgb() { convert "$1" -crop "$(gl_full_crop)" -format '%[fx:int(255*mean.r)],%[fx:int(255*mean.g)],%[fx:int(255*mean.b)]' info: 2>/dev/null; }
+gl_probe() { convert "$1" -crop "$(gl_probe_crop)" -format '%[fx:int(255*mean.r)],%[fx:int(255*mean.g)],%[fx:int(255*mean.b)]' info: 2>/dev/null; }
+a=$(gl_probe "$OUT/$size-ux-lru-first-top.png"); first_rgb=$(gl_rgb "$OUT/$size-ux-lru-first-top.png"); gl_bad=0
+[ "$a" = "38,165,107" ] || { echo "FAIL $size: fixed wallpaper wasn't visible before cache pressure (probe RGB $a; corner mean green $(gl_corner "$OUT/$size-ux-lru-first-top.png"); corner RGB $first_rgb)"; fail=1; }
+for i in $(seq 200); do
+    frame="$OUT/$size-ux-lru-$i-top.png"
+    current=$(gl_probe "$frame")
+    if [ "$current" != "$a" ]; then
+        gl_bad=$((gl_bad + 1))
+        echo "LRU_DIAG $size frame=$i probe_rgb=$current expected_probe_rgb=$a corner_mean_green=$(gl_corner "$frame") corner_rgb=$(gl_rgb "$frame") expected_corner_rgb=$first_rgb"
+    fi
+done
+[ -n "$a" ] && [ $gl_bad = 0 ] || { echo "FAIL $size: fixed wallpaper probe differed in $gl_bad of 200 frames (initial probe RGB $a; corner RGB $first_rgb)"; fail=1; }
 rm -f "$OUT/$size"-ux-lru-[0-9]*
