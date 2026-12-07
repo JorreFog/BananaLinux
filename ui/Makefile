@@ -157,6 +157,10 @@ tests/kms-retry-test: tests/kms-retry-test.cpp src/kms_retry.h
 tests/sd2-race-test: tests/sd2-race-test.cpp src/library.cpp src/library.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/sd2-race-test.cpp src/library.cpp -lpthread
 
+# PortMaster's installed gameinfo artwork and its precedence against gamelist.xml
+tests/portmaster-art-test: tests/portmaster-art-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/portmaster-art-test.cpp src/library.cpp -lpthread
+
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui
 	install -D -m 755 banana-leaseshim.so $(DESTDIR)/usr/lib/banana/banana-leaseshim.so
