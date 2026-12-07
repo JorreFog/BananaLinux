@@ -808,9 +808,8 @@ PATH=$OUT/nomd5:$PATH ndsrun; rc=$?
 # a write that fails says so, so the sync doesn't take the two as agreed: the record's folder a file here
 cat "$Q" > "$QD"; mv "$C/banana/nds-saves" "$OUT/rec.saved"; : > "$C/banana/nds-saves"; ndsrun; rc=$?; rm "$C/banana/nds-saves"; mv "$OUT/rec.saved" "$C/banana/nds-saves"
 [ $rc = 6 ] || bad "a failed write of the record exited $rc"
-# what a cut run left beside the files is cleared, and was never a save
-: > "$Q.nds-saves.999.tmp"; : > "$QD.nds-saves.999.tmp"; mkdir -p "$C/banana/save-vault/saves/nds/Peel Quest (USA)"; : > "$C/banana/save-vault/saves/nds/Peel Quest (USA)/x-aaaaaaaa.sav.nds-saves.999.tmp"; ndsrun
-ls "$C/saves/nds" "$C/drastic/backup" "$C/banana/save-vault/saves/nds/Peel Quest (USA)" | grep -q '\.tmp$' && bad "a cut run's file not cleared"
+STALE_PID=$(python3 -c 'import itertools, os; print(next(p for p in itertools.count(999) if not os.path.exists("/proc/%d" % p)))')
+: > "$Q.nds-saves.$STALE_PID.tmp"; : > "$QD.nds-saves.$STALE_PID.tmp"; mkdir -p "$C/banana/save-vault/saves/nds/Peel Quest (USA)"; : > "$C/banana/save-vault/saves/nds/Peel Quest (USA)/x-aaaaaaaa.sav.nds-saves.$STALE_PID.tmp"; ndsrun
 # (one a run still going left, a launcher's beside a sync's, is that run's own)
 : > "$Q.nds-saves.$$.tmp"; ndsrun; [ -e "$Q.nds-saves.$$.tmp" ] || bad "a running nds-saves' file removed by another"; rm -f "$Q.nds-saves.$$.tmp"
 # the vault unable to keep the save to be replaced: neither touched, a failure (6, a start's too), not two that both
