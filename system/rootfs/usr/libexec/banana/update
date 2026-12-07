@@ -288,7 +288,10 @@ check)
         set -- -H "Accept: application/vnd.github+json" -H "User-Agent: BananaOS/${VERSION:-dev} ($BOARD)" -D "$hdr" -o "$feed.new" -w '%{http_code}'
         [ -s "$feed" ] && [ -s "$etag" ] && set -- "$@" -H "If-None-Match: $(cat "$etag")"
         rm -f "$feed.new"
-        code=$(net $CURL $AUTH $BANANA_UPDATE_CURL "$@" "$FEED"); rc=$?
+        # -L: when the repository changes owner (JorreFog -> the Bananalinux organization) GitHub answers the old
+        # address with 301; without -L every handheld already out there read that as an error and never found an
+        # update again. -D then holds each answer's headers in turn: the ETag and the limit are read from the last.
+        code=$(net $CURL -L $AUTH $BANANA_UPDATE_CURL "$@" "$FEED"); rc=$?
         code=$(printf '%s' "$code" | tail -c 3)     # (a second try: both tries' codes)
         if [ $rc != 0 ]; then
             err=$(net_error $rc "$SRC")
@@ -297,7 +300,7 @@ check)
             000|200)   # (000: a file:// feed)
                 if [ -s "$feed.new" ]; then
                     mv -f "$feed.new" "$feed"
-                    sed -n 's/^[Ee][Tt][Aa][Gg]: *//p' "$hdr" 2>/dev/null | tr -d '\r' > "$etag"
+                    sed -n 's/^[Ee][Tt][Aa][Gg]: *//p' "$hdr" 2>/dev/null | tr -d '\r' | tail -n 1 > "$etag"
                     fetched=$now
                 else
                     err="$SRC's answer was empty"
@@ -306,7 +309,7 @@ check)
             401) err="the beta server refused the password: enter it again in Settings > System > Updates > Update > Beta channel"
                  [ $CHANNEL = beta ] && rm -f $BETA $CHOSEN ;;     # (a wrong password isn't kept)
             403|429)
-                reset=$(sed -n 's/^[Xx]-[Rr]ate[Ll]imit-[Rr]eset: *//p' "$hdr" 2>/dev/null | tr -d '\r')
+                reset=$(sed -n 's/^[Xx]-[Rr]ate[Ll]imit-[Rr]eset: *//p' "$hdr" 2>/dev/null | tr -d '\r' | tail -n 1)
                 at=; [ -n "$reset" ] && at=$(date -d "@$reset" '+%H:%M' 2>/dev/null)
                 err="GitHub's limit of 60 checks an hour from this network was reached: try again ${at:+after $at}"
                 [ -n "$at" ] || err="${err}in an hour" ;;

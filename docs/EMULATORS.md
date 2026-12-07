@@ -11,6 +11,21 @@ id. The commands are the launchers in `/usr/libexec/banana/`: one per emulator (
 `run-retroarch`), and `run-nds`, which picks the DS emulator chosen in Settings > Nintendo DS > Emulator
 (`nds_emulator` in `banana/settings.conf`) or whichever is installed.
 
+A system can also have a `pick` command, for a program that plays only some of its games: banana-ui runs it just
+before the game starts, with `%ROM%` and `%SYSTEM%` filled in as for `run` (and `BANANA_ROM`, `BANANA_SYSTEM` set).
+If it exits 0 having printed a line, that line is this game's run command, and everything decided from the run
+command (the game panel beside a RetroArch game, the recorder's launcher name) goes by it. Otherwise (nothing
+printed, another exit code, or no answer in 3 seconds, when it is stopped) the system's own `run` is used, as if
+there were no `pick`. A line naming one of the menu's own pages (`banana:...`) isn't taken. So an app can take the
+games it supports and leave the rest exactly as they were, with one key in the card's `banana/systems.conf`:
+
+```
+[gba]
+pick = bash '/data/store/apps/gbads/banana-play.sh' --pick %ROM%
+```
+
+The pick should answer quickly (it runs while the menu waits) and print nothing for a game it doesn't take.
+
 Before the launcher runs, banana-ui has:
 
 - closed its display (it is no longer DRM master; both panels are free), closed the input devices and the sound
@@ -59,7 +74,7 @@ The launcher runs in its own session (`setsid`), with signals at their defaults 
 |---|---|
 | Games | `/data/roms/<system>` (`folder` in `systems.conf`); `.zip` ROMs are the emulator's to read |
 | BIOS files | `/data/bios` (DS: `bios7.bin`, `bios9.bin`, `firmware.bin` if the emulator wants them) |
-| Saves and states | `/data/saves/<system>`, `/data/states/<system>` (DraStic keeps its own in `/data/drastic`) |
+| Saves and states | `/data/saves`, `/data/states` (RetroArch and BananaFront: every system's saves in `/data/saves` itself, GBA's in `saves/gba`, below; BananaDS `saves/nds`, `states/nds`; DraStic keeps its own in `/data/drastic`) |
 | The emulator's own files | `/data/<emulator>` (settings it writes, per-game memory) |
 | Logs | `/data/banana/logs/<emulator>/` (readable on a computer; keep them small) |
 | Screenshots | `/data/screenshots` |
@@ -108,9 +123,11 @@ microphone, the menu, a DS button: controls_a, then controls_b), the screens' sw
 `DSFLIP_SWAP_BUTTONS`. DraStic's save and load state controls always have a button, joystick buttons 30 and 31 (no pad
 has them) when none of the four is set to them: SuperDrastic presses them for F + R and F + L, its menu's Save and
 Load and Quick resume (`buildroot/patches/superdrastic/0001-*`). Those lines of `drastic.cfg` are Banana's, set again
-at every start; the rest of DraStic's buttons stay its own menu's.
+at every start; the rest of DraStic's buttons stay its own menu's. **Swap A and B** and **Swap X and Y** (`nds_swap_ab`,
+`nds_swap_xy`; one row for both pairs before #343, so a card from then gets `nds_swap_xy` from `nds_swap_ab` at the
+menu's start, and the launchers read a missing `nds_swap_xy` as `nds_swap_ab`) swap each pair in both emulators.
 
-The other systems have a **Buttons** page too (Settings > Other systems > Buttons; one page for each system, `ra_btn_l2.<system>` ... `ra_btn_r3.<system>` and `ra_swap_ab.<system>`): L2,
+The other systems have a **Buttons** page too (Settings > Other systems > Buttons; one page for each system, `ra_btn_l2.<system>` ... `ra_btn_r3.<system>` `ra_swap_ab.<system>` and `ra_swap_xy.<system>`, the A/B and X/Y swaps, apart since #343 as on the DS page): L2,
 R2, L3 or R3 pressed alone does a job of RetroArch's instead of the game's button (fast-forward on and off, save or
 load a state, the menu, pause, a screenshot, nothing; R2 fast-forwards by default). RetroArch's own hotkeys only work
 with F held, so `run-retroarch` lists the jobs in `/run/banana/ra-buttons` and moves those buttons' RetroPad binds to
@@ -161,7 +178,7 @@ every `BANANADS_<KEY>` as the setting `<key>`, over `/data/bananads/bananads.con
 BANANADS_TOP      the top panel's connector            BANANADS_TOUCH       the bottom touchscreen's sysfs name
 BANANADS_DATA     /data/bananads                        BANANADS_LOGDIR      /data/banana/logs/bananads
 BANANADS_SAVES    /data/saves/nds                       BANANADS_STATES      /data/states/nds
-BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds or .zip)
+BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds, .zip or .7z)
 BANANADS_FRONTEND kms                                   BANANADS_LOG_FILE    logs/bananads/bananads.log (.1: the last)
 BANANADS_SAVE_DIR /data/saves/nds                       BANANADS_STATE_DIR   /data/states/nds
 BANANADS_RENDER_RENDERER gengis (always)                DSFLIP_SHADER_DIR    SuperDrastic's shaders
@@ -195,7 +212,8 @@ nothing more, in the same files, so a game goes on in either:
   always stay on RetroArch.
 - **Picture:** the game panel by banana-ui's DRM lease (+ a free overlay plane for pop-ups), else DRM master on the
   panel RetroArch's `video_monitor_index` names. The display plane scales the core's own picture (no GPU); with
-  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder).
+  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder);
+  `auto` (Display appropriate) takes each system's look from its `display` in systems.conf, by `shader-look`.
 - **Sound:** ALSA `default` at 48 kHz, `ra_audio_latency`'s buffer, dynamic rate control against the panel's refresh.
 - **Files:** RetroArch's names and formats: saves `/data/saves/<game>.srm` (`/data/saves/gba` for every GBA
   core), states `/data/states/<core>/<game>.state[N]` (RASTATE in RZIP) + `.png` thumbnails, `.state.auto` for Quick

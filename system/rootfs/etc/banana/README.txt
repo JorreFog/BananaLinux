@@ -1,7 +1,7 @@
 (This file comes with BananaOS and every update replaces it: keep notes of your own in another file.)
 BANANA
 ======
-Games go in roms/<system>: roms/nds for Nintendo DS (.nds or .zip), roms/gba, roms/snes, ...
+Games go in roms/<system>: roms/nds for Nintendo DS (.nds, .zip or .7z), roms/gba, roms/snes, ...
 BIOS files go in bios/.
 Box art (optional): roms/<system>/media/box/<game file name>.png  (also media/cart, media/label),
 or an EmulationStation gamelist.xml with its images, as scrapers write them.
@@ -67,4 +67,5 @@ Threaded 3D), nds-per-game-mic.conf (the microphone).
 A game's own name and sort title (X on any game in the library): banana/game-titles.tsv, one
 "<system>/<game's file> TAB name TAB sort title" a line; scraping box art again leaves it alone. A gamelist.xml's
 <sortname> sorts the game too.
-Logs: banana/logs/.
+Logs: banana/logs/. After a crash or a reset, banana/logs/pstore-<boot>/ holds the kernel's own account of the
+boot before: its console's last lines, and the dmesg of a panic or an oops.

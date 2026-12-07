@@ -98,6 +98,13 @@ grep -q "^error=GitHub's address couldn't be looked up" "$OUT/nodns.out" || bad 
 # GitHub's hourly limit reached
 FEED=$WEB/limited u limited check && bad "limited: exit 0"
 grep -q "^error=GitHub's limit of 60 checks an hour from this network was reached: try again after [0-9][0-9]:[0-9][0-9]" "$OUT/limited.out" || bad "limited: $(grep error= "$OUT/limited.out")"
+# the repository moved to another owner (JorreFog -> the Bananalinux organization): GitHub answers the old address
+# with 301; the check follows it, keeps the list's own ETag (not the redirect's), and the hourly limit still says when
+FEED=$WEB/moved/good/feed.json u moved check || bad "moved: exit $? $(cat "$OUT/moved.err")"
+has moved state=newer; has moved latest=0.4.3
+[ "$(cat "$OUT/moved/data/updates/.feed.etag" 2>/dev/null)" = '"fake"' ] || bad "moved: etag '$(cat "$OUT/moved/data/updates/.feed.etag" 2>/dev/null)'"
+FEED=$WEB/moved/limited u movedlim check && bad "movedlim: exit 0"
+grep -q "^error=GitHub's limit of 60 checks an hour from this network was reached: try again after [0-9][0-9]:[0-9][0-9]" "$OUT/movedlim.out" || bad "movedlim: $(grep error= "$OUT/movedlim.out")"
 # the list fetched a moment ago is used again (the hourly limit): no request, even with the network gone
 u cached check
 REUSE=300 FEED=http://127.0.0.1:9/feed.json u cached check || bad "cached: exit $?"

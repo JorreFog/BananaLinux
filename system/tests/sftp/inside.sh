@@ -57,7 +57,7 @@ check "wrong password refused" '! echo "ls /" | sf nope banana >/dev/null 2>&1'
 rm -f /tmp/got; echo 'get /banana/banana/accounts.conf /tmp/got' | sf linux banana >/dev/null 2>&1
 check "accounts.conf reads empty" '[ -f /tmp/got ] && [ ! -s /tmp/got ]'
 rm -f /tmp/got; echo 'get /banana/banana/ssh/authorized_keys /tmp/got' | sf linux banana >/dev/null 2>&1
-check "root's authorized_keys reads empty" '[ -f /tmp/got ] && [ ! -s /tmp/got ]'
+check "root's authorized_keys is not exposed" '[ ! -e /tmp/got ]'
 echo 'ssh-ed25519 AAAA evil' > /tmp/evil
 printf 'put /tmp/evil /banana/banana/ssh/authorized_keys\n' | sf linux banana >/dev/null 2>&1
 check "can't write root's keys" '! grep -q evil /data/banana/ssh/authorized_keys'
@@ -96,8 +96,25 @@ kill $held 2>/dev/null; wait $held 2>/dev/null
 check "mode back to r, /etc unbound" '[ "$(dmode)" = r ] && ! grep -q "^banana:" /etc/passwd && ! grep -q " /etc/passwd " /proc/mounts'
 check "banana refused again" '! echo "ls /" | sf linux banana >/dev/null 2>&1'
 
-echo "== SSH off, share on: SFTP alone"
-/usr/libexec/banana/ssh down; /usr/libexec/banana/share up; sleep 0.5
+echo "== SSH off, share on: SFTP cannot seed future root keys"
+/usr/libexec/banana/ssh down
+rm -rf /data/banana/ssh
+/usr/libexec/banana/share up; sleep 0.5
+check "SFTP-only starts with no root key file" '[ "$(dmode)" = s ] && [ ! -e /data/banana/ssh/authorized_keys ]'
+printf 'put /tmp/k.pub /banana/banana/ssh/authorized_keys\n' | sf linux banana >/dev/null 2>&1
+check "SFTP cannot create root keys when SSH is off" '! [ -e /data/banana/ssh/authorized_keys ]'
+/usr/libexec/banana/share down
+/usr/libexec/banana/ssh up
+key=$(cut -d ' ' -f2 /tmp/k.pub)
+check "later SSH startup has no SFTP-injected key" '! grep -Fq "$key" /data/banana/ssh/authorized_keys'
+/usr/libexec/banana/ssh down
+mv /data/banana/ssh /data/banana/ssh.saved
+ln -s /tmp/banana-ssh-test /data/banana/ssh
+check "root SSH refuses a symlink key directory" '! /usr/libexec/banana/ssh up >/dev/null 2>&1 && [ ! -e /tmp/banana-ssh-test/authorized_keys ]'
+rm /data/banana/ssh
+mv /data/banana/ssh.saved /data/banana/ssh
+/usr/libexec/banana/ssh down
+/usr/libexec/banana/share up; sleep 0.5
 check "mode s" '[ "$(dmode)" = s ]'
 check "root's key refused" '! ssh $O -o BatchMode=yes -i /tmp/k root@127.0.0.1 true 2>/dev/null'
 check "banana's SFTP works" 'echo "ls -1 /" | sf linux banana 2>&1 | grep -qx /banana'

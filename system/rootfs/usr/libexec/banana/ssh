@@ -21,6 +21,13 @@ PID=/run/banana/dropbear.pid
 MODE=/run/banana/dropbear.mode
 
 running() { [ -f $PID ] && kill -0 "$(cat $PID)" 2>/dev/null; }
+key_dir() {
+    [ ! -L /data/banana ] || return 1
+    [ -d /data/banana ] || { [ ! -e /data/banana ] && mkdir /data/banana; } || return 1
+    [ ! -L "$D" ] || return 1
+    [ -d "$D" ] || { [ ! -e "$D" ] && mkdir "$D"; } || return 1
+    [ -d "$D" ] && [ ! -L "$D" ]
+}
 # dropbear as root's keys and the share's account ask for: r (root's keys), s (the share's password), both or neither.
 # A change starts it again with its options for it (the sessions open stay: they are processes of their own)
 sync() {
@@ -55,7 +62,8 @@ sftp_off() {
 }
 case $1 in
 up)
-    mkdir -p $D $R
+    mkdir -p "$R" || exit 1
+    key_dir || { echo "ssh: unsafe SSH key directory" >&2; exit 1; }
     chmod 700 $R
     [ -f $D/authorized_keys ] || printf '# public keys (one per line) that may log in as root over SSH\n' > $D/authorized_keys
     cp $D/authorized_keys $R/authorized_keys
@@ -74,7 +82,9 @@ sftp-on)
     if grep -q "^$u:" /etc/passwd || [ -z "$p" ]; then
         echo "ssh: no SFTP for the name '$u'" >&2; sync; exit 1
     fi
-    mkdir -p $A /run/banana/sftp-view
+    # The SFTP jail masks this directory; reject card-supplied symlinks before bind-mounting it in a session.
+    key_dir || { echo "ssh: unsafe SFTP key directory" >&2; sync; exit 1; }
+    mkdir -p "$A" /run/banana/sftp-view
     chmod 700 $A
     hash=$(printf '%s\n' "$p" | mkpasswd -m sha512 -P 0)
     case $hash in '$6$'*) ;; *) sync; exit 1 ;; esac
