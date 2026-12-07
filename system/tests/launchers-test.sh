@@ -481,7 +481,11 @@ fi
 echo "run-retroarch: C64 VICE defaults seeded only when missing and preserved on repeat runs"
 fn "$L/run-retroarch" c64_resid_fast c64_vice_defaults
 O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker; V=$T/c64/vice-marker
-c64_resid_fast "$O" "$M"; c64_vice_defaults "$O" "$V"
+mkdir -p "$T/c64/VICE x64sc"
+printf 'vice_resid_sampling = "interpolation"\nvice_drive_true_emulation = "enabled"\n' > "$O"; rm -f "$M"
+c64_resid_fast "$O" "$M"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "reSID fast migration replaces old sampling while retaining other options"
+rm -f "$O" "$M"; c64_resid_fast "$O" "$M"; c64_vice_defaults "$O" "$V"
 check "$(tr '\n' '|' < "$O")" 'vice_resid_sampling = "fast"|vice_drive_sound_emulation = "disabled"|vice_autoloadwarp = "enabled"|' "a card with no VICE options gets fast SID, quiet drive and automatic loading warp"
 printf 'vice_drive_true_emulation = "enabled"\nvice_drive_sound_emulation = "20%%"\nvice_autoloadwarp = "disabled"\n' > "$O"; rm -f "$V"
 c64_vice_defaults "$O" "$V"
