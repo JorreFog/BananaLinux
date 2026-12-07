@@ -379,7 +379,7 @@ rm -rf "$LRUFX"; "$HERE/tests/fixture.sh" "$LRUFX" >/dev/null
 mkdir -p "$LRUFX/roms/gba/media/box"
 convert -size 300x200 "gradient:#c04080-#203060" "$OUT/lru-art.png"
 convert -size 300x200 xc:'#26a56b' "$OUT/lru-wallpaper.png"
-for i in $(seq 100 299); do : > "$LRUFX/roms/gba/LRU $i.gba"; cp "$OUT/lru-art.png" "$LRUFX/roms/gba/media/box/LRU $i.png"; done
+for i in $(seq 100 299); do cp "$LRUFX/roms/gba/Orchard Tactics.gba" "$LRUFX/roms/gba/LRU $i.gba"; cp "$OUT/lru-art.png" "$LRUFX/roms/gba/media/box/LRU $i.png"; done
 LRUTHEME=$OUT/ux-lru-theme-$size.json
 python3 - "$HERE/../system/rootfs/usr/share/banana/themes/canvas.json" "$LRUTHEME" "$OUT/lru-wallpaper.png" <<'PY'
 import pathlib, sys
@@ -393,6 +393,10 @@ output.write_text(theme.replace(marker, insert, 1))
 PY
 gl_script="lib gba 0; wait 2400; shot ux-lru-first"
 for i in $(seq 200); do gl_script="$gl_script; press right; wait 40; snap ux-lru-$i"; done
+(
+    sleep 4
+    rm -f "$OUT/lru-wallpaper.png"
+) &
 "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
     --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$LRUFX/roms" --data "$LRUFX/data" \
     --theme "$LRUTHEME" --script "$gl_script" 2> "$OUT/$size-lru.log" || { echo "FAIL $size: banana-ui (image cache) exited $?"; fail=1; }
