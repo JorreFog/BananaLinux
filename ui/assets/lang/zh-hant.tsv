@@ -2847,3 +2847,8 @@ systems		Apps	應用程式
 settings		that is a package for the {package's handheld}, this is the {board}	該更新檔適用於 {package's handheld}，目前裝置為 {board}
 settings		the package's sha256sums doesn't list {file}: download it again	更新檔的 sha256sums 未包含 {file}：請重新下載
 settings		writing {n}%	正在寫入 {n}%
+# (the durations' lines below (#364) take their units from this file's "%ldh %02ldm", "%lld min ago" and "After 10 s" rows: to check)
+menu		%ldm	%ld分
+settings		%d s	%d 秒
+settings		%d min	%d 分鐘
+settings		%d h %d min	%d 小時 %d 分鐘
