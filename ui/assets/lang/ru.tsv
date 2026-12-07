@@ -1567,3 +1567,8 @@ settings		Counted	Учитываются
 settings		Not counted	Не учитываются
 settings		Apps count as play time, as games do.	Приложения учитываются как время игры, как и игры.
 settings		Only games count. Time already counted stays.	Учитываются только игры. Уже учтённое время остаётся.
+# (the durations' lines below (#364) take their units from this file's "%ldh %02ldm", "%lld min ago" and "After 10 s" rows: to check)
+menu		%ldm	%ldм
+settings		%d s	%d с
+settings		%d min	%d мин
+settings		%d h %d min	%d ч %d мин
