@@ -379,7 +379,7 @@ rm -rf "$LRUFX"; "$HERE/tests/fixture.sh" "$LRUFX" >/dev/null
 mkdir -p "$LRUFX/roms/gba/media/box"
 convert -size 300x200 "gradient:#c04080-#203060" "$OUT/lru-art.png"
 convert -size 300x200 xc:'#26a56b' "$OUT/lru-wallpaper.png"
-for i in $(seq 100 299); do cp "$LRUFX/roms/gba/Orchard Tactics.gba" "$LRUFX/roms/gba/LRU $i.gba"; cp "$OUT/lru-art.png" "$LRUFX/roms/gba/media/box/LRU $i.png"; done
+for i in $(seq 100 299); do cp "$LRUFX/roms/gba/Orchard Tactics.gba" "$LRUFX/roms/gba/LRU $i.gba"; printf '%s' "$i" >> "$LRUFX/roms/gba/LRU $i.gba"; cp "$OUT/lru-art.png" "$LRUFX/roms/gba/media/box/LRU $i.png"; done
 LRUTHEME=$OUT/ux-lru-theme-$size.json
 python3 - "$HERE/../system/rootfs/usr/share/banana/themes/canvas.json" "$LRUTHEME" "$OUT/lru-wallpaper.png" <<'PY'
 import pathlib, sys
@@ -391,10 +391,10 @@ if marker not in theme:
     raise SystemExit("canvas theme library marker missing")
 output.write_text(theme.replace(marker, insert, 1))
 PY
-gl_script="lib gba 0; wait 2400; shot ux-lru-first"
-for i in $(seq 200); do gl_script="$gl_script; press right; wait 40; snap ux-lru-$i"; done
+gl_script="lib 1 0; wait 5000; shot ux-lru-first"
+for i in $(seq 200); do gl_script="$gl_script; press down; wait 40; snap ux-lru-$i"; done
 (
-    sleep 4
+    sleep 5.5
     rm -f "$OUT/lru-wallpaper.png"
 ) &
 "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
@@ -402,6 +402,7 @@ for i in $(seq 200); do gl_script="$gl_script; press right; wait 40; snap ux-lru
     --theme "$LRUTHEME" --script "$gl_script" 2> "$OUT/$size-lru.log" || { echo "FAIL $size: banana-ui (image cache) exited $?"; fail=1; }
 gl_corner() { convert "$1" -crop "$(awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 60 * k, 30 * k, 0, 0 }')" -format '%[fx:int(255*mean.g)]' info: 2>/dev/null; }
 a=$(gl_corner "$OUT/$size-ux-lru-first-top.png"); gl_bad=0
+[ "$a" = 172 ] || { echo "FAIL $size: fixed wallpaper wasn't visible before cache pressure ($a)"; fail=1; }
 for i in $(seq 200); do [ "$(gl_corner "$OUT/$size-ux-lru-$i-top.png")" = "$a" ] || gl_bad=$((gl_bad + 1)); done
 [ -n "$a" ] && [ $gl_bad = 0 ] || { echo "FAIL $size: fixed wallpaper missing in $gl_bad of 200 frames"; fail=1; }
 rm -f "$OUT/$size"-ux-lru-[0-9]*
