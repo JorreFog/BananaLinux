@@ -238,12 +238,11 @@ namespace banana
 			snd_pcm_sframes_t frames = (snd_pcm_sframes_t)(silence.size() / openCh);
 			if (cur && !under)
 			{
-				playing = cur;
 				size_t total = cur->pcm.size() / openCh;
 				frames = (snd_pcm_sframes_t)std::min<size_t>((size_t)frames, total - at);
 				p = cur->pcm.data() + at * openCh;
 				at += (size_t)frames;
-				if (at >= total) { cur = nullptr; lastSound = now; if (closeAfter || closing) tail = TAIL; }
+				if (at >= total) { playing = std::move(cur); lastSound = now; if (closeAfter || closing) tail = TAIL; }
 			}
 			else if (cur || under)
 			{
