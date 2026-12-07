@@ -107,15 +107,22 @@ ghrun --force
 grep -q 'GET /gh_api/Nintendo_-_Game_Boy_Advance/git/trees/master' "$OUT/port.log" || bad "6: the tree API not asked for the index"
 grep -q 'GET /gh_raw/Nintendo_-_Game_Boy_Advance/master/Named_Boxarts/Yellow Planet (USA).png' "$OUT/port.log" || bad "6: the picture not from GitHub Raw"
 # the index kept: a second scan asks the tree API for nothing
-q=$(count 'GET /gh_api/')
+q=$(count 'GET /gh_api/Nintendo_-_Game_Boy_Advance/git/trees/')
 ghrun --force
-[ "$(count 'GET /gh_api/')" = "$q" ] || bad "6: the index fetched again inside its week"
+[ "$(count 'GET /gh_api/Nintendo_-_Game_Boy_Advance/git/trees/')" = "$q" ] || bad "6: the index fetched again inside its week"
 ghrun --search gba "Yellow" | grep -q '^NAME.Yellow Planet (USA)$' || bad "6: a search doesn't read the kept index"
 # a root that answers but no tree: the status names the index, not a completed scan with no matches
 rm -f "$OUT/data/cache/libretro-Nintendo_-_Game_Boy_Advance-Named_Boxarts.idx" \
     "$OUT/data/cache/libretro-Nintendo_-_Game_Boy_Advance-Named_Titles.idx"
 GH_API="$U/gh_api_dead" ghrun --force
 [ "$(cat "$OUT/run/scrape.status" 2>/dev/null)" = "error the cover list couldn't be read" ] || bad "6: a dead index reported \"$(cat "$OUT/run/scrape.status" 2>/dev/null)\""
+r=$(GH_API="$U/gh_api_dead" ghrun --search gba "Yellow")
+[ "$r" = "ERROR the cover list couldn't be read" ] || bad "6: a search with a dead index said \"$r\""
+# neither the site nor GitHub's API answering is no connection, for the scan and for a search (the game page's hint)
+GH_API="$U/nothing" ghrun --force
+[ "$(cat "$OUT/run/scrape.status" 2>/dev/null)" = "error no connection" ] || bad "6: no connection reported \"$(cat "$OUT/run/scrape.status" 2>/dev/null)\""
+r=$(GH_API="$U/nothing" ghrun --search gba "Yellow")
+[ "$r" = "ERROR no connection" ] || bad "6: a search with no connection said \"$r\""
 
 [ $fail = 0 ] && echo "scrape-test: all passed" >&2
 exit $fail

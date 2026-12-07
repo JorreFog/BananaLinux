@@ -363,6 +363,12 @@ namespace
 		{ "snes", "Nintendo - Super Nintendo Entertainment System" }, { "megadrive", "Sega - Mega Drive - Genesis" },
 		{ "c64", "Commodore - 64" }, { "zxspectrum", "Sinclair - ZX Spectrum" },
 		{ "psx", "Sony - PlayStation" }, { "n64", "Nintendo - Nintendo 64" } };
+	// a connection to the covers: the site's root, else one of the collections' repositories on GitHub's API (its
+	// bare /repos/libretro-thumbnails is no API address and always answers 404, so a repository is asked, #371)
+	bool reachable()
+	{
+		return !get(LIBRETRO_URL + "/").empty() || !get(LIBRETRO_GH_API + "/" + ghName(LIBRETRO.at("nds"))).empty();
+	}
 	std::vector<System> systems(const std::string& conf)
 	{
 		std::vector<System> out;
@@ -666,7 +672,8 @@ int main(int argc, char** argv)
 		if (!match)
 		{
 			LibretroIndex li = libretroIndex(libretro);
-			if (!li.ok) { printf("ERROR the cover list couldn't be read\n"); return 1; }
+			// (an unreadable list with no answer from either side is the connection: the game page says so, #371)
+			if (!li.ok) { printf(reachable() ? "ERROR the cover list couldn't be read\n" : "ERROR no connection\n"); return 1; }
 			// the words typed, each found in a name (as a whole word: a point, as the start of one: half), the names
 			// with the most first, then as the scrape prefers them (the USA's, the world's, Europe's; demos and betas
 			// last), then the shortest (fewer words besides)
@@ -755,7 +762,7 @@ int main(int argc, char** argv)
 	if (!cu.load()) { status("error libcurl is missing"); return 1; }
 	// the site's root answers even with an empty listing; when even that fails, GitHub's API says whether there is a
 	// connection at all (the collections' repositories serve the index and pictures then)
-	if (get(LIBRETRO_URL + "/").empty() && get(LIBRETRO_GH_API).empty()) { status("error no connection"); return 1; }
+	if (!reachable()) { status("error no connection"); return 1; }
 	bool indexFailed = false;
 	std::map<std::string, std::string> matches;	// the games' own matches (--match): "<system>/<stem>" -> name
 	{

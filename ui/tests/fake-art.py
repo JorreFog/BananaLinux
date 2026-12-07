@@ -5,7 +5,7 @@
 #   /libretro/<System>/Named_Titles/         an empty index
 #   /gh_api/...                              GitHub's tree API for the collection (#371): the GBA's folder trees,
 #                                            "Yellow Planet (USA).png" the box one; /gh_raw/... that picture
-#   /gh_api_dead/                            a tree API that answers its root but no repository
+#   /gh_api_dead/                            a tree API that answers for a repository but has no trees
 #   /meta/...                                404 (no genre or year from libretro)
 #   /twilight/v2/art.png                     a green PNG for "Yellow Planet*", else 404 (TwilightBoxart's answers)
 #   POST /twitch/token                       client_id=good-id&client_secret=good-secret: a token, else 400
@@ -53,7 +53,8 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(200, b'<html></html>', 'text/html')
         if path.startswith('/libretro/') and path.endswith('/Named_Boxarts/Yellow Planet (USA).png'):
             return self.send(200, RED, 'image/png')
-        if path in ('/gh_api', '/gh_api/', '/gh_api_dead', '/gh_api_dead/'):
+        # (as GitHub: the bare owner path is no API address and answers 404; a repository answers)
+        if path in ('/gh_api/Nintendo_-_Nintendo_DS', '/gh_api_dead/Nintendo_-_Nintendo_DS'):
             return self.send(200, b'{}', 'application/json')
         if path == '/gh_api/Nintendo_-_Game_Boy_Advance/git/trees/master':
             return self.send(200, b'{"tree":[{"path":"Named_Boxarts","type":"tree","sha":"box-tree"},'
