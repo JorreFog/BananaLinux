@@ -2123,10 +2123,11 @@ void App::drawStatus(Canvas &c)
 	bt.r = 3;
 	bt.border = C_INK;
 	bt.borderW = 2;
-	c.box(78, 25, 26, 14, bt);
-	c.fill(c.U(104), c.U(29), c.U(3), c.U(6), C_INK);
+	// the box sits past "100%" (#367): at 78 the widest percentage ran into it
+	c.box(90, 25, 26, 14, bt);
+	c.fill(c.U(116), c.U(29), c.U(3), c.U(6), C_INK);
 	if (power.pct >= 0)
-		c.fill(c.U(81), c.U(28), c.U(20.0 * power.pct / 100.0), c.U(8),
+		c.fill(c.U(93), c.U(28), c.U(20.0 * power.pct / 100.0), c.U(8),
 		       power.charging ? gAccent.base : C_INK);
 	BoxStyle plate;
 	plate.r = 4;
@@ -2895,6 +2896,7 @@ struct Args {
 	std::string size = "640x480";
 	std::string press;
 	int day = 0;
+	int power = -1;	// --power PCT: a made-up battery for --smoke renders (tests, previews)
 	bool inputDebug = false;
 };
 
@@ -2902,7 +2904,7 @@ static void usage()
 {
 	printf("banana-activity [--root /data] [--smoke PREFIX] [--view library|timeline|trends]\n");
 	printf("                [--period week|month|all] [--day N] [--size 640x480] [--connector DSI-2]\n");
-	printf("                [--accent yellow|blue|red|green|purple|pink] [--input-debug]\n");
+	printf("                [--accent yellow|blue|red|green|purple|pink] [--power PCT] [--input-debug]\n");
 }
 
 static bool setAccentName(const std::string &v)
@@ -2995,6 +2997,7 @@ int main(int argc, char **argv)
 		else if (k == "--connector" && i + 1 < argc) a.connector = argv[++i];
 		else if (k == "--accent" && i + 1 < argc) a.accent = argv[++i];
 		else if (k == "--press" && i + 1 < argc) a.press = argv[++i];
+		else if (k == "--power" && i + 1 < argc) a.power = atoi(argv[++i]);
 		else if (k == "--input-debug") a.inputDebug = true;
 	}
 
@@ -3024,6 +3027,7 @@ int main(int argc, char **argv)
 		app.now = nowSecs();
 		app.power = readPower();
 		app.rebuild();
+		if (a.power >= 0) app.power.pct = a.power > 100 ? 100 : a.power;
 		// --press A,B,down: the headless build can exercise the buttons (tests, previews of a view)
 		if (!a.press.empty()) {
 			size_t pos = 0;
