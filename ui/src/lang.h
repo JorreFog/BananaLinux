@@ -14,6 +14,9 @@ namespace banana::lang
 	std::vector<Info> available(const std::string& dir);
 	// the language to use from now on ("en" or one with no file: English); parts: the file's parts this program shows
 	bool load(const std::string& dir, const std::string& code, const std::vector<std::string>& parts);
+	// the parts banana-ui shows: the menu, Settings, the systems and the Files manager (tests/lang-test.cpp checks
+	// every part's words against the shipped files, so a page left out of this list fails there)
+	const std::vector<std::string>& uiParts();
 	const Info& current();
 	bool active();	// a language other than English is loaded
 
