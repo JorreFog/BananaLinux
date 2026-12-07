@@ -1547,6 +1547,8 @@ static int __maybe_unused joypad_suspend(struct device *dev)
 		if (joypad->level)
 			 pwm_vibrator_stop(joypad);
 	}
+	if (joypad->amux)
+		joypad_amux_select(joypad->amux, -1);
 	return 0;
 }
 

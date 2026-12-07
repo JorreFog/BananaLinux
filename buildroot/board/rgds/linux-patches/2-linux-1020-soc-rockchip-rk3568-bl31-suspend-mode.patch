@@ -1,0 +1,90 @@
+From: Dmitry Rezvanov <26044988+Misaka0x2730@users.noreply.github.com>
+Subject: [PATCH] soc: rockchip: configure BL31 suspend mode via SIP SMC
+
+Mainline Linux lacks Rockchip's vendor rockchip_pm_config driver, so BL31
+keeps its fallback suspend flags, leaves GPIO0_PA2 as a GPIO instead of
+PMIC_SLEEP, and skips the ULTRA low-power sequence during deep sleep.
+
+Add a small built-in platform driver for "rockchip,pm-rk3568" that passes
+rockchip,sleep-mode-config, rockchip,wakeup-config, and
+rockchip,sleep-debug-en to BL31 through ROCKCHIP_SIP_SUSPEND_MODE
+(0x82000003).
+
+---
+ drivers/soc/rockchip/Makefile         |  1 +
+ drivers/soc/rockchip/rk3568_pm_config.c | 62 +++++++++++++++++++++++++++
+ 2 files changed, 63 insertions(+)
+ create mode 100644 drivers/soc/rockchip/rk3568_pm_config.c
+
+--- a/drivers/soc/rockchip/Makefile
++++ b/drivers/soc/rockchip/Makefile
+@@ -5,3 +5,4 @@
+ obj-$(CONFIG_ROCKCHIP_GRF) += grf.o
+ obj-$(CONFIG_ROCKCHIP_IODOMAIN) += io-domain.o
+ obj-$(CONFIG_ROCKCHIP_DTPM) += dtpm.o
++obj-$(CONFIG_ROCKCHIP_GRF) += rk3568_pm_config.o
+--- /dev/null
++++ b/drivers/soc/rockchip/rk3568_pm_config.c
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Pass Rockchip RK3568 deep-sleep mode and wakeup masks to BL31 via SIP SMC.
++ */
++
++#include <linux/arm-smccc.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/platform_device.h>
++
++#define ROCKCHIP_SIP_SUSPEND_MODE	0x82000003
++#define SUSPEND_MODE_CONFIG		1
++#define WKUP_SOURCE_CONFIG		2
++#define SUSPEND_DEBUG_ENABLE		5
++
++static int rk3568_pm_config_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct device_node *np = dev->of_node;
++	struct arm_smccc_res res;
++	u32 mode = 0, wakeup = 0, debug = 0;
++
++	if (!of_property_read_u32(np, "rockchip,sleep-mode-config", &mode)) {
++		arm_smccc_smc(ROCKCHIP_SIP_SUSPEND_MODE, SUSPEND_MODE_CONFIG,
++			      mode, 0, 0, 0, 0, 0, &res);
++		if ((long)res.a0 != 0)
++			dev_err(dev, "SIP sleep-mode-config 0x%x failed: %ld\n",
++				mode, (long)res.a0);
++	}
++
++	if (!of_property_read_u32(np, "rockchip,wakeup-config", &wakeup)) {
++		arm_smccc_smc(ROCKCHIP_SIP_SUSPEND_MODE, WKUP_SOURCE_CONFIG,
++			      wakeup, 0, 0, 0, 0, 0, &res);
++		if ((long)res.a0 != 0)
++			dev_err(dev, "SIP wakeup-config 0x%x failed: %ld\n",
++				wakeup, (long)res.a0);
++	}
++
++	if (!of_property_read_u32(np, "rockchip,sleep-debug-en", &debug))
++		arm_smccc_smc(ROCKCHIP_SIP_SUSPEND_MODE, SUSPEND_DEBUG_ENABLE,
++			      debug, 0, 0, 0, 0, 0, &res);
++
++	dev_info(dev, "BL31 suspend configured: mode=0x%x wakeup=0x%x\n",
++		 mode, wakeup);
++
++	return 0;
++}
++
++static const struct of_device_id rk3568_pm_config_of_match[] = {
++	{ .compatible = "rockchip,pm-rk3568" },
++	{ }
++};
++MODULE_DEVICE_TABLE(of, rk3568_pm_config_of_match);
++
++static struct platform_driver rk3568_pm_config_driver = {
++	.probe = rk3568_pm_config_probe,
++	.driver = {
++		.name = "rk3568-pm-config",
++		.of_match_table = rk3568_pm_config_of_match,
++	},
++};
++builtin_platform_driver(rk3568_pm_config_driver);
