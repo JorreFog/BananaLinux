@@ -608,8 +608,9 @@ print("RESULT installed " + ver)
             zf.write(os.path.join(HERE, "apps/pokedaisy/icon.png"), "pokedaisy-portmaster-aarch64/pokedaisy/cover.png")
         cat = json.load(open(os.path.join(share, "catalog.json")))
         pd = next(a for a in cat["apps"] if a["id"] == "pokedaisy")
-        pd["release"] = dict(pd["release"], url="file://" + z, sha256=hashlib.sha256(open(z, "rb").read()).hexdigest(),
-                             size=os.path.getsize(z))
+        rel = dict(pd["release"], url="file://" + z, sha256=hashlib.sha256(open(z, "rb").read()).hexdigest(),
+                   size=os.path.getsize(z))
+        pd["release"] = dict(rel, version="1.6.2.2")   # what a handheld from before 1.7.0 has
         with open(os.path.join(share, "catalog.json"), "w") as f:
             json.dump(cat, f)
         run("refresh")
@@ -629,6 +630,20 @@ print("RESULT installed " + ver)
         check("exec /usr/libexec/banana/run-pokedaisy '/data/store/apps/pokedaisy' \"$@\"" in text,
               "its Apps shelf entry runs run-pokedaisy with its folder")
         check(row("pokedaisy")[5:8] == ["1.6.2.2", "1.6.2.2", "installed"], "list: PokeDaisy 1.6.2.2 installed: %s" % row("pokedaisy")[5:8])
+        # 1.7.0 at pokedaisy.com replaces 1.6.2.2; the saves and games in /data/apps/pokedaisy stay
+        pd["release"] = dict(rel, version="1.7.0")
+        with open(os.path.join(share, "catalog.json"), "w") as f:
+            json.dump(cat, f)
+        run("refresh")
+        check(row("pokedaisy")[5:8] == ["1.6.2.2", "1.7.0", "update"],
+              "list: PokeDaisy 1.7.0 offered: %s" % row("pokedaisy")[5:8])
+        o = run("update", "pokedaisy")
+        check(o.strip().splitlines()[-1] == "DONE 1.7.0", "update PokeDaisy: " + o.strip().splitlines()[-1])
+        check(open(pdd + "/VERSION").read() == "1.7.0\n" and os.access(pdd + "/pokedaisy-linux", os.X_OK),
+              "PokeDaisy 1.7.0 in place")
+        check(row("pokedaisy")[5:8] == ["1.7.0", "1.7.0", "installed"],
+              "list: PokeDaisy 1.7.0 installed: %s" % row("pokedaisy")[5:8])
+        check(open(root + "/data/apps/pokedaisy/saves/game.sav").read() == "a save\n", "its saves kept by the update")
         o = run("remove", "pokedaisy")
         check(o.strip().endswith("DONE") and not os.path.exists(entry) and not os.path.exists(pdd), "remove PokeDaisy: entry and app gone")
         check(open(root + "/data/apps/pokedaisy/saves/game.sav").read() == "a save\n", "PokeDaisy's saves untouched")
