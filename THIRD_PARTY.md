@@ -24,6 +24,7 @@ Banana's own code (ui/src, system/, buildroot/package, tools/) is under the MIT 
 | ROCKNIX joypad driver | buildroot/board/rgds/kernel/rocknix-* | [hackbar/rocknix-joypad](https://github.com/hackbar/rocknix-joypad) | GPL-2.0-or-later |
 | RK3568 TF-A (BL31) | buildroot/board/rgds/rkbin | [rockchip-linux/rkbin](https://github.com/rockchip-linux/rkbin) | Rockchip's binary license (rkbin/LICENSE) |
 | Nintendo DS cheat files (Action Replay codes, for BananaDS) | buildroot/package/libretro-cheats-nds (tarball) | [libretro/libretro-database](https://github.com/libretro/libretro-database) cht/Nintendo - Nintendo DS at 12c21cf | CC BY-SA 4.0 |
+| BananaBrowser Store icon (also embedded in screen.png) | store/apps/bananabrowser | [belzerra/BananaBrowser](https://github.com/belzerra/BananaBrowser) v0.0.2 | MIT |
 
 Bshare (`ui/src/bshare.cpp`, `ui/src/settings_bshare.cpp`) is Banana's own code: it speaks the open protocol of
 [LocalSend](https://localsend.org), the free and open-source app by Tien Do Nam and its contributors, as documented in
@@ -42,4 +43,6 @@ Mupen64Plus-Next: GPL-2.0; mGBA: MPL-2.0; libretro's GLSL shaders: per shader, m
 Pocket Native (both images: `buildroot/package/pocket-native`, the 3DS shelf; MIT, by whovian64 and fearkov, with the
 third-party licences its build lists in THIRD_PARTY_LICENSES.txt) is downloaded as a prebuilt zip made by
 `tools/pocket-native/make-runtime.sh` from its release tag; it holds no game code or data. PokeDaisy (GPL-3.0) is not
-in the image: the Store downloads its release from pokedaisy.com.
+in the image: the Store downloads its release from pokedaisy.com. BananaBrowser (MIT, by belzerra) is not in the image:
+the Store downloads its release zip from GitHub (the upstream archive bundles Debian ARM64 runtime libraries including
+WPE WebKit, GStreamer, Mesa, GLib, libstdc++, libx265 and DejaVu fonts).

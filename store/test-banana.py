@@ -6,7 +6,10 @@ a remove leaves the shelf's folder and a port of the same name alone, and that t
 (Döda Kvarter, Poketool) are listed as installed, a remove takes their tile off the menu
 (/data/store/hidden-systems) and an install puts it back.
   python3 store/test-banana.py <rocknixds-store, with BananaOS's patches> [compiled BananaOS Store UI]"""
+import errno
 import hashlib
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -916,6 +919,116 @@ print("RESULT installed " + ver)
               and open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n",
               "reinstall BananaBrowser on RG DS preserves userdata")
         run("remove", "bananabrowser")
+
+        # Direct extract_zip() adversarial & exFAT fallback tests (POSIX + simulated exFAT EPERM + ENOSPC)
+        loader = importlib.machinery.SourceFileLoader("rnds_store_mod", os.path.join(share, "rocknixds-store"))
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        smod = importlib.util.module_from_spec(spec)
+        loader.exec_module(smod)
+
+        def make_adv_zip(name, entries):
+            zp = os.path.join(t, "adv-" + name + ".zip")
+            with zipfile.ZipFile(zp, "w") as zf:
+                for kind, path, payload in entries:
+                    if kind == "file":
+                        zi = zipfile.ZipInfo(path)
+                        zi.create_system = 3
+                        zi.external_attr = (0o100755 << 16) if payload == "EXEC" else (0o100644 << 16)
+                        zf.writestr(zi, payload)
+                    elif kind == "dir":
+                        zi = zipfile.ZipInfo(path if path.endswith("/") else path + "/")
+                        zi.create_system = 3
+                        zi.external_attr = (0o040755 << 16)
+                        zf.writestr(zi, "")
+                    elif kind == "link":
+                        add_zip_symlink(zf, path, payload)
+                    elif kind == "fifo":
+                        zi = zipfile.ZipInfo(path)
+                        zi.create_system = 3
+                        zi.external_attr = (0o010644 << 16)
+                        zf.writestr(zi, "")
+            return zp
+
+        # Positive: reverse-order chained symlinks + directory symlink containing a file symlink + executable symlink
+        pos_zip = make_adv_zip("pos", [
+            ("link", "pkg/a/link1", "link2"),
+            ("link", "pkg/a/link2", "base"),
+            ("link", "pkg/a/dirlink", "realdir"),
+            ("link", "pkg/a/via_dir", "dirlink/inner"),
+            ("link", "pkg/a/realdir/sublink", "inner"),
+            ("link", "pkg/a/runlink", "tool"),
+            ("file", "pkg/a/base", "chained-ok\n"),
+            ("file", "pkg/a/realdir/inner", "dir-inner-ok\n"),
+            ("file", "pkg/a/tool", "EXEC"),
+        ])
+        for mode_label, sym_err in (("POSIX", None), ("exFAT-EPERM", errno.EPERM)):
+            out_dir = os.path.join(t, "adv-out-" + mode_label)
+            orig_symlink = os.symlink
+            if sym_err is not None:
+                def fake_symlink(src, dst, _err=sym_err):
+                    raise OSError(_err, "simulated")
+                smod.os.symlink = fake_symlink
+            try:
+                smod.extract_zip(pos_zip, out_dir)
+                check(open(out_dir + "/pkg/a/link1").read() == "chained-ok\n"
+                      and open(out_dir + "/pkg/a/link2").read() == "chained-ok\n"
+                      and open(out_dir + "/pkg/a/dirlink/inner").read() == "dir-inner-ok\n"
+                      and open(out_dir + "/pkg/a/dirlink/sublink").read() == "dir-inner-ok\n"
+                      and open(out_dir + "/pkg/a/via_dir").read() == "dir-inner-ok\n"
+                      and os.access(out_dir + "/pkg/a/runlink", os.X_OK),
+                      "extract_zip (%s): chained, dir, nested, and exec symlinks" % mode_label)
+            finally:
+                smod.os.symlink = orig_symlink
+
+        # ENOSPC on os.symlink must NOT fall back to copying
+        enospc_dir = os.path.join(t, "adv-out-enospc")
+        orig_symlink = os.symlink
+        def fake_enospc(src, dst):
+            raise OSError(errno.ENOSPC, "No space left on device")
+        smod.os.symlink = fake_enospc
+        try:
+            enospc_raised = False
+            try:
+                smod.extract_zip(pos_zip, enospc_dir)
+            except OSError as e:
+                enospc_raised = (e.errno == errno.ENOSPC)
+            check(enospc_raised, "extract_zip: ENOSPC on os.symlink propagates instead of copy fallback")
+        finally:
+            smod.os.symlink = orig_symlink
+
+        # Negative cases: all must raise Fail("Package damaged") on both POSIX and simulated exFAT
+        neg_cases = [
+            ("abs-target", [("file", "pkg/a", "x"), ("link", "pkg/l", "/etc/passwd")]),
+            ("dotdot-target", [("file", "pkg/a", "x"), ("link", "pkg/l", "../../outside")]),
+            ("backslash-target", [("file", "pkg/a", "x"), ("link", "pkg/l", r"sub\a")]),
+            ("nul-target", [("file", "pkg/a", "x"), ("link", "pkg/l", "a\x00")]),
+            ("norm-bypass", [("dir", "pkg/real", ""), ("link", "pkg/./sub", "real"), ("file", "pkg/sub/pwned", "x")]),
+            ("dot-link-name", [("file", "pkg/a", "x"), ("link", ".", "pkg")]),
+            ("cycle-2", [("link", "pkg/l1", "l2"), ("link", "pkg/l2", "l1")]),
+            ("self-loop", [("link", "pkg/self", "self")]),
+            ("dangling", [("link", "pkg/dead", "missing")]),
+            ("ancestor-dot", [("file", "pkg/a/f", "x"), ("link", "pkg/a/loop", ".")]),
+            ("collide-file", [("file", "pkg/x", "x"), ("link", "pkg/x", "y"), ("file", "pkg/y", "y")]),
+            ("fifo-mode", [("fifo", "pkg/pipe", "")]),
+        ]
+        for cname, entries in neg_cases:
+            nz = make_adv_zip("neg-" + cname, entries)
+            for mode_label, sym_err in (("POSIX", None), ("exFAT-EPERM", errno.EPERM)):
+                out_dir = os.path.join(t, "adv-neg-%s-%s" % (cname, mode_label))
+                orig_symlink = os.symlink
+                if sym_err is not None:
+                    def fake_symlink(src, dst, _err=sym_err):
+                        raise OSError(_err, "simulated")
+                    smod.os.symlink = fake_symlink
+                try:
+                    rejected = False
+                    try:
+                        smod.extract_zip(nz, out_dir)
+                    except smod.Fail as e:
+                        rejected = (str(e) == "Package damaged")
+                    check(rejected, "extract_zip (%s) rejects %s" % (mode_label, cname))
+                finally:
+                    smod.os.symlink = orig_symlink
 
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))

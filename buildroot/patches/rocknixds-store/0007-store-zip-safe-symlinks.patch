@@ -1,6 +1,6 @@
-From 5e4400383336c94568d110ec5363c3e6d27c96f9 Mon Sep 17 00:00:00 2001
+From e967b9f2fff954e56b02e61d93b5eafebef4132c Mon Sep 17 00:00:00 2001
 From: BananaOS <bananaos@users.noreply.github.com>
-Date: Mon, 7 Dec 2026 20:52:32 -0500
+Date: Mon, 7 Dec 2026 21:05:06 -0500
 Subject: [PATCH] store: allow safe relative symlinks in zip packages with
  exFAT copy fallback
 
@@ -13,86 +13,185 @@ that caused installation to fail.
 
 Allow validated relative symlinks in extract_zip() while preserving
 zip-slip protection:
-- Validate all paths and symlink targets upfront (reject empty,
-  leading /, backslashes, .., escaping targets, and any member
+- Normalize and validate all member paths, Unix file types, and symlink
+  targets upfront (reject empty, NUL, leading /, backslashes, ..,
+  special files, colliding file/dir/symlink paths, and any member
   traversing a symlink directory).
-- Extract all regular directories and files before creating symlinks.
-- Create symlinks in a second pass, falling back to copying the
-  resolved in-tree target on filesystems without symlink support
-  (such as exFAT on BananaOS /data).
+- Resolve symlink chains purely in-memory before extraction, rejecting
+  cycles, dangling targets, escaping targets, and self/ancestor
+  directory links (which would otherwise recurse under copytree).
+- Extract all regular directories and files before materializing
+  symlinks (file targets before directory targets).
+- Fall back to copying the resolved in-tree target only on filesystems
+  without symlink support (EPERM/EACCES/ENOSYS/EOPNOTSUPP/ENOTSUP/EINVAL,
+  such as exFAT on BananaOS /data), preserving file permissions when
+  supported.
 ---
- store/device/rocknixds-store | 49 ++++++++++++++++++++++++++++++++++--
- 1 file changed, 47 insertions(+), 2 deletions(-)
+ store/device/rocknixds-store | 132 +++++++++++++++++++++++++++++++++--
+ 1 file changed, 127 insertions(+), 5 deletions(-)
 
 diff --git a/store/device/rocknixds-store b/store/device/rocknixds-store
-index a1efd4c..a6c8a60 100755
+index a1efd4c..9c7c7e8 100755
 --- a/store/device/rocknixds-store
 +++ b/store/device/rocknixds-store
-@@ -1119,15 +1119,37 @@ def extract(pkg, into):
+@@ -37,10 +37,12 @@ of the theme's rnds/systems.cfg, the icon beside the theme's own): no ROCKNIXDS
+ Host tests: RNDS_STORE_ROOT puts every handheld path under a folder; RNDS_STORE_API, RNDS_STORE_DOWNLOAD and the
+ catalog can be file:// URLs.
+ """
++import errno
+ import fcntl
+ import hashlib
+ import json
+ import os
++import posixpath
+ import re
+ import shutil
+ import subprocess
+@@ -1119,17 +1121,108 @@ def extract(pkg, into):
  
  
  def extract_zip(pkg, into):
 -    """a zip, with the permissions it was made with (a zip from Linux or macOS keeps them; links are refused)"""
 +    """a zip, with the permissions it was made with (a zip from Linux or macOS keeps them; safe relative links inside
 +    the archive are allowed and materialized as copies on filesystems without symlinks, such as exFAT)"""
++    no_symlink_errnos = {
++        errno.EPERM, errno.EACCES, errno.ENOSYS, errno.EOPNOTSUPP,
++        getattr(errno, "ENOTSUP", errno.EOPNOTSUPP), errno.EINVAL,
++    }
      with zipfile.ZipFile(pkg) as z:
          members = z.infolist()
-+        links = []
-+        link_paths = set()
++        links = {}
++        regular_files = set()
++        regular_dirs = set()
++        entries = []
          for m in members:
              n = m.filename
              mode = m.external_attr >> 16
 -            if not n or n.startswith("/") or "\\" in n or ".." in n.split("/") or stat.S_ISLNK(mode):
-+            if not n or n.startswith("/") or "\\" in n or ".." in n.split("/"):
++            ftype = stat.S_IFMT(mode)
++            if not n or "\x00" in n or n.startswith("/") or "\\" in n or ".." in n.split("/"):
                  raise Fail("Package damaged")
+-        for m in members:
+-            dest = os.path.join(into, m.filename)
+-            if m.is_dir():
++            if ftype and ftype not in (stat.S_IFREG, stat.S_IFDIR, stat.S_IFLNK):
++                raise Fail("Package damaged")
++            rel = posixpath.normpath(n.rstrip("/")) if n.rstrip("/") else ""
++            if rel in ("", "..") or rel.startswith("../") or rel.startswith("/"):
++                raise Fail("Package damaged")
++            if rel == ".":
++                if m.is_dir() and not stat.S_ISLNK(mode):
++                    continue
++                raise Fail("Package damaged")
 +            if stat.S_ISLNK(mode):
++                if n.endswith("/") or rel in links or rel in regular_files or rel in regular_dirs:
++                    raise Fail("Package damaged")
 +                try:
 +                    target = z.read(m).decode("utf-8")
 +                except UnicodeDecodeError:
 +                    raise Fail("Package damaged")
-+                if not target or target.startswith("/") or "\\" in target or ".." in target.split("/"):
++                if not target or "\x00" in target or target.startswith("/") or "\\" in target or ".." in target.split("/"):
 +                    raise Fail("Package damaged")
-+                norm = os.path.normpath(os.path.join(os.path.dirname(n.rstrip("/")), target))
-+                if norm == ".." or norm.startswith("../") or norm.startswith("/"):
++                norm = posixpath.normpath(posixpath.join(posixpath.dirname(rel), target))
++                if norm in ("", ".", "..") or norm.startswith("../") or norm.startswith("/"):
 +                    raise Fail("Package damaged")
-+                links.append((n.rstrip("/"), target))
-+                link_paths.add(n.rstrip("/"))
-         for m in members:
-+            parts = m.filename.rstrip("/").split("/")
++                links[rel] = target
++            elif m.is_dir():
++                if rel in links or rel in regular_files:
++                    raise Fail("Package damaged")
++                regular_dirs.add(rel)
++                entries.append((m, rel, True))
++            else:
++                if rel in links or rel in regular_dirs:
++                    raise Fail("Package damaged")
++                regular_files.add(rel)
++                entries.append((m, rel, False))
++            parts = rel.split("/")
 +            for i in range(1, len(parts)):
-+                if "/".join(parts[:i]) in link_paths:
++                parent = "/".join(parts[:i])
++                if parent in links or parent in regular_files:
 +                    raise Fail("Package damaged")
-+        for m in members:
-+            if stat.S_ISLNK(m.external_attr >> 16):
-+                continue
-             dest = os.path.join(into, m.filename)
-             if m.is_dir():
++                regular_dirs.add(parent)
++        for p in regular_files | regular_dirs | set(links):
++            parts = p.split("/")
++            for i in range(1, len(parts)):
++                if "/".join(parts[:i]) in links:
++                    raise Fail("Package damaged")
++
++        def resolve_link(start):
++            cur = start
++            seen = set()
++            while True:
++                if cur in seen or len(seen) >= 40:
++                    raise Fail("Package damaged")
++                seen.add(cur)
++                cand = posixpath.normpath(posixpath.join(posixpath.dirname(cur), links[cur]))
++                if cand in ("", ".", "..") or cand.startswith("../") or cand.startswith("/"):
++                    raise Fail("Package damaged")
++                rem = cand.split("/")
++                prefix = ""
++                while rem:
++                    part = rem.pop(0)
++                    nxt = part if not prefix else prefix + "/" + part
++                    if nxt in links:
++                        if rem:
++                            if nxt in seen or len(seen) >= 40:
++                                raise Fail("Package damaged")
++                            seen.add(nxt)
++                            sub = posixpath.normpath(posixpath.join(posixpath.dirname(nxt), links[nxt]))
++                            if sub in ("", ".", "..") or sub.startswith("../") or sub.startswith("/"):
++                                raise Fail("Package damaged")
++                            rem = sub.split("/") + rem
++                            prefix = ""
++                            continue
++                        cur = nxt
++                        break
++                    prefix = nxt
++                else:
++                    if prefix not in regular_files and prefix not in regular_dirs:
++                        raise Fail("Package damaged")
++                    if prefix == start or start.startswith(prefix + "/"):
++                        raise Fail("Package damaged")
++                    return prefix
++
++        resolved_targets = {rel: resolve_link(rel) for rel in links}
++        for m, rel, is_dir in entries:
++            dest = os.path.join(into, rel)
++            if is_dir:
                  os.makedirs(dest, exist_ok=True)
-@@ -1138,6 +1160,29 @@ def extract_zip(pkg, into):
+                 continue
+             os.makedirs(os.path.dirname(dest), exist_ok=True)
+@@ -1138,6 +1231,35 @@ def extract_zip(pkg, into):
              mode = (m.external_attr >> 16) & 0o777
              if mode:
                  os.chmod(dest, mode | 0o600)
 +        if links:
 +            os.makedirs(into, exist_ok=True)
 +            root_real = os.path.realpath(into)
-+            for rel, target in links:
++            order = sorted(links, key=lambda r: (resolved_targets[r] in regular_dirs, -resolved_targets[r].count("/")))
++            for rel in order:
++                target = links[rel]
 +                dest = os.path.join(into, rel)
 +                os.makedirs(os.path.dirname(dest), exist_ok=True)
-+                resolved = os.path.realpath(os.path.join(os.path.dirname(dest), target))
-+                if resolved != root_real and not resolved.startswith(root_real + os.sep):
++                final_path = os.path.realpath(os.path.join(into, resolved_targets[rel]))
++                if not final_path.startswith(root_real + os.sep):
 +                    raise Fail("Package damaged")
-+                if os.path.lexists(dest):
-+                    if os.path.isdir(dest) and not os.path.islink(dest):
-+                        shutil.rmtree(dest)
-+                    else:
-+                        os.remove(dest)
++                dest_real = os.path.join(os.path.realpath(os.path.dirname(dest)), os.path.basename(dest))
++                if final_path == dest_real or dest_real.startswith(final_path + os.sep):
++                    raise Fail("Package damaged")
 +                try:
 +                    os.symlink(target, dest)
-+                except OSError:
-+                    if os.path.isfile(resolved):
-+                        shutil.copyfile(resolved, dest)
-+                    elif os.path.isdir(resolved):
-+                        shutil.copytree(resolved, dest)
++                except OSError as e:
++                    if e.errno not in no_symlink_errnos:
++                        raise
++                    if os.path.isfile(final_path):
++                        shutil.copyfile(final_path, dest)
++                        try:
++                            shutil.copymode(final_path, dest)
++                        except OSError:
++                            pass
++                    elif os.path.isdir(final_path):
++                        shutil.copytree(final_path, dest, symlinks=False)
 +                    else:
 +                        raise Fail("Package damaged")
  
