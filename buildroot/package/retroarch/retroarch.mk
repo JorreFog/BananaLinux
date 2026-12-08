@@ -54,20 +54,28 @@ define RETROARCH_JOYPADS_EXTRACT
 endef
 RETROARCH_POST_EXTRACT_HOOKS += RETROARCH_JOYPADS_EXTRACT
 
-# the binary, the RG DS's joypad as ROCKNIX maps it (F is the hotkey), and the udev autoconfigs for the pads people
-# plug in: 8BitDo, Xbox and PlayStation (libretro/retroarch-joypad-autoconfig's udev/ set). The RG DS's own pad is
-# Banana's file above; the udev driver picks the file matching the device, so a pad Banana doesn't name still works.
+# The RG DS and RG DS Plus joypad: two udev autoconfig folders because the boards need different right-stick binds.
+# `autoconfig` is the original RG DS's pad with its right stick; `autoconfig-one-stick` is the Plus's (and N64's)
+# copy without the input_r_* lines, generated from the same file so the buttons cannot drift apart. The udev
+# autoconfigs for pads people plug in (8BitDo, Xbox and PlayStation; libretro/retroarch-joypad-autoconfig's udev/ set)
+# go in both folders: run-retroarch points joypad_autoconfig_dir at one of them, and an external pad must still work.
 define RETROARCH_INSTALL_TARGET_CMDS
 	$(INSTALL) -D -m 0755 $(@D)/retroarch $(TARGET_DIR)/usr/bin/retroarch
-	mkdir -p $(TARGET_DIR)/usr/share/libretro/autoconfig/udev
+	for d in autoconfig autoconfig-one-stick; do \
+		mkdir -p $(TARGET_DIR)/usr/share/libretro/$$d/udev; \
+	done
 	$(INSTALL) -D -m 0644 $(RETROARCH_PKGDIR)/retrogame_joypad.cfg \
 		$(TARGET_DIR)/usr/share/libretro/autoconfig/udev/retrogame_joypad.cfg
+	sed -e '/^input_r_x_/d' -e '/^input_r_y_/d' $(RETROARCH_PKGDIR)/retrogame_joypad.cfg \
+		> $(TARGET_DIR)/usr/share/libretro/autoconfig-one-stick/udev/retrogame_joypad.cfg
 	if [ -d $(@D)/joypads/udev ]; then \
-		find $(@D)/joypads/udev -maxdepth 1 -type f \
-			\( -name '8BitDo*' -o -name '*X-Box*' -o -name '*Xbox*' -o -name '*XBOX*' \
-			-o -name '*PlayStation*' -o -name '*DualShock*' -o -name '*DualSense*' \
-			-o -name '*PS3*' -o -name '*PS4*' -o -name '*PS5*' -o -name '*Sony*' \) \
-			-exec $(INSTALL) -m 0644 -t $(TARGET_DIR)/usr/share/libretro/autoconfig/udev {} + ; \
+		for d in autoconfig autoconfig-one-stick; do \
+			find $(@D)/joypads/udev -maxdepth 1 -type f \
+				\( -name '8BitDo*' -o -name '*X-Box*' -o -name '*Xbox*' -o -name '*XBOX*' \
+				-o -name '*PlayStation*' -o -name '*DualShock*' -o -name '*DualSense*' \
+				-o -name '*PS3*' -o -name '*PS4*' -o -name '*PS5*' -o -name '*Sony*' \) \
+				-exec $(INSTALL) -m 0644 -t $(TARGET_DIR)/usr/share/libretro/$$d/udev {} + ; \
+		done; \
 	fi
 	mkdir -p $(TARGET_DIR)/usr/lib/libretro
 	$(foreach f,$(RETROARCH_RGUI_FONTS),\

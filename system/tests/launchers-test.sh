@@ -511,8 +511,19 @@ check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"2"' "a value s
 echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plus only"
 fn "$L/run-bananafront" match_rate
 printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"
-check "$(match_rate c64 "$T/model-plus")/$(match_rate c64 "$T/model-rgds")/$(match_rate nes "$T/model-plus")/$(match_rate c64 "$T/none")" "1///" "c64 on the Plus: 1; the RG DS, another system, no model: none"
-echo "mod_BananaOS.txt: the pad's one stick, no phantom right stick for PortMaster and its ports (#337, #344)"
+check "$(match_rate c64 "$T/model-plus")/$(match_rate c64 "$T/model-rgds")/$(match_rate c64 nes "$T/model-plus")/$(match_rate c64 "$T/none")" "1///" "c64 on the Plus: 1; the RG DS, another system, no model: none"
+echo "board: the model this image booted, for a universal card too"
+printf 'universal\n' > "$T/board-universal"; printf 'rgds\n' > "$T/board-rgds"
+printf 'console=ttyS2 banana.board=rgds-plus root=/dev/mmcblk0p5\n' > "$T/cmdline-plus"
+B=$L/board
+check "$(BANANA_BOARD=rgds-plus sh "$B" "$T/none" "$T/none" "$T/none")" "rgds-plus" "BANANA_BOARD wins (the tests' override)"
+check "$(BANANA_BOARD= sh "$B" "$T/none" "$T/none" "$T/none")" "" "...including an explicit empty one"
+check "$(sh "$B" "$T/board-rgds" "$T/model-plus" "$T/none")" "rgds" "a one-board image says rgds, even with another model file"
+check "$(sh "$B" "$T/board-universal" "$T/model-plus" "$T/none")" "rgds-plus" "a universal image: the Plus's device-tree model"
+check "$(sh "$B" "$T/board-universal" "$T/model-rgds" "$T/none")" "rgds" "...and the original's"
+check "$(sh "$B" "$T/board-universal" "$T/none" "$T/cmdline-plus")" "rgds-plus" "no model: banana.board= on the command line"
+check "$(sh "$B" "$T/board-universal" "$T/none" "$T/none")" "" "neither: nothing, so callers keep the safe two-stick default"
+echo "mod_BananaOS.txt: the RG DS's right stick, not the Plus's phantom one (#337, #344)"
 # PortMaster's get_controls as its control.txt has it (2026.10.03): the GUID's lines of the database into the file
 # SDL and gptokeyb read (SDL_GAMECONTROLLERCONFIG_FILE), and that file's text in sdl_controllerconfig
 PM=$T/pm; mkdir -p "$PM"
@@ -530,17 +541,34 @@ get_controls() {
 }
 EOF
 MOD=$R/system/rootfs/usr/share/banana/portmaster/mod_BananaOS.txt
-# a port's script: control.txt, the mod, get_controls; prints the name given, the file's lines, sdl_controllerconfig
-pm() { bash -c '. "$1/control.txt"; . "$2"; get_controls; printf "%s|%s|%s" "$param_device" "$(grep -c . "$SDL_GAMECONTROLLERCONFIG_FILE")" "$sdl_controllerconfig"' pm "$PM" "$MOD"; }
-out=$(pm)
-check "$out" "rgds|1|$ONE" "the pad's line as PortMaster's, without rightx/righty (ABS_RX/RY: a multiplexer's empty inputs), in the variable ports export"
-check "$(cat "$PM/out.txt")" "$ONE" "...and in the file SDL, PortMaster's menu and gptokeyb read"
-pm >/dev/null
-check "$(cat "$PM/out.txt")" "$ONE" "a second get_controls changes nothing"
-# a database without the pad's line: the one-stick line put in, not nothing
+# a port's script: control.txt, the mod, get_controls with this board; prints the name given, the file's lines, sdl_controllerconfig
+pm() { BANANA_BOARD=$1 bash -c '. "$1/control.txt"; . "$2"; get_controls; printf "%s|%s|%s" "$param_device" "$(grep -c . "$SDL_GAMECONTROLLERCONFIG_FILE")" "$sdl_controllerconfig"' pm "$PM" "$MOD"; }
+check "$(pm rgds)" "rgds|1|$PAD" "the original RG DS keeps rightx/righty (ABS_RX/RY: its real right stick), in the variable ports export"
+check "$(cat "$PM/out.txt")" "$PAD" "...and in the file SDL, PortMaster's menu and gptokeyb read"
+check "$(pm rgds-plus)" "rgds|1|$ONE" "the RG DS Plus loses rightx/righty (its empty multiplexer inputs)"
+check "$(cat "$PM/out.txt")" "$ONE" "...and the file has no right stick either"
+pm rgds-plus >/dev/null
+check "$(cat "$PM/out.txt")" "$ONE" "a second get_controls on the Plus changes nothing"
+check "$(pm unknown)" "rgds|1|$PAD" "an unknown board keeps the right stick: the safe failure for a real one"
+check "$(pm '')" "rgds|1|$PAD" "no board file at all also keeps it"
+# a database without the pad's line: the board's full line put in, not nothing
 printf '%s\n' "$OTHER" > "$PM/gamecontrollerdb.txt"
-check "$(pm)" "rgds|1|$ONE" "no line for the pad in the database: the mod's own one-stick line"
+check "$(pm rgds)" "rgds|1|$PAD" "no line for the pad on the RG DS: its two-stick line put in"
+check "$(pm rgds-plus)" "rgds|1|$ONE" "no line for the pad on the Plus: its one-stick line put in"
+printf '%s\n' "$OTHER" > "$PM/gamecontrollerdb.txt"
+check "$(pm unknown)" "rgds|1|$PAD" "no line for the pad on an unknown board: the two-stick line"
 check "$(cat "$PM/gamecontrollerdb.txt")" "$OTHER" "the database itself is left alone"
+
+echo "run-retroarch: the RG DS's right stick, the Plus and N64 without it"
+fn "$L/run-retroarch" joypad_dir
+check "$(joypad_dir rgds nes)" "/usr/share/libretro/autoconfig" "the RG DS's pad profile has its right stick"
+check "$(joypad_dir rgds-plus nes)" "/usr/share/libretro/autoconfig-one-stick" "the Plus's profile leaves the empty axes unbound"
+check "$(joypad_dir rgds n64)" "/usr/share/libretro/autoconfig-one-stick" "N64 keeps its C buttons on R2 + A/B/X/Y"
+check "$(joypad_dir unknown nes)" "/usr/share/libretro/autoconfig" "an unknown board keeps the right stick"
+JP=$R/buildroot/package/retroarch/retrogame_joypad.cfg
+check "$(grep '^input_r_[xy]_.*_axis' "$JP" | tr '\n' ' ')" 'input_r_x_minus_axis = "-2" input_r_x_plus_axis = "+2" input_r_y_minus_axis = "-3" input_r_y_plus_axis = "+3" ' "the RG DS's bind has ABS_RX/RY on the right-stick axes"
+check "$(sed -e '/^input_r_x_/d' -e '/^input_r_y_/d' "$JP" | grep -c '^input_r_[xy]_.*_axis')" "0" "the generated Plus/N64 profile has no right axes"
+check "$(sed -e '/^input_r_x_/d' -e '/^input_r_y_/d' "$JP" | grep -c '^input_l_[xy]_')" "4" "...and keeps the left stick"
 
 echo "run-3ds: a kit's game starts even when BananaOS's program or the launcher's form doesn't fit (0.6.0)"
 # run-3ds with its program folders on a made-up card; the programs are stand-ins that say who ran and how it ended
