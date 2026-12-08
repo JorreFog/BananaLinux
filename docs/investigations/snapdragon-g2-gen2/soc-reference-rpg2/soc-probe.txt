@@ -1,0 +1,150 @@
+### cpufreq
+cat: /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_min_freq: Permission denied
+/sys/devices/system/cpu/cpufreq/policy0 cpus=0 1 2 min= max=1900800
+  freqs: 364800 441600 595200 787200 902400 1017600 1113600 1228800 1344000 1478400 1593600 1708800 1843200 1900800 
+cat: /sys/devices/system/cpu/cpufreq/policy3/cpuinfo_min_freq: Permission denied
+/sys/devices/system/cpu/cpufreq/policy3 cpus=3 4 5 6 min= max=2611200
+  freqs: 480000 633600 787200 940800 1056000 1190400 1286400 1401600 1497600 1593600 1708800 1824000 1920000 2073600 2188800 2361600 2572800 2611200 
+cat: /sys/devices/system/cpu/cpufreq/policy7/cpuinfo_min_freq: Permission denied
+/sys/devices/system/cpu/cpufreq/policy7 cpus=7 min= max=2803200
+  freqs: 480000 633600 787200 960000 1094400 1209600 1324800 1459200 1651200 1766400 1900800 2150400 2304000 2457600 2668800 2803200 
+### cpuidle
+/sys/devices/system/cpu/cpu0/cpuidle/state0 WFI lat=1us res=1us
+/sys/devices/system/cpu/cpu0/cpuidle/state1 silver-c3 lat=1150us res=3200us
+/sys/devices/system/cpu/cpu0/cpuidle/state2 silver-cluster0 lat=1300us res=6700us
+/sys/devices/system/cpu/cpu3/cpuidle/state0 WFI lat=1us res=1us
+/sys/devices/system/cpu/cpu3/cpuidle/state1 gold-c3 lat=1500us res=4011us
+/sys/devices/system/cpu/cpu3/cpuidle/state2 gold-cluster1-c lat=1600us res=7951us
+/sys/devices/system/cpu/cpu7/cpuidle/state0 WFI lat=1us res=1us
+/sys/devices/system/cpu/cpu7/cpuidle/state1 gold-plus-c3 lat=1650us res=6230us
+/sys/devices/system/cpu/cpu7/cpuidle/state2 gold-plus-clust lat=1850us res=7480us
+### caches
+cat: /sys/devices/system/cpu/cpu7/cache/index0/size: No such file or directory
+cpu7 L1 Data 
+cat: /sys/devices/system/cpu/cpu7/cache/index1/size: No such file or directory
+cpu7 L1 Instruction 
+cat: /sys/devices/system/cpu/cpu7/cache/index2/size: No such file or directory
+cpu7 L2 Unified 
+cat: /sys/devices/system/cpu/cpu7/cache/index3/size: No such file or directory
+cpu7 L3 Unified 
+cat: /sys/devices/system/cpu/cpu0/cache/index0/size: No such file or directory
+cpu0 L1 Data 
+cat: /sys/devices/system/cpu/cpu0/cache/index1/size: No such file or directory
+cpu0 L1 Instruction 
+cat: /sys/devices/system/cpu/cpu0/cache/index2/size: No such file or directory
+cpu0 L2 Unified 
+cat: /sys/devices/system/cpu/cpu0/cache/index3/size: No such file or directory
+cpu0 L3 Unified 
+### gpu
+gpu_model: Adreno22
+gpu_available_frequencies: 950000000 900000000 835000000 736000000 684000000 633000000 500000000 353000000 255000000 
+max_gpuclk: 950000000
+min_clock_mhz: 736
+max_clock_mhz: 950
+devfreq/governor: msm-adreno-tz
+devfreq/available_governors: msm-adreno-tz
+gpu_busy_percentage: 7 %
+### thermal
+pmxr2230-bcl-lvl0=36400 pmxr2230-bcl-lvl1=0 cpuss-0=34700 cpuss-1=36000 cpu-1-0-0=36000 cpu-1-0-1=36400 cpu-1-1-0=36000 cpu-1-1-1=36400 cpu-1-2-0=35600 cpu-1-2-1=35600 cpu-1-3-0=36000 cpu-1-3-1=36000 pmxr2230-bcl-lvl2=0 cpu-2-0-0=36400 cpu-2-0-1=36000 cpu-2-0-2=36000 aoss-1=34700 cpu-0-0-0=35500 cpu-0-1-0=37400 cpu-0-2-0=37100 nsphvx-0=35500 nsphvx-1=35100 nsphmx-0=35500 vbat=4334 nsphmx-1=34700 gpuss-0=35500 gpuss-1=34300 gpuss-2=34300 gpuss-3=35100 video=35500 ddr=35500 camera-0=35100 camera-1=34300 aoss-2=36000 pm7550ba-ibat-lvl0=-281 mdmss-0=35200 mdmss-1=35600 mdmss-2=36400 mdmss-3=36000 socd=0 sys-therm-0=34877 pmr735a_tz=37000 sys-therm-1=-40960 sys-therm-2=35477 sys-therm-3=-40960 pm7550ba-ibat-lvl1=-375 sys-therm-4=34561 sys-therm-5=-40960 sys-therm-10=-40960 sys-therm-14=35354 sys-therm-6=35078 sys-therm-7=34326 pmxr2230_tz=35900 pm8550vs_c_tz=33325 pm8550ve_tz=32255 pm7550ba_tz=33091 pm7550ba-bcl-lvl0=0 usb=33000 wireless=0 battery=31000 pm7550ba-bcl-lvl1=36000 pm7550ba-bcl-lvl2=0 aoss-0=35600 
+cpu-hotplug0 cpu-hotplug2 pause-cpu1 thermal-pause-2 pause-cpu2 thermal-pause-1C thermal-pause-4 pause-cpu3 thermal-pause-8 pause-cpu4 thermal-pause-10 pause-cpu5 cpu-hotplug1 thermal-pause-E0 thermal-pause-20 pause-cpu6 thermal-pause-40 pause-cpu7 thermal-pause-80 cpufreq-cpu0 cpufreq-cpu3 cpufreq-cpu7 ufs1 cpu-hotplug7 ddr-cdev display-fps cpu-cluster0 cpu-cluster1 cpu-cluster2 thermal-cluster-1-2 devfreq-3d00000.qcom,kgsl-3d0 panel0-backlight gpu battery cpu-hotplug5 qcom,icnss_cdev1 qcom,icnss_cdev2 cpu-hotplug3 cpu-hotplug6 cpu-hotplug4 pause-cpu0 thermal-pause-1 
+### socinfo
+audio: 0x0
+camera: 0x1
+chip_family: 0x94
+chip_id: SGP_LAMMA
+comp: 0x0
+comp1: 0x0
+display: 0x0
+display1: 0x0
+eva: 0x0
+family: Snapdragon
+feature_code: AB
+gpu: 0x0
+hw_platform: MTP
+image_crm_version: REL
+image_variant: pineapple-user
+image_version: 10:AQ3A.250226.002:eng.RPG2.20260123.180002
+images: 0:
+	CRM:		00:BOOT.MXF.2.1-02003-LANAI-1
+	Variant:	SocPalawanLAA
+	Version:	:ip-10-195-204-76
+1:
+	CRM:		01:TZ.XF.5.28-00403-LANAIAAAAANAZT-1
+	Variant:	AADAANAAA
+	Version:	:ip-10-195-200-60
+10:
+	CRM:		10:AQ3A.250226.002:eng.RPG2.20260123.180002
+
+	Variant:	pineapple-user
+
+	Version:	REL
+### remoteproc
+/sys/class/remoteproc/remoteproc0 9bb00000.remoteproc-wpss running fw=qca6750/wpss.mdt
+/sys/class/remoteproc/remoteproc1 3000000.remoteproc-adsp running fw=adsp2.mdt
+### subsys
+ 
+### fw
+
+gen70900_aqe.fw
+gen70900_sqe.fw
+gen70900_zap.mbn
+gen71100_gmu.bin
+gen71100_sqe.fw
+gen71100_zap.mbn
+gmu_gen70900.bin
+### pmics
+0-00 0-01 0-02 0-03 0-04 0-07 0-0c 0-0d 2-00 2-01 2-02 2-03 2-04 2-07 2-08 2-0c 2-0d 3-07 spmi-0 spmi-1 spmi-2 spmi-3 
+Binary file /sys/bus/spmi/devices/0-00/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-01/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-02/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-03/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-04/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-07/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-0c/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/0-0d/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-00/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-01/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-02/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-03/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-04/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-07/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-08/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-0c/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/2-0d/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/3-07/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/spmi-0/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/spmi-1/of_node/compatible matches
+Binary file /sys/bus/spmi/devices/spmi-2/of_node/compatible matches
+
+### ddr
+[persist.vendor.qcom.bluetooth.scram.enabled]: [false]
+memory### usb
+/sys/bus/platform/devices/a600000.dwc3
+/sys/bus/platform/devices/a600000.ssusb
+### storage
+SKhynix 
+HN8T05DEHKX073  
+A002
+### pagesize
+4096
+Sync configuration: [using: EGL_ANDROID_native_fence_sync EGL_KHR_wait_sync]
+EGL_ANDROID_front_buffer_auto_refresh EGL_ANDROID_get_native_client_buffer EGL_ANDROID_presentation_time EGL_EXT_surface_CTA861_3_metadata EGL_EXT_surface_SMPTE2086_metadata EGL_KHR_get_all_proc_addresses EGL_KHR_swap_buffers_with_damage EGL_ANDROID_get_frame_timestamps EGL_EXT_gl_colorspace_scrgb EGL_EXT_gl_colorspace_scrgb_linear EGL_EXT_gl_colorspace_display_p3_linear EGL_EXT_gl_colorspace_display_p3 EGL_EXT_gl_colorspace_display_p3_passthrough EGL_EXT_gl_colorspace_bt2020_hlg EGL_EXT_gl_colorspace_bt2020_linear EGL_EXT_gl_colorspace_bt2020_pq EGL_ANDROID_image_native_buffer EGL_ANDROID_native_fence_sync EGL_ANDROID_recordable EGL_EXT_create_context_robustness EGL_EXT_image_gl_colorspace EGL_EXT_pixel_format_float EGL_EXT_protected_content EGL_EXT_yuv_surface EGL_IMG_context_priority EGL_KHR_create_context EGL_KHR_create_context_no_error EGL_KHR_fence_sync EGL_KHR_gl_colorspace EGL_KHR_gl_renderbuffer_image EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_3D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_image EGL_KHR_image_base EGL_KHR_lock_surface EGL_KHR_mutable_render_buffer EGL_KHR_no_config_context EGL_KHR_partial_update EGL_KHR_reusable_sync EGL_KHR_surfaceless_context EGL_KHR_wait_sync EGL_NV_context_priority_realtime 
+GLES: Qualcomm, Adreno (TM) 22, OpenGL ES 3.2 V@0762.31 (GIT@ae801e1e7c, I15873b352d, 1735922436) (Date:01/03/25)
+/vendor/etc/media_codecs.xml
+/vendor/etc/media_codecs_c2_audio.xml
+/vendor/etc/media_codecs_cliffs_v0.xml
+/vendor/etc/media_codecs_cliffs_v1.xml
+/vendor/etc/media_codecs_google_audio.xml
+/vendor/etc/media_codecs_google_c2.xml
+/vendor/etc/media_codecs_google_c2_audio.xml
+/vendor/etc/media_codecs_google_c2_video.xml
+/vendor/etc/media_codecs_google_telephony.xml
+/vendor/etc/media_codecs_google_video.xml
+/vendor/etc/media_codecs_google_video_le.xml
+/vendor/etc/media_codecs_performance_cliffs_v0.xml
+/vendor/etc/media_codecs_performance_cliffs_v1.xml
+/vendor/etc/media_codecs_performance_pineapple.xml
+/vendor/etc/media_codecs_performance_pineapple_vendor.xml
+/vendor/etc/media_codecs_pineapple.xml
+/vendor/etc/media_codecs_pineapple_vendor.xml
+/vendor/etc/media_codecs_vendor_audio.xml

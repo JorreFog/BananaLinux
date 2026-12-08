@@ -1,0 +1,82 @@
+### pmic compat
+0-00: qcom,spmi-pmic 
+0-01: qcom,spmi-pmic 
+0-02: qcom,spmi-pmic 
+0-03: qcom,spmi-pmic 
+0-04: qcom,spmi-pmic 
+0-07: qcom,spmi-pmic 
+0-0c: qcom,spmi-pmic 
+0-0d: qcom,spmi-pmic 
+2-00: qcom,spmi-pmic 
+2-01: qcom,spmi-pmic 
+2-02: qcom,spmi-pmic 
+2-03: qcom,spmi-pmic 
+2-04: qcom,spmi-pmic 
+2-07: qcom,spmi-pmic 
+2-08: qcom,spmi-pmic 
+2-0c: qcom,spmi-pmic 
+2-0d: qcom,spmi-pmic 
+3-07: qcom,spmi-pmic 
+### dt soc nodes
+514
+     57 tpdm
+     45 qcom,gdsc
+     35 cti
+     30 funnel
+     14 interconnect
+     12 tpda
+     12 syscon
+      7 clock-controller
+      3 tmc
+      3 tgu
+      3 rsc
+      3 replicator
+      3 gh-secure-vm-loader
+      2 qfprom
+      2 qcom,wb-display
+      2 qcom,spmi
+      2 qcom,gpi-dma
+      2 interrupt-controller
+      2 csr
+      2 crm
+      1 ufsphy_mem
+      1 ufshc
+      1 tz-log
+      1 tsens2
+      1 tsens1
+      1 tsens0
+      1 trust_ui_vm_virt_be1
+      1 trust_ui_vm_virt_be0
+      1 timer
+      1 sys-pm-vx
+      1 stm
+      1 ssusb
+      1 ssphy
+      1 sram
+      1 slim
+      1 sdhci
+      1 remoteproc-wpss
+      1 remoteproc-mss
+      1 remoteproc-cdsp
+      1 remoteproc-adsp
+      1 qseecom
+      1 qrng
+      1 qcom,vidc
+      1 qcom,tpg15
+      1 qcom,tpg14
+      1 qcom,tpg13
+      1 qcom,spmi-debug
+      1 qcom,sfe1
+      1 qcom,sfe0
+      1 qcom,sde_rscc
+      1 qcom,rt-cdm4
+      1 qcom,rt-cdm3
+      1 qcom,rt-cdm2
+      1 qcom,rt-cdm1
+      1 qcom,rt-cdm0
+      1 qcom,rmtfs_sharedmem
+      1 qcom,qupv3_1_geni_se
+      1 qcom,qupv3_0_geni_se
+      1 qcom,pcie0_msi
+      1 qcom,pcie
+name="c2.qti.av1.decoder" name="c2.qti.av1.decoder.secure" name="c2.qti.avc.decoder" name="c2.qti.avc.decoder.secure" name="c2.qti.avc.encoder" name="c2.qti.heic.encoder" name="c2.qti.hevc.decoder" name="c2.qti.hevc.decoder.secure" name="c2.qti.hevc.encoder" name="c2.qti.hevc.encoder.cq" name="c2.qti.hevc.encoder.hdr" name="c2.qti.vp9.decoder" name="c2.qti.vp9.decoder.secure" 
