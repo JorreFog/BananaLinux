@@ -1,0 +1,103 @@
+From 5e4400383336c94568d110ec5363c3e6d27c96f9 Mon Sep 17 00:00:00 2001
+From: BananaOS <bananaos@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 20:52:32 -0500
+Subject: [PATCH] store: allow safe relative symlinks in zip packages with
+ exFAT copy fallback
+
+extract() for .tar.gz archives already permits safe relative symlinks
+(no leading /, no ..), whereas extract_zip() refused every symlink
+member with "Package damaged". Upstream Linux zip packages such as
+BananaBrowser-0.0.2-RGDS.zip ship Debian xkb rules symlinks
+(xkb/rules/xorg -> base, xorg.lst -> base.lst, xorg.xml -> base.xml)
+that caused installation to fail.
+
+Allow validated relative symlinks in extract_zip() while preserving
+zip-slip protection:
+- Validate all paths and symlink targets upfront (reject empty,
+  leading /, backslashes, .., escaping targets, and any member
+  traversing a symlink directory).
+- Extract all regular directories and files before creating symlinks.
+- Create symlinks in a second pass, falling back to copying the
+  resolved in-tree target on filesystems without symlink support
+  (such as exFAT on BananaOS /data).
+---
+ store/device/rocknixds-store | 49 ++++++++++++++++++++++++++++++++++--
+ 1 file changed, 47 insertions(+), 2 deletions(-)
+
+diff --git a/store/device/rocknixds-store b/store/device/rocknixds-store
+index a1efd4c..a6c8a60 100755
+--- a/store/device/rocknixds-store
++++ b/store/device/rocknixds-store
+@@ -1119,15 +1119,37 @@ def extract(pkg, into):
+ 
+ 
+ def extract_zip(pkg, into):
+-    """a zip, with the permissions it was made with (a zip from Linux or macOS keeps them; links are refused)"""
++    """a zip, with the permissions it was made with (a zip from Linux or macOS keeps them; safe relative links inside
++    the archive are allowed and materialized as copies on filesystems without symlinks, such as exFAT)"""
+     with zipfile.ZipFile(pkg) as z:
+         members = z.infolist()
++        links = []
++        link_paths = set()
+         for m in members:
+             n = m.filename
+             mode = m.external_attr >> 16
+-            if not n or n.startswith("/") or "\\" in n or ".." in n.split("/") or stat.S_ISLNK(mode):
++            if not n or n.startswith("/") or "\\" in n or ".." in n.split("/"):
+                 raise Fail("Package damaged")
++            if stat.S_ISLNK(mode):
++                try:
++                    target = z.read(m).decode("utf-8")
++                except UnicodeDecodeError:
++                    raise Fail("Package damaged")
++                if not target or target.startswith("/") or "\\" in target or ".." in target.split("/"):
++                    raise Fail("Package damaged")
++                norm = os.path.normpath(os.path.join(os.path.dirname(n.rstrip("/")), target))
++                if norm == ".." or norm.startswith("../") or norm.startswith("/"):
++                    raise Fail("Package damaged")
++                links.append((n.rstrip("/"), target))
++                link_paths.add(n.rstrip("/"))
+         for m in members:
++            parts = m.filename.rstrip("/").split("/")
++            for i in range(1, len(parts)):
++                if "/".join(parts[:i]) in link_paths:
++                    raise Fail("Package damaged")
++        for m in members:
++            if stat.S_ISLNK(m.external_attr >> 16):
++                continue
+             dest = os.path.join(into, m.filename)
+             if m.is_dir():
+                 os.makedirs(dest, exist_ok=True)
+@@ -1138,6 +1160,29 @@ def extract_zip(pkg, into):
+             mode = (m.external_attr >> 16) & 0o777
+             if mode:
+                 os.chmod(dest, mode | 0o600)
++        if links:
++            os.makedirs(into, exist_ok=True)
++            root_real = os.path.realpath(into)
++            for rel, target in links:
++                dest = os.path.join(into, rel)
++                os.makedirs(os.path.dirname(dest), exist_ok=True)
++                resolved = os.path.realpath(os.path.join(os.path.dirname(dest), target))
++                if resolved != root_real and not resolved.startswith(root_real + os.sep):
++                    raise Fail("Package damaged")
++                if os.path.lexists(dest):
++                    if os.path.isdir(dest) and not os.path.islink(dest):
++                        shutil.rmtree(dest)
++                    else:
++                        os.remove(dest)
++                try:
++                    os.symlink(target, dest)
++                except OSError:
++                    if os.path.isfile(resolved):
++                        shutil.copyfile(resolved, dest)
++                    elif os.path.isdir(resolved):
++                        shutil.copytree(resolved, dest)
++                    else:
++                        raise Fail("Package damaged")
+ 
+ 
+ def install(app_id, version=None):
+-- 
+2.56.1
+

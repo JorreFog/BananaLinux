@@ -778,6 +778,145 @@ print("RESULT installed " + ver)
         run("refresh")
         o = run("install", "pocketnative")
         check("DONE" not in o, "a BananaOS before 0.6.0 (no setup installer) can't install it: " + o.strip().splitlines()[-1])
+
+        # BananaBrowser (belzerra/BananaBrowser): dual-screen WPE WebKit browser, installed into
+        # /data/roms/ports/BananaBrowser (matching its bundled WPE/fontconfig/Mesa paths) with its tile on the Apps
+        # shelf, userdata/ kept across updates and removes, and Debian xkb relative symlinks in its zip.
+        def add_zip_symlink(zf, name, target):
+            zi = zipfile.ZipInfo(name)
+            zi.create_system = 3
+            zi.external_attr = (0o120777 << 16)
+            zf.writestr(zi, target)
+
+        def make_bb_zip(ver, evil_link=False):
+            p = os.path.join(t, "dl", "v" + ver, "BananaBrowser-%s-RGDS.zip" % ver)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with zipfile.ZipFile(p, "w") as zf:
+                zf.writestr("BananaBrowser.sh", '#!/bin/sh\nexec "$(dirname "$0")/BananaBrowser/launch.sh" "$@"\n')
+                zf.writestr("BananaBrowser/BananaBrowser", "bb-%s\n" % ver)
+                zf.writestr("BananaBrowser/launch.sh", "#!/bin/sh\necho bb %s\n" % ver)
+                zf.writestr("BananaBrowser/gst-plugin-scanner", "gst\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEWebProcess", "#!/bin/sh\nexec /data/roms/ports/BananaBrowser/wpe-exec/WPEWebProcess.bin\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEWebProcess.bin", "wpe-web\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEGPUProcess", "#!/bin/sh\nexec /data/roms/ports/BananaBrowser/wpe-exec/WPEGPUProcess.bin\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEGPUProcess.bin", "wpe-gpu\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPENetworkProcess", "wpe-net\n")
+                zf.writestr("BananaBrowser/xkb/rules/base", "xkb-base\n")
+                zf.writestr("BananaBrowser/xkb/rules/base.lst", "xkb-base-lst\n")
+                zf.writestr("BananaBrowser/xkb/rules/base.xml", "xkb-base-xml\n")
+                add_zip_symlink(zf, "BananaBrowser/xkb/rules/xorg", "base")
+                add_zip_symlink(zf, "BananaBrowser/xkb/rules/xorg.lst", "base.lst")
+                add_zip_symlink(zf, "BananaBrowser/xkb/rules/xorg.xml", "base.xml")
+                if evil_link:
+                    add_zip_symlink(zf, "BananaBrowser/evil", "../../outside")
+                zf.write(os.path.join(HERE, "apps/bananabrowser/icon.png"), "BananaBrowser/icon.png")
+            return p
+
+        bb002 = make_bb_zip("0.0.2")
+        bb_api = os.path.join(t, "api", "belzerra", "BananaBrowser.json")
+        os.makedirs(os.path.dirname(bb_api), exist_ok=True)
+        bb_rels = [{"tag_name": "v0.0.2", "body": "BananaBrowser v0.0.2", "assets": [
+            {"name": os.path.basename(bb002), "size": os.path.getsize(bb002),
+             "digest": "sha256:" + hashlib.sha256(open(bb002, "rb").read()).hexdigest()}]}]
+        with open(bb_api, "w") as f:
+            json.dump(bb_rels, f)
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0.1\n")
+        env["RNDS_STORE_DEVICE"] = "rgds-plus"
+        run("refresh")
+        check(row("bananabrowser")[5:8] == ["", "0.0.2", "needs-0.6.0.2"],
+              "list: BananaBrowser gated on BananaOS 0.6.0.1: %s" % row("bananabrowser")[5:8])
+        o = run("install", "bananabrowser")
+        check("FAIL Needs BananaOS 0.6.0.2" in o, "BananaOS 0.6.0.1 refused for BananaBrowser: " + o.strip().splitlines()[-1])
+
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0.2\n")
+        run("refresh")
+        check(os.path.exists(root + "/data/store/data/media/bananabrowser/icon.raw")
+              and os.path.exists(root + "/data/store/data/media/bananabrowser/shot.raw"),
+              "BananaBrowser icon and screenshot decoded for Store UI")
+        check(row("bananabrowser")[5:8] == ["", "0.0.2", "install"],
+              "list: BananaBrowser 0.0.2 offered on RG DS Plus: %s" % row("bananabrowser")[5:8])
+        o = run("install", "bananabrowser")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.2", "install BananaBrowser 0.0.2: " + o.strip().splitlines()[-1])
+        bbd = root + "/data/roms/ports/BananaBrowser"
+        bb_tile = root + "/data/store/tiles/BananaBrowser.sh"
+        check(os.path.isfile(bbd + "/BananaBrowser") and open(bbd + "/VERSION").read().strip() == "0.0.2",
+              "BananaBrowser 0.0.2 installed in /data/roms/ports/BananaBrowser with VERSION")
+        check(all(os.access(os.path.join(bbd, p), os.X_OK) for p in (
+            "BananaBrowser", "launch.sh", "gst-plugin-scanner",
+            "wpe-exec/WPEWebProcess", "wpe-exec/WPEWebProcess.bin",
+            "wpe-exec/WPEGPUProcess", "wpe-exec/WPEGPUProcess.bin",
+            "wpe-exec/WPENetworkProcess")),
+            "BananaBrowser binaries and WPE helpers are executable")
+        check(open(bbd + "/xkb/rules/xorg").read() == "xkb-base\n"
+              and open(bbd + "/xkb/rules/xorg.lst").read() == "xkb-base-lst\n"
+              and open(bbd + "/xkb/rules/xorg.xml").read() == "xkb-base-xml\n",
+              "BananaBrowser xkb relative symlinks extracted cleanly")
+        bb_tile_text = open(bb_tile).read() if os.path.exists(bb_tile) else ""
+        check("exec " in bb_tile_text and bbd + "/launch.sh" in bb_tile_text,
+              "BananaBrowser Apps shelf tile starts launch.sh")
+        gl = open(root + "/data/store/tiles/gamelist.xml").read()
+        check("<path>./BananaBrowser.sh</path>" in gl
+              and "<image>./images/bananabrowser-icon.png</image>" in gl
+              and os.path.isfile(root + "/data/store/tiles/images/bananabrowser-icon.png"),
+              "BananaBrowser entry and icon in Apps shelf gamelist.xml")
+
+        # User settings, bookmarks and cookies survive update and remove
+        os.makedirs(bbd + "/userdata", exist_ok=True)
+        with open(bbd + "/userdata/settings.ini", "w") as f:
+            f.write("ram_1gb=1\n")
+        with open(bbd + "/userdata/bookmarks.json", "w") as f:
+            f.write('[{"title":"BananaOS"}]\n')
+        with open(bbd + "/userdata/cookies.sqlite", "w") as f:
+            f.write("cookie-data\n")
+
+        # Unsafe zip symlink is rejected without disturbing the installed copy
+        bb_evil = make_bb_zip("0.0.3", evil_link=True)
+        bb_rels.insert(0, {"tag_name": "v0.0.3", "body": "BananaBrowser v0.0.3 bad", "assets": [
+            {"name": os.path.basename(bb_evil), "size": os.path.getsize(bb_evil),
+             "digest": "sha256:" + hashlib.sha256(open(bb_evil, "rb").read()).hexdigest()}]})
+        with open(bb_api, "w") as f:
+            json.dump(bb_rels, f)
+        run("refresh")
+        o = run("update", "bananabrowser")
+        check("FAIL Package damaged" in o and open(bbd + "/VERSION").read().strip() == "0.0.2",
+              "unsafe zip symlink rejected, keeping 0.0.2 intact: " + o.strip().splitlines()[-1])
+
+        # Valid update 0.0.2 -> 0.0.3 preserves userdata/
+        bb003 = make_bb_zip("0.0.3")
+        bb_rels[0]["assets"][0]["size"] = os.path.getsize(bb003)
+        bb_rels[0]["assets"][0]["digest"] = "sha256:" + hashlib.sha256(open(bb003, "rb").read()).hexdigest()
+        with open(bb_api, "w") as f:
+            json.dump(bb_rels, f)
+        run("refresh")
+        check(row("bananabrowser")[5:8] == ["0.0.2", "0.0.3", "update"],
+              "list: BananaBrowser 0.0.2 -> 0.0.3 update offered: %s" % row("bananabrowser")[5:8])
+        o = run("update", "bananabrowser")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.3", "update BananaBrowser 0.0.2 -> 0.0.3: " + o.strip().splitlines()[-1])
+        check(open(bbd + "/BananaBrowser").read() == "bb-0.0.3\n"
+              and open(bbd + "/VERSION").read().strip() == "0.0.3"
+              and open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n"
+              and open(bbd + "/userdata/bookmarks.json").read() == '[{"title":"BananaOS"}]\n'
+              and open(bbd + "/userdata/cookies.sqlite").read() == "cookie-data\n",
+              "BananaBrowser updated to 0.0.3 with userdata preserved")
+
+        # Remove leaves userdata/ behind; reinstall on RG DS restores app with userdata intact
+        o = run("remove", "bananabrowser")
+        check(o.strip().endswith("DONE") and not os.path.exists(bb_tile) and not os.path.exists(bbd + "/BananaBrowser"),
+              "remove BananaBrowser: tile and app binaries gone")
+        check(open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n"
+              and open(bbd + "/userdata/bookmarks.json").read() == '[{"title":"BananaOS"}]\n',
+              "remove BananaBrowser: userdata preserved")
+        env["RNDS_STORE_DEVICE"] = "rgds"
+        check(row("bananabrowser")[5:8] == ["", "0.0.3", "install"],
+              "list: BananaBrowser 0.0.3 offered on RG DS: %s" % row("bananabrowser")[5:8])
+        o = run("install", "bananabrowser")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.3"
+              and open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n",
+              "reinstall BananaBrowser on RG DS preserves userdata")
+        run("remove", "bananabrowser")
+
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
         cat["apps"].append({"id": "shelf", "name": "Apps", "builtin": {"system": "storeapps"}})
