@@ -824,8 +824,15 @@ print("RESULT installed " + ver)
         with open(bb_api, "w") as f:
             json.dump(bb_rels, f)
         with open(root + "/etc/banana/version", "w") as f:
-            f.write("0.6.0.1\n")
+            f.write("0.6.0.2\n")
         env["RNDS_STORE_DEVICE"] = "rgds-plus"
+        run("refresh")
+        check(row("bananabrowser")[5:8] == ["", "0.0.2", "unsupported"],
+              "list: BananaBrowser gated off RG DS Plus until 1 GB hardware validation: %s" % row("bananabrowser")[5:8])
+
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0.1\n")
+        env["RNDS_STORE_DEVICE"] = "rgds"
         run("refresh")
         check(row("bananabrowser")[5:8] == ["", "0.0.2", "needs-0.6.0.2"],
               "list: BananaBrowser gated on BananaOS 0.6.0.1: %s" % row("bananabrowser")[5:8])
@@ -839,7 +846,7 @@ print("RESULT installed " + ver)
               and os.path.exists(root + "/data/store/data/media/bananabrowser/shot.raw"),
               "BananaBrowser icon and screenshot decoded for Store UI")
         check(row("bananabrowser")[5:8] == ["", "0.0.2", "install"],
-              "list: BananaBrowser 0.0.2 offered on RG DS Plus: %s" % row("bananabrowser")[5:8])
+              "list: BananaBrowser 0.0.2 offered on RG DS: %s" % row("bananabrowser")[5:8])
         o = run("install", "bananabrowser")
         check(o.strip().splitlines()[-1] == "DONE 0.0.2", "install BananaBrowser 0.0.2: " + o.strip().splitlines()[-1])
         bbd = root + "/data/roms/ports/BananaBrowser"
@@ -1066,20 +1073,41 @@ print("RESULT installed " + ver)
             smod.os.symlink = orig_symlink
             smod._ZIP_MAX_BYTES = orig_max_bytes
 
-        # Pre-existing escaping symlink in destination directory is rejected
+        # Empty-directory nested symlink expansion bomb on exFAT respects file/dir count budget
+        empty_dir_entries = [("dir", "pkg/d0/d1/d2/d3/d4/d5/", "")]
+        for lvl in range(5):
+            base = "pkg/" + "/".join("d%d" % i for i in range(lvl + 1))
+            for k in range(3):
+                empty_dir_entries.append(("link", "%s/c%d" % (base, k), "d%d" % (lvl + 1)))
+        empty_bomb_zip = make_adv_zip("empty-dir-bomb", empty_dir_entries)
+        orig_max_files = smod._ZIP_MAX_FILES
+        smod._ZIP_MAX_FILES = 50
+        smod.os.symlink = fake_eperm_bomb
+        try:
+            ebomb_rej = False
+            try:
+                smod.extract_zip(empty_bomb_zip, os.path.join(t, "adv-empty-dir-bomb"))
+            except smod.Fail as e:
+                ebomb_rej = (str(e) == "Package damaged")
+            check(ebomb_rej, "extract_zip (exFAT-EPERM) rejects empty-directory symlink expansion bomb")
+        finally:
+            smod.os.symlink = orig_symlink
+            smod._ZIP_MAX_FILES = orig_max_files
+
+        # Pre-existing escaping symlink in destination directory is rejected without creating nested dirs outside
         pre_dir = os.path.join(t, "adv-preexist")
         outside_dir = os.path.join(t, "adv-outside")
         os.makedirs(pre_dir, exist_ok=True)
         os.makedirs(outside_dir, exist_ok=True)
         os.symlink(outside_dir, os.path.join(pre_dir, "pkg"))
-        pre_zip = make_adv_zip("preexist", [("file", "pkg/pwned", "nope")])
+        pre_zip = make_adv_zip("preexist", [("file", "pkg/created_outside/pwned", "nope")])
         pre_rej = False
         try:
             smod.extract_zip(pre_zip, pre_dir)
         except smod.Fail as e:
             pre_rej = (str(e) == "Package damaged")
-        check(pre_rej and not os.path.exists(os.path.join(outside_dir, "pwned")),
-              "extract_zip rejects pre-existing escaping symlink in destination")
+        check(pre_rej and not os.path.exists(os.path.join(outside_dir, "created_outside")),
+              "extract_zip rejects pre-existing escaping symlink without creating directories outside destination")
 
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
