@@ -1,0 +1,17 @@
+#!/bin/sh
+# On BananaOS kernels without swap (CONFIG_SWAP unset), refuse .banana_swapfile preallocation
+# so apps like BananaBrowser do not wastefully write 512 MB to SD on every launch.
+for a in "$@"; do
+    case "$a" in
+        *.banana_swapfile|*/.banana_swapfile) exit 1 ;;
+    esac
+done
+SELF=$(cd "$(dirname "$0")" && pwd)
+NEW_PATH=
+OLD_IFS=$IFS; IFS=:
+for d in $PATH; do
+    [ "$d" = "$SELF" ] && continue
+    NEW_PATH="${NEW_PATH:+$NEW_PATH:}$d"
+done
+IFS=$OLD_IFS
+PATH="$NEW_PATH" exec fallocate "$@"

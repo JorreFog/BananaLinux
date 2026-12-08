@@ -1,6 +1,6 @@
-From e967b9f2fff954e56b02e61d93b5eafebef4132c Mon Sep 17 00:00:00 2001
+From b0c1a58d35162a2a58f2e22b49b663ae21bbcac8 Mon Sep 17 00:00:00 2001
 From: BananaOS <bananaos@users.noreply.github.com>
-Date: Mon, 7 Dec 2026 21:05:06 -0500
+Date: Mon, 7 Dec 2026 21:21:22 -0500
 Subject: [PATCH] store: allow safe relative symlinks in zip packages with
  exFAT copy fallback
 
@@ -15,23 +15,25 @@ Allow validated relative symlinks in extract_zip() while preserving
 zip-slip protection:
 - Normalize and validate all member paths, Unix file types, and symlink
   targets upfront (reject empty, NUL, leading /, backslashes, ..,
-  special files, colliding file/dir/symlink paths, and any member
-  traversing a symlink directory).
+  special files, colliding file/dir/symlink paths, oversized symlink
+  payloads, and any member traversing a symlink directory).
 - Resolve symlink chains purely in-memory before extraction, rejecting
   cycles, dangling targets, escaping targets, and self/ancestor
-  directory links (which would otherwise recurse under copytree).
-- Extract all regular directories and files before materializing
-  symlinks (file targets before directory targets).
+  directory links (which would otherwise recurse under copy fallback).
+- Enforce streaming byte and file count limits across both regular
+  extraction and exFAT copy fallback (blocking decompression bombs and
+  nested directory-symlink expansion bombs), and verify destination
+  boundaries against pre-existing symlinks or case-insensitive collisions.
 - Fall back to copying the resolved in-tree target only on filesystems
   without symlink support (EPERM/EACCES/ENOSYS/EOPNOTSUPP/ENOTSUP/EINVAL,
   such as exFAT on BananaOS /data), preserving file permissions when
-  supported.
+  supported, and report ENOSPC in install() as "Not enough space".
 ---
- store/device/rocknixds-store | 132 +++++++++++++++++++++++++++++++++--
- 1 file changed, 127 insertions(+), 5 deletions(-)
+ store/device/rocknixds-store | 196 +++++++++++++++++++++++++++++++++--
+ 1 file changed, 188 insertions(+), 8 deletions(-)
 
 diff --git a/store/device/rocknixds-store b/store/device/rocknixds-store
-index a1efd4c..9c7c7e8 100755
+index a1efd4c..d28e47a 100755
 --- a/store/device/rocknixds-store
 +++ b/store/device/rocknixds-store
 @@ -37,10 +37,12 @@ of the theme's rnds/systems.cfg, the icon beside the theme's own): no ROCKNIXDS
@@ -47,9 +49,15 @@ index a1efd4c..9c7c7e8 100755
  import re
  import shutil
  import subprocess
-@@ -1119,17 +1121,108 @@ def extract(pkg, into):
+@@ -1118,26 +1120,200 @@ def extract(pkg, into):
+             t.extractall(into)
  
  
++_ZIP_MAX_BYTES = 4 << 30
++_ZIP_MAX_FILES = 50000
++_ZIP_MAX_LINK = 4096
++
++
  def extract_zip(pkg, into):
 -    """a zip, with the permissions it was made with (a zip from Linux or macOS keeps them; links are refused)"""
 +    """a zip, with the permissions it was made with (a zip from Linux or macOS keeps them; safe relative links inside
@@ -60,6 +68,8 @@ index a1efd4c..9c7c7e8 100755
 +    }
      with zipfile.ZipFile(pkg) as z:
          members = z.infolist()
++        if len(members) > _ZIP_MAX_FILES:
++            raise Fail("Package damaged")
 +        links = {}
 +        regular_files = set()
 +        regular_dirs = set()
@@ -86,8 +96,12 @@ index a1efd4c..9c7c7e8 100755
 +            if stat.S_ISLNK(mode):
 +                if n.endswith("/") or rel in links or rel in regular_files or rel in regular_dirs:
 +                    raise Fail("Package damaged")
++                with z.open(m) as sf:
++                    raw = sf.read(_ZIP_MAX_LINK + 1)
++                if len(raw) > _ZIP_MAX_LINK:
++                    raise Fail("Package damaged")
 +                try:
-+                    target = z.read(m).decode("utf-8")
++                    target = raw.decode("utf-8")
 +                except UnicodeDecodeError:
 +                    raise Fail("Package damaged")
 +                if not target or "\x00" in target or target.startswith("/") or "\\" in target or ".." in target.split("/"):
@@ -155,19 +169,50 @@ index a1efd4c..9c7c7e8 100755
 +                    return prefix
 +
 +        resolved_targets = {rel: resolve_link(rel) for rel in links}
++        os.makedirs(into, exist_ok=True)
++        root_real = os.path.realpath(into)
++        total_bytes = 0
++        total_files = 0
++
++        def check_inside(path):
++            rp = os.path.realpath(path)
++            if rp != root_real and not rp.startswith(root_real + os.sep):
++                raise Fail("Package damaged")
++            return rp
++
++        def copy_bounded(src_f, dst_path):
++            nonlocal total_bytes, total_files
++            total_files += 1
++            if total_files > _ZIP_MAX_FILES:
++                raise Fail("Package damaged")
++            if os.path.islink(dst_path):
++                raise Fail("Package damaged")
++            with open(dst_path, "wb") as f:
++                while True:
++                    chunk = src_f.read(1 << 20)
++                    if not chunk:
++                        break
++                    total_bytes += len(chunk)
++                    if total_bytes > _ZIP_MAX_BYTES:
++                        raise Fail("Package damaged")
++                    f.write(chunk)
++
 +        for m, rel, is_dir in entries:
 +            dest = os.path.join(into, rel)
 +            if is_dir:
                  os.makedirs(dest, exist_ok=True)
++                check_inside(dest)
                  continue
              os.makedirs(os.path.dirname(dest), exist_ok=True)
-@@ -1138,6 +1231,35 @@ def extract_zip(pkg, into):
+-            with z.open(m) as src, open(dest, "wb") as f:
+-                shutil.copyfileobj(src, f, 1 << 20)
++            check_inside(os.path.dirname(dest))
++            with z.open(m) as src:
++                copy_bounded(src, dest)
              mode = (m.external_attr >> 16) & 0o777
              if mode:
                  os.chmod(dest, mode | 0o600)
 +        if links:
-+            os.makedirs(into, exist_ok=True)
-+            root_real = os.path.realpath(into)
 +            order = sorted(links, key=lambda r: (resolved_targets[r] in regular_dirs, -resolved_targets[r].count("/")))
 +            for rel in order:
 +                target = links[rel]
@@ -176,8 +221,10 @@ index a1efd4c..9c7c7e8 100755
 +                final_path = os.path.realpath(os.path.join(into, resolved_targets[rel]))
 +                if not final_path.startswith(root_real + os.sep):
 +                    raise Fail("Package damaged")
-+                dest_real = os.path.join(os.path.realpath(os.path.dirname(dest)), os.path.basename(dest))
++                dest_real = os.path.join(check_inside(os.path.dirname(dest)), os.path.basename(dest))
 +                if final_path == dest_real or dest_real.startswith(final_path + os.sep):
++                    raise Fail("Package damaged")
++                if os.path.lexists(dest):
 +                    raise Fail("Package damaged")
 +                try:
 +                    os.symlink(target, dest)
@@ -185,18 +232,44 @@ index a1efd4c..9c7c7e8 100755
 +                    if e.errno not in no_symlink_errnos:
 +                        raise
 +                    if os.path.isfile(final_path):
-+                        shutil.copyfile(final_path, dest)
++                        with open(final_path, "rb") as sf:
++                            copy_bounded(sf, dest)
 +                        try:
 +                            shutil.copymode(final_path, dest)
 +                        except OSError:
 +                            pass
 +                    elif os.path.isdir(final_path):
-+                        shutil.copytree(final_path, dest, symlinks=False)
++                        for dp, _, fs in os.walk(final_path):
++                            sub_rel = os.path.relpath(dp, final_path)
++                            out_dp = dest if sub_rel == "." else os.path.join(dest, sub_rel)
++                            os.makedirs(out_dp, exist_ok=True)
++                            for fn in fs:
++                                sp = os.path.join(dp, fn)
++                                dp_file = os.path.join(out_dp, fn)
++                                with open(sp, "rb") as sf:
++                                    copy_bounded(sf, dp_file)
++                                try:
++                                    shutil.copymode(sp, dp_file)
++                                except OSError:
++                                    pass
 +                    else:
 +                        raise Fail("Package damaged")
  
  
  def install(app_id, version=None):
+@@ -1190,7 +1366,11 @@ def install(app_id, version=None):
+         x = os.path.join(work, "x")
+         try:
+             extract(pkg, x)
+-        except (tarfile.TarError, zipfile.BadZipFile, OSError, EOFError):
++        except OSError as e:
++            if e.errno == errno.ENOSPC:
++                raise Fail("Not enough space")
++            raise Fail("Package damaged")
++        except (tarfile.TarError, zipfile.BadZipFile, EOFError):
+             raise Fail("Package damaged")
+         lay = layout(app)
+         src = package_dir(x, lay)
 -- 
 2.56.1
 

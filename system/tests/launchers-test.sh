@@ -585,6 +585,57 @@ check "$(sa 'exit 0')" "|panfrost " "an app that leaves Panfrost alone: nothing 
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'")" "rmmod mali_kbase modprobe panfrost |panfrost " "an app gone with Mali's driver loaded: Panfrost back"
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'; rmdir '$SA/mod/mali_kbase'; mkdir '$SA/mod/panfrost'")" "|panfrost " "an app that swapped back itself: nothing done"
 
+echo "run-store-app: noswap guard blocks .banana_swapfile writes and cleans stale swapfiles when kernel swap is absent"
+NS=$T/noswap; UD=$NS/data/roms/ports/BananaBrowser/userdata
+mkdir -p "$UD" "$NS/app"
+printf 'keep=1\n' > "$UD/settings.ini"
+printf 'stale' > "$UD/.banana_swapfile"
+# 1) Kernel without /proc/swaps: stale swapfile removed before launch, fallocate/dd to .banana_swapfile blocked,
+#    normal dd/fallocate still works, unrelated userdata untouched.
+cat > "$NS/app/App.sh" << EOF
+#!/bin/sh
+[ ! -e "$UD/.banana_swapfile" ] || exit 10
+fallocate -l 1M "$UD/.banana_swapfile" 2>/dev/null && exit 11
+dd if=/dev/zero of="$UD/.banana_swapfile" bs=1K count=4 2>/dev/null && exit 12
+dd if=/dev/zero of="$UD/normal.bin" bs=1K count=1 2>/dev/null || exit 13
+exit 0
+EOF
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+    sh "$L/run-store-app" "$NS/app/App.sh" >/dev/null 2>&1
+check "$?:$([ -e "$UD/.banana_swapfile" ] && echo present || echo gone):$([ -s "$UD/normal.bin" ] && echo ok || echo bad):$(cat "$UD/settings.ini")" \
+    "0:gone:ok:keep=1" "noswap kernel: stale swapfile cleared, swapfile dd/fallocate blocked, normal dd and userdata intact"
+rm -f "$UD/normal.bin"
+# 2) Interrupted launch leaving a swapfile behind: post-exit cleanup removes only .banana_swapfile
+cat > "$NS/app/Kill.sh" << EOF
+#!/bin/sh
+printf 'partial' > "$UD/.banana_swapfile"
+kill -KILL \$\$
+EOF
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+    sh "$L/run-store-app" "$NS/app/Kill.sh" >/dev/null 2>&1
+check "$([ -e "$UD/.banana_swapfile" ] && echo present || echo gone):$(cat "$UD/settings.ini")" \
+    "gone:keep=1" "noswap kernel: post-exit cleanup clears stale swapfile after SIGKILL without touching userdata"
+# 3) Symlink named .banana_swapfile is never followed/removed
+ln -s "$UD/settings.ini" "$UD/.banana_swapfile"
+printf '#!/bin/sh\nexit 0\n' > "$NS/app/Noop.sh"
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+    sh "$L/run-store-app" "$NS/app/Noop.sh" >/dev/null 2>&1
+check "$([ -L "$UD/.banana_swapfile" ] && echo link || echo gone):$(cat "$UD/settings.ini")" \
+    "link:keep=1" "noswap kernel: symlink named .banana_swapfile is not followed or deleted"
+rm -f "$UD/.banana_swapfile"
+# 4) Kernel WITH /proc/swaps: zero interference, dd creates .banana_swapfile and run-store-app leaves it alone
+printf 'Filename\tType\tSize\tUsed\tPriority\n' > "$NS/swaps"
+cat > "$NS/app/WithSwap.sh" << EOF
+#!/bin/sh
+dd if=/dev/zero of="$UD/.banana_swapfile" bs=1K count=4 2>/dev/null || exit 20
+exit 0
+EOF
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+    sh "$L/run-store-app" "$NS/app/WithSwap.sh" >/dev/null 2>&1
+check "$?:$([ -s "$UD/.banana_swapfile" ] && echo present || echo gone)" \
+    "0:present" "swap-enabled kernel: no interference with swapfile creation"
+rm -f "$UD/.banana_swapfile"
+
 echo "shader-look: Shader's look per system, Display appropriate by the system's display in systems.conf (#273)"
 SL=$T/sl; mkdir -p "$SL/data/banana" "$SL/run"
 # look <ra_shader> <system> [merged list]: the look shader-look gives, against the image's own systems.conf and

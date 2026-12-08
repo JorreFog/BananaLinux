@@ -1010,6 +1010,7 @@ print("RESULT installed " + ver)
             ("ancestor-dot", [("file", "pkg/a/f", "x"), ("link", "pkg/a/loop", ".")]),
             ("collide-file", [("file", "pkg/x", "x"), ("link", "pkg/x", "y"), ("file", "pkg/y", "y")]),
             ("fifo-mode", [("fifo", "pkg/pipe", "")]),
+            ("oversized-link", [("file", "pkg/a", "x"), ("link", "pkg/big", "a" * 5000)]),
         ]
         for cname, entries in neg_cases:
             nz = make_adv_zip("neg-" + cname, entries)
@@ -1029,6 +1030,56 @@ print("RESULT installed " + ver)
                     check(rejected, "extract_zip (%s) rejects %s" % (mode_label, cname))
                 finally:
                     smod.os.symlink = orig_symlink
+
+        # Decompression bomb & exFAT nested directory-symlink expansion bomb respect byte/file budgets
+        bomb_zip = make_adv_zip("bomb", [("file", "pkg/big", "A" * 4096)])
+        orig_max_bytes = smod._ZIP_MAX_BYTES
+        smod._ZIP_MAX_BYTES = 1024
+        try:
+            bomb_rej = False
+            try:
+                smod.extract_zip(bomb_zip, os.path.join(t, "adv-bomb"))
+            except smod.Fail as e:
+                bomb_rej = (str(e) == "Package damaged")
+            check(bomb_rej, "extract_zip rejects decompression bomb exceeding byte budget")
+        finally:
+            smod._ZIP_MAX_BYTES = orig_max_bytes
+
+        dir_bomb_zip = make_adv_zip("dir-bomb", [
+            ("file", "pkg/d/f", "B" * 600),
+            ("link", "pkg/l1", "d"),
+            ("link", "pkg/l2", "d"),
+        ])
+        smod._ZIP_MAX_BYTES = 1500
+        orig_symlink = os.symlink
+        def fake_eperm_bomb(src, dst):
+            raise OSError(errno.EPERM, "simulated exFAT")
+        smod.os.symlink = fake_eperm_bomb
+        try:
+            dbomb_rej = False
+            try:
+                smod.extract_zip(dir_bomb_zip, os.path.join(t, "adv-dir-bomb"))
+            except smod.Fail as e:
+                dbomb_rej = (str(e) == "Package damaged")
+            check(dbomb_rej, "extract_zip (exFAT-EPERM) rejects directory-symlink expansion bomb")
+        finally:
+            smod.os.symlink = orig_symlink
+            smod._ZIP_MAX_BYTES = orig_max_bytes
+
+        # Pre-existing escaping symlink in destination directory is rejected
+        pre_dir = os.path.join(t, "adv-preexist")
+        outside_dir = os.path.join(t, "adv-outside")
+        os.makedirs(pre_dir, exist_ok=True)
+        os.makedirs(outside_dir, exist_ok=True)
+        os.symlink(outside_dir, os.path.join(pre_dir, "pkg"))
+        pre_zip = make_adv_zip("preexist", [("file", "pkg/pwned", "nope")])
+        pre_rej = False
+        try:
+            smod.extract_zip(pre_zip, pre_dir)
+        except smod.Fail as e:
+            pre_rej = (str(e) == "Package damaged")
+        check(pre_rej and not os.path.exists(os.path.join(outside_dir, "pwned")),
+              "extract_zip rejects pre-existing escaping symlink in destination")
 
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
