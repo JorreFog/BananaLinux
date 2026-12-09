@@ -2,7 +2,8 @@
 BANANA
 ======
 Games go in roms/<system>: roms/nds for Nintendo DS (.nds, .zip or .7z), roms/gba, roms/snes, ...
-BIOS files go in bios/.
+BIOS files go in bios/ (the Neo Geo's neogeo.zip). Arcade games are FinalBurn Neo's sets, as their short names
+(sf2.zip): a box-art fetch (Settings > System > Box art) names them.
 Box art (optional): roms/<system>/media/box/<game file name>.png  (also media/cart, media/label),
 or an EmulationStation gamelist.xml with its images, as scrapers write them.
 
@@ -26,6 +27,8 @@ File sharing: Settings > Network > File sharing puts this card on the network (\
 smb://<address>/banana on a Mac), so games can be copied in over Wi-Fi. It asks for a name and a password:
 name banana, password linux, until you change them in Settings > Network > File sharing > Sharing name and password (Sharing
 login > Guest: no password, only on a network you trust). The second SD card, while it's in, is \\<address>\sd2.
+With a name and a password, the cards are also on SFTP with the same login, for FileZilla, WinSCP or a phone's
+file manager: sftp://<address> (port 22), the card in banana and the second card in sd2.
 DS saves from ROCKNIX beside the games (roms/nds/<game>.dsv) are taken when a game starts here and BananaOS has no save
 for it yet (so a save you delete here comes back from that file; delete or rename the .dsv too).
 
@@ -39,9 +42,11 @@ Equalizer APO's parametric format (what AutoEq and REW export: "Preamp: -3 dB", 
 Q 1.2"), picked in Profile.
 
 SSH (for working on Banana itself): put your public key in banana/ssh/authorized_keys, switch on
-Settings > Network > File sharing > SSH, then ssh root@<address>. Keys only, no passwords.
+Settings > Network > File sharing > SSH, then ssh root@<address>. Keys only, no passwords; sftp and scp too.
 
-RetroArch (the systems other than the DS): F + a button in a game, F + X its menu, F + Start quits.
+RetroArch (the systems other than the DS and the PSP): F + a button in a game, F + X its menu, F + Start quits.
+PSP (PPSSPP, roms/psp): the same, F + L / F + R load / save the state, R2 fast-forwards; its saves, states and
+settings are in saves/ppsspp/PSP.
 A button bound away in RetroArch's
 menu (an A that stopped working): Settings > Other systems > Reset RetroArch puts its settings back to Banana's,
 the old ones moved to retroarch/backup-<date>; saves, states and the RetroAchievements account stay.

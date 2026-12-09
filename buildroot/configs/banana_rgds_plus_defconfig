@@ -85,6 +85,7 @@ BR2_PACKAGE_BANANADS=y
 BR2_PACKAGE_BANANAFRONT=y
 # the 3DS shelf: Pocket Native's handheld program (the games come from its PC kit)
 BR2_PACKAGE_POCKET_NATIVE=y
+BR2_PACKAGE_PPSSPP=y
 # the other systems: RetroArch and its cores (all on by default under it)
 BR2_PACKAGE_RETROARCH=y
 
@@ -133,6 +134,10 @@ BR2_PACKAGE_LDACBT=y
 BR2_PACKAGE_DROPBEAR=y
 # BR2_PACKAGE_DROPBEAR_CLIENT is not set
 BR2_PACKAGE_DROPBEAR_DISABLE_REVERSEDNS=y
+# SFTP over it: File sharing's name and password (ssh sftp-on, sftp-session), and root's keys (#299). Passwords
+# need crypt(), which the toolchain's glibc no longer has
+BR2_PACKAGE_GESFTPSERVER=y
+BR2_PACKAGE_LIBXCRYPT=y
 BR2_PACKAGE_CA_CERTIFICATES=y
 # Ports and PortMaster (from the Store): bash for the ports' scripts, Python for PortMaster's own menu, the
 # SDL2 add-ons and sound libraries ports load from the system

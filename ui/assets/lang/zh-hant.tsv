@@ -282,7 +282,7 @@ settings		Choose a group	選擇分類
 settings		Close	關閉
 settings		Open	開啟
 settings		Wi-Fi: {status}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi：{status}。可在下方「網路」中連線；也可在電腦上將網路設定寫入 banana/wifi.conf（詳見 banana/README.txt）。
-settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: scp -O (dropbear has no SFTP), or File sharing.	用於操作 Banana 系統本身：ssh root@{address}，使用記憶卡中 banana/ssh/authorized_keys 的公鑰（免密碼）。傳輸檔案：使用 scp -O（dropbear 不支援 SFTP）或「檔案共用」。
+settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: sftp and scp too, or File sharing.	用於操作 Banana 系統本身：ssh root@{address}，使用記憶卡中 banana/ssh/authorized_keys 的公鑰（免密碼）。傳輸檔案：也可使用 sftp 與 scp，或「檔案共用」。
 settings		<address>	<address>
 settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). Anyone on the network can open it with no password: leave it off on networks you don't trust.	透過網路存取記憶卡：在 Windows 檔案總管輸入 \\{address}\banana，在 Mac 上輸入 smb://{address}/banana（Finder > 前往 > 連接伺服器）。同一網路下的任何人皆可免密碼開啟，在不信任的網路上請保持關閉。
 settings		(Not connected to Wi-Fi now.)	（目前未連線至 Wi-Fi。）
@@ -1120,9 +1120,9 @@ settings		The two screens rarely show the same white. This corrects one of them 
 settings		no correction.	不校正。
 settings		the top screen corrected.	已校正上螢幕。
 settings		the bottom screen corrected.	已校正下螢幕。
-settings		What a computer asks for when it opens the share: name {name}, password {password}. A changes them (they are kept in banana/accounts.conf, which the share never shows).	電腦開啟共用時所要求的：名稱 {name}、密碼 {password}。按 A 可更改（保存在 banana/accounts.conf 中，共用不會顯示該檔案）。
+settings		What a computer asks for when it opens the share, over SMB or SFTP: name {name}, password {password}. A changes them (they are kept in banana/accounts.conf, which the share never shows).	電腦透過 SMB 或 SFTP 開啟共用時所要求的：名稱 {name}、密碼 {password}。按 A 可更改（保存在 banana/accounts.conf 中，共用不會顯示該檔案）。
 settings		Anyone on the network can open it with no password (Sharing login): leave it off on networks you don't trust.	網路上任何人無需密碼即可開啟它（共用登入）：在你不信任的網路上請保持關閉。
-settings		Name {name}, password {password} (Sharing name and password, below).	名稱 {name}、密碼 {password}（見下方的「共用名稱與密碼」）。
+settings		Name {name}, password {password} (Sharing name and password, below). The same login opens sftp://{address} in FileZilla or a phone's file manager.	名稱 {name}、密碼 {password}（見下方的「共用名稱與密碼」）。同一組帳密可在 FileZilla 或手機的檔案管理器開啟 sftp://{address}。
 settings		Not set	未設定
 settings		The pictures didn't come: no connection?	圖片未能取得：是否無連線？
 settings		Not fetched: {error}.	未能取得：{error}。
