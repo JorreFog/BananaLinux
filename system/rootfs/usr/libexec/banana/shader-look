@@ -1,7 +1,7 @@
 #!/bin/sh
 # The look Settings > Other systems > Picture & sound > Shader (ra_shader) gives one system's games, for both
 # frontends (run-bananafront and run-retroarch ask here, so the two always agree): off, lcd, crt or sharp.
-#   shader-look <system>       e.g. shader-look gba
+#   shader-look <system> [look]       e.g. shader-look gba   (the look: the setting, when it isn't given)
 # Display appropriate (auto): the look of the screen the system was made for, from its "display" in systems.conf:
 # handheld is lcd, console is crt, and a system with none (or another value) is off. One look for every system put
 # an LCD's grid over the Super Nintendo or scanlines over the Game Boy (#273); the card's banana/systems.conf changes
@@ -32,7 +32,8 @@ function trim(s) { sub(/^[ \t\r]+/, "", s); sub(/[ \t\r]+$/, "", s); return s }
 }
 END { print v }' "$f" 2>/dev/null
 }
-look=$(setting ra_shader)
+# (the launchers pass the game's or the system's own value, read before this; nothing passed: every system's)
+look=${2:-$(setting ra_shader)}
 if [ "$look" = auto ]; then
     case $(system_key "$1" display | tr 'A-Z' 'a-z') in
     handheld) look=lcd ;;

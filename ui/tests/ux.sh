@@ -270,16 +270,22 @@ grep -q 'Majirefy = ' "$HERE/../system/rootfs/etc/banana/credits.txt" || { echo 
 # System > Hotkeys opens the list of hotkeys, B back to System on its row
 ux_run hotkeys "home 0; press start; row System hotkeys; press a; wait 400; shot ux-hotkeys; press b; wait 400; shot ux-hotkeys-back"
 ux_lt 1000 "$(ux_diff "$OUT/$size-ux-hotkeys-bot.png" "$OUT/$size-ux-hotkeys-back-bot.png")" || { echo "FAIL $size: Hotkeys didn't open"; fail=1; }
-# Nintendo DS > Emulator settings (its second row) opens the chosen emulator's own page (SuperDrastic, the default), and
-# Hotkeys there (third from its end) its hotkeys; B back on that row, B again back on Emulator settings in Nintendo DS
-ux_run hotkeys-sd "home 0; press start; press a; press down; wait 400; shot ux-ds-row; press a; press up; press up; press up; wait 400; shot ux-sd-page; press a; wait 400; shot ux-hotkeys-sd; press b; wait 400; shot ux-hotkeys-sd-back; press b; wait 400; shot ux-sd-back"
-ux_lt 1000 "$(ux_diff "$OUT/$size-ux-ds-row-bot.png" "$OUT/$size-ux-sd-page-bot.png")" || { echo "FAIL $size: Nintendo DS > SuperDrastic didn't open"; fail=1; }
+# Nintendo DS > Emulator configurations > SuperDrastic (its first row) opens SuperDrastic's own page, and Hotkeys there
+# (third from its end) its hotkeys; B back on that row, B again back on SuperDrastic in Emulator configurations
+ux_run hotkeys-sd "home 0; press start; row Emulator configurations nds_emu_sd; wait 400; shot ux-ds-row; press a; press up; press up; press up; wait 400; shot ux-sd-page; press a; wait 400; shot ux-hotkeys-sd; press b; wait 400; shot ux-hotkeys-sd-back; press b; wait 400; shot ux-sd-back"
+ux_lt 1000 "$(ux_diff "$OUT/$size-ux-ds-row-bot.png" "$OUT/$size-ux-sd-page-bot.png")" || { echo "FAIL $size: Emulator configurations > SuperDrastic didn't open"; fail=1; }
 ux_lt 1000 "$(ux_diff "$OUT/$size-ux-hotkeys-sd-bot.png" "$OUT/$size-ux-hotkeys-sd-back-bot.png")" || { echo "FAIL $size: SuperDrastic > Hotkeys didn't open"; fail=1; }
 # (the list's header, its title and "row / rows" (x 18-622, y 16-66), the same: the same page and row, wherever it scrolled)
 ux_head() { convert "$1" -crop "$(awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 604 * k, 50 * k, 18 * k, 16 * k }')" +repage "$2"; }
 for s in sd-page hotkeys-sd-back ds-row sd-back; do ux_head "$OUT/$size-ux-$s-bot.png" "$OUT/$size-ux-$s-head.png"; done
 [ "$(ux_diff "$OUT/$size-ux-sd-page-head.png" "$OUT/$size-ux-hotkeys-sd-back-head.png")" = 0 ] || { echo "FAIL $size: B from SuperDrastic's hotkeys wasn't back on its Hotkeys row"; fail=1; }
-[ "$(ux_diff "$OUT/$size-ux-ds-row-head.png" "$OUT/$size-ux-sd-back-head.png")" = 0 ] || { echo "FAIL $size: B from SuperDrastic wasn't back on its row in Nintendo DS"; fail=1; }
+[ "$(ux_diff "$OUT/$size-ux-ds-row-head.png" "$OUT/$size-ux-sd-back-head.png")" = 0 ] || { echo "FAIL $size: B from SuperDrastic wasn't back on its row in Emulator configurations"; fail=1; }
+# X on a GBA game: its system page's rows for this game only, each "Same as system" first, under Achievements. Screen is the first (no core
+# installed here, so no Emulator row): Right twice keeps "bottom" for this game in banana/ra-per-game-screen.conf,
+# as "gba/<ROM file name> = bottom" (what run-retroarch's pg and the menu's game start read)
+ux_run pg-ra "homeid gba; wait 2400; press a; wait 2400; press x; press down; press right; press right"
+grep -q '^gba/[^/]*\.gba = bottom$' "$UXFX/data/ra-per-game-screen.conf" 2>/dev/null || { echo "FAIL $size: a GBA game's own Screen wasn't kept: $(cat "$UXFX/data/ra-per-game-screen.conf" 2>/dev/null)"; fail=1; }
+rm -f "$UXFX/data/ra-per-game-screen.conf"
 # Other systems > Picture & sound opens its page (Shader first), B back on its row
 ux_run ra-picture "home 0; press start; row Other systems ra_picture; wait 400; shot ux-ra-row; press a; wait 400; shot ux-ra-picture; press b; wait 400; shot ux-ra-back"
 for s in ra-row ra-picture ra-back; do ux_head "$OUT/$size-ux-$s-bot.png" "$OUT/$size-ux-$s-head.png"; done
@@ -542,9 +548,10 @@ ux_check plaza "touch: key x"
 if grep "theme:" "$OUT/$size-plaza.log"; then echo "FAIL $size: Plaza's theme has errors"; fail=1; fi
 
 
-# with BananaDS chosen, Nintendo DS > Emulator settings opens BananaDS's page (its header isn't SuperDrastic's)
+# with BananaDS chosen, Nintendo DS > Emulator configurations > BananaDS opens BananaDS's own page (its header isn't
+# SuperDrastic's)
 echo "nds_emulator = bananads" >> "$UXFX/data/settings.conf"
-ux_run emu-bds "home 0; press start; press a; press down; press a; wait 400; shot ux-emu-bds"
+ux_run emu-bds "home 0; press start; row Emulator configurations nds_emu_bds; press a; wait 400; shot ux-emu-bds"
 ux_head "$OUT/$size-ux-emu-bds-bot.png" "$OUT/$size-ux-emu-bds-head.png"
-[ "$(ux_diff "$OUT/$size-ux-emu-bds-head.png" "$OUT/$size-ux-sd-page-head.png")" = 0 ] && { echo "FAIL $size: Emulator settings opened SuperDrastic's page with BananaDS chosen"; fail=1; }
+[ "$(ux_diff "$OUT/$size-ux-emu-bds-head.png" "$OUT/$size-ux-sd-page-head.png")" = 0 ] && { echo "FAIL $size: Emulator configurations > BananaDS opened SuperDrastic's page"; fail=1; }
 sed -i '/^nds_emulator = /d' "$UXFX/data/settings.conf"
