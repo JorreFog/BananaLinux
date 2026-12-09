@@ -350,6 +350,7 @@ namespace rnds
 		int pressedSide = -1;
 		int pressedArrow = -1;		// the game list's arrow held: 0 the previous game, 1 the next
 		bool railDrag = false;		// the finger is on the game list's rail: the cursor follows it
+		bool swiped = false;		// this touch has stepped the shelf or the list
 
 		// per-render model
 		std::vector<SysInfo> sysCache;
@@ -715,7 +716,12 @@ namespace rnds
 		// what goes on a cartridge's label: the real card's label art (its scan), else the label art the media tool
 		// made from the cover, else the cover without its NINTENDO DS strip
 		struct CartArt { std::string scan, label, box, rom, icon; };
-		static CartArt artOf(const GameInfo& g) { return CartArt{ g.cart, g.label, g.box, g.rom, g.icon }; }
+		// (a source picked for the bottom screen: its cover alone; else the bottom's own cover in the box's place)
+		static CartArt artOf(const GameInfo& g)
+		{
+			if (g.bottomPicked && !g.bottomBox.empty()) return CartArt{ "", "", g.bottomBox, "", g.icon };
+			return CartArt{ g.cart, g.label, g.bottomBox.empty() ? g.box : g.bottomBox, g.rom, g.icon };
+		}
 		static Bitmap labelArt(const CartArt& a)
 		{
 			if (!a.scan.empty())
@@ -1454,8 +1460,10 @@ namespace rnds
 		BoxCss plateBox()
 		{
 			BoxCss b; b.key = "plate"; b.radius = 18; b.border = 3; b.borderColor = EDGE; b.bg = Color::hex(accent.base);
-			b.bands = { Band{ 0, 14, Color::hex(accent.light) }, Band{ 150, -1, Color::hex(accent.dark) } };
-			b.shadows = { inset(0, -8, 0, Color(0, 0, 0, 0.35f)), outer(4, 4, SHADE40) };
+			// (Banana, #164: as Settings' picked row, a straight highlight on top, the accent, one curved shade at the foot.
+			// It had a straight dark band there too, with the curved shade showing behind it)
+			b.bands = { Band{ 0, 14, Color::hex(accent.light) } };
+			b.shadows = { inset(0, -8, 0, Color::hex(accent.low)), outer(4, 4, SHADE40) };
 			return b;
 		}
 		BoxCss slotBox(bool on)
@@ -2392,6 +2400,7 @@ namespace rnds
 		if (down)
 		{
 			d->pointerDown = true;
+			d->swiped = false;
 			d->downX = cx; d->downY = cy;
 			d->pressedAction = 0; d->pressedSide = -1; d->pressedArrow = -1; d->railDrag = false;	// a lift that never came
 			int slot, side;
@@ -2411,6 +2420,7 @@ namespace rnds
 			if (x >= 0 && y >= 0) d->railTo(cx);	// (-1, -1): lifted off the panel, where the last move left it
 			return true;
 		}
+		if (d->swiped) return true;	// touchMove has moved it: no tap, no further step
 		float dx = cx - d->downX, dy = cy - d->downY;
 		if (std::fabs(dx) > 56 && std::fabs(dx) > std::fabs(dy) * 1.2f)
 		{
@@ -2430,10 +2440,17 @@ namespace rnds
 		d->pressedAction = 0; d->pressedSide = -1; d->pressedArrow = -1;
 	}
 
-	bool UI::touchMove(int screen, float x, float)
+	bool UI::touchMove(int screen, float x, float y)
 	{
-		if (screen != 1 || !d->pointerDown || !d->railDrag) return false;	// taps and swipes act when the finger lifts
-		d->railTo(x / d->s);
+		if (screen != 1 || !d->pointerDown) return false;
+		float cx = x / d->s;
+		if (d->railDrag) { d->railTo(cx); return true; }
+		float dx = cx - d->downX, dy = y / d->s - d->downY;
+		if (std::fabs(dx) <= 56 || std::fabs(dx) <= std::fabs(dy) * 1.2f) return false;
+		d->nudge(dx < 0 ? 1 : -1);
+		d->swiped = true;
+		d->downX = cx; d->downY = y / d->s;	// the next step is another 56 on from here
+		d->pressedAction = 0; d->pressedSide = -1; d->pressedArrow = -1;
 		return true;
 	}
 

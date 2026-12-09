@@ -61,6 +61,7 @@
 ## Next
 
 - [x] A string extractor for new languages (`tools/lang-extract.py`)
+- [ ] Home server saves on RomM 5.4's slots, shared with Grout and other devices
 - [ ] The rest of the Chinese translation (lines added since it was made)
 - [ ] EmulationStation as an alternative frontend
 - [x] Charging while switched off on the RG DS Plus (#34): it did charge; the gauge missed it until 0.5.0
@@ -91,3 +92,4 @@
       its modules loaded only while it is on), Settings > Network > Bluetooth and Bluetooth devices. Built, not yet
       tested on the handhelds; pairing with a PIN or passkey (keyboards, Wii remotes) not yet
 - [x] SSH for working on Banana, off by default (dropbear, keys only, from banana/ssh/authorized_keys)
+- [x] SFTP with File sharing's name and password (#299): FileZilla or a phone's file manager on the cards, nothing else

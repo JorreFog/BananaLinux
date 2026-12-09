@@ -1,7 +1,9 @@
 #include "kms.h"
+#include "kms_retry.h"
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -17,6 +19,24 @@
 namespace banana
 {
 	static_assert(sizeof(drmModeModeInfo) == 68, "mode size");
+	static_assert(kAtomicAllowModeset == DRM_MODE_ATOMIC_ALLOW_MODESET, "the retry's flag is libdrm's");
+	static_assert(kAtomicNonblock == DRM_MODE_ATOMIC_NONBLOCK, "the retry drops libdrm's nonblocking flag");
+
+	// a display failure, on the menu's log (banana-ui's stderr: logs/banana-ui.log, or /dev/kmsg for rcS's
+	// --panels-on); the prefix the other display lines here use
+	static void displayLog(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
+	static void displayLog(const char* fmt, ...)
+	{
+		va_list ap;
+		va_start(ap, fmt);
+		fprintf(stderr, "banana-ui: display: ");
+		vfprintf(stderr, fmt, ap);
+		fputc('\n', stderr);
+		va_end(ap);
+	}
+
+	// an errno for a libdrm call that returns -errno as well as setting errno
+	static int errnoOf(int result) { return errno ? errno : (result < 0 ? -result : 0); }
 
 	static void flipDone(int, unsigned, unsigned, unsigned, void* data)
 	{
@@ -150,7 +170,7 @@ namespace banana
 			if (f < 0) continue;
 			drmModeRes* res = drmModeGetResources(f);
 			if (!res) { ::close(f); continue; }
-			struct Found { uint32_t conn, crtc; drmModeModeInfo mode; bool top; std::vector<drmModeModeInfo> modes; };
+			struct Found { uint32_t conn, crtc; drmModeModeInfo mode; bool top; std::vector<drmModeModeInfo> modes; std::string name; };
 			std::vector<Found> found;
 			std::vector<uint32_t> used;
 			for (int i = 0; i < res->count_connectors && found.size() < 2; i++)
@@ -183,7 +203,7 @@ namespace banana
 						char name[32];
 						snprintf(name, sizeof name, "%s-%u", tn, c->connector_type_id);
 						used.push_back(crtc);
-						found.push_back({ c->connector_id, crtc, mode, top == name, modes });
+						found.push_back({ c->connector_id, crtc, mode, top == name, modes, name });
 					}
 				}
 				drmModeFreeConnector(c);
@@ -214,6 +234,7 @@ namespace banana
 			{
 				p[s] = Panel();
 				p[s].conn = found[s].conn; p[s].crtc = found[s].crtc;
+				p[s].connName = found[s].name;
 				memcpy(p[s].mode, &found[s].mode, sizeof p[s].mode);
 				if (!makeBuf(p[s].buf[0]) || !makeBuf(p[s].buf[1])) { err = "can't make scanout buffers"; close(); return false; }
 			}
@@ -261,9 +282,33 @@ namespace banana
 		int& waiting = lightWaiting;
 		waiting = 0;
 		int lit = 0;
+		const uint32_t commitFlags = DRM_MODE_ATOMIC_ALLOW_MODESET | DRM_MODE_ATOMIC_NONBLOCK | DRM_MODE_PAGE_FLIP_EVENT;
 		for (int s = 0; s < 2 && ok; s++)
-			if (drmModeAtomicCommit(fd, req[s], DRM_MODE_ATOMIC_ALLOW_MODESET | DRM_MODE_ATOMIC_NONBLOCK | DRM_MODE_PAGE_FLIP_EVENT, &lightWaiting) == 0)
-				{ waiting++; lit++; }
+		{
+			// a failed commit (the panel's power-up, its mode, a property) is retried once after a delay, blocking
+			// and with ALLOW_MODESET; both the failure and the retry's outcome are logged with the panel's connector
+			// and CRTC: a dark panel beside a working one had nothing said about it
+			CommitResult r = commitWithRetry(
+				[&](uint32_t f) { return drmModeAtomicCommit(fd, req[s], f, &lightWaiting); },
+				commitFlags,
+				[&](int attempt, uint32_t f, int result, int e)
+				{
+					const char* what = attempt == 1 ? "atomic commit failed"
+						: result == 0 ? "atomic commit retry succeeded" : "atomic commit retry failed";
+					if (attempt == 1)
+						displayLog("%s (panel %d, connector %s id %u, CRTC %u, flags 0x%x): %s (%d); retrying once "
+							"blocking in %d ms%s", what, s, p[s].connName.c_str(), p[s].conn, p[s].crtc, f,
+							e ? strerror(e) : "no errno", e, kRetryDelayMs,
+							(f & kAtomicAllowModeset) ? " (ALLOW_MODESET already set)" : " with ALLOW_MODESET");
+					else if (result == 0)
+						displayLog("%s (panel %d, connector %s id %u, CRTC %u, flags 0x%x)",
+							what, s, p[s].connName.c_str(), p[s].conn, p[s].crtc, f);
+					else
+						displayLog("%s (panel %d, connector %s id %u, CRTC %u, flags 0x%x): %s (%d)",
+							what, s, p[s].connName.c_str(), p[s].conn, p[s].crtc, f, e ? strerror(e) : "no errno", e);
+				});
+			if (r.ok) { waiting++; lit++; }
+		}
 		// --panels-on: the master given up now (the menu can take the display while the panels power up), the wait
 		// longer (the RG DS Plus's panels take ~1.2 s): its fd closed on the way, the scanout's black buffers go with it
 		// and the panels stay lit for the menu
@@ -285,7 +330,11 @@ namespace banana
 			if (req[s]) drmModeAtomicFree(req[s]);
 			if (blob[s]) drmModeDestroyPropertyBlob(fd, blob[s]);
 		}
-		return lit == 2 && waiting == 0;
+		const bool both = lit == 2 && waiting == 0;
+		if (!both)
+			displayLog("lightBoth: %d of 2 panels' modesets queued, %d flip event%s still pending%s",
+				lit, waiting, waiting == 1 ? "" : "s", handOver ? " (handing over)" : "");
+		return both;
 	}
 
 	// Every plane upright: a plane's rotation outlives the program that set it, and the menu draws with the legacy
@@ -313,13 +362,30 @@ namespace banana
 		drmModeFreePlaneResources(pr);
 	}
 
+	// drmModeSetCrtc with a failure logged: the operation, panel, connector and CRTC. The first three and then every
+	// 120th per panel are logged: a flip falling back to SetCrtc every frame with no master would fill the log.
+	bool Display::setCrtc(int s, uint32_t fb, const char* op)
+	{
+		Panel& pn = p[s];
+		errno = 0;
+		int result = fb ? drmModeSetCrtc(fd, pn.crtc, fb, 0, 0, &pn.conn, 1, (drmModeModeInfo*)pn.mode)
+			: drmModeSetCrtc(fd, pn.crtc, 0, 0, 0, nullptr, 0, nullptr);
+		if (result == 0) return true;
+		const int e = errnoOf(result);
+		if (++pn.setFails <= 3 || pn.setFails % 120 == 0)
+			displayLog("SetCrtc failed (%s, panel %d, connector %s id %u, CRTC %u, fb %u%s, failure %d): %s (%d)",
+				op, s, pn.connName.c_str(), pn.conn, pn.crtc, fb, fb ? "" : ", off", pn.setFails,
+				e ? strerror(e) : "no errno", e);
+		return false;
+	}
+
 	void Display::restore()
 	{
 		if (fd < 0) return;
 		drmSetMaster(fd);
 		if (leased < 0) planesUpright(fd);
 		for (int s = 0; s < 2; s++)
-			if (s != leased) drmModeSetCrtc(fd, p[s].crtc, p[s].buf[p[s].front].fb, 0, 0, &p[s].conn, 1, (drmModeModeInfo*)p[s].mode);
+			if (s != leased) setCrtc(s, p[s].buf[p[s].front].fb, "restore");
 		pending = 0;
 	}
 
@@ -338,7 +404,7 @@ namespace banana
 			pn.missed[0] = Damage();
 			pn.missed[1] = Damage();
 			drmSetMaster(fd);
-			drmModeSetCrtc(fd, pn.crtc, pn.buf[0].fb, 0, 0, &pn.conn, 1, (drmModeModeInfo*)pn.mode);
+			setCrtc(s, pn.buf[0].fb, "blank");
 		}
 		pending = 0;
 	}
@@ -450,7 +516,7 @@ namespace banana
 				// picture while frames were drawn for nobody (the first-boot arrival "froze", 2026-10-27)
 				failedFlips++;
 				drmSetMaster(fd);
-				if (drmModeSetCrtc(fd, pn.crtc, bf.fb, 0, 0, &pn.conn, 1, (drmModeModeInfo*)pn.mode) != 0) failedSets++;
+				if (!setCrtc(s, bf.fb, "flip fallback")) failedSets++;
 				pn.front = back;
 			}
 		}
@@ -497,7 +563,7 @@ namespace banana
 		long long rate = (vopIrqs() - a) * 5;
 		static const long MIN = getenv("BANANA_STORM_MIN") ? atol(getenv("BANANA_STORM_MIN")) : 20000;	// (tests: 0 forces it)
 		if (rate < MIN) return -1;	// calm: two panels' vblanks and flips are ~120 a second
-		for (int s = 0; s < 2; s++) drmModeSetCrtc(fd, p[s].crtc, 0, 0, 0, nullptr, 0, nullptr);
+		for (int s = 0; s < 2; s++) setCrtc(s, 0, "storm check off");
 		usleep(50000);
 		restore();
 		a = vopIrqs();

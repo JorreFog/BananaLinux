@@ -1,11 +1,13 @@
 # BananaOS translation: Simplified Chinese(简体中文)
-# Translated by Majirefy.
+# Translated by Majirefy, zhimiao.
 # Made by tools/lang-from-docx.py from BananaOS-0.3.0-translation-zh-cn.doc. Columns: part, context, English, translation.
 #: language = 简体中文
 #: language-en = Simplified Chinese
-#: translated-by = Majirefy
+#: translated-by = Majirefy, zhimiao
 # 2026-10-27: Majirefy's BananaOS-0.5.0-translation.docx merged in: every line it has is theirs now; the draft notes below
 # apply only to the lines it didn't have yet (added after that document was made).
+# 2026-12-03: Majirefy's updated zh-cn.tsv merged in: their revised and newly translated lines, and the Settings
+# descriptions and choice hints at the end; lines it didn't change keep their draft notes above.
 menu		Ready	就绪
 menu		Fav	收藏
 menu		Start	启动
@@ -123,7 +125,7 @@ settings		The top screen's bob and shine. Off holds it still and saves a little 
 settings		On	开
 settings		Off	关闭
 settings		Volume	音量
-settings		The speakers or the headphones, whichever is playing. The volume keys change it anywhere.	正在发声的扬声器或耳机。音量键可在任何地方调节。
+settings		The speakers or headphones. The volume keys change it anywhere.	正在发声的扬声器或耳机。音量键可在任何地方调节。
 settings		Menu sounds	菜单音效
 settings		The menu's clicks, and the cartridge going into the console.	菜单的点击声，以及卡带插入主机的声音。
 settings		Battery	电池
@@ -251,7 +253,7 @@ settings		Game companion	游戏伴侣
 settings		Other Game Boy Advance games on the second screen: seven pages about the game as it plays (status, a closer look, the fight, the map, the bag, collectibles, progress), read from the game where it can be and notes where not. Pokémon games keep the Pokémon companion. Needs Second screen on. Inspired by PokeDaisy by Lidor Itzhari.	其他 Game Boy Advance 游戏在第二屏幕上的显示：随游戏运行展示七个页面（状态、细看、战斗、地图、背包、收集品、进度），能读取时从游戏获取，不能时则显示备注。宝可梦游戏仍使用宝可梦伴侣。需要开启「第二屏幕」。灵感来自 Lidor Itzhari 的 PokeDaisy。
 settings		Network	网络
 settings		Wi-Fi	Wi-Fi
-settings		The networks around: A on one joins it, with a password typed on the keyboard here (or by touch).	附近的网络：在某网络上按 A 即可加入，密码在此处用键盘输入（或通过触摸）。
+settings		Networks nearby. A on one joins it.	附近的网络：在某网络上按 A 即可加入，密码在此处用键盘输入（或通过触摸）。
 settings		File sharing	文件共享
 settings		System	系统
 settings		Time zone	时区
@@ -261,7 +263,7 @@ settings		A new version of Banana, downloaded from GitHub over Wi-Fi or from a p
 settings		Box art	封面
 settings		Covers, title screens, genres and years for your games, from libretro's free collections (no account, Wi-Fi needed). It keeps going in the background; games that already have art are skipped, so running it again only fetches what is new.	游戏的封面、标题画面、类型和年份，来自 libretro 的免费图库（无需账号，需 Wi-Fi）。它在后台持续运行；已有封面的游戏会被跳过，因此再次运行只会获取新增内容。
 settings		Previous version	上一版本
-settings		Restarts into the other slot: the version that ran before the last update. Press A twice.	重启进入另一个插槽：上次更新前运行的版本。按 A 两次。
+settings		Restarts into the version from before the last update. Press A twice.	重启进入另一个插槽：上次更新前运行的版本。按 A 两次。
 settings		SSH	SSH
 settings		First-time setup	首次设置
 settings		The steps from the first boot again: Wi-Fi, the time zone and the RetroAchievements account (ScreenScraper: not available yet).	再次执行首次启动的步骤：Wi-Fi、时区和 RetroAchievements 账号（ScreenScraper：暂不可用）。
@@ -286,7 +288,7 @@ settings		Choose a group	选择分组
 settings		Close	关闭
 settings		Open	打开
 settings		Wi-Fi: {status}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi：{status}。下方的「网络」可加入一个；也可在电脑上把网络写入 banana/wifi.conf（参见 banana/README.txt）。
-settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: scp -O (dropbear has no SFTP), or File sharing.	用于操作Banana 本身：ssh root@{address}，使用卡上 banana/ssh/authorized_keys 中的公钥（无需密码）。传输文件：scp -O（dropbear 不支持 SFTP），或使用「文件共享」。
+settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: sftp and scp too, or File sharing.	用于操作Banana 本身：ssh root@{address}，使用卡上 banana/ssh/authorized_keys 中的公钥（无需密码）。传输文件：也可用 sftp 和 scp，或使用「文件共享」。
 settings		<address>	<address>
 settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). Anyone on the network can open it with no password: leave it off on networks you don't trust.	网络上的存储卡：在 Windows 文件资源管理器中为 \\{address}\banana，在 Mac 上为 smb://{address}/banana（访达 - 前往 - 连接服务器）。网络上的任何人无需密码即可打开：在不信任的网络上请保持关闭。
 settings		(Not connected to Wi-Fi now.)	（当前未连接 Wi-Fi。）
@@ -352,7 +354,7 @@ settings		When asked: GitHub is only asked when you choose Check for updates. Da
 settings		When asked	按需
 settings		Daily	每日
 settings		New versions of Banana: checking, installing, and going back.	Banana 的新版本：检查、安装和退回。
-settings		A new version, from GitHub or a package on the card. It runs from the next restart.	新版本，来自 GitHub 或卡上的更新包。下次重启后运行。
+settings		A new version from GitHub or the card. It starts on the next restart.	新版本，来自 GitHub 或卡上的更新包。下次重启后运行。
 settings		Whether the update check counts test versions.	更新检查是否计入测试版本。
 settings		Test versions count. Every release so far is one.	计入测试版本。迄今为止的每个版本都是测试版。
 settings		Only stable versions.	仅稳定版本。
@@ -387,7 +389,7 @@ settings		Downloading to banana/updates on the card. B goes back and the downloa
 settings		The download failed: {reason}.	下载失败：{reason}。
 settings		The check failed: {reason}.	检查失败：{reason}。
 settings		Downloaded and checked against the release's SHA-256. A, then A again, writes it to the other slot; this version stays as it is until the restart.	已下载并对照发布的 SHA-256 校验通过。按 A，再次按 A，将其写入另一个插槽；此版本在重启前保持不变。
-settings		A downloads it ({n} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	按 A 将其（{n} MB）下载到卡上的 banana/updates 并校验；在你选择「安装」之前不会安装任何内容。按 X 重新校验。
+settings		A downloads it ({n} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	按 A 将其（{n} MB）下载到卡上的 banana/updates 并校验；在你选择「安装」之前不会安装任何内容。按 X 重新检查。
 settings		This handheld has the newest version. A checks again.	此掌机已是最新版本。按 A 重新检查。
 settings		GitHub has no release for this handheld. With Settings > System > Test versions left out, only stable versions count, and there are none yet.	GitHub 上没有适用于此掌机的发布版本。由于「设置 > 系统 > 测试版本」已排除，仅稳定版计入，而目前还没有稳定版。
 settings		A asks GitHub (Wi-Fi needed) whether a newer version is out for this handheld. Nothing is downloaded until you choose Download.	按 A 询问 GitHub（需 Wi-Fi）此掌机是否有更新版本。在你选择「下载」之前不会下载任何内容。
@@ -604,6 +606,8 @@ bananads		RetroAchievements login failed	RetroAchievements 登录失败
 bananads		Check the account in Settings	请在设置中检查账户
 bananads		No password: enter it in Settings	没有密码：请在设置中输入
 bananads		None	无
+# (#315: the in-game menu's Shader None, named as Settings names it: Majirefy's own Settings line, not a draft)
+bananads		None (smooth)	无（平滑）
 bananads		Crisp	Crisp
 bananads		Crisp + DS colours	Crisp + DS colours
 bananads		LCD grid	LCD grid
@@ -856,7 +860,7 @@ settings		On: the black around a game's picture filled with a quiet border in th
 # (the beta channel rows below are English only, untranslated: for Majirefy to translate)
 settings		Beta channel	测试频道
 settings		Beta channel password	测试频道密码
-settings		Checking...	
+settings		Checking...	正在检查…
 settings		Turn on	开启
 settings		Turn off	关闭
 settings		For beta testers: updates from the test builds on bananaos-cfw.dev instead of GitHub's releases. A asks for the beta password (once: it is checked with the site, then kept on the card for the updater only).	面向测试者：更新来自 bananaos-cfw.dev 上的测试构建，而非 GitHub 的发布版本。按 A 请求测试密码（仅一次：与站点校验后保存在卡上，仅供更新程序使用）。
@@ -887,7 +891,7 @@ settings		This game's 3D resolution	本游戏的 3D 分辨率
 # (the Credits page's lines below are a machine-translated draft, not Majirefy's: for them to check; the names and titles in /etc/banana/credits.txt stay as written)
 settings		Credits	致谢
 settings		Thank you	谢谢
-settings		The people who made this version of BananaOS: development, translations, testing and thanks. A opens the list.	制作此 BananaOS 版本的人员：开发、翻译、测试与致谢。按 A 打开名单。
+settings		The people behind this version of BananaOS.	制作此 BananaOS 版本的人员：开发、翻译、测试与致谢。按 A 打开名单。
 settings		Development	开发
 settings		Translations	翻译
 settings		Testing	测试
@@ -957,7 +961,7 @@ settings		Checking {name}...	正在检查 {name}…
 settings		No answer from the site: no connection, or it is down	网站无响应：没有网络连接，或网站已关闭
 # (from BananaOS-0.5.0-translation.docx)
 menu		Starting...	启动中…
-menu		%ldh %02ldm	%ldh %02ldm
+menu		%ldh %02ldm	%ld时 %02ld分
 menu		Recently played	最近游玩
 menu		Search	搜索
 menu		No games match	没有匹配的游戏
@@ -1034,7 +1038,7 @@ settings		Screen colours	屏幕色彩
 settings		Power off after sleeping	休眠后关机
 settings		Asleep this long (not while charging), the game is saved where you are and the handheld turns itself off, so the battery keeps for weeks. Press power to start it again: it goes straight back into the game.	休眠达到此时长（充电时不计），游戏会在当前进度保存后自动关机，使电池可续航数周。按电源键再次开机：会直接回到游戏中。
 settings		DS language	DS 语言
-settings		The language the DS itself is set to: a game that has several starts in it. Both emulators.	DS 本机所设置的语言：内含多个启动项的游戏会用到。两个模拟器均适用。
+settings		The language the DS itself is set to: a game that has several starts in it. Both emulators.	DS 本机所设置的语言：支持多种语言的游戏会以此语言启动。两个模拟器均适用。
 settings		English	英语
 settings		Japanese	日语
 settings		French	法语
@@ -1048,7 +1052,7 @@ settings		Mic sensitivity	麦克风灵敏度
 settings		How far above the room's noise a word or a blow must be to reach the game. Gate off lets the game hear everything the microphone picks up, its own sound from the speaker included.	说话或吹气的声音需高出环境噪声多少才能被游戏接收到。关闭门限则游戏会听到麦克风捕捉到的一切，包括扬声器传出的自身声音。
 settings		Gate off	关闭门限
 settings		Reset BananaDS	重置 BananaDS
-settings		BananaDS's settings back to Banana's. Saves, save states and each game's clock stay. Press A twice.	将 BananaDS 的设置恢复为 Banana 的默认值。存档、即时存档以及每款游戏的时钟保持不变。按 A 两次。
+settings		Restores BananaDS's settings. Saves, states and game clocks stay. Press A twice.	将 BananaDS 的设置恢复为 Banana 的默认值。存档、即时存档以及每款游戏的时钟保持不变。按 A 两次。
 settings		Threaded 3D	多线程 3D
 settings		On draws the DS's 3D beside the game, the faster way. Off draws it in step with the game: for a game whose 3D shows on the wrong screen or a frame late with it on (the Dragon Quest games).	开：在游戏旁并行绘制 DS 的 3D，速度更快。关：与游戏同步绘制：适用于开启后 3D 显示错屏或慢一帧的游戏（勇者斗恶龙系列）。
 settings		Reset buttons	重置按键
@@ -1090,7 +1094,7 @@ settings		The language of the menu and the settings. Lines not yet translated st
 settings		{name} ({English name}): translated by {translator}.	{name}（{English name}）：由 {translator} 翻译。
 settings		Language	语言
 settings		Box art from	封面来源
-settings		libretro: libretro's collections. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) for the covers libretro has none of. Twilight first: TwilightBoxart's covers where it has them. TwilightBoxart is asked one game a second.	libretro：libretro 的图库。libretro + Twilight：对于 libretro 没有封面的游戏，使用 TwilightBoxart（boxart.kirovair.com）。Twilight 优先：在 TwilightBoxart 有所封面时使用它的封面。TwilightBoxart 每秒查询一款游戏。
+settings		libretro: libretro's collections. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) for the covers libretro has none of. Twilight first: TwilightBoxart's covers where it has them. TwilightBoxart is asked one game a second.	libretro：libretro 的图库。libretro + Twilight：对于 libretro 没有封面的游戏，使用 TwilightBoxart（boxart.kirovair.com）。Twilight 优先：在 TwilightBoxart 有封面时使用它的封面。TwilightBoxart 每秒查询一款游戏。
 settings		libretro + Twilight	libretro + Twilight
 settings		Twilight first	优先 Twilight
 settings		Second SD card	第二张 SD 卡
@@ -1134,9 +1138,9 @@ settings		The two screens rarely show the same white. This corrects one of them 
 settings		no correction.	不校正。
 settings		the top screen corrected.	已校正上屏。
 settings		the bottom screen corrected.	已校正下屏。
-settings		What a computer asks for when it opens the share: name {name}, password {password}. A changes them (they are kept in banana/accounts.conf, which the share never shows).	电脑打开共享时所要求的：名称 {name}、密码 {password}。按 A 可更改（保存在 banana/accounts.conf 中，共享不会显示该文件）。
+settings		What a computer asks for when it opens the share, over SMB or SFTP: name {name}, password {password}. A changes them (they are kept in banana/accounts.conf, which the share never shows).	电脑通过 SMB 或 SFTP 打开共享时所要求的：名称 {name}、密码 {password}。按 A 可更改（保存在 banana/accounts.conf 中，共享不会显示该文件）。
 settings		Anyone on the network can open it with no password (Sharing login): leave it off on networks you don't trust.	网络上任何人无需密码即可打开它（共享登录）：在你不信任的网络上请保持关闭。
-settings		Name {name}, password {password} (Sharing name and password, below).	名称 {name}、密码 {password}（见下方的「共享名称与密码」）。
+settings		Name {name}, password {password} (Sharing name and password, below). The same login opens sftp://{address} in FileZilla or a phone's file manager.	名称 {name}、密码 {password}（见下方的「共享名称与密码」）。用同样的登录信息可在 FileZilla 或手机的文件管理器中打开 sftp://{address}。
 settings		Not set	未设置
 settings		The pictures didn't come: no connection?	图片未能获取：是否无连接？
 settings		Not fetched: {error}.	未能获取：{error}。
@@ -1197,6 +1201,7 @@ settings		Use	使用
 settings		{shader} (not on the card)	{shader}（卡上不存在）
 settings		Wi-Fi is off: switch it on in Settings > Network first.	Wi-Fi 已关闭：请先在「设置 > 网络」中打开它。
 settings		Box art: the game's name in libretro's collection	封面：游戏在 libretro 图库中的名称
+settings		ROM file	ROM 文件
 settings		This game's name	本游戏的名称
 settings		This game's sort title	本游戏的排序标题
 settings		As in Settings ({setting})	与设置相同（{setting}）
@@ -1283,13 +1288,13 @@ settings		Auto sync	自动同步
 settings		Leaving a game: its saves go to the server as you leave it (a few seconds, in the background). And on Wi-Fi: also games and saves whenever Wi-Fi connects. Never while a game runs.	离开游戏时：其存档会在你离开时发送到服务器（后台进行，耗时数秒）。并且通过 Wi-Fi：每次 Wi-Fi 连接时也会同步游戏与存档。游戏运行时永不进行。
 settings		Leaving a game	离开游戏时
 settings		And on Wi-Fi	以及通过 Wi-Fi
-settings		Which systems sync on this handheld. A skipped system's games stay as they are on the card.	在此掌机上同步哪些系统。跳过的系统的游戏在卡上保持不变。
+settings		Which systems sync here. Skipped systems stay as they are.	在此掌机上同步哪些系统。跳过的系统的游戏在卡上保持不变。
 settings		Forget this server	遗忘此服务器
 settings		Unpairs the handheld: nothing syncs until it is paired again. The games and saves stay on the card. Press A twice.	取消掌机的配对：在重新配对前不会同步任何内容。游戏与存档保留在卡上。按 A 两次。
 settings		Home server systems	家庭服务器系统
 settings		Sync: its games and saves sync with the home server. Skip: they stay as they are on this handheld.	同步：其游戏与存档与家庭服务器同步。跳过：它们在此掌机上保持不变。
 settings		Sync	同步
-settings		Unpaired. The games and saves stay on the card.	未配对。游戏与存档保留在卡上。
+settings		Unpaired. The games and saves stay on the card.	已取消配对。游戏与存档保留在卡上。
 settings		OVERFLOW	OVERFLOW
 settings		Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds	Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds
 settings		Game page > {value}	游戏页面 > {value}
@@ -1424,7 +1429,7 @@ settings		Next: the Pokémon League. First, {who} ({lang})	下一个目标：宝
 settings		Badges	徽章
 settings		No goal read from the save.	未能从存档中读取目标。
 settings		Their team	他们的队伍
-settings		Against {lang}	对手语言：{lang}
+settings		Against {lang}	对抗 {lang}
 settings		hits {bestQ}	造成 {bestQ} 效果
 settings		Rock Smash	碎岩
 settings		Fishing	钓鱼
@@ -1472,7 +1477,7 @@ settings		Vermilion City gym	枯叶市道馆
 settings		ERIKA	莉佳
 settings		Celadon City gym	彩虹市道馆
 settings		KOGA	阿桔
-settings		Fuchsia City gym	红莲市道馆
+settings		Fuchsia City gym	浅红市道馆
 settings		SABRINA	娜姿
 settings		Saffron City gym	金黄市道馆
 settings		BLAINE	夏伯
@@ -1594,6 +1599,13 @@ settings		Games go into their system's folder, everything else into banana/recei
 settings		A picks a folder on the cards for all of them.	按 A 在存储卡上为所有文件选择一个文件夹。
 settings		How phones and computers see this handheld in LocalSend. A changes it.	手机和电脑在 LocalSend 中看到的此掌机名称。按 A 修改。
 menu		Open Bshare to accept.	打开 Bshare 以接受。
+menu		Flight recorder on	飞行记录器已开启
+menu		Hold Select for 2 seconds to mark a moment.	按住 Select 2 秒可标记当前时刻。
+menu		Wi-Fi connected	Wi-Fi 已连接
+menu		Bluetooth headphones connected	蓝牙耳机已连接
+menu		The sound plays through them.	声音将从耳机播放。
+menu		Bluetooth headphones disconnected	蓝牙耳机已断开
+menu		The sound is back on the speakers.	声音已切回扬声器。
 menu		In banana/received.	已保存在 banana/received。
 menu		Games went into their system's folder.	游戏已放入对应系统的文件夹。
 menu		Nothing was sent.	没有发送任何内容。
@@ -1603,3 +1615,1552 @@ settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting 
 # (the game page's "Fast, DSi CPU" timing below is a machine-translated draft, not Majirefy's: for them to check)
 settings		Fast, DSi CPU	快速，DSi CPU
 settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting for this game (up to about 10% faster in HeartGold and hacks of it like Origin HeartGold), Accurate is melonDS's own. Fast can break a game (Golden Sun: Dark Dawn loses its 3D world): if this one goes wrong, set it back. Fast, DSi CPU also runs the game's main CPU at the DSi's 133 MHz: a game that slows down by itself on a DS (Origin HeartGold's busy towns) keeps its speed, for more of the handheld's power. The others follow Settings > Nintendo DS > Timing.	仅限 BananaDS。快速：本游戏中 DS 的两颗 CPU 在同步间隔更长（在心金及其改版如起源心金中最多约快 10%）；精确：melonDS 自身的方式。快速可能会让游戏出错（黄金太阳：漆黑的黎明会丢失 3D 世界）：如果本游戏出问题，请改回来。“快速，DSi CPU”还会让游戏的主 CPU 以 DSi 的 133 MHz 运行：在 DS 上自身会变慢的游戏（起源心金的热闹城镇）可保持速度，但会多用掌机的性能。其他游戏遵循 设置 > Nintendo DS > 时序。
+# (the save sync's rows below, the wait before a game and Settings > Network > Home server > Saves, are a machine-translated draft, not Majirefy's: for them to check)
+menu		Waiting for Wi-Fi...	正在等待 Wi-Fi…
+menu		Syncing this game's save...	正在同步本游戏的存档…
+menu		B: play now	B：立即游玩
+menu		Not synced yet	尚未同步
+menu		It syncs when you quit	退出时会同步
+menu		Save conflict	存档冲突
+menu		Save conflict: here {here}, server {server}{when}	存档冲突：此处 {here}，服务器 {server}{when}
+menu		No save here: the server has one, {server}{when}	此处没有存档：服务器上有一份，{server}{when}
+menu		A: this handheld's  X: the server's  B: later	A：此掌机的  X：服务器的  B：稍后
+menu		A: take the server's  B: play without	A：取用服务器的  B：不取用直接游玩
+menu		Settling the save...	正在处理存档…
+menu		The save couldn't be settled	无法处理该存档
+menu		A: play this handheld's  B: back	A：用此掌机的存档游玩  B：返回
+menu		The server's newer save didn't arrive	服务器上较新的存档未能取回
+menu		A: play this handheld's (older)  B: back	A：用此掌机的存档游玩（较旧）  B：返回
+menu		Playing this handheld's save	正在用此掌机的存档游玩
+settings		Sync before playing	游玩前同步
+settings		Saves	存档
+settings		Reading the card...	正在读取存储卡…
+settings		Nothing here: no conflicts, nothing held, and no kept copies.	这里没有内容：没有冲突、没有暂缓同步的存档，也没有保留的副本。
+settings		A opens a game. A conflict stays as it is until you settle it: nothing is lost meanwhile.	按 A 打开游戏。冲突会保持原样，直到你处理它：在此期间不会丢失任何内容。
+settings		A puts a kept copy back, and the save it replaces is kept too. The next sync sends it.	按 A 放回一份保留的副本，被替换的存档也会保留。下次同步时会将其发送。
+settings		Conflict	冲突
+settings		Held back	暂缓同步
+settings		This handheld: {here}. The server: {server}{from}{when}. The one not chosen stays in the vault.	此掌机：{here}。服务器：{server}{from}{when}。未选中的一份会保留在保管库中。
+settings		, from {device}	，来自 {device}
+settings		Changed here and on the server. The next sync that reaches the server fetches its copy to choose from.	此处与服务器上都已更改。下次连上服务器的同步会取回其副本供你选择。
+settings		Missing or blank here since the last sync. Nothing is put back by itself.	自上次同步以来，此处的存档已丢失或为空。不会自动放回任何内容。
+settings		DraStic's and BananaDS's saves differ. Starting the game brings them together.	DraStic 与 BananaDS 的存档不一致。启动游戏时会使二者一致。
+settings		DraStic's save here can't be read. The game isn't synced until it can.	此处 DraStic 的存档无法读取。在能读取之前，本游戏不会同步。
+settings		The server's save is in a format or size this handheld can't use. It stays on the server.	服务器上的存档格式或大小无法在此掌机上使用。它会保留在服务器上。
+settings		Keep this handheld's	保留此掌机的
+settings		Use the server's	使用服务器的
+settings		Restore {when} ({f})	恢复 {when}（{f}）
+settings		Last good	上次完好的版本
+settings		%lld bytes	%lld 字节
+settings		Working...	处理中…
+settings		Done.	完成。
+settings		Not done.	未完成。
+# (the home server's rows below (RomM's address and pairing, Get games, Manage saves, Device name, the banner after a
+# game) are a machine-translated draft, not Majirefy's: for them to check in the next round)
+menu		Syncing the save	正在同步存档
+menu		Save not synced	存档未同步
+menu		its saves stay on this handheld	其存档保留在此掌机上
+menu		{game}: settle it in Settings > Network > Home server > Manage saves.	{game}：请在 设置 > 网络 > 家庭服务器 > 管理存档 中处理。
+menu		Save synced	存档已同步
+menu		Save up to date	存档已是最新
+settings		Game Boy Advance	Game Boy Advance
+settings		Game Boy Color	Game Boy Color
+settings		Game Boy	Game Boy
+settings		Super Nintendo	Super Nintendo
+settings		Mega Drive	Mega Drive
+settings		Commodore 64	Commodore 64
+settings		ZX Spectrum	ZX Spectrum
+settings		PlayStation	PlayStation
+settings		Nintendo 64	Nintendo 64
+settings		Your saves synced, and your games, from your own RomM or Romhost server.	从你自己的 RomM 或 Romhost 服务器同步存档，并获取游戏。
+settings		Syncs the saves both ways, and downloads any games waiting in Get games. It carries on in the background.	双向同步存档，并下载「获取游戏」中等待的游戏。会在后台继续进行。
+settings		Get games	获取游戏
+settings		Downloads the server's games, one at a time. Once on the card a game is yours: nothing updates or removes it.	逐个下载服务器上的游戏。游戏一旦存到卡上就归你所有：不会被更新或移除。
+settings		Where downloaded games go: this card or the second SD card. With the second card out, its games wait.	下载的游戏存放的位置：本卡或第二张 SD 卡。第二张卡未插入时，其游戏会等待。
+settings		Leaving a game: its save goes to the server as you leave it. And on Wi-Fi: every save and waiting game too, whenever Wi-Fi connects. Never while a game runs.	退出游戏时：其存档在退出时即上传到服务器。连接 Wi-Fi 时：每当 Wi-Fi 连上，所有存档和等待中的游戏也会同步。游戏运行时从不同步。
+settings		On: a game's save is updated from the server before it starts (with Auto sync on). B skips the wait.	开：游戏启动前先从服务器更新其存档（需开启「自动同步」）。按 B 跳过等待。
+settings		On: save states sync too. One from RomM is kept in Manage saves, never loaded by itself. Quick-resume states never sync.	开：即时存档也会同步。来自 RomM 的即时存档保存在「管理存档」中，不会自动读取。快速继续的状态永不同步。
+settings		Manage saves	管理存档
+settings		Settle conflicts and held-back saves, or put back an older copy of any save the sync replaced.	处理冲突和暂缓同步的存档，或放回被同步替换的任一存档的旧副本。
+settings		Which systems' saves sync. For one game: X on it in the library, then Save sync.	同步哪些系统的存档。针对单个游戏：在游戏库中对其按 X，然后选择「存档同步」。
+settings		Device name	设备名称
+settings		This handheld's name in RomM, shown on the saves it sends.	此掌机在 RomM 中的名称，会显示在它上传的存档上。
+settings		All: every game of those systems. Chosen: only the games ticked in Choose games (one unticked later stays until you delete it).	全部：这些系统的所有游戏。已选：仅「选择游戏」中勾选的游戏（之后取消勾选的游戏会保留，直到你删除它）。
+settings		All	全部
+settings		Chosen	已选
+settings		Tick the games to sync, for Games to sync on Chosen.	勾选要同步的游戏，用于「要同步的游戏」设为「已选」时。
+settings		Unpairs this handheld: nothing syncs until it is paired again. Games and saves stay on the card. Press A twice.	取消此掌机的配对：在重新配对前不会同步任何内容。游戏与存档保留在卡上。按 A 两次。
+settings		Sync: its games' saves sync with RomM. Skip: they stay on this handheld.	同步：其游戏的存档与 RomM 同步。跳过：存档保留在此掌机上。
+settings		As RomM lists this handheld	与 RomM 中列出的名称一致
+settings		Unpaired. The games and saves stay on the card. A on Server pairs it again.	未配对。游戏与存档保留在卡上。在「服务器」上按 A 可重新配对。
+settings		Not paired. A pairs this handheld with RomM or Romhost.	未配对。按 A 将此掌机与 RomM 或 Romhost 配对。
+settings		Paired with {n} at {hsPairedUrl}. A opens its address and Check certificate. Connect there pairs again.	已与 {n}（{hsPairedUrl}）配对。按 A 打开其地址与「检查证书」。在那里选择「连接」可重新配对。
+settings		Paired with {n} (Romhost) at {hsPairedUrl}. A pairs again.	已与 {n}（Romhost，{hsPairedUrl}）配对。按 A 重新配对。
+settings		{value} in conflict (decide in Homeport)	{value} 个冲突（在 Homeport 中决定）
+settings		{value} in conflict (both are kept and the save is held: choose on Manage saves)	{value} 个冲突（两份均已保留，存档暂缓同步：请在「管理存档」中选择）
+settings		The last sync couldn't reach the server: {syncLine}. Check Wi-Fi, then Sync now again.	上次同步无法连接服务器：{syncLine}。请检查 Wi-Fi，然后再次「立即同步」。
+settings		Renaming	正在重命名
+settings		{getWaiting} waiting	{getWaiting} 个等待中
+settings		Stop	停止
+settings		Set up	开始设置
+settings		Not renamed: {out}	未重命名：{out}
+settings		Romhost's address: its name or IP, and :port when it isn't 8092. A types the key, B deletes, L symbols (the dot and colon), START when it is typed.	Romhost 的地址：其名称或 IP，非 8092 端口时加 :port。按 A 输入字符，B 删除，L 符号（点号与冒号），输入完成后按 START。
+settings		As in a browser: romm.example.com, 192.168.1.20, or a full URL. L: symbols, and keys for https://, .com and the like. START when it is typed.	与浏览器中一样：romm.example.com、192.168.1.20，或完整 URL。L：符号，以及 https://、.com 等按键。输入完成后按 START。
+settings		Only if RomM isn't on the usual port (443 for HTTPS, 80 for HTTP); empty for the usual. START when it is typed.	仅当 RomM 不在默认端口时填写（HTTPS 为 443，HTTP 为 80）；默认端口则留空。输入完成后按 START。
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START renames it in RomM.	按 A 输入字符，B 删除，X 大写，L 符号，Y 空格，START 在 RomM 中重命名。
+settings		In RomM: Settings > Client API Tokens > Pair device shows a code like ABCD-1234, good for 60 seconds. A client token (rmm_...) works too. START when it is typed.	在 RomM 中：Settings > Client API Tokens > Pair device 会显示类似 ABCD-1234 的配对码，60 秒内有效。客户端令牌（rmm_...）也可以。输入完成后按 START。
+settings		The code Homeport shows under ROMs > Pair a device. START when it is typed.	Homeport 在 ROMs > Pair a device 下显示的配对码。输入完成后按 START。
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START searches the server's games: part of a title or a file name is enough. Nothing typed: every game again.	按 A 输入字符，B 删除，X 大写，L 符号，Y 空格，START 搜索服务器上的游戏：输入部分标题或文件名即可。不输入任何内容：重新显示所有游戏。
+settings		{value} game	{value} 个游戏
+settings		{value} games	{value} 个游戏
+settings		{total} MB	{total} MB
+settings		Stopped before it started.	在开始前已停止。
+settings		The server doesn't know this handheld any more: pair it again.	服务器已不再识别此掌机：请重新配对。
+settings		The server's list can't be read: {ln}.	无法读取服务器的列表：{ln}。
+settings		The server listed no games.	服务器未列出任何游戏。
+settings		Couldn't refresh. {reason}	无法刷新。{reason}
+settings		Home server > Get games: the games to download, taken off as each comes	家庭服务器 > 获取游戏：待下载的游戏，每下载完一个即从中移除
+settings		Home server > Get games: why a game still on the list didn't come last time	家庭服务器 > 获取游戏：仍在列表中的游戏上次未能取回的原因
+settings		{value} game waits	{value} 个游戏等待
+settings		{value} games wait	{value} 个游戏等待
+settings		{on} to download: Sync now brings them, and every sync until they're in.	{on}下载：「立即同步」会取回它们，之后每次同步也会继续，直到全部下载完成。
+settings		On the card already.	已在卡上。
+settings		The download list can't be written: the card may be read-only.	无法写入下载列表：存储卡可能为只读。
+settings		Search every system	搜索所有系统
+settings		Search this system	搜索此系统
+settings		%.1f GB	%.1f GB
+settings		waiting, {value}	等待中，{value}
+settings		chosen, {value}	已选，{value}
+settings		A opens a system. Y searches every system. X gets the server's list again.	按 A 打开系统。按 Y 搜索所有系统。按 X 重新获取服务器的列表。
+settings		A downloads a game, or cancels one waiting. L and R jump a page. B clears the search.	按 A 下载游戏，或取消等待中的下载。L 和 R 翻页。按 B 清除搜索。
+settings		A downloads a game, or cancels one waiting. Y searches this system. L and R jump a page.	按 A 下载游戏，或取消等待中的下载。按 Y 搜索此系统。L 和 R 翻页。
+settings		{value} · didn't come	{value} · 未取回
+settings		{value} · waiting to download	{value} · 等待下载
+settings		{value} · on the card	{value} · 已在卡上
+settings		{value} · chosen	{value} · 已选
+settings		{failed}. The next sync tries again.	{failed}。下次同步会再试。
+settings		Every system	所有系统
+settings		Refreshing...	正在刷新…
+settings		Listed just now	刚刚列出
+settings		Listed {age} min ago	{age} 分钟前列出
+settings		Listed {age} h ago	{age} 小时前列出
+settings		Listed {age} days ago	{age} 天前列出
+settings		, {in} on card	，{in} 个在卡上
+settings		, {ch} waiting	，{ch} 个等待中
+settings		{ch} of {all}{b}	{ch} / {all}{b}
+settings		No games match "{pickQuery}".	没有与“{pickQuery}”匹配的游戏。
+settings		No games here.	这里没有游戏。
+settings		Waiting	等待中
+settings		On card	在卡上
+settings		Sync · on card	同步 · 在卡上
+settings		Refresh	刷新
+settings		All / none	全选 / 全不选
+settings		Tick	勾选
+settings		Refreshing	正在刷新
+settings		Get	获取
+settings		Home server: the games whose saves stay on this handheld (the game page's Save sync)	家庭服务器：存档保留在此掌机上的游戏（游戏页面的「存档同步」）
+settings		Save sync can't be changed: the card may be read-only.	无法更改存档同步：存储卡可能为只读。
+settings		On: this game's saves sync with RomM. Off: they stay on this handheld only, for a playthrough of its own here; the server's are left as they are.	开：本游戏的存档与 RomM 同步。关：存档仅保留在此掌机上，用于在此单独游玩；服务器上的存档保持不变。
+settings		Save sync	存档同步
+settings		Off: saves stay here	关：存档保留在此
+settings		This game's saves	本游戏的存档
+settings		A port is a number from 1 to 65535, or nothing for the usual one.	端口是 1 到 65535 之间的数字，留空则使用默认端口。
+settings		The name can't be empty.	名称不能为空。
+settings		No code typed: the QR code is still the way to pair.	未输入配对码：仍可通过 QR 码配对。
+settings		Checking {ra}...	正在检查 {ra}…
+settings		{value} conflict	{value} 个冲突
+settings		{value} conflicts	{value} 个冲突
+settings		{hsHeld} held	{hsHeld} 个暂缓
+settings		No Romhost answered. Its address	没有 Romhost 响应。其地址
+settings		Romhost	Romhost
+settings		No Romhost answers there. Check the address (and :port, when it isn't 8092) and that the handheld is on the same network as Homeport. For RomM, choose RomM instead: A on Server.	那里没有 Romhost 响应。请检查地址（非 8092 端口时还有 :port），以及掌机是否与 Homeport 在同一网络上。若使用 RomM，请改选 RomM：在「服务器」上按 A。
+settings		Paired with {ln}. Saves now sync as you leave a game (Auto sync). Sync now, below, gets the games and saves.	已与 {ln} 配对。现在退出游戏时会同步存档（自动同步）。下方的「立即同步」会获取游戏与存档。
+settings		Stopped.	已停止。
+settings		Protocol	协议
+settings		Address	地址
+settings		Port	端口
+settings		Its address	其地址
+settings		Type RomM's address first.	请先输入 RomM 的地址。
+settings		RomM {ver}	RomM {ver}
+settings		RomM {ver}: until it's 5.4 or newer, saves sync after a game, not before one, and there are no save slots.	RomM {ver}：升级到 5.4 或更新版本前，存档在游戏结束后同步，游戏开始前不同步，也没有存档槽位。
+settings		banana-sync didn't answer.	banana-sync 没有响应。
+settings		Asking {hsName} for a code...	正在向 {hsName} 请求配对码…
+settings		Pairing with the code...	正在用配对码配对…
+settings		Paired with {srv}. Saves now sync as you leave a game (Auto sync). Get games brings games over.	已与 {srv} 配对。现在退出游戏时会同步存档（自动同步）。「获取游戏」可获取游戏。
+settings		Paired with {srv}. Get games brings games over.	已与 {srv} 配对。「获取游戏」可获取游戏。
+settings		Paired as {dev} with {srv}. Saves now sync as you leave a game (Auto sync). Get games brings games over.	已以 {dev} 的名称与 {srv} 配对。现在退出游戏时会同步存档（自动同步）。「获取游戏」可获取游戏。
+settings		Paired with {srv}. Saves now sync before you play and as you leave a game. Get games brings games over.	已与 {srv} 配对。现在开始游戏前和退出游戏时都会同步存档。「获取游戏」可获取游戏。
+settings		Paired as {dev} with {srv}. Saves now sync before you play and as you leave a game. Get games brings games over.	已以 {dev} 的名称与 {srv} 配对。现在开始游戏前和退出游戏时都会同步存档。「获取游戏」可获取游戏。
+settings		Paired as {dev} with {srv}. Get games brings games over.	已以 {dev} 的名称与 {srv} 配对。「获取游戏」可获取游戏。
+settings		Refused in RomM. A asks for a new code.	已在 RomM 中被拒绝。按 A 请求新的配对码。
+settings		The code ran out before it was approved. A asks for a new one.	配对码在获批前已过期。按 A 请求新的配对码。
+settings		Can't find {host}. Check the address, and that this Wi-Fi reaches the network RomM is on.	找不到 {host}。请检查地址，以及此 Wi-Fi 能否访问 RomM 所在的网络。
+settings		{host} refused the connection. Check the port, and HTTPS or HTTP.	{host} 拒绝了连接。请检查端口，以及 HTTPS 或 HTTP。
+settings		{host} didn't answer in time. Is it reachable from this Wi-Fi? Check the port, and HTTPS or HTTP.	{host} 未及时响应。能否从此 Wi-Fi 访问它？请检查端口，以及 HTTPS 或 HTTP。
+settings		The certificate can't be checked yet: the clock isn't set from the internet. Wait a minute on Wi-Fi and try again.	暂时无法检查证书：时钟尚未通过互联网校准。请连接 Wi-Fi 等待一分钟后重试。
+settings		homesync_ca names a file that can't be read: check it in banana/settings.conf.	homesync_ca 指定的文件无法读取：请在 banana/settings.conf 中检查。
+settings		{host} answers with another page, not RomM: a login in front of it, most likely. The handheld can't log in there: let RomM's API (/api) through without one. Your phone still logs in, for the page that approves the handheld.	{host} 返回的是另一个页面，而不是 RomM：很可能是它前面的登录页。掌机无法在那里登录：请让 RomM 的 API（/api）无需登录即可通过。你的手机仍需登录，以打开批准掌机的页面。
+settings		The server sends this address to {hsMoved}. Y uses that address.	服务器将此地址转到 {hsMoved}。按 Y 使用该地址。
+settings		The server sends this address elsewhere, not to RomM: {detail}	服务器将此地址转到别处，而不是 RomM：{detail}
+settings		{host} refused access ({detail}). Something in front of RomM may be blocking the handheld (a firewall, bot protection, a login page): let /api through.	{host} 拒绝访问（{detail}）。RomM 前面的某些东西可能在阻止掌机（防火墙、机器人防护、登录页面）：请放行 /api。
+settings		{host} answered {detail} where RomM's API should be. Check the host, and the path if RomM is served under one (https://example.com/romm).	{host} 在 RomM 的 API 应在的位置返回了 {detail}。请检查主机，以及 RomM 部署在子路径下时的路径（https://example.com/romm）。
+settings		Something answers at {url}, but not RomM's API. Check the host, and the path if RomM is served under one (https://example.com/romm).	{url} 有响应，但不是 RomM 的 API。请检查主机，以及 RomM 部署在子路径下时的路径（https://example.com/romm）。
+settings		No answer from {host}.	{host} 没有响应。
+settings		No answer from {host} ({detail}).	{host} 没有响应（{detail}）。
+settings		RomM	RomM
+settings		Port (443 if empty)	端口（留空为 443）
+settings		Port (80 if empty)	端口（留空为 80）
+settings		Pairing code	配对码
+settings		Use it	使用
+settings		Use a code	使用配对码
+settings		Home server > RomM	家庭服务器 > RomM
+settings		Pair with a server	与服务器配对
+settings		RomM, on this network or the internet. You approve this handheld by scanning a QR code with your phone.	RomM，在此网络或互联网上。用手机扫描 QR 码即可批准此掌机。
+settings		Romhost (Homeport), on this network: found by itself, then paired with the code Homeport shows.	Romhost（Homeport），在此网络上：自动发现，然后用 Homeport 显示的配对码配对。
+settings		This replaces the pairing with {homeServer}.	这将替换与 {homeServer} 的配对。
+settings		RomM's address	RomM 的地址
+settings		HTTPS for a server on the internet or with a certificate. HTTP for a plain one on this network.	HTTPS 用于互联网上或有证书的服务器。HTTP 用于此网络上的普通服务器。
+settings		As in a browser: romm.example.com, 192.168.1.20, or a full URL such as https://example.com:8443/romm.	与浏览器中一样：romm.example.com、192.168.1.20，或完整 URL，例如 https://example.com:8443/romm。
+settings		Only if RomM isn't on the usual port (443 for HTTPS, 80 for HTTP).	仅当 RomM 不在默认端口时填写（HTTPS 为 443，HTTP 为 80）。
+settings		On: the server's certificate is checked, as a browser does. Off: for a self-signed certificate. Keep it On on networks you don't trust. A change holds at once.	开：像浏览器一样检查服务器的证书。关：用于自签名证书。在不信任的网络上请保持开启。更改立即生效。
+settings		Asks {hsBase} for RomM, then shows a QR code to approve this handheld from your phone.	向 {hsBase} 请求 RomM，然后显示 QR 码，用手机批准此掌机。
+settings		the address	该地址
+settings		Scan the QR code below with your phone, or open:	用手机扫描下方的 QR 码，或打开：
+settings		Waiting for approval in RomM...	正在等待 RomM 中的批准…
+settings		Scan with your phone	用手机扫描
+settings		Asking RomM	正在请求 RomM
+settings		A: Sync now syncs the saves. B: back to Home server.	A：「立即同步」同步存档。B：返回家庭服务器。
+settings		A moment...	请稍候…
+settings		A asks RomM for a new code. X pairs with a code from RomM instead. B goes back to the address.	按 A 向 RomM 请求新的配对码。按 X 改用 RomM 的配对码配对。按 B 返回地址。
+settings		Which server?	哪种服务器？
+settings		Romhost (Homeport)	Romhost（Homeport）
+settings		Address and QR code	地址与 QR 码
+settings		On this network	在此网络上
+settings		HTTPS	HTTPS
+settings		HTTP	HTTP
+settings		Usual (443)	默认（443）
+settings		Usual (80)	默认（80）
+settings		Last sync, Get games' downloads: {g} files of games down. The saves weren't synced: Sync now syncs them{er}	上次同步（获取游戏的下载）：游戏文件下载 {g}。存档未同步：“立即同步”会同步它们{er}
+# (Save slot, on Settings > Network > Home server: a machine-translated draft, for the translator to check in the next round)
+settings		Save slot	存档槽位
+settings		The RomM slot this handheld's saves sync with. Grout and RomM's own page use Autosave.	此掌机的存档与之同步的 RomM 槽位。Grout 和 RomM 自己的页面使用 Autosave。
+settings		Empty for Autosave	留空为 Autosave
+settings		A slot of your own naming: letters, digits, spaces, - and _. Only devices set to the same slot share a game's save; Grout and RomM's page use Autosave. Empty for Autosave. START when it is typed.	你自己命名的槽位：字母、数字、空格、- 和 _。只有设为同一槽位的设备才共享游戏存档；Grout 和 RomM 的页面使用 Autosave。留空为 Autosave。输入后按 START。
+settings		Autosave	Autosave
+settings		A slot's name is letters, digits, spaces, - and _, up to 64.	槽位名称由字母、数字、空格、- 和 _ 组成，最多 64 个。
+settings		Saves sync with Autosave from the next sync, as Grout's and RomM's page's do.	从下次同步起，存档与 Autosave 同步，与 Grout 和 RomM 页面相同。
+settings		Saves sync with {slot} from the next sync. Only devices set to the same slot share them.	从下次同步起，存档与 {slot} 同步。只有设为同一槽位的设备共享它们。
+# (trusting a server's own certificate, on RomM's address form, and a few lines said when the menu is kept waiting: a
+# machine-translated draft, for the translator to check in the next round)
+settings		The server's certificate isn't trusted. For a certificate of your own making, Y shows it, to trust that one certificate (or put your CA's certificate on the card as homesync_ca).	服务器的证书不受信任。若为自己制作的证书，按 Y 可查看该证书，并只信任这一张证书（或将你的 CA 证书以 homesync_ca 放到卡上）。
+settings		Certificate	证书
+settings		Trust this certificate?	信任此证书？
+settings		Trust it	信任
+settings		Issued to	颁发给
+settings		Issued by	颁发者
+settings		Valid	有效期
+settings		No authority vouches for it. Trust it only if it is your own server's: from then on this certificate, and no other, is accepted for this server.	没有任何机构为它担保。只有确认它是你自己服务器的证书时才信任：此后该服务器只接受这一张证书，不接受其他证书。
+settings		Reading the server's certificate...	正在读取服务器的证书...
+settings		The server's certificate couldn't be read. Check the address and try Connect again.	无法读取服务器的证书。请检查地址，然后再选择「连接」。
+settings		The certificate couldn't be kept on the card. Is the card full?	无法将证书保存到卡上。卡是否已满？
+settings		On, its own trusted	开，已信任其证书
+settings		A moment...	请稍候...
+settings		Still finishing the last search. Try Connect again in a moment.	上一次搜索尚未结束。请稍后再选择「连接」。
+settings		The pairing stopped by itself. A tries again.	配对自行停止了。按 A 重试。
+settings		The last name is still being set. Try again in a moment.	上一个名称仍在设置中。请稍后再试。
+settings		Couldn't unpair: the card didn't take the change. Try again.	无法取消配对：卡未能写入更改。请重试。
+settings		Paired with {n} at {hsPairedUrl}. A opens its address and Check certificate. Connect there pairs again. Its certificate isn't checked (Check certificate is off).	已与 {n}（{hsPairedUrl}）配对。按 A 打开其地址与「检查证书」。在那里选择「连接」可重新配对。其证书未经检查（「检查证书」已关闭）。
+settings		Paired with {n} at {hsPairedUrl}. A opens its address and Check certificate. Connect there pairs again. Its certificate is one you trusted on this handheld.	已与 {n}（{hsPairedUrl}）配对。按 A 打开其地址与「检查证书」。在那里选择「连接」可重新配对。其证书是你在此掌机上信任的那一张。
+settings		Paired with {n} (Romhost) at {hsPairedUrl}. A pairs again. Its certificate isn't checked (Check certificate is off).	已与 {n}（Romhost，{hsPairedUrl}）配对。按 A 重新配对。其证书未经检查（「检查证书」已关闭）。
+settings		Paired with {n} (Romhost) at {hsPairedUrl}. A pairs again. Its certificate is one you trusted on this handheld.	已与 {n}（Romhost，{hsPairedUrl}）配对。按 A 重新配对。其证书是你在此掌机上信任的那一张。
+# (Home server's page: the help and hints of its rows as they are worded now, the waits of a pairing:
+# a machine-translated draft, for the translator to check in the next round)
+settings		Syncs saves both ways and downloads the games waiting in Get games.	双向同步存档，并下载「获取游戏」中等待的游戏。
+settings		Where Get games puts a game.	「获取游戏」把游戏放在哪里。
+settings		The second card's roms folder. With the card out, a game waits for the next sync.	第二张卡的 roms 文件夹。卡未插入时，游戏会等到下次同步。
+settings		After you leave a game, and before one with Sync before playing on (B skips the wait).	离开游戏后；开启「游玩前同步」时，在游戏开始前也会同步（按 B 跳过等待）。
+settings		Also every save and the waiting games when Wi-Fi connects. Never while a game runs.	Wi-Fi 连接时还会同步所有存档和等待中的游戏。游戏运行时绝不同步。
+settings		Whether a game's save is brought up to date before it starts.	游戏开始前是否先把它的存档更新到最新。
+settings		The game starts at once.	游戏立即开始。
+settings		With Auto sync on. B plays at once.	需开启「自动同步」。按 B 立即开始游戏。
+settings		Save states too. One from RomM is kept in Manage saves, never loaded by itself. Quick-resume states never sync.	也同步即时存档。来自 RomM 的会保存在「管理存档」中，绝不会自行载入。快速恢复的状态从不同步。
+settings		Copies the server's games to the card and syncs saves both ways. Your own files stay.	把服务器上的游戏复制到卡上，并双向同步存档。你自己的文件会保留。
+settings		Which of the server's games come to the card. Saves sync for every game on the card.	服务器上的哪些游戏会下载到卡上。卡上每个游戏的存档都会同步。
+settings		Every game of the systems above: on a large server, maybe more than the card holds.	上述系统的所有游戏：在大型服务器上，可能超出卡的容量。
+settings		Only the games ticked in Choose games. One unticked later stays until you delete it.	仅「选择游戏」中勾选的游戏。之后取消勾选的游戏会保留，直到你删除它。
+settings		After a game, and when Wi-Fi connects. Never while a game runs.	游戏结束后，以及 Wi-Fi 连接时。游戏运行时绝不同步。
+settings		On: an https server's certificate is checked, as a browser does. Off: for a self-signed certificate. Keep it On on networks you don't trust.	开：像浏览器一样检查 https 服务器的证书。关：用于自签名证书。在不信任的网络上请保持开启。
+settings		Forgetting the server...	正在遗忘服务器...
+settings		The server's certificate isn't trusted. For a certificate of your own making, turn off Check certificate below (or put your CA's certificate on the card as homesync_ca), then pair again.	服务器的证书不受信任。若是你自己制作的证书，请关闭下方的「检查证书」（或把你的 CA 证书作为 homesync_ca 放到卡上），然后重新配对。
+settings		Stopping the last pairing...	正在停止上一次配对...
+settings		A sync is running. Wait for it to end, or stop it on Sync now, then pair.	正在同步。请等它结束，或在「立即同步」处停止它，然后再配对。
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not Majirefy's: for them to check)
+settings		Swap A and B	交换 A 和 B
+settings		Swap X and Y	交换 X 和 Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	在两个 DS 模拟器中交换 A 和 B，适合习惯另一种布局的玩家。
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	在两个 DS 模拟器中交换 X 和 Y，适合习惯另一种布局的玩家。
+settings		A and B as printed.	A 和 B 按印刷标示。
+settings		A presses B, B presses A.	按 A 即 B，按 B 即 A。
+settings		X and Y as printed.	X 和 Y 按印刷标示。
+settings		X presses Y, Y presses X.	按 X 即 Y，按 Y 即 X。
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	开启：在此系统的游戏中以及游戏运行时 RetroArch 自己的菜单中交换 A 和 B，适合习惯另一种布局的玩家。F + 按键保持按印刷标示。
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	开启：在此系统的游戏中以及游戏运行时 RetroArch 自己的菜单中交换 X 和 Y，适合习惯另一种布局的玩家。F + 按键保持按印刷标示。
+# (the Apps in play time row below (#348) is a machine-translated draft, not Majirefy's: for them to check)
+settings		Apps in play time	应用计入游戏时间
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	在应用（商店、Activity、Banana Player、PortMaster 及其他商店应用）中花费的时间是否计入游戏时间，包括菜单和 Activity 中。游戏和移植游戏始终计入。
+settings		Counted	计入
+settings		Not counted	不计入
+settings		Apps count as play time, as games do.	应用和游戏一样计入游戏时间。
+settings		Only games count. Time already counted stays.	只计入游戏。已计入的时间保留。
+# (Settings descriptions and choice hints, #211 + #233: translated by Majirefy, from their updated zh-cn.tsv 2026-12-03.
+# Some are for #233's shortened English, which only apply once that PR is in.)
+settings		How the menu looks. Your own themes go in banana/themes on the card.	菜单的外观。自定义主题放在卡上的 banana/themes 目录。
+settings		The colour of the text on the selection.	选中项上的文字颜色。
+settings		Dark or light, whichever reads better on the accent colour.	自动选择在强调色上更易阅读的深色或浅色。
+settings		Always dark text.	始终使用深色文字。
+settings		Always light text.	始终使用浅色文字。
+settings		The menu's clicks, and the cartridge sound when a game starts.	菜单的点击声，以及启动游戏时的卡带音效。
+settings		The menu plays its sounds.	菜单播放音效。
+settings		The menu is silent. Games keep their sound.	菜单静音。游戏声音不受影响。
+settings		Which systems are on the home row. A opens the list.	主屏上显示哪些系统。按 A 打开列表。
+settings		The top screen's gentle movement and shine.	上屏幕的轻微浮动与光泽效果。
+settings		The top screen moves and shines.	上屏幕保持浮动与光泽效果。
+settings		The top screen holds still, and saves a little battery.	上屏幕保持静止，节省一点电量。
+settings		How the battery shows on the top screen.	上屏幕上电池的显示方式。
+settings		Just the battery icon.	仅显示电池图标。
+settings		The icon, and how full it is in percent.	显示图标与电量百分比。
+settings		How the time shows on the top screen.	上屏幕上时间的显示方式。
+settings		Like 14:30.	例如 14:30。
+settings		Like 2:30 PM.	例如 2:30 PM。
+settings		The bananas and the cartridge as the handheld starts.	开机时显示的香蕉与卡带动画。
+settings		Plays as it starts, and backwards as it shuts down.	开机时播放，关机时反向播放。
+settings		Goes straight to the menu, and straight to black.	开机直接进入菜单，关机直接黑屏。
+settings		The covers Box art fetched. A game without one shows its own icon.	显示抓取到的游戏封面；没有封面的游戏显示自身图标。
+settings		Each game's own icon, as the DSi menu shows it.	显示每款游戏自身的图标，与 DSi 菜单一致。
+settings		Puts the handheld to sleep when you leave it alone. Your game pauses.	闲置时让掌机休眠，游戏会暂停。
+settings		Lowers the screens when you leave the handheld alone.	闲置时调暗屏幕亮度。
+settings		What happens when you close the lid.	合上翻盖时的操作。
+settings		It sleeps. Open the lid to carry on where you were.	进入休眠。掀开翻盖即可从原处继续。
+settings		The screens go dark, but the game keeps running.	屏幕熄灭，但游戏继续运行。
+settings		How the handheld wakes from sleep.	掌机从休眠中唤醒的方式。
+settings		Wakes up quickly.	快速唤醒。
+settings		Wakes up a little slower, the safest way. Chosen by itself if waking ever goes wrong.	唤醒稍慢但最安全。若唤醒曾出错，系统会自动切到此项。
+settings		Full brightness.	最高亮度。
+settings		Softer lights.	较柔和的灯光。
+settings		No lights.	关闭灯光。
+settings		DraStic: the fastest. Its own settings are on its page below.	DraStic：速度最快。其专属设置在下方页面中。
+settings		Banana's own, built on melonDS: the most accurate. Its own settings are on its page below.	Banana 模拟器（基于 melonDS）：最精确。其专属设置在下方页面中。
+settings		What quitting a game does.	退出游戏时的行为。
+settings		Quitting ends the game. Next time it starts from its title screen.	退出即结束游戏，下次从标题画面开始。
+settings		Quitting keeps your place, even through a shutdown. Next time the game carries on from there.	退出时保留当前进度（关机也保留），下次直接从该处继续。
+settings		Buttons	按键
+settings		What L2, R2, L3 and R3 do in DS games, the same in both emulators.	L2、R2、L3 和 R3 在 DS 游戏中的功能，两款模拟器通用。
+settings		SuperDrastic's own settings: picture, speed, sound and its hotkeys.	SuperDrastic 专属设置：画面、速度、声音与热键。
+settings		BananaDS's own settings: picture, speed, sound and its hotkeys.	BananaDS 专属设置：画面、速度、声音与热键。
+settings		How sharp DS games' 3D is drawn.	DS 游戏 3D 画面的清晰度。
+settings		Twice the DS's size: sharper 3D.	DS 原生尺寸的 2 倍：3D 更清晰。
+settings		The DS's own size: the lightest.	DS 原生尺寸：最轻量。
+settings		Three times the DS's size. Experimental: a busy 3D scene can slow down.	DS 原生尺寸的 3 倍。实验性：繁忙的 3D 场景可能降速。
+settings		Four times, the Plus screens' own size: the sharpest. Experimental: a busy 3D scene can slow down.	4 倍（Plus 屏幕原生尺寸）：最清晰。实验性：繁忙的 3D 场景可能降速。
+settings		Outlines drawn, as on a DS.	绘制轮廓线，与真实 DS 一致。
+settings		Outlines left out.	不绘制轮廓线。
+settings		The distance fog some games draw in 3D.	部分游戏在 3D 中绘制的远景雾效。
+settings		Fog drawn, as on a DS.	绘制雾效，与真实 DS 一致。
+settings		Fog left out.	不绘制雾效。
+settings		How DS frames line up with the screens.	DS 画面帧与屏幕刷新率的同步方式。
+settings		A new frame every screen refresh: the smoothest. Games run 0.3% fast, the sound matched.	每次屏幕刷新输出新帧：最流畅。游戏快 0.3%，声音同步。
+settings		The DS's own speed. A frame shows twice about every 6 seconds.	保持 DS 原生速度，约每 6 秒重复显示一帧。
+settings		How soon a press shows on the screens. Experimental.	按键响应显示在屏幕上的延迟。实验性。
+settings		Frames queued as usual: the steadiest.	常规帧队列：最稳定。
+settings		No frame queue: a press shows about two refreshes sooner.	无帧队列：按键约提前两次刷新显示。
+settings		How fast the processor runs in DS games.	DS 游戏中处理器的运行频率。
+settings		Finds the lowest speed each game runs at full speed, and remembers it.	为每款游戏寻找能全速运行的最低频率并记住。
+settings		Always the top speed. Uses more battery.	始终保持最高频率，耗电更多。
+settings		How closely the DS's two processors keep in step.	DS 两颗处理器的同步紧密度。
+settings		As melonDS does it. Works with every game.	按 melonDS 默认方式运行，兼容所有游戏。
+settings		About 10% faster, but it can break a game: Golden Sun: Dark Dawn loses its 3D world.	约快 10%，但可能导致部分游戏异常：《黄金太阳：黑暗黎明》会丢失 3D 场景。
+settings		Whether games hear the real microphone.	游戏是否接收真实麦克风的声音。
+settings		Games hear the microphone: blow or speak when a game asks.	游戏可听到麦克风：需要时可直接吹气或说话。
+settings		Games hear nothing. The in-game menu's Blow still works.	游戏听不到麦克风，但游戏内菜单的「吹气」仍可用。
+settings		How loud a sound must be to reach the game.	声音需要多大才能被游戏接收到。
+settings		Words and blows get through, the room's noise doesn't.	人声与吹气会被识别，环境噪声会被过滤。
+settings		Even quiet sounds get through.	较轻的声音也能被识别。
+settings		Only loud sounds get through.	只有很响的声音才会被识别。
+settings		Everything the microphone hears, the speaker's sound too.	麦克风拾取到的一切声音都会传入，包括扬声器声音。
+settings		No companion.	关闭伴侣。
+settings		A small icon in the touch screen's corner opens your battle, party, what to catch here, a guide and the Pokédex. The game keeps running.	触摸屏角落的小图标可打开对战、队伍、本地可捕获、指引与图鉴，游戏不会暂停。
+settings		Challenge mode	挑战模式
+settings		For a Nuzlocke-style run. Needs the NDS Pokémon companion on.	适用于 Nuzlocke 规则玩法。需开启 NDS 宝可梦伴侣。
+settings		The companion shows everything as usual.	伴侣按常规方式显示所有信息。
+settings		The companion keeps your first encounter on each route and the Pokémon you lost.	伴侣会记录每条路线的首次遭遇以及失去的宝可梦。
+settings		The buttons that do something in BananaDS's games.	在 BananaDS 游戏中可用的快捷键。
+settings		Twice the DS's size: sharper 3D, at full speed.	DS 原生尺寸的 2 倍：3D 更清晰且可全速运行。
+settings		How the DS's 3D is drawn alongside the game.	DS 3D 画面与游戏主逻辑的并行绘制方式。
+settings		Drawn beside the game: the faster way.	与游戏并行绘制：速度更快。
+settings		Drawn in step with the game. For a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games).	与游戏同步绘制。适用于开启并行后 3D 错屏或慢一帧的游戏（如勇者斗恶龙系列）。
+settings		Whether games hear the real microphone, and how loud a sound must be.	游戏是否接收真实麦克风声音，以及触发音量阈值。
+settings		No frame queue: a press shows about a refresh and a half sooner. Heavy scenes can stutter a little.	无帧队列：按键约提前 1.5 次刷新显示。繁重场景可能轻微卡顿。
+settings		The buttons that do something in SuperDrastic's games.	在 SuperDrastic 游戏中可用的快捷键。
+settings		Puts DraStic's buttons back as printed, F opening its menu. Press A twice.	将 DraStic 按键恢复为机身印刷标示，F 打开菜单。按 A 两次。
+settings		Which screen other systems' games play on.	其他系统游戏在哪个屏幕上运行。
+settings		Games play on the top screen.	游戏在上屏运行。
+settings		Games play on the bottom screen.	游戏在下屏运行。
+settings		How strict achievements are.	成就解锁的严格模式。
+settings		Save states, rewind and cheats still work.	仍可使用即时存档、回退和金手指。
+settings		Those are locked, and unlocks count as hardcore on retroachievements.org.	这些功能将被锁定，且解锁记录在 retroachievements.org 计为 Hardcore。
+settings		Quitting keeps your place. Next time the game carries on from there (not in Hardcore).	退出时保留当前进度，下次从该处继续（Hardcore 下不可用）。
+settings		Frontend	前端
+settings		What runs the systems other than the DS, N64 and PlayStation.	用于运行 DS、N64 和 PlayStation 以外系统的前端。
+settings		BananaFront for the systems tested on it, RetroArch for the rest.	已测试系统使用 BananaFront，其余使用 RetroArch。
+settings		BananaOS's own: lighter on the battery and quicker to start, with RetroArch's saves and settings.	BananaOS 自带前端：更省电、启动更快，兼容 RetroArch 的存档与设置。
+settings		Always RetroArch, with its own menu and Core Downloader.	始终使用 RetroArch，包含其自带菜单与核心下载器。
+settings		What the other screen shows while a game plays.	游戏运行时另一块屏幕显示的内容。
+settings		What the other screen shows while a game plays. A Commodore 64 or ZX Spectrum game also gets a touch keyboard there: put the game on the top screen.	游戏运行时另一块屏幕显示的内容。Commodore 64 或 ZX Spectrum 游戏还会在此显示触摸键盘（请将游戏设在上屏）。
+settings		Achievements and tiles to save, load, open the menu, fast-forward and quit (by touch on the bottom screen).	显示成就以及保存、读取、打开菜单、快进和退出磁贴（在下屏时支持触摸）。
+settings		The other screen stays dark.	另一块屏幕保持黑屏。
+settings		What the game panel does when you leave it alone.	游戏屏闲置一段时间后的行为。
+settings		It dims. A touch or a button lights it again.	屏幕调暗。触摸或按任意键重新点亮。
+settings		It turns off. A touch or a button lights it again.	屏幕关闭。触摸或按任意键重新点亮。
+settings		It stays on.	保持常亮。
+settings		How long the game panel waits before it dims or turns off.	游戏屏在调暗或关闭前等待的时长。
+settings		After 10 seconds without use.	无操作 10 秒后。
+settings		After 30 seconds without use.	无操作 30 秒后。
+settings		After a minute without use.	无操作 1 分钟后。
+settings		Your party and battles on the second screen, in the English GBA Pokémon games. Inspired by PokeDaisy.	在英文版 GBA 宝可梦游戏中，于第二屏幕显示队伍与对战信息。灵感来自 PokeDaisy。
+settings		Your party, and in a battle the foe and how each move does against it. Needs Second screen on.	显示队伍，对战时显示对手及各招式效果。需开启「第二屏幕」。
+settings		Detailed Pokémon pages	详细宝可梦页面
+settings		The DS companion's pages for the GBA Pokémon games: Ruby, Sapphire, Emerald, FireRed, LeafGreen and the ROM hacks Glazed, Gaia, Heart & Soul, Lazarus, Seaglass and SoulGold.	为 GBA 宝可梦游戏（红/蓝/绿宝石、火红/叶绿及 Glazed、Gaia、Heart & Soul、Lazarus、Seaglass、SoulGold 等改版）提供 DS 伴侣同款页面。
+settings		Battle, party, team score, what to catch here, a guide, the map, the Pokédex and a journey log. Needs the Pokémon companion on.	包含对战、队伍、队伍评分、本地可捕获、指引、地图、图鉴与冒险日志。需开启宝可梦伴侣。
+settings		The simpler party and battle views.	使用较简洁的队伍与对战视图。
+settings		For a Nuzlocke-style run, as on the DS companion.	适用于 Nuzlocke 规则玩法，与 DS 伴侣相同。
+settings		It keeps your first encounter in each area and the Pokémon you lost (Here and Log pages). Needs Detailed Pokémon pages on.	记录每个区域的首次遭遇及失去的宝可梦（「本地」与「日志」页）。需开启「详细宝可梦页面」。
+settings		Status, the fight, the map, the bag and your progress. Needs Second screen on.	显示状态、战斗、地图、背包与进度。需开启「第二屏幕」。
+settings		A look for RetroArch's games.	RetroArch 游戏的画面风格。
+settings		The picture as it is.	原始画面。
+settings		A handheld's LCD grid.	掌机 LCD 网格。
+settings		A CRT's scanlines.	CRT 电视扫描线。
+settings		Sharp pixels at any size.	任意尺寸下的锐利像素。
+settings		What fills the space around a game's picture.	游戏画面周围留白的填充方式。
+settings		Black around the picture.	画面周围保留黑边。
+settings		A quiet border in the menu's colours, the picture at a sharp size.	以菜单配色的淡边框填充，画面按清晰比例显示。
+settings		How soon the sound follows the game.	声音跟随画面的延迟程度。
+settings		The quickest. A busy game can crackle.	延迟最低，但繁忙游戏可能出现爆音。
+settings		The usual balance.	常规平衡设置。
+settings		The safest: no crackle, a little more delay.	最稳定：无爆音，延迟稍高。
+settings		VSync	垂直同步（VSync）
+settings		Whether frames wait for the screen's refresh.	绘制下一帧前是否等待屏幕刷新。
+settings		Nothing tears.	避免画面撕裂。
+settings		Games run as fast as they can. The screen can show a half-drawn frame.	游戏全速运行，屏幕可能出现画面撕裂。
+settings		Emulators	模拟器
+settings		Which emulator each system uses, where there is more than one.	为拥有多个模拟器的系统选择默认模拟器。
+settings		Each system's buttons: what L2, R2, L3 and R3 do, and A/B and X/Y swapped.	各系统的按键设置：L2、R2、L3、R3 功能，以及 A/B、X/Y 互换。
+settings		The wireless network.	无线网络。
+settings		Wi-Fi on. A on Networks joins one.	Wi-Fi 已开启。在「网络」上按 A 加入网络。
+settings		Wi-Fi off. Saves battery.	Wi-Fi 已关闭，更省电。
+settings		Bluetooth	蓝牙
+settings		Controllers, headphones and speakers.	手柄、耳机与扬声器。
+settings		Off: the radio unpowered, saving battery.	关：无线模块断电，更省电。
+settings		On. Bluetooth devices, below, pairs them.	开。通过下方的「蓝牙设备」进行配对。
+settings		The devices paired and around. A pairs, connects or disconnects one.	已配对及附近的设备。按 A 配对、连接或断开。
+settings		How sound plays on Bluetooth headphones.	蓝牙耳机的音频传输模式。
+settings		The sound as close to the picture as Bluetooth gets: for games.	蓝牙下尽可能贴近画面的低延迟音频，适合游戏。
+settings		The best sound the headphones have, a little later and a little more battery.	耳机支持的最高音质，延迟稍高且略微费电。
+settings		The card as a shared folder on your network, over Wi-Fi.	通过 Wi-Fi 将存储卡共享为局域网文件夹。
+settings		Not shared.	未共享。
+settings		A computer opens it as \\<address>\banana.	电脑可通过 \\<address>\banana 访问。
+settings		Who can open the shared card.	谁可以访问共享的存储卡。
+settings		The name and password below. Windows needs one.	使用下方的名称与密码（Windows 需要密码）。
+settings		Anyone on the network. Only on a network you trust.	局域网内任何人均可访问。仅在信任的网络使用。
+settings		A shell on the handheld from a computer, over Wi-Fi.	通过 Wi-Fi 从电脑远程登录掌机终端。
+settings		Off.	关。
+settings		On: ssh root@<address>.	开：ssh root@<address>。
+settings		Your games, box art and saves from a server at home: Romhost or RomM.	从家庭服务器（Romhost 或 RomM）获取游戏、封面与存档。
+settings		Your time zone, for the clock and your games. Summer time is included.	用于时钟与游戏的时区，含夏令时。
+settings		Updates	更新
+settings		Where covers come from.	游戏封面的获取来源。
+settings		libretro's collections.	libretro 图库。
+settings		libretro, then TwilightBoxart for the covers it lacks.	优先 libretro，缺失的封面再从 TwilightBoxart 获取。
+settings		TwilightBoxart first, where it has them.	优先使用 TwilightBoxart 的封面。
+settings		Games on the card in the second slot.	第二卡槽存储卡上的游戏。
+settings		Its games show with the others while it's in. exFAT or FAT32.	插卡时其游戏会与本卡游戏一同显示。支持 exFAT 或 FAT32。
+settings		Its games stay hidden.	隐藏该卡上的游戏。
+settings		The first boot's setup again, a step at a time.	逐步重新执行首次开机设置。
+settings		The buttons that do something everywhere, and in the menu.	全局及菜单中可用的快捷键。
+settings		Flight recorder	运行记录器
+settings		Records what the handheld does, in banana/logs/sessions on the card.	记录掌机的运行状态，保存在卡上的 banana/logs/sessions。
+settings		Not recording.	未记录。
+settings		Recording. Hold Select for 2 seconds to mark a moment.	正在记录。长按 Select 2 秒可标记时间点。
+settings		The buttons as printed.	按键按机身印刷标示。
+settings		A presses B, B presses A, X presses Y, Y presses X.	A 与 B 互换，X 与 Y 互换。
+settings		Games	游戏
+settings		What comes from the server.	从服务器同步的内容。
+settings		Games and their saves.	游戏及其存档。
+settings		Only the saves.	仅同步存档。
+settings		Where downloaded games go.	下载的游戏保存位置。
+settings		This card's roms folder.	本卡的 roms 文件夹。
+settings		The second card's roms folder, while it's in.	第二张卡的 roms 文件夹（插卡时）。
+settings		Whether save states sync too.	是否同时同步即时存档。
+settings		Only the games' own saves.	仅同步游戏自身存档。
+settings		Save states too (RomM). Quick-resume states never sync.	同时同步即时存档（RomM）。快速继续状态永不同步。
+settings		When syncing happens by itself.	自动触发同步的时机。
+settings		Only when you choose Sync now.	仅在你选择「立即同步」时。
+settings		After you leave a game.	退出游戏后。
+settings		After a game, and when Wi-Fi connects.	退出游戏后，以及连接 Wi-Fi 时。
+settings		Games to sync	要同步的游戏
+settings		Which of the server's games come to the card.	将服务器上的哪些游戏同步到卡上。
+settings		Every game of the systems above.	上述所选系统的全部游戏。
+settings		Only the games ticked in Choose games.	仅同步在「选择游戏」中勾选的游戏。
+settings		Choose games	选择游戏
+settings		The server's games, a system at a time. A ticks one, X ticks them all.	按系统浏览服务器上的游戏。按 A 勾选单个，按 X 全选。
+settings		Check certificate	校验证书
+settings		Whether an https server's certificate is checked.	是否校验 HTTPS 服务器的证书。
+settings		Checked, as a browser does.	像浏览器一样进行校验。
+settings		Not checked: for a server with its own certificate. Only on a network you trust.	不校验：适用于自签名证书的服务器。仅在信任的网络使用。
+settings		Unpairs the handheld. Games and saves stay on the card. Press A twice.	取消掌机配对。游戏与存档保留在卡上。按 A 两次。
+settings		How bright the top screen is. F + volume changes both screens, in games too.	上屏幕的亮度。按 F + 音量键可在任何地方（包括游戏中）同时调节双屏。
+settings		How bright the bottom screen is. F + volume changes both screens, in games too.	下屏幕的亮度。按 F + 音量键可在任何地方（包括游戏中）同时调节双屏。
+settings		The speakers or headphones. The volume keys change it anywhere.	扬声器或耳机音量。音量键可在任何地方调节。
+settings		Menu look	菜单外观
+settings		Motion, the battery and clock, the boot animation and the DS cartridges.	动态效果、电池与时钟、开机动画以及 DS 卡带显示。
+settings		DS cartridges	DS 卡带
+settings		What the DS cartridges on the bottom screen show.	下屏 DS 卡带上显示的内容。
+settings		Game icon	游戏图标
+settings		Green when on, red when the battery is low, amber while charging.	开机亮绿灯，低电量亮红灯，充电亮琥珀色灯。
+settings		Which emulator plays DS games. X on a game picks one for that game only.	运行 DS 游戏的模拟器。在某游戏上按 X 可单独指定。
+settings		The DS's language. Games with several languages start in it.	DS 本机语言。支持多语言的游戏会以此语言启动。
+settings		What DS games call you. Up to 10 characters.	DS 游戏中对你的称呼。最多 10 个字符。
+settings		Outlines around 3D models, as in Zelda, Kirby and Pokémon battles.	3D 模型周围的轮廓线（如塞尔达、星之卡比与宝可梦对战）。
+settings		NDS Pokémon companion (alpha)	NDS 宝可梦伴侣（Alpha）
+settings		A helper for DS Pokémon games on the touch screen. Early version, BananaDS only.	在触摸屏上为 DS 宝可梦游戏提供辅助。早期版本，仅支持 BananaDS。
+settings		Restores BananaDS's settings. Saves, states and game clocks stay. Press A twice.	恢复 BananaDS 的默认设置。存档、即时存档与游戏时钟保留。按 A 两次。
+settings		Restores DraStic's settings. Saves, states and cheats stay. Press A twice.	恢复 DraStic 的默认设置。存档、即时存档与金手指保留。按 A 两次。
+settings		Picture & sound	画面与声音
+settings		Shader, screen border, VSync and audio latency for RetroArch games.	RetroArch 游戏的着色器、屏幕边框、垂直同步与音频延迟。
+settings		Info about other GBA games on the second screen. Inspired by PokeDaisy.	在第二屏幕显示其他 GBA 游戏的信息。灵感来自 PokeDaisy。
+settings		Restores RetroArch's settings. Saves, states and your account stay. Press A twice.	恢复 RetroArch 的默认设置。存档、即时存档与账号保留。按 A 两次。
+settings		Networks nearby. A on one joins it.	附近的网络。在某网络上按 A 即可加入。
+settings		Share the card on your network: on or off, login, password and SSH.	在局域网共享存储卡：开关、登录方式、密码与 SSH。
+settings		Covers, title screens, genres and years: fetch them and pick their source.	封面、标题画面、类型与年份：获取内容并选择来源。
+settings		A new version from GitHub or the card. It starts on the next restart.	来自 GitHub 或存储卡的新版本，将在下次重启后启动。
+settings		Restarts into the version from before the last update. Press A twice.	重启进入上次更新前的版本。按 A 两次。
+settings		Covers, title screens, genres and years from libretro. Needs Wi-Fi.	从 libretro 获取封面、标题画面、类型与年份。需连接 Wi-Fi。
+settings		Restores menu, display, sound, power and network settings. Games and saves stay. Press A twice.	恢复菜单、显示、声音、电源与网络默认设置。游戏与存档保留。按 A 两次。
+settings		Restores every emulator setting. Games and saves stay. Press A twice.	恢复所有模拟器的默认设置。游戏与存档保留。按 A 两次。
+settings		The people behind this version of BananaOS.	参与制作此版本 BananaOS 的人员。
+settings		Developer options	开发者选项
+settings		Tools for tracking down problems, such as a recording of what the handheld does.	用于排查问题的工具，例如记录掌机运行状态。
+settings		Swap A/B and X/Y	互换 A/B 与 X/Y
+settings		Swaps the face buttons in both DS emulators.	在两款 DS 模拟器中互换面部按键。
+settings		L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.	将 L2、R2、L3、R3 恢复为 Banana 默认，A、B、X、Y 恢复为印刷标示。按 A 两次。
+settings		Sleeps like the power button does. Your game pauses. Press A twice.	如同按电源键一样休眠，游戏会暂停。按 A 两次。
+settings		Gets the server's games and syncs saves both ways. Your own files stay.	获取服务器上的游戏并双向同步存档。你自己的文件不受影响。
+settings		Systems	系统
+settings		Which systems sync here. Skipped systems stay as they are.	选择在此同步的系统。跳过的系统保持不变。
+# 2026-12-03: BananaOS 0.6.0 supplemental zh-cn translations (core settings + remaining UI modules) by zhimiao.
+menu		{value} (The RG DS Plus has no R3.)	{value}（RG DS Plus 无 R3 键。）
+menu		How bright the top screen is. F + volume changes both screens anywhere, in games too.	上屏幕的亮度。按 F + 音量键可在任何地方（包括游戏中）同时调节双屏。
+menu		How bright the bottom screen is. F + volume changes both screens anywhere, in games too.	下屏幕的亮度。按 F + 音量键可在任何地方（包括游戏中）同时调节双屏。
+menu		Speaker EQ	扬声器均衡器（EQ）
+menu		Evens out the speakers: the peaks that make them shrill or boxy taken down, in every game and the menu (never the headphones). A profile measured for this handheld or one of your own (an Equalizer APO .txt, as AutoEq makes, in banana/speaker-eq on the card), and seven sliders to adjust it by ear. Now: {now}	均衡扬声器音色：削减刺耳或发闷的频段峰值，适用于所有游戏和菜单（不影响耳机）。可使用为本机测量的预设或自定义配置（Equalizer APO .txt，如 AutoEq 生成，放卡上 banana/speaker-eq），也可手动微调 7 段滑块。当前：{now}
+menu		{value} (adjusted).	{value}（已微调）。
+menu		The top screen's motion, battery and clock, the boot animation, and the DS cartridges.	上屏动态效果、电池与时钟、开机动画以及 DS 卡带显示。
+menu		What the DS cartridges on the bottom screen show. The top screen keeps the box art.	下屏 DS 卡带上显示的内容。上屏仍保留封面。
+menu		The lights on the handheld: green, red when the battery is low, amber while charging.	掌机指示灯：正常绿色，低电量红色，充电时琥珀色。
+menu		Which emulator plays DS games. X on a game in the library picks one for that game alone.	运行 DS 游戏的模拟器。在游戏库中对某游戏按 X 可单独为其指定。
+menu		The language the DS itself is set to. A game with several languages starts in this one.	DS 本机所设置的语言。支持多语言的游戏会以此语言启动。
+menu		The name the DS itself is set to: what games call you. 10 characters at most.	DS 本机所设置的名称：游戏对你的称呼。最多 10 个字符。
+menu		The outlines some games draw around 3D models (Zelda, Kirby, many Pokémon battles).	部分游戏在 3D 模型周围绘制的轮廓线（塞尔达、星之卡比、众多宝可梦对战）。
+menu		DS CPU speed	DS CPU 频率
+menu		How fast the DS's own CPU runs. DSi games keep their own.	DS 自身 CPU 的运行频率。DSi 游戏保持各自原生频率。
+menu		67 MHz (DS)	67 MHz（DS）
+menu		133 MHz (DSi)	133 MHz（DSi）
+menu		266 MHz	266 MHz
+menu		533 MHz	533 MHz
+menu		1066 MHz	1066 MHz
+menu		2133 MHz	2133 MHz
+menu		A DS's real speed.	DS 原生频率。
+menu		A DSi's speed.	DSi 原生频率。
+menu		Faster than a DS: a game may behave differently.	高于 DS 原生频率：部分游戏表现可能异常。
+menu		Stops a game's own slowdown in busy places (Origin HeartGold's towns). A game may behave differently.	消除游戏自身在繁忙场景的拖慢（如心金改版城镇）。部分游戏表现可能异常。
+menu		The fastest. A game may behave differently.	最高频率。部分游戏表现可能异常。
+menu		A companion for the DS Pokémon games, on the touch screen. An early version. BananaDS only.	在触摸屏上为 DS 宝可梦游戏提供辅助。早期版本，仅支持 BananaDS。
+menu		Puts all of DraStic's settings back to Banana's. Saves, states and cheats stay. Press A twice.	将 DraStic 的全部设置恢复为 Banana 默认值。存档、即时存档与金手指保留。按 A 两次。
+menu		BananaFront	BananaFront
+menu		RetroArch	RetroArch
+menu		How RetroArch's games look and sound: a shader, a screen border, VSync and the audio latency.	RetroArch 游戏的画面与声音：着色器、屏幕边框、垂直同步与音频延迟。
+menu		Game panel theme	游戏屏主题
+menu		The game panel's colours.	游戏屏的配色方案。
+menu		As the menu	跟随菜单
+menu		The menu's theme.	跟随当前菜单主题。
+menu		Dark whatever the menu's theme is: less light beside the game.	无论菜单主题如何均保持深色：减少游戏旁的杂光干扰。
+menu		The GBA Pokémon games' pages on the second screen, as on the DS. Inspired by PokeDaisy by Lidor Itzhari.	在第二屏幕显示 GBA 宝可梦游戏页面，与 DS 伴侣一致。灵感来自 Lidor Itzhari 的 PokeDaisy。
+menu		Battle, party, a guide, the map and more, in Ruby, Sapphire, Emerald, FireRed, LeafGreen and the ROM hacks Unbound, Gaia, Glazed, Heart & Soul, Lazarus, Seaglass and SoulGold. Needs Second screen on.	提供对战、队伍、指引、地图等功能，支持红/蓝/绿宝石、火红/叶绿及 Unbound、Gaia、Glazed、Heart & Soul、Lazarus、Seaglass、SoulGold 等改版。需开启「第二屏幕」。
+menu		For a Nuzlocke-style run: the companion keeps your first encounter in each area and the Pokémon you lost, as the DS one does (Here and Log pages). Needs the Pokémon companion on.	适用于 Nuzlocke 规则玩法：伴侣会像 DS 版一样记录每个区域的首次遭遇和失去的宝可梦（「本地」与「日志」页）。需开启宝可梦伴侣。
+menu		It keeps your first encounter in each area and the Pokémon you lost (Here and Log pages). Needs the Pokémon companion on.	记录每个区域的首次遭遇及失去的宝可梦（「本地」与「日志」页）。需开启宝可梦伴侣。
+menu		Pages about other GBA games on the second screen, as they play. Inspired by PokeDaisy.	在第二屏幕显示其他 GBA 游戏的实时信息页面。灵感来自 PokeDaisy。
+menu		Integer scaling	整数倍缩放
+menu		Whether the picture is a whole multiple of the game's size.	画面是否按游戏原生分辨率的整数倍缩放。
+menu		The picture as large as the screen takes.	画面尽可能铺满屏幕。
+menu		Sharp pixels at a whole multiple, black around it.	按整数倍呈现锐利像素，周围留黑边。
+menu		Game Boy colours	Game Boy 配色
+menu		The colours Game Boy games are drawn in, in the Gambatte emulator.	Gambatte 模拟器中 Game Boy 游戏的显示配色。
+menu		Grey	灰度
+menu		Game Boy Color's	Game Boy Color 配色
+menu		Super Game Boy's	Super Game Boy 配色
+menu		GBC	GBC
+menu		SGB	SGB
+menu		Four shades of grey.	四级灰度显示。
+menu		The first Game Boy's green screen (or the Internal Palette chosen in RetroArch's Core Options).	初代 Game Boy 的绿色屏幕（或 RetroArch 核心选项中选择的内置调色板）。
+menu		The colours a Game Boy Color gives the game.	Game Boy Color 为游戏提供的配色。
+menu		The colours a Super Game Boy gives the game.	Super Game Boy 为游戏提供的配色。
+menu		The most colourful of the game's own palettes.	游戏自带调色板中色彩最丰富的一套。
+menu		GBC colour correction	GBC 色彩校正
+menu		Whether Game Boy Color games get the colours of its screen, in the Gambatte emulator.	Gambatte 模拟器中 Game Boy Color 游戏是否还原实机屏幕色彩。
+menu		GBC only	仅 GBC
+menu		Softer colours, as a Game Boy Color's screen showed them.	较柔和的色彩，还原 Game Boy Color 实机屏幕观感。
+menu		The game's own colours: brighter and stronger.	游戏原始色彩：更明亮、饱和度更高。
+menu		Puts RetroArch's settings back to Banana's. Saves, states and your account stay. Press A twice.	将 RetroArch 的设置恢复为 Banana 默认值。存档、即时存档与账号保留。按 A 两次。
+menu		The card on your network: file sharing on or off, its login and name and password, and SSH.	在局域网共享存储卡：文件共享开关、登录方式、名称密码以及 SSH。
+menu		A computer opens it as \\\\<address>\\banana.	电脑可通过 \\\\<address>\\banana 访问。
+menu		Covers, title screens, genres and years for your games: fetching them, and where they come from.	游戏的封面、标题画面、类型与年份：获取内容及来源设置。
+menu		RetroAchievements account	RetroAchievements 账号
+menu		Your retroachievements.org account, for achievements in every emulator. Type its name, then its password: the login is checked at once.	你的 retroachievements.org 账号，用于所有模拟器的成就解锁。输入账号名和密码后立即校验登录。
+menu		Covers, title screens, genres and years for your games, from libretro. Wi-Fi needed.	从 libretro 获取游戏的封面、标题画面、类型与年份。需连接 Wi-Fi。
+menu		IGDB first	优先 IGDB
+menu		IGDB first, then libretro. Needs the IGDB login below.	优先使用 IGDB，缺失时回退 libretro。需配置下方的 IGDB 登录。
+menu		Top screen	上屏封面
+menu		The cover the top screen shows. Run Box art again after changing it.	上屏幕显示的封面来源。更改后请重新运行「封面」抓取。
+menu		As fetched	按抓取结果
+menu		TwilightBoxart	TwilightBoxart
+menu		IGDB	IGDB
+menu		The cover Box art from picked.	使用「封面来源」所选的封面。
+menu		libretro's cover.	使用 libretro 的封面。
+menu		TwilightBoxart's cover.	使用 TwilightBoxart 的封面。
+menu		IGDB's cover. Needs the IGDB login below.	使用 IGDB 的封面。需配置下方的 IGDB 登录。
+menu		Bottom screen	下屏封面
+menu		The cover on the bottom screen's cartridges. Run Box art again after changing it.	下屏卡带上显示的封面来源。更改后请重新运行「封面」抓取。
+menu		The cover Box art from picked, or the game's icon, as DS cartridges says.	使用「封面来源」所选封面，或按「DS 卡带」设置显示游戏图标。
+menu		Top screen per system	各系统上屏封面
+menu		A system's own cover for the top screen, over the one above.	为单个系统单独指定上屏封面来源（覆盖上方全局设置）。
+menu		Bottom screen per system	各系统下屏封面
+menu		A system's own cover for the bottom screen, over the one above.	为单个系统单独指定下屏封面来源（覆盖上方全局设置）。
+menu		IGDB login	IGDB 登录
+menu		IGDB's covers, genres and years need a free Twitch developer app: its Client ID and Client Secret, from dev.twitch.tv/console/apps.	获取 IGDB 的封面、类型与年份需要免费的 Twitch 开发者应用：在 dev.twitch.tv/console/apps 获取 Client ID 与 Client Secret。
+menu		Puts the menu, display, sound, power and network settings back. Games and saves stay. Press A twice.	恢复菜单、显示、声音、电源与网络默认设置。游戏与存档保留。按 A 两次。
+menu		Puts every emulator setting back to its default. Your games and saves are untouched. Press A twice.	将所有模拟器设置恢复为默认值。你的游戏与存档不受影响。按 A 两次。
+menu		Tools for finding what went wrong: a recording of everything the handheld does, on the card.	用于排查问题的工具：将掌机的全部运行状态记录到存储卡上。
+menu		Hide developer options	隐藏开发者选项
+menu		Takes the Developer options row away again (A seven times on System > About brings it back). Press A twice.	再次隐藏「开发者选项」（在「系统 > 关于」上连按 7 次 A 可重新显示）。按 A 两次。
+menu		In a DS game, in both emulators, as Nintendo DS > Buttons has it now; that page gives it another job.	在两款 DS 模拟器的游戏中生效，当前遵循「Nintendo DS > 按键」的配置，可在该页面更改功能。
+menu		SuperDrastic hotkeys	SuperDrastic 热键
+menu		In SuperDrastic: save, load, quick settings (volume, brightness), quit.	在 SuperDrastic 中：保存、读取、快速设置（音量、亮度）、退出。
+menu		In SuperDrastic: back to the menu, the spot saved to resume from when Quick resume is on.	在 SuperDrastic 中：返回菜单，并在开启「快速继续」时保存进度以便继续。
+menu		In SuperDrastic: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	在 SuperDrastic 中：交换 DS 上下屏显示（触摸随之切换：RG DS 使用顶触摸；RG DS Plus 交换时禁用触摸），再次按下还原。每个游戏单独保存。
+menu		In SuperDrastic: DraStic's quick save state.	在 SuperDrastic 中：DraStic 的快速即时存档。
+menu		In SuperDrastic: loads it back.	在 SuperDrastic 中：读取快速即时存档。
+menu		BananaDS hotkeys	BananaDS 热键
+menu		In BananaDS: save, load, quick settings, achievements, quit.	在 BananaDS 中：保存、读取、快速设置、成就、退出。
+menu		In BananaDS: your spot saved, then back to the menu.	在 BananaDS 中：保存当前进度并返回菜单。
+menu		In BananaDS: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	在 BananaDS 中：交换 DS 上下屏显示（触摸随之切换：RG DS 使用顶触摸；RG DS Plus 交换时禁用触摸），再次按下还原。每个游戏单独保存。
+menu		In BananaDS: to slot 1.	在 BananaDS 中：保存到槽位 1。
+menu		In BananaDS: slot 1, loaded back.	在 BananaDS 中：读取槽位 1。
+menu		DS buttons	DS 按键
+menu		DS A	DS A
+menu		DS B	DS B
+menu		DS X	DS X
+menu		DS Y	DS Y
+menu		DS L	DS L
+menu		DS R	DS R
+menu		DS START	DS START
+menu		DS SELECT	DS SELECT
+menu		Nothing	无操作
+menu		In a DS game, in both emulators. Swap screens: as F + SELECT. Fast-forward: on, and off again. Blow on the mic: the game hears a blow while it is held, the microphone on or off. Save and load state: as F + R and F + L. F + a button and HOME keep their own (the Hotkeys page).	在两款 DS 模拟器的游戏中生效。交换屏幕：同 F + SELECT。快进：按一下开/关。吹气：按住时向游戏模拟吹气（无论麦克风开关）。保存/读取即时存档：同 F + R / F + L。F 组合键与 HOME 保持原有功能（见热键页）。
+menu		Puts L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.	将 L2、R2、L3 和 R3 恢复为 Banana 默认，A、B、X、Y 恢复为机身印刷标示。按 A 两次。
+menu		Other systems buttons	其他系统按键
+menu		This system's buttons: what L2, R2, L3 and R3 do alone in its games, and A/B and X/Y swapped or not.	本系统的按键设置：L2、R2、L3 和 R3 单独按下的功能，以及是否互换 A/B、X/Y。
+menu		Game's own	游戏原生按键
+menu		Pause	暂停
+menu		Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey.	在本系统游戏中单独按下时生效。游戏原生按键：触发游戏自身按键。快进：开/关（同 F + R2）。保存/读取即时存档：当前槽位（同 F + R / F + L）。菜单：RetroArch 菜单（同 F + X）。按住 F 时仍为 RetroArch 热键。
+menu		Companion	游戏伴侣
+menu		{help} Companion: the second screen switches between its menu and the Pokémon or Game companion (F always shows the menu).	{help} 游戏伴侣：第二屏幕在其菜单与宝可梦/游戏伴侣之间切换（按 F 始终显示菜单）。
+menu		The button beside F, in this system's games. Companion: the second screen switches between its menu and the Pokémon or Game companion, as the button in its top-right corner does (F always shows the menu).	在本系统游戏中 F 旁边的按键。游戏伴侣：第二屏幕在其菜单与宝可梦/游戏伴侣之间切换，与右上角按钮效果相同（按 F 始终显示菜单）。
+menu		Puts the handheld to sleep, as a press of the power button does. Your game pauses. Press A twice.	让掌机休眠，如同按电源键一样，游戏会暂停。按 A 两次。
+menu		Copies the server's games to the card and syncs saves both ways. Your own files stay.	将服务器上的游戏复制到卡上并双向同步存档。你自己的文件不受影响。
+menu		All	全部
+menu		Chosen	已选游戏
+menu		Game & Watch	Game & Watch
+menu		Developer options are on	开发者选项已开启
+menu		They're at the end of System now.	现已显示在「系统」最底部。
+menu		{aboutTaps} more	还需再按 {aboutTaps} 次
+menu		for the developer options	以开启开发者选项
+menu		Twitch app's Client ID	Twitch 应用的 Client ID
+menu		Developer options hidden	开发者选项已隐藏
+menu		A seven times on System > About brings them back.	在「系统 > 关于」上连按 7 次 A 可重新显示。
+menu		L2, R2, L3 and R3 are Banana's again.	L2、R2、L3 和 R3 已恢复为 Banana 默认设置。
+menu		{value} game	{value} 款游戏
+menu		{value} games	{value} 款游戏
+menu		Files	文件
+menu		Banana	Banana
+menu		Copy {extension}files to roms/{folder}	将 {extension} 文件复制到 roms/{folder}
+menu		its own choice: {choice}	其自身选项：{choice}
+menu		{from} wants to send {n}{n}	{from} 想要发送 {n}{n}
+menu		{value} file	{value} 个文件
+menu		{value} files	{value} 个文件
+menu		Received {c}{c} from {c}	已从 {c} 接收 {c}{c}
+menu		In {c}.	位于 {c}。
+menu		Sent {c}{c} to {c}	已向 {c} 发送 {c}{c}
+menu		{c} said no	{c} 已拒绝
+menu		left packed	保持打包状态
+menu		Unpacked	已解包
+menu		{jobs} jobs done	已完成 {jobs} 项任务
+menu		: not all of it	：未全部完成
+menu		Nothing new	没有新内容
+menu		{what}. In Files.	{what}。位于“文件”中。
+menu		library: %s	游戏库：%s
+menu		starting: %s (%s)	正在启动：%s (%s)
+menu		no file	无文件
+menu		no icon	无图标
+menu		no picture after opening	打开后无画面
+menu		start: %s (%s)	启动：%s (%s)
+menu		, back on {setupAt}	，返回 {setupAt}
+menu		restart (Settings)	重启（设置）
+menu		shut down (Settings)	关机（设置）
+menu		start: %s (%s, %s)	启动：%s (%s, %s)
+menu		ended after %ld s (status %d)	在 %ld 秒后结束（状态 %d）
+settings		Downloading {percent}%	正在下载 {percent}%
+settings		BananaGBA	BananaGBA
+settings		BananaNES	BananaNES
+settings		BananaSNES	BananaSNES
+settings		Commodore 64	Commodore 64
+settings		VICE x64sc	VICE x64sc
+settings		VICE x64	VICE x64
+settings		ZX Spectrum	ZX Spectrum
+settings		Fuse	Fuse
+settings		{label} buttons	{label} 按键
+settings		Banana {version}{slot} on the {model}.	Banana {version}{slot} 运行于 {model}。
+settings		(slot {slot})	（槽位 {slot}）
+settings		Battery {battery}%.	电量 {battery}%。
+settings		Card: {space}.	存储卡：{space}。
+settings		The cover on this system's cartridges on the bottom screen. A game's own page can pick another. Run Box art again after changing it.	此平台卡带在下屏显示的封面。可在单个游戏页面单独选择。更改后请重新运行“封面图”。
+settings		The cover the top screen shows for this system's games. A game's own page can pick another. Run Box art again after changing it.	此平台游戏在上屏显示的封面。可在单个游戏页面单独选择。更改后请重新运行“封面图”。
+settings		As for all games	与所有游戏相同
+settings		Wi-Fi: {wifiInfo}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi：{wifiInfo}。在下方“网络”中连接；也可在电脑上写入 banana/wifi.conf（详见 banana/README.txt）。
+settings		The card on the network: \\\\{address}\\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). {getConfValue}	通过网络访问存储卡：Windows 文件资源管理器输入 \\\\{address}\\banana，Mac 打开访达 > 前往 > 连接服务器输入 smb://{address}/banana。{getConfValue}
+settings		: %s at %.0f px, %d lines	：%s，%.0f px，%d 行
+settings		{items} > {items} (with a hint)	{items} > {items}（带提示）
+settings		Game page > Achievements	游戏页面 > 成就
+settings		Game page > Guide	游戏页面 > 攻略
+settings		Game page > Box art, top screen	游戏页面 > 上屏封面图
+settings		Game page > Box art, bottom screen	游戏页面 > 下屏封面图
+settings		Game page > Emulator (Game Boy Advance, GBA DS on the card)	游戏页面 > 模拟器（Game Boy Advance，卡内含 GBA DS）
+settings		Set	设置
+settings		Stop	停止
+settings		Connected to {network}{wstat}	已连接到 {network}{wstat}
+settings		{network} is saved with a password, and the one in reach has none: it may not be yours. Not joined; Y forgets the saved one first.	{network} 已保存密码，但当前搜索到的同名网络无密码：可能不是您的网络。未连接；按 Y 可先忘记已保存的网络。
+settings		{value} network	{value} 个网络
+settings		{value} networks	{value} 个网络
+settings		Connected to {n}.	已连接到 {n}。
+settings		Pairing with {value}	正在与 {value} 配对
+settings		Connecting to {value}	正在连接 {value}
+settings		Disconnecting {value}	正在断开 {value}
+settings		Forgetting {value}	正在忘记 {value}
+settings		{value} device	{value} 台设备
+settings		{value} devices	{value} 台设备
+settings		{value} character	{value} 个字符
+settings		{value} characters	{value} 个字符
+settings		{value} games match	匹配 {value} 款游戏
+settings		The password couldn't be checked: {out}.	无法验证密码：{out}。
+settings		Beta channel on again, with the password kept.	测试版通道已重新开启，密码已保留。
+settings		Beta channel off: Check for updates asks GitHub again. The password is kept: A turns the channel on again.	测试版通道已关闭：“检查更新”将重新从 GitHub 获取。密码已保留：按 A 可重新开启。
+settings		{percent}% · {done} of {percent} MB	{percent}% · {done} / {percent} MB
+settings		Resume: {have} of {total} MB	继续下载：{have} / {total} MB
+settings		{total} MB	{total} MB
+settings		{hz} kHz	{hz} kHz
+settings		{hz} Hz	{hz} Hz
+settings		The speaker EQ can't be written now ({livePath}).	当前无法写入扬声器 EQ（{livePath}）。
+settings		The sliders back to the profile as it is. A keeps that, B goes back to what was kept.	滑块已恢复为当前预设值。按 A 保留，按 B 恢复上次保存的设置。
+settings		Kept, and heard from the next start: {livePath} can't be written now.	已保存，将在下次启动时生效：当前无法写入 {livePath}。
+settings		{value} (adjusted)	{value}（已调整）
+settings		Heard at once in what's playing, on the speakers only. X: back to the profile as it is.	播放时立即生效，仅作用于扬声器。按 X 恢复为当前预设值。
+settings		Off: the speakers play the sound as it is.	关闭：扬声器按原声播放。
+settings		Profile	预设
+settings		{lvl} dB	{lvl} dB
+menu		{value} name	{value} 个名称
+menu		{value} names	{value} 个名称
+settings		Beta password forgotten: A asks for it again.	已忘记测试版密码：按 A 将重新要求输入。
+settings		Running {version}{slot}	当前运行 {version}{slot}
+settings		, slot {slot}	，槽位 {slot}
+settings		The update wasn't applied: {status}. This version is untouched.	未应用更新：{status}。当前版本未受影响。
+settings		The check failed: {error}.	检查失败：{error}。
+settings		A downloads it ({total} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	按 A 下载（{total} MB）到存储卡的 banana/updates 并校验；在选择“安装”前不会安装任何内容。按 X 重新检查。
+settings		GitHub has no release for this handheld. With Settings > System > Updates > Test versions left out, only stable versions count, and there are none yet.	GitHub 上暂无此掌机的发布版本。未勾选“设置 > 系统 > 更新 > 测试版本”时仅包含稳定版，目前尚无稳定版。
+settings		Two channels: GitHub's releases, or the beta testers' builds on bananaos-cfw.dev. On: the beta builds. A, then A again, turns it off (GitHub again); the password is kept for turning it back on. X twice forgets the password.	两个通道：GitHub 发布版，或 bananaos-cfw.dev 上的测试版构建。开启：使用测试版。连续按两次 A 关闭（切回 GitHub），密码将保留以便再次开启。按两次 X 忘记密码。
+settings		Two channels: GitHub's releases (now), or the beta testers' builds on bananaos-cfw.dev. A turns the beta channel on again with the password kept on the card; X twice forgets the password.	两个通道：GitHub 发布版（当前），或 bananaos-cfw.dev 上的测试版构建。按 A 使用卡上保留的密码重新开启测试版通道；按两次 X 忘记密码。
+settings		Two channels: GitHub's releases (now), or the beta testers' builds on bananaos-cfw.dev. A asks for the beta password (once: it is checked with the site, then kept on the card for the updater only).	两个通道：GitHub 发布版（当前），或 bananaos-cfw.dev 上的测试版构建。按 A 输入测试版密码（仅需一次：经网站验证后保存在卡上，仅供更新器使用）。
+settings		{value} package	{value} 个更新包
+settings		Press X again: forget	再按一次 X：忘记
+settings		Off (password kept)	关闭（已保留密码）
+settings		for the {board}	适用于 {board}
+settings		BananaOS {ver}	BananaOS {ver}
+settings		Stopping the sync. What came already stays on the card; Sync now carries on from there.	正在停止同步。已下载的内容会保留在卡上；下次“立即同步”将从此处继续。
+settings		The sync couldn't be stopped (it may be ending by itself).	无法停止同步（可能即将自行结束）。
+settings		The server doesn't know this handheld any more: pair it again.	服务器已不再识别此掌机：请重新配对。
+settings		The server's list can't be read: {ln}.	无法读取服务器列表：{ln}。
+settings		The server has no games for this handheld's systems.	服务器上没有适用于此掌机平台的游戏。
+settings		{on} chosen. With Games to sync on Chosen, Sync now brings only those.	已选 {on}。当“要同步的游戏”设为“已选”时，“立即同步”仅同步这些游戏。
+settings		%.1f GB	%.1f GB
+settings		{chosenN} chosen, {chosenBytes}	已选 {chosenN}，{chosenBytes}
+settings		Asking the server for its games...	正在向服务器请求游戏列表...
+settings		A opens a system. X ticks all of its games, or unticks them when all are ticked. B saves and goes back.	按 A 打开平台。按 X 全选其游戏，全部选中时再按则取消全选。按 B 保存并返回。
+settings		A ticks or unticks a game. X: all of this system's, or none. L and R jump a page. Games already on the card say so. B goes back to the systems.	按 A 勾选或取消勾选游戏。按 X 全选/全不选当前平台。L 和 R 翻页。卡上已有的游戏会显示标记。按 B 返回平台列表。
+settings		{value} · on the card	{value} · 在卡上
+settings		{value} · chosen	{value} · 已选
+settings		Loading...	正在加载...
+settings		{ch} of {all}{b}	{ch} / {all}{b}
+settings		Sync · on card	同步 · 在卡上
+settings		On card	在卡上
+settings		All / none	全选 / 全不选
+settings		Tick	勾选
+settings		A restarts into the new version now. If it ever fails to start, Settings > System > Updates > Previous version brings this one back.	按 A 立即重启进入新版本。如果启动失败，可通过“设置 > 系统 > 更新 > 上一版本”恢复当前版本。
+settings		{status}. This version is untouched.	{status}。当前版本未受影响。
+settings		BananaOS's (game panel)	BananaOS（游戏面板）
+settings		GBA DS	GBA DS
+menu		Show the list	显示列表
+menu		None for this system	此平台无可用项
+menu		The card couldn't be written.	无法写入存储卡。
+settings		The picture's shader for this game only, in either emulator; the others follow the Shader on the emulator's page in Settings > Nintendo DS. None scales smoothly and costs no GPU work.	仅用于此游戏的画面着色器，适用于两款模拟器；其余游戏遵循“设置 > Nintendo DS”中对应模拟器页面的着色器设置。“无”为平滑缩放且不消耗 GPU 性能。
+settings		GBA DS: kyannon's emulator, its map or HUD on the bottom screen for the games it supports. BananaOS's: RetroArch on one screen and the game panel on the other, with the Pokémon and game companions. As the list: the Game Boy Advance list's own way; with GBA DS switched on there, a game a companion is for still gets BananaOS's.	GBA DS：kyannon 的模拟器，支持的游戏可在下屏显示地图或 HUD。BananaOS：一屏运行 RetroArch，另一屏显示游戏面板，支持宝可梦及游戏助手。跟随列表：沿用 GBA 列表设置；即使列表开启了 GBA DS，有专属助手的游戏仍会使用 BananaOS。
+settings		SuperDrastic (DraStic) only. On draws the DS's 3D beside the game, the faster way; Off draws it in step with the game, for a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games). The others follow Settings > Nintendo DS > SuperDrastic > Threaded 3D.	仅限 SuperDrastic（DraStic）。开启：异步渲染 DS 的 3D 画面，速度更快；关闭：与游戏同步渲染，适合 3D 显示在错误屏幕或延迟一帧的游戏（如勇者斗恶龙系列）。其余遵循“设置 > Nintendo DS > SuperDrastic > 多线程 3D”。
+settings		The size the DS's 3D is drawn at for this game, in either emulator: 1x the DS's own, 2x twice, 3x and 4x (experimental) three and four times, the sharpest and the heaviest (a busy 3D scene can drop below full speed). SuperDrastic draws 3x and 4x at 2x, its most. The others follow each emulator's 3D resolution (Settings > Nintendo DS > BananaDS or SuperDrastic).	此游戏在两款模拟器中的 DS 3D 渲染分辨率：1x 为 DS 原生，2x 为两倍，3x 和 4x（实验性）为三倍和四倍，画面最清晰但负载最高（复杂 3D 场景可能掉帧）。SuperDrastic 最高为 2x，3x 和 4x 均按 2x 渲染。其余遵循各模拟器的 3D 分辨率设置（设置 > Nintendo DS > BananaDS 或 SuperDrastic）。
+settings		BananaDS only. How fast the DS's own CPU runs for this game, over Settings' and its Timing's. Faster stops a game's own slowdown in busy places (Origin HeartGold's towns). Above 67 MHz isn't a DS's speed: if this game hangs or goes wrong, set it back.	仅限 BananaDS。此游戏的 DS CPU 频率，覆盖全局设置与“时序”设置。提高频率可消除繁忙场景的自身卡顿（如 Origin HeartGold 的城镇）。高于 67 MHz 非 DS 原生频率：若游戏卡死或异常，请调回。
+settings		BananaDS only. Fast lets the DS's two CPUs run longer between meeting for this game (up to about 10% faster in HeartGold and hacks of it like Origin HeartGold), Accurate is melonDS's own. Fast can break a game (Golden Sun: Dark Dawn loses its 3D world): if this one goes wrong, set it back. Fast, DSi CPU also runs the game's main CPU at the DSi's 133 MHz: a game that slows down by itself on a DS (Origin HeartGold's busy towns) keeps its speed, for more of the handheld's power. The others follow Settings > Nintendo DS > BananaDS > Timing.	仅限 BananaDS。“快速”允许 DS 双 CPU 在同步前运行更长时间（在心金及其改版如 Origin HeartGold 中最高提速约 10%）；“精确”为 melonDS 原生模式。“快速”可能导致部分游戏异常（如《黄金太阳：漆黑的黎明》丢失 3D 场景）：若出问题请调回。“快速（DSi CPU）”还会将主 CPU 提升至 DSi 的 133 MHz，消除 DS 原生掉帧，但功耗更高。其余遵循“设置 > Nintendo DS > BananaDS > 时序”。
+settings		Removes this game's file from the card: {file}. Left and right choose whether its saves, save states and box art go too, or stay (they come back if you copy the game again). Nothing else is touched: no other game, no BIOS. A asks first; A again deletes.	从存储卡中删除此游戏文件：{file}。按左右键选择是否一并删除存档、即时存档和封面图，或予以保留（重新复制游戏后会恢复）。不会触碰其他任何游戏或 BIOS。按 A 确认提示；再按 A 删除。
+settings		A text file beside the game with its name: {pgGuide}. A reads it on both panels: L and R turn its pages, B comes back here, and it opens where you left it while the menu runs.	位于游戏旁的同名文本文件：{pgGuide}。按 A 在双屏阅读：L 和 R 翻页，B 返回此处，菜单运行期间会记住上次阅读位置。
+settings		Every achievement of this game on RetroAchievements: which are unlocked (when, and softcore or hardcore) and which are still locked, with their points and what each asks for. A shows the list. It is read from the site with the account in Settings > System > First-time setup, and kept on the card for when there is no connection.	此游戏在 RetroAchievements 上的全部成就：已解锁（含时间及普通/硬核模式）与未解锁状态、点数及达成条件。按 A 查看列表。使用“设置 > 系统 > 首次设置”中的账号获取，并缓存在卡上供离线查看。
+settings		Which cover the top screen shows for this game: the one Box art fetched, or libretro's, TwilightBoxart's or IGDB's. {value}	此游戏在上屏显示的封面：使用“封面图”抓取的封面，或 libretro、TwilightBoxart、IGDB 的封面。{value}
+settings		Which cover this game's cartridge shows on the bottom screen: the one Box art fetched, or libretro's, TwilightBoxart's or IGDB's. {value}	此游戏卡带在下屏显示的封面：使用“封面图”抓取的封面，或 libretro、TwilightBoxart、IGDB 的封面。{value}
+settings		{PG_ART_TOP}System follows Settings > System > Box art (the system's own, else all games'). Run Box art again to fetch a cover it doesn't have yet.	{PG_ART_TOP}“系统”将遵循“设置 > 系统 > 封面图”（优先平台单独设置，其次全局设置）。重新运行“封面图”可抓取尚未获取的封面。
+menu		As the list	跟随列表
+menu		As in Settings ({gcpu} MHz)	遵循设置（{gcpu} MHz）
+menu		Box art, top screen	上屏封面图
+menu		Box art, bottom screen	下屏封面图
+menu		This game's DS CPU speed	此游戏的 DS CPU 频率
+menu		This game's achievements	此游戏的成就
+menu		This game's guide	此游戏的攻略
+menu		This game's top screen cover	此游戏的上屏封面
+menu		This game's bottom screen cover	此游戏的下屏封面
+menu		Show	显示
+menu		Read	阅读
+settings		A Wi-Fi password has 8 to 63 characters; this one has {pw}.	Wi-Fi 密码需为 8 到 63 个字符；当前为 {pw}。
+settings		Twitch app's Client Secret	Twitch 应用的 Client Secret
+settings		Asking {done}...	正在请求 {done}...
+settings		pair {hsUrl} {code}	pair {hsUrl} {code}
+settings		Checking the account {user}...	正在验证账号 {user}...
+settings		Logged in as {name}{score}	已登录：{name}{score}
+settings		· {score} points	· {score} 分
+settings		The server said no ({status})	服务器拒绝了请求（{status}）
+settings		Testing {tSsid}...	正在测试 {tSsid}...
+settings		For the clock on the top screen and the games' own clocks. Left and right change it{tTime}	用于上屏时钟及游戏内置时钟。按左右键调整{tTime}
+settings		; the time itself came from the internet.	；时间已从网络同步。
+settings		Checking {ra}...	正在验证 {ra}...
+settings		{value} (no internet)	{value}（无网络连接）
+settings		Connected, address {tIp}	已连接，地址 {tIp}
+menu		{done} of {b} found	已找到 {done} / {b}
+files		{folder} min	{folder} 分钟
+files		{folder} h {folder} min	{folder} 小时 {folder} 分钟
+files		The second SD card was taken out.	第二张 SD 卡已拔出。
+files		{d} can't be read: {reason}.	无法读取 {d}：{reason}。
+files		{files} free	可用 {files}
+files		Add a server	添加服务器
+files		Download options	下载选项
+files		Folder	文件夹
+files		Downloading	正在下载
+files		Paste here	粘贴到此处
+files		Download {clipWhat}	下载 {clipWhat}
+files		Copy {value}	复制 {value}
+files		Move {value}	移动 {value}
+files		Copy	复制
+files		Move	移动
+files		Rename	重命名
+files		Unpack...	解压...
+files		New folder	新建文件夹
+files		Mark all	全选
+files		Unmark all	取消全选
+files		Clear the clipboard	清空剪贴板
+files		Keep both	两者均保留
+files		New names	重命名新文件
+files		Skip those	跳过这些
+files		Press Y again to stop. What is done stays; the file in hand is left out.	再按一次 Y 停止。已完成的内容会保留；当前正在处理的文件会被跳过。
+files		Nothing was pasted.	未粘贴任何内容。
+files		{value} to copy	待复制：{value}
+files		{value} to move	待移动：{value}
+files		{row}: open the folder they go to, then X, Paste here.	{row}：打开目标文件夹，然后按 X 选择“粘贴到此处”。
+files		A types the key, B deletes, X capitals, L symbols, Y a space, START renames it, SELECT leaves it as it was. Or tap the keys. Not in a name: \\ / : * ? " < > |.	A 输入字符，B 删除，X 切换大写，L 切换符号，Y 空格，START 确认重命名，SELECT 保持原名。也可直接点按键盘。名称不能包含：\\ / : * ? " < > |。
+files		{value} A game's saves, play time and star in Favorites go by its file name: renamed, it starts without them (they stay where they are).	{value} 游戏的存档、游玩时长和收藏星标均按文件名关联：重命名后将以无记录状态启动（原记录仍留在原处）。
+files		The clipboard is empty.	剪贴板为空。
+files		New folder in	新建文件夹于
+files		A types the key, B deletes, X capitals, L symbols, Y a space, START makes the folder, SELECT cancels. Or tap the keys. Not in a name: \\ / : * ? " < > |.	A 输入字符，B 删除，X 切换大写，L 切换符号，Y 空格，START 创建文件夹，SELECT 取消。也可直接点按键盘。名称不能包含：\\ / : * ? " < > |。
+files		Not into banana/: it holds Banana's own files (the settings, the servers, the jobs). Choose another folder.	不能放入 banana/：此目录存放系统自身文件（设置、服务器、任务）。请选择其他文件夹。
+files		Not into banana/: it holds Banana's own files (the settings, the servers, the jobs).	不能放入 banana/：此目录存放系统自身文件（设置、服务器、任务）。
+files		in {dir}	位于 {dir}
+files		into {dest}	到 {dest}
+files		Deleted	已删除
+files		Copied	已复制
+files		Moved	已移动
+files		into {jobWhere}.	到 {jobWhere}。
+files		Stopped: {done} of {pr}{del}	已停止：{done} / {pr}{del}
+files		{value} deleted.	已删除 {value}。
+files		{value} done.	已完成 {value}。
+files		Nothing was deleted.	未删除任何内容。
+files		{value} left as it was.	{value} 保持原样。
+files		{value} left as they were.	{value} 保持原样。
+files		{failed} couldn't be: {error}	{failed} 无法完成：{error}
+files		{value} But a card refused a write at the end, or was taken out: some of it may not be on it.	{value} 但存储卡在最后拒绝写入或已被拔出：部分内容可能未写入。
+files		Made the folder {text}.	已创建文件夹 {text}。
+files		Renamed {renaming} to {text}.	已将 {renaming} 重命名为 {text}。
+files		In the clipboard: {clipWhat} to download, from {title} {dir}.	剪贴板中：待下载 {clipWhat}，来自 {title} {dir}。
+files		In the clipboard: {what}{clipOp}, from {clipFrom}.	剪贴板中：{what}{clipOp}，来自 {clipFrom}。
+files		Unpacking {value}	正在解压 {value}
+files		Downloading {value}	正在下载 {value}
+files		Choose a folder	选择文件夹
+files		{files} free of {files}	可用 {files} / 共 {files}
+files		{pickNote}A opens a card, then its folders: Y takes the folder shown (A too, on a file or in an empty folder), X makes a new one. B goes back to the download as it was.	{pickNote}按 A 打开存储卡及文件夹：按 Y 选定当前文件夹（在文件上或空文件夹中按 A 也可），按 X 新建文件夹。按 B 返回之前的下载界面。
+files		The cards' folders and files: A opens a card. In a folder, Y marks, X copies, moves, renames, deletes or unpacks what is marked, or makes a new folder. LEFT and RIGHT turn a page, L and R go to the first and last rows. START: Files' settings (a new server, the download options).	存储卡中的文件夹与文件：按 A 打开存储卡。在文件夹中，按 Y 标记，按 X 对已标记项执行复制、移动、重命名、删除、解压或新建文件夹。左右方向键翻页，L/R 跳至首行或末行。按 START 打开文件设置（添加服务器、下载选项）。
+files		A shows each file. It carries on in the background while you play (paused) or the menu shows anything else; with the lid closed it finishes before the handheld sleeps.	按 A 查看每个文件。游玩（暂停）或浏览其他菜单时会在后台继续；合盖后会在掌机休眠前完成。
+files		A opens its folders: Y marks, X downloads what is marked into a folder on a card, or copies it for Paste here in one. Y here changes the server or deletes it.	按 A 打开其文件夹：按 Y 标记，按 X 将已标记项下载到存储卡文件夹，或复制到剪贴板以便在目标处粘贴。在此处按 Y 可编辑或删除服务器。
+files		{value} Plain FTP sends the password unencrypted.	{value} 明文 FTP 会以未加密方式发送密码。
+files		Files' settings	文件设置
+files		A NAS, or a computer sharing a folder: over SMB (Windows' and macOS's file sharing, most NAS), SFTP (SSH) or FTP. Its files are downloaded onto the cards, archives unpacked.	NAS 或共享文件夹的电脑：支持 SMB（Windows/macOS 文件共享及大多数 NAS）、SFTP (SSH) 或 FTP。文件将下载到存储卡并可自动解压。
+files		Unpacking after a download, the archive deleted after, an archive's single folder unwrapped, the servers' hidden files.	下载后自动解压、解压后删除压缩包、解包单层文件夹，以及显示服务器隐藏文件。
+files		{value} B goes back to the cards and the servers.	{value} 按 B 返回存储卡与服务器列表。
+files		An empty folder	空文件夹
+files		{pickNote}A or Y takes this folder, X makes a new one in it. B goes up.	{pickNote}按 A 或 Y 选定此文件夹，按 X 在其中新建文件夹。按 B 返回上一级。
+files		A or X makes a new folder here{clipEmpty}{clipNote}	按 A 或 X 在此处新建文件夹{clipEmpty}{clipNote}
+files		, or pastes.	，或粘贴。
+files		Folder · {n}	文件夹 · {n}
+files		A opens it, Y marks, X: {value}	A 打开，Y 标记，X：{value}
+files		A reads it, Y marks, X: {value}	A 查看，Y 标记，X：{value}
+files		Y marks, A or X: {value}	Y 标记，A 或 X：{value}
+files		{error}copy, move, rename, delete, unpack, a new folder. B goes up.{clipNote}	{error}复制、移动、重命名、删除、解压、新建文件夹。B 返回上一级。{clipNote}
+files		{name}A download is writing it: it takes its own name once it is whole.{clipNote}	{name}正在下载写入中：完成后将恢复原文件名。{clipNote}
+files		item marked	项已标记
+files		items marked	项已标记
+files		{marked}: X for what to do with them.{clipNote}	已标记 {marked}：按 X 选择操作。{clipNote}
+files		A opens it. Y takes	A 打开。Y 选定
+files		A or Y takes	A 或 Y 选定
+files		{dir} the folder shown ({dir}), X makes a new one in it. B goes up; from the cards, back to the download as it was.	{dir} 当前文件夹（{dir}），按 X 在其中新建文件夹。按 B 返回上一级；在存储卡列表按 B 返回下载界面。
+files		{value} A game's play time and its star in Favorites go by its place: moved, it starts without them (its saves go by its name and stay).	{value} 游戏的游玩时长和收藏星标按路径关联：移动后将以无记录状态启动（存档按文件名关联，仍会保留）。
+files		From {title} into this folder: {dir}. The next page says how (archives unpacked, files already here).	从 {title} 下载到此文件夹：{dir}。下一页可设置下载方式（解压压缩包、处理同名文件）。
+files		Into this folder: {dir}. A name already here asks first.{clipOp}	到此文件夹：{dir}。遇到同名文件会先询问。{clipOp}
+files		{value} Moved on one card it is at once; from the other card each file is copied, then deleted where it was.	{value} 同卡移动即时完成；跨卡移动会逐个复制后再删除原文件。
+files		Into the clipboard: then open the folder it goes to, and X, Paste here.	已放入剪贴板：打开目标文件夹，按 X 选择“粘贴到此处”。
+files		Into the clipboard, to be moved: then open the folder it goes to, and X, Paste here.	已放入剪贴板（待移动）：打开目标文件夹，按 X 选择“粘贴到此处”。
+files		A new name, typed on the keyboard.	使用键盘输入新名称。
+files		Press A again to delete {movable} for good (a folder with everything in it, hidden files too).	再按一次 A 永久删除 {movable}（包括文件夹内的所有内容及隐藏文件）。
+files		For good: there is no bin. A twice.	永久删除，无回收站。按两次 A 确认。
+files		A folder in {dir}, its name typed on the keyboard.	在 {dir} 中新建文件夹，使用键盘输入名称。
+files		Into a folder chosen on the next page (this one first): zip, 7z and RAR archives, multi-volume ones by their first part, one with a password asked for it.	解压到下一页选择的文件夹（默认为当前目录）：支持 ZIP、7Z 和 RAR 压缩包，分卷压缩请选择首卷，加密压缩包将提示输入密码。
+files		Every entry of this folder, for Copy, Move or Delete.	标记此文件夹中的所有项目，以便复制、移动或删除。
+files		What Copy or Move put in it is let go of: nothing on the cards or the servers changes.	清除剪贴板中的复制或移动项：不会更改存储卡或服务器上的任何文件。
+files		{keep} So it can be copied, not moved, renamed or deleted.	{keep} 因此只能复制，不能移动、重命名或删除。
+files		Not {stay}: the card's own {stay} where {stay}	不能操作 {stay}：存储卡自带的 {stay} 必须留在 {stay}
+files		folder stays	文件夹
+files		folders stay	文件夹
+files		it is.	原处。
+files		they are.	原处。
+files		Already here	文件已存在
+files		{names}. Keep both gives the new ones another name (2); Replace puts them over the old ones (a folder: the two in one); Skip those leaves them out. B pastes nothing.	{names}。两者均保留会将新文件重命名为 (2)；替换将覆盖旧文件（文件夹则合并）；跳过这些则不粘贴同名项。按 B 取消全部粘贴。
+files		Deleting	正在删除
+files		Copying	正在复制
+files		Moving	正在移动
+files		Counting...	正在统计...
+files		{plural} so far	已处理 {plural}
+files		Files stays open till it is done. Y stops: what is deleted stays deleted.	操作完成前将保持文件页面打开。按 Y 停止：已删除的文件无法恢复。
+files		Each file goes in under a hidden name and takes its own once it is whole. Files stays open till it is done; Y stops: what is done stays.	每个文件会先以隐藏名称写入，完成后恢复原名。操作完成前将保持文件页面打开；按 Y 停止：已完成的部分会保留。
+files		· {files}/s · {duration} left	· {files}/秒 · 剩余 {duration}
+files		{marked} marked	已标记 {marked}
+files		What to do	选择操作
+files		Nothing to show.	暂无内容。
+files		Stop!	停止！
+files		Up	上一级
+files		Edit	编辑
+files		Add	添加
+files		Unpack here	解压到此处
+files		Download here	下载到此处
+files		Unmark	取消标记
+files		Mark	标记
+files		Actions	操作
+files		Paste	粘贴
+files		Unpack	解压
+files		{name} isn't text: it can't be read here.	{name} 不是文本文件，无法在此阅读。
+files		This file is empty.	此文件为空。
+files		The file goes on: only its first {files} of {bytes} is shown here.	文件尚未结束：此处仅显示前 {files}，共 {bytes}。
+files		Page	页
+files		FTPS	FTPS
+files		Files' helper ({prog}) couldn't be started.	无法启动文件助手（{prog}）。
+files		Stopped.	已停止。
+files		{help} START when it is typed.	{help} 输入完成后按 Start。
+files		That card was taken out: choose the folder again.	该存储卡已拔出，请重新选择文件夹。
+files		Finished: {downloaded} downloaded	已完成：已下载 {downloaded}
+files		Finished	已完成
+files		, {unpacked} unpacked	，已解压 {unpacked}
+files		, {failed} failed	，失败 {failed}
+files		, {packed} left packed	，保留压缩 {packed}
+files		Cancelling	正在取消
+files		Cancelling: the job stops	正在取消：任务即将停止
+files		Needs a password	需要密码
+files		Waiting for the password of {name}	正在等待 {name} 的密码
+files		Stopped	已停止
+files		Stopped: {reason} A goes on once it is back.	已停止：{reason} 恢复后按 A 继续。
+files		Stopped: A goes on from where it was	已停止：按 A 从断点继续
+files		Downloading {of}: {percent}%	正在下载 {of}：{percent}%
+files		· {duration} left	· 剩余 {duration}
+files		Trying again	正在重试
+files		Trying again in {seconds} s ({attempt} of {retries})	将在 {seconds} 秒后重试（第 {attempt}/{retries} 次）
+files		Unpacking {percent}%	正在解压 {percent}%
+files		Unpacking {of}: {percent}%	正在解压 {of}：{percent}%
+files		Connecting	正在连接
+files		Connecting ({of})	正在连接（{of}）
+files		Working	正在处理
+files		The password of {name}: the download goes on with it. It isn't kept (the server's Remember password is off).	{name} 的密码：输入后将继续下载。密码不会保存（此服务器未开启记住密码）。
+files		Stopped. The files downloaded so far are kept: A goes on from where it was.	已停止。已下载的文件已保留：按 A 从断点继续。
+files		Cancelling...	正在取消...
+files		Cancelled. The files it had finished stay on the card.	已取消。已完成的文件将保留在存储卡上。
+files		Link	链接
+files		{value} (by type)	{value}（按类型）
+files		{value} (as last time)	{value}（同上次）
+files		{value} (new)	{value}（新建）
+files		· {fetch} free	· 可用 {fetch}
+files		Card	存储卡
+files		Unpack archives	解压压缩包
+files		Yes	是
+files		No	否
+files		Zips	ZIP 文件
+files		Unpack them too	一并解压
+files		Keep them as they are	保持原样
+files		Delete the archive after	解压后删除压缩包
+files		Delete archives after	解压后删除压缩包
+files		Skip them	跳过
+files		Replace them	替换
+files		Not unpacked	未解压
+files		(the address)	（地址）
+files		Protocol	协议
+files		FTP	FTP
+files		SFTP	SFTP
+files		SMB	SMB
+files		Address	地址
+files		Type it	输入
+files		Port	端口
+files		Anonymous	匿名
+files		User	用户名
+files		Kept	已保存
+files		Remember password	记住密码
+files		Domain	域
+files		Start folder	起始文件夹
+files		Where the login lands	登录后默认目录
+files		FTPS (TLS)	FTPS (TLS)
+files		File names	文件名编码
+files		Delete this server	删除此服务器
+files		Ask	询问
+files		Unpack after a download	下载后解压
+files		Unwrap a single folder	展开单层文件夹
+files		Hidden files on servers	服务器隐藏文件
+files		Shown	显示
+files		It is kept on the card, sealed for this handheld (Remember password).	已加密保存在存储卡中，仅限本机使用（记住密码）。
+files		It isn't kept: Files asks for it again next time (the server's Remember password is off).	不会保存：下次访问时需重新输入（此服务器未开启记住密码）。
+files		Listing {listing}...	正在列出 {listing}...
+files		The server refused the name or the password: type it again.	服务器拒绝了用户名或密码，请重新输入。
+files		{title}'s key changed: it isn't the server it was ({last} before, {last} now). If it wasn't reinstalled, someone may be in between. Press A again to trust the new key.	{title} 的密钥已变更：与之前不一致（原 {last}，现 {last}）。如果未重装服务器，可能存在中间人攻击。再按一次 A 信任新密钥。
+files		{existingCount} of {files}{existingCount} there already: skip them, replace them or keep both, then Download.	{existingCount} / {files}{existingCount}已存在：请选择跳过、替换或保留两者，然后再下载。
+files		{value} is	{value}个
+files		{value} are	{value}个
+files		That password is wrong: type it again.	密码错误，请重新输入。
+files		The archive is protected by a password.	此压缩包受密码保护。
+files		{plural}, {fetch} unpacked.	{plural}，解压后 {fetch}。
+files		Unpacking it takes {fetch} of memory, and {fetch} is free: it may fail. Press A again to try anyway.	解压需要 {fetch} 内存，当前仅剩 {fetch}，可能会失败。再按一次 A 仍要尝试。
+files		Saved.	已保存。
+files		Deleted.	已删除。
+files		Listing the files...	正在列出文件...
+files		Everything chosen is there already.	所选内容均已存在。
+files		Not enough room on {label}: {fetch} needed, {fetch} free.	{label} 空间不足：需要 {fetch}，可用 {fetch}。
+files		A file is {fetch}: this card (FAT32) takes 4 GB a file at most.	单个文件大小为 {fetch}：此存储卡（FAT32）单文件上限为 4 GB。
+files		{todo} from {title}	{todo}（来自 {title}）
+files		Couldn't write the job in {jobs}.	无法在 {jobs} 中写入任务。
+files		Looking into {fetch}...	正在查看 {fetch}...
+files		Unpack {fetch}	解压 {fetch}
+files		What the list calls it (empty: its address).	在列表中显示的名称（留空则显示地址）。
+files		The NAS's or the computer's IP address on your network, like 192.168.1.10, or its name.	NAS 或电脑在局域网中的 IP 地址（如 192.168.1.10）或主机名。
+files		SMB 445, SFTP 22, FTP 21: change it only when the server uses another.	默认端口：SMB 445、SFTP 22、FTP 21，仅在服务器使用其他端口时修改。
+files		The account's name on the server.	服务器上的账号名称。
+files		The account's password. Kept sealed on the card when Remember password is on.	账号密码。开启“记住密码”后会加密保存在存储卡中。
+files		Only for an account in a Windows domain: usually empty.	仅用于 Windows 域账号，通常留空。
+files		Where its folders open, like /Games (on SMB the share first: /Games is the share Games). Empty: where the login lands.	打开时的起始目录，如 /Games（SMB 需先写共享名：/Games 表示 Games 共享）。留空则使用登录默认目录。
+files		The server's address is needed: an IP address like 192.168.1.10, or its name.	需要填写服务器地址：例如 192.168.1.10 或主机名。
+files		Plain FTP sends the password unencrypted: prefer FTPS or SFTP when the server has them. Press A again to save anyway.	明文 FTP 会以未加密方式发送密码，若服务器支持建议改用 FTPS 或 SFTP。再按一次 A 仍要保存。
+files		Saving...	正在保存...
+files		Press X again to stop. The files downloaded so far are kept, and Resume goes on.	再按一次 X 停止。已下载的文件会保留，之后可继续下载。
+files		Press Y again to cancel this job: what it hasn't finished is deleted (the files it finished stay on the card).	再按一次 Y 取消此任务：未完成的部分将被删除（已完成的文件保留在存储卡上）。
+files		Trusting the new key...	正在信任新密钥...
+files		{targets} to download: open the folder they go to on a card, then X, Paste here.	待下载 {targets}：请在存储卡中打开目标文件夹，然后按 X 选择“粘贴到此处”。
+files		Its name	名称
+files		Its address	地址
+files		Its port	端口
+files		The user	用户名
+files		The password	密码
+files		Its domain	域
+files		The start folder	起始文件夹
+files		{title} goes from the list (its password too). Press A again.	将从列表中移除 {title}（含已保存密码）。请再按一次 A 确认。
+files		Change a server	修改服务器
+files		A new server	新建服务器
+files		SMB: Windows' and macOS's file sharing, and most NAS (SMB 2 and 3). SFTP: SSH's file transfer, with a password. FTP: FTP or FTPS, passive.	SMB：Windows、macOS 文件共享及大多数 NAS（SMB 2/3）。SFTP：基于 SSH 的密码文件传输。FTP：FTP 或 FTPS（被动模式）。
+files		Anonymous: the server's public files, no account.	匿名：无需账号访问服务器的公开文件。
+files		Guest: the share without an account (a NAS's public folder).	访客：无需账号访问共享（如 NAS 的公共文件夹）。
+files		Yes: kept on the card, sealed for this handheld (another one, or a computer, can't read it). No: asked each time.	是：加密保存在存储卡中，仅本机可读（其他掌机或电脑无法读取）。否：每次询问。
+files		FTPS: the login and the files encrypted (explicit TLS). Its certificate is trusted the first time and checked after.	FTPS：登录与文件传输均加密（显式 TLS）。首次连接时信任证书，之后自动校验。
+files		How an old server writes names in Cyrillic: UTF-8 for any recent one, CP1251 or CP866 for an old Windows one.	旧服务器的西里尔文文件名编码：新服务器选 UTF-8，旧 Windows 服务器选 CP1251 或 CP866。
+files		START saves too.	按 Start 也可保存。
+files		The server goes from the list, its password with it.	将从列表中移除此服务器及其密码。
+files		{fieldHelp} A types it.	{fieldHelp} 按 A 输入。
+files		Not connected: A tries again. B goes back.	未连接：按 A 重试，按 B 返回。
+files		{marked} marked{bytes}.	已标记 {marked}{bytes}。
+files		A opens a folder. Y marks, X: download what is marked (a folder with all in it), or copy it to paste in a card's folder. SELECT reads the folder again, B goes up.	按 A 打开文件夹，按 Y 标记，按 X 下载已标记项（含子文件夹）或复制以粘贴到存储卡文件夹，按 Select 刷新，按 B 返回上级。
+files		Into {dest}{how}: the next page says where, and any folder on a card can be chosen there.	保存到 {dest}{how}：下一页可查看路径，也可另选存储卡上的任意文件夹。
+files		, by the files' type	（按文件类型）
+files		, as last time	（同上次）
+files		Into Files' clipboard: then open a folder on a card, and X, Paste here downloads them there.	已放入文件剪贴板：请在存储卡中打开目标文件夹，按 X 选择“粘贴到此处”即可下载。
+files		Every entry of this folder, for Download or Copy.	选中此文件夹中的全部项目，用于下载或复制。
+files		Into the folder chosen. Archives of one folder are unwrapped (Options).	解压到所选文件夹。仅含单个文件夹的压缩包会自动展开（见选项）。
+files		Into the folder chosen. Archives are unpacked after their last part comes in.	解压到所选文件夹。分卷压缩包将在最后一个分卷下载完成后解压。
+files		The files' type says it. {value}	根据文件类型自动决定。{value}
+files		Where this server folder's downloads went last time. {value}	沿用此服务器文件夹上次的下载位置。{value}
+files		A chooses another folder on the cards, or makes one: Files opens on it, Y takes the folder shown (A too, on a file or in an empty folder), X makes a new one.{local}	按 A 选择或新建存储卡文件夹：在文件管理器中按 Y 选定当前文件夹（在文件上或空文件夹中按 A 亦可），按 X 新建文件夹。{local}
+files		{value} A server's folder goes in as a folder.	{value} 服务器文件夹将作为文件夹保存。
+files		{value} The server's folder of this system goes into it itself.	{value} 此系统的服务器文件夹将直接放入该目录。
+files		The same folder on the other card (made when it starts, if it isn't there).	另一张存储卡上的相同文件夹（如不存在将在开始时自动创建）。
+files		Yes: 7z and RAR archives unpacked into the folder, then (Delete archives after) deleted. This system plays its games zipped: its zips are kept as they are unless the next row says otherwise.	是：将 7Z 和 RAR 压缩包解压到文件夹，然后按“解压后删除压缩包”设置删除。此系统支持直接运行 ZIP 游戏，默认保留 ZIP，除非下一行另作设置。
+files		Yes: archives unpacked into the folder, then (Delete archives after) deleted. Zips for a system that plays them zipped are kept as they are by default.	是：将压缩包解压到文件夹，然后按“解压后删除压缩包”设置删除。支持直接运行 ZIP 的系统默认保留 ZIP。
+files		This system plays its games zipped, so its zips are kept as they are, the 7z and RAR archives unpacked all the same. Unpack them too: the zips as well.	此系统支持直接运行 ZIP 游戏，因此默认保留 ZIP，仅解压 7Z 和 RAR。选择“一并解压”则会同时解压 ZIP。
+files		Skip them: those stay as they are. Replace them: the new ones over the old. Keep both: the new ones get another name (2).	跳过：保留原文件。替换：用新文件覆盖旧文件。保留两者：新文件重命名为 (2)。
+files		Each archive into the folder chosen. One with a password stays packed: its row on the next page unpacks it, the password typed then.	将每个压缩包解压到所选文件夹。加密压缩包会保持压缩状态，可在下一页选中后输入密码解压。
+files		Unpacking	正在解压
+files		Nothing to do	无待处理任务
+files		{value} A shows it in Files, to unpack it from there.	{value} 按 A 在文件管理器中显示，以便从那里解压。
+files		A clears it (the files stay on the card). Your games show in the menu when you go back to it.	按 A 清除记录（文件保留在存储卡上）。返回主菜单后即可看到游戏。
+files		The job stops, then what it hasn't finished is deleted.	任务将停止，并删除未完成的文件。
+files		A types the password. Y cancels the download.	按 A 输入密码，按 Y 取消下载。
+files		A goes on from where it stopped. Y cancels it: what it hasn't finished is deleted.	按 A 从断点继续，按 Y 取消并删除未完成的文件。
+files		B goes back: it carries on meanwhile, also while you play (paused) or the menu shows anything else. X stops it, Y cancels it.	按 B 返回：任务会在后台继续运行（游玩暂停或浏览其他菜单时也会继续）。按 X 停止，按 Y 取消。
+files		{jobsBehind} after this one.	后面还有 {jobsBehind}。
+files		more job waits	个任务等待中
+files		more jobs wait	个任务等待中
+files		Ask: the Download page asks each time. Always or Never: it doesn't ask.	询问：每次在下载页询问。总是/从不：不再询问。
+files		An archive unpacked is deleted after (all its parts): ask each time, always or never.	压缩包解压完成后删除（含所有分卷）：每次询问、总是或从不。
+files		An archive holding a single folder: its contents go into the folder chosen, not the folder itself.	若压缩包内仅包含一个文件夹，则直接将其内容解压到目标文件夹，而不额外嵌套一层文件夹。
+files		Files and folders whose names start with a dot, on the servers (the cards' stay hidden in Files).	显示服务器上以点号开头的文件和文件夹（存储卡上的隐藏文件仍保持隐藏）。
+files		Change the server	修改服务器
+files		Unpack where	解压位置
+files		Download where	下载位置
+files		Last unpacking	上次解压
+files		Last download	上次下载
+files		Not connected.	未连接。
+files		Nothing to download.	没有可下载的内容。
+files		Trust	信任
+files		Clear	清除
+files		Cancel!	确认取消！
+files		{title} isn't in the list of servers any more.	{title} 已不在服务器列表中。
+bshare		KB	KB
+bshare		MB	MB
+bshare		GB	GB
+bshare		TB	TB
+bshare		{m} files and folders	{m} 个文件与文件夹
+bshare		Wrong PIN for	PIN 错误：
+bshare		PIN for	输入 PIN：
+bshare		That PIN wasn't right. {value}	PIN 不正确。{value}
+bshare		{value} asks for a PIN: it is in LocalSend there (Settings, Require PIN). START sends with it, B gives up.	{value} 需要输入 PIN：可在对方 LocalSend（设置 -> 需要 PIN）中查看。按 START 发送，按 B 放弃。
+bshare		accept {value}	接收 {value}
+bshare		decline {value}	拒绝 {value}
+bshare		Receiving from {reqFrom}...	正在接收来自 {reqFrom} 的文件...
+bshare		Declined: nothing was saved.	已拒绝：未保存任何文件。
+bshare		That folder can't be read.	无法读取该文件夹。
+bshare		Computer	电脑
+bshare		Handheld	掌机
+bshare		Phone	手机
+bshare		Browser	浏览器
+bshare		Device	设备
+bshare		Send	发送
+bshare		{deviceName} (gone)	{deviceName}（已离线）
+bshare		Receive when closed	关闭时接收
+bshare		Require PIN	需要 PIN
+bshare		PIN	PIN
+bshare		Bshare	Bshare
+bshare		Your PIN	本机 PIN
+bshare		The PIN a phone or computer types to send here: 4 to 8 digits. START keeps it.	手机或电脑向本机发送时需输入的 PIN：4 至 8 位数字。按 START 保存。
+bshare		A send is under way: Sending shows it.	已有发送任务正在进行：可在“正在发送”中查看。
+bshare		Choose a device first: a phone or computer with LocalSend open.	请先选择设备：需已打开 LocalSend 的手机或电脑。
+bshare		Choose the files first.	请先选择文件。
+bshare		A PIN is 4 to 8 digits: kept as it was.	PIN 须为 4 至 8 位数字：已保持原设置。
+bshare		Get files from a phone or computer with LocalSend.	通过 LocalSend 从手机或电脑接收文件。
+bshare		Seen as {name} while this page is open.	打开此页面时将显示为 {name}。
+bshare		Send files or folders to a phone or computer with LocalSend open.	向已打开 LocalSend 的手机或电脑发送文件或文件夹。
+bshare		Receiving while Bshare is closed, and about Bshare.	Bshare 关闭时的接收设置与关于信息。
+bshare		{reqFrom} wants to send	{reqFrom} 请求发送
+bshare		First: {reqFirst}.	首个文件：{reqFirst}。
+bshare		Nothing is saved.	不会保存任何文件。
+bshare		Everything goes into {location}.	所有文件将保存到 {location}。
+bshare		Seen as {name}{myPin}	显示名称：{name}{myPin}
+bshare		·  PIN {myPin}	·  PIN {myPin}
+bshare		Open LocalSend on your phone or computer, on the same Wi-Fi, and send to {name}.{myPin}	在同一 Wi-Fi 下的手机或电脑上打开 LocalSend，并发送给 {name}。{myPin}
+bshare		It asks for your PIN, {myPin}.	对方将提示输入本机 PIN：{myPin}。
+bshare		Files go into {location}.	文件将保存到 {location}。
+bshare		Games go into their system's folder, everything else into banana/received. Location changes that.	游戏会自动放入对应机种目录，其他文件放入 banana/received。可在“位置”中更改。
+bshare		Receiving from {rc}	正在接收来自 {rc} 的文件
+bshare		{rc} of {rc} files	第 {rc} / {rc} 个文件
+bshare		Last: {files} from {rc}.	上次：来自 {rc} 的 {files}。
+bshare		The cards	存储卡
+bshare		A opens a folder. This folder: everything received goes here.	按 A 打开文件夹。选择“此文件夹”：所有接收的文件都将保存在这里。
+bshare		A phone or computer with LocalSend open, on the same Wi-Fi.	同一 Wi-Fi 下已打开 LocalSend 的手机或电脑。
+bshare		Files or folders on the cards.	存储卡上的文件或文件夹。
+bshare		{marked} chosen. A changes them.	已选择 {marked}。按 A 更改。
+bshare		{marked} to {deviceName}. It asks there before taking them.	将 {marked} 发送至 {deviceName}。对方确认后开始接收。
+bshare		Choose a device and the files first.	请先选择设备和文件。
+bshare		A shows it.	按 A 查看。
+bshare		Looking for devices	正在搜索设备
+bshare		Phones and computers with LocalSend open, on the same Wi-Fi.	同一 Wi-Fi 下已打开 LocalSend 的手机或电脑。
+bshare		A opens a folder or picks a file. Y picks a whole folder. START: done.	按 A 打开文件夹或选择文件，按 Y 选择整个文件夹，按 START 完成。
+bshare		{marked} chosen.	已选择 {marked}。
+bshare		{who} asks for a PIN	{who} 需要输入 PIN
+bshare		Wrong PIN for {who}	{who} 的 PIN 错误
+bshare		Waiting for {who}	正在等待 {who} 确认
+bshare		Sending to {who}	正在发送至 {who}
+bshare		Sent to {who}	已发送至 {who}
+bshare		{who} said no	{who} 拒绝了接收
+bshare		{who} is busy	{who} 正忙
+bshare		Partly sent	已部分发送
+bshare		It didn't work	发送失败
+bshare		The PIN is in LocalSend there (Settings, Require PIN). Send again to type it.	可在对方 LocalSend（设置 -> 需要 PIN）中查看 PIN，重新发送即可输入。
+bshare		It asks there first.	等待对方确认。
+bshare		You can leave: it carries on.	可以离开此页面：传输会在后台继续。
+bshare		All the files arrived.	所有文件均已送达。
+bshare		The device couldn't be reached. Is LocalSend open, on the same Wi-Fi?	无法连接到该设备。请确认对方已打开 LocalSend 且处于同一 Wi-Fi 下。
+bshare		Whether devices can send to {name} while Bshare is closed.	是否在 Bshare 关闭时允许其他设备发送文件至 {name}。
+bshare		A notification asks; Bshare's Receive page answers.	收到请求时弹出通知，在 Bshare 的接收页面中确认。
+bshare		Files are saved without asking: only on a network you trust.	无需确认直接保存文件：仅建议在受信任的网络中使用。
+bshare		Only while Bshare's Receive page is open.	仅在打开 Bshare 的接收页面时可接收。
+bshare		Whether a phone or computer must type your PIN before it can send to {name}, as LocalSend's own Require PIN.	手机或电脑向 {name} 发送文件前是否必须输入本机 PIN，与 LocalSend 的“需要 PIN”相同。
+bshare		On: your PIN is {myPin}. The PIN row changes it.	开启：本机 PIN 为 {myPin}，可在 PIN 项中修改。
+bshare		Off: anyone on the Wi-Fi can ask to send (you still accept each one).	关闭：同一 Wi-Fi 下的任何人都可发起发送请求（仍需你逐一确认）。
+bshare		Your PIN, {myPin}: LocalSend asks for it on the phone or computer that sends here. A changes it.	本机 PIN 为 {myPin}：手机或电脑向本机发送时，LocalSend 会提示输入。按 A 修改。
+bshare		Pick folder	选择文件夹
+bshare		Unpick	取消选择
+bshare		Pick	选择
+bshare		{marked} chosen	已选择 {marked}
+menu		Keys	按键
+menu		Tap	轻触
+menu		RUN	RUN
+menu		CLR	CLR
+menu		RET	RET
+menu		SPACE	SPACE
+menu		DEL	DEL
+menu		ESC	ESC
+menu		TAB	TAB
+menu		CAPS	CAPS
+menu		END	END
+menu		INS	INS
+menu		CTRL	CTRL
+menu		Tap it again to load	再次轻触以读取
+menu		Tap a slot twice to load it	轻触槽位两次以读取
+menu		Back to the game	返回游戏
+menu		Tap a key: the game hears it on the other screen	轻触按键：另一块屏幕上的游戏将接收输入
+menu		DONE	完成
+menu		The game keeps running on the other screen. Done brings the tiles back.	游戏在另一块屏幕上继续运行。点击“完成”返回磁贴界面。
+menu		Tap: save states	轻触：即时存档
+menu		All achievements	全部成就
+menu		Waiting for the emulator...	正在等待模拟器...
+menu		RetroArch can't read the game's memory with this emulator: {error}	RetroArch 无法通过此模拟器读取游戏内存：{error}
+menu		%s %s: %d screens	%s %s：%d 块屏幕
+menu		1 point	1 分
+menu		{n} points	{n} 分
+menu		{n} of {m} unlocked	已解锁 {n} / {m}
+menu		{n} of {m} points	{n} / {m} 分
+menu		Locked	未解锁
+menu		Unlocked	已解锁
+menu		Unlocked {date}	解锁于 {date}
+menu		Offline: the list saved on the card	离线：显示卡上保存的列表
+menu		Offline: as of {date}	离线：更新于 {date}
+menu		Loading the list from RetroAchievements...	正在从 RetroAchievements 加载列表...
+menu		Identifying the game: reading its file once. A big game takes a while.	正在识别游戏：首次读取其文件。大型游戏可能需要一点时间。
+menu		No RetroAchievements account on this handheld. Add one in Settings > System > First-time setup, at its RetroAchievements step.	此掌机尚未配置 RetroAchievements 账号。请在“设置 > 系统 > 首次设置”的 RetroAchievements 步骤中添加。
+menu		No connection to RetroAchievements, and no list saved for this game yet. Check Wi-Fi and open the page again.	无法连接到 RetroAchievements，且此游戏尚未保存离线列表。请检查 Wi-Fi 后重新打开此页面。
+menu		No achievements for this system.	此平台不支持成就。
+menu		RetroAchievements has no achievements for this game, or doesn't know this version of it.	RetroAchievements 暂无此游戏的成就，或无法识别此版本。
+menu		This game's file couldn't be read to identify it.	无法读取此游戏文件以进行识别。
+menu		The RetroAchievements login failed: check the account in Settings > System > First-time setup.	RetroAchievements 登录失败：请在“设置 > 系统 > 首次设置”中检查账号。
+menu		No list	无列表
+menu		No description.	无描述。
+menu		Commodore - 64	Commodore - 64
+menu		Sinclair - ZX Spectrum	Sinclair - ZX Spectrum
+menu		Content-Type: application/x-www-form-urlencoded	Content-Type: application/x-www-form-urlencoded
+menu		Client-ID: {id}	Client-ID: {id}
+menu		Authorization: Bearer {token}	Authorization: Bearer {token}
+menu		Accept: application/json	Accept: application/json
+menu		AXVS	AXVS
+menu		Pokémon Rubí	宝可梦 红宝石
+menu		AXPS	AXPS
+menu		Pokémon Zafiro	宝可梦 蓝宝石
+menu		BPES	BPES
+menu		Pokémon Esmeralda	宝可梦 绿宝石
+menu		BPRS	BPRS
+menu		Pokémon Rojo Fuego	宝可梦 火红
+menu		BPGS	BPGS
+menu		Pokémon Verde Hoja	宝可梦 叶绿
+menu		Hardy	勤奋
+menu		Lonely	怕寂寞
+menu		Brave	勇敢
+menu		Adamant	固执
+menu		Naughty	顽皮
+menu		Bold	大胆
+menu		Docile	坦率
+menu		Relaxed	悠闲
+menu		Impish	淘气
+menu		Lax	乐天
+menu		Timid	胆小
+menu		Hasty	急躁
+menu		Serious	认真
+menu		Jolly	爽朗
+menu		Naive	天真
+menu		Modest	内敛
+menu		Mild	慢吞吞
+menu		Quiet	冷静
+menu		Bashful	害羞
+menu		Rash	马虎
+menu		Calm	温和
+menu		Gentle	温顺
+menu		Sassy	自大
+menu		Quirky	浮躁
+menu		NORMAL	一般
+menu		FIGHT	格斗
+menu		FAIRY	妖精
+menu		Starting {game.title}	正在启动 {game.title}
+menu		ISSUE #{sys.index + 1}	第 #{sys.index + 1} 期
+menu		GAME INSIDE!	内含游戏！
+menu		GAMES INSIDE!	内含多款游戏！
+menu		PREVIOUSLY…	前情提要…
+menu		A NEW STORY!	全新故事！
+menu		NO GAME PLAYED YET	尚未游玩任何游戏
+menu		CHAPTER {cursor + 1} OF {count}	第 {cursor + 1} / {count} 章
+menu		MEANWHILE… 	与此同时… 
+menu		 GAMES WAIT!	 款游戏蓄势待发！
+menu		a banana comic	香蕉漫画
+menu		PLAYED 	已玩 
+menu		PLAYED ONCE!	已玩过一次！
+menu		NEVER PLAYED?!	还没玩过？！
+menu		TIME	时长
+menu		PLAYS	游玩次数
+menu		♥ FAVE!	♥ 收藏！
+menu		{upper(sys.name)} · {count} ISSUES	{upper(sys.name)} · 共 {count} 期
+menu		TO BE	未完
+menu		CONTINUED…	待续…
+menu		HERE WE GO!	出发吧！
+menu		IN THIS ISSUE:	本期看点：
+menu		BANANA COMICS	香蕉漫画社
+menu		SPECIMEN {pad(cursor + 1, 2)} / {pad(count, 2)}	标本 {pad(cursor + 1, 2)} / {pad(count, 2)}
+menu		Open water	开阔海域
+menu		LAST DIVE	上次潜水
+menu		Dive back in	再次潜入
+menu		UNCHARTED	未知海域
+menu		No dives here yet. Press A to explore.	尚未潜入此地。按 A 探索。
+menu		LOG ENTRY {pad(game.index + 1, 3)}	日志编号 {pad(game.index + 1, 3)}
+menu		Last dive: 	上次潜水：
+menu		Never explored. Press A to dive.	尚未探索。按 A 潜入。
+menu		Shell {game.index + 1} of {count} on this reef	这片珊瑚礁的第 {game.index + 1} / {count} 枚贝壳
+menu		TREASURED	珍藏
+menu		DIVING IN	正在潜入
+menu		CHG 	充电 
+menu		TANK 	气瓶 
+menu		THE HOUSE PRESENTS	本场呈献
+menu		The house	庄家
+menu		CARDS IN THE DECK	牌组张数
+menu		HANDS PLAYED	已玩局数
+menu		TIME AT THE TABLE	牌桌时长
+menu		LAST HAND	上一局
+menu		YOUR HAND	你的手牌
+menu		card {cursor + 1} of {count}	第 {cursor + 1} / {count} 张牌
+menu		{upper(sys.name)}  ·  HAND {game.index + 1}	{upper(sys.name)}  ·  第 {game.index + 1} 局
+menu		No bets yet	尚未下注
+menu		HAND PLAYED	已玩局数
+menu		AT THE TABLE	牌桌时长
+menu		♥  HOUSE FAVOURITE	♥  本场最爱
+menu		DEALER'S LEDGER	荷官账簿
+menu		{sys.name} · {count} hands	{sys.name} · 共 {count} 局
+menu		No.	序号
+menu		GAME	游戏
+menu		HANDS	局数
+menu		NOW DEALING	正在发牌
+menu		PLACE YOUR BETS	请下注
+menu		GOOD LUCK	祝你好运
+menu		♥  FELT TABLE	♥  毛毡牌桌
+menu		 GAMES  /  	 款游戏  /  
+menu		PRESS A TO START	按 A 开始
+menu		FAV	收藏
+menu		PLAYER 1	玩家 1
+menu		FAVORITE	收藏
+menu		HIGH SCORES	高分榜
+menu		RANK	排名
+menu		NAME	名称
+menu		TH	名
+menu		ST	名
+menu		ND	名
+menu		RD	名
+menu		1UP	1UP
+menu		CREDIT 	投币 
+menu		GET READY	准备开始
+menu		INSERT COIN	请投币
+menu		1 COIN  1 PLAY	1 币 1 局
+menu		CREDIT 00	投币 00
+menu		CREDIT 01	投币 01
+menu		LOADING	加载中
+menu		EX LIBRIS	藏书票
+menu		{sys.played} read  ·  {either(sys.time, 'no time')} spent	已读 {sys.played}  ·  耗时 {either(sys.time, '暂无')}
+menu		shelf {cursor + 1} of {count}	第 {cursor + 1} / {count} 层书架
+menu		BOOKMARKED	已加书签
+menu		vol. {item.games}	共 {item.games} 卷
+menu		Last out: {either(game.last, 'never')}	上次借阅：{either(game.last, '从未')}
+menu		Time with it: {either(game.time, 'none yet')}	阅读时长：{either(game.time, '暂无')}
+menu		Marks: none yet	标记：暂无
+menu		no plate	无图版
+menu		plate {pad(game.index + 1, 3, '0')}	图版 {pad(game.index + 1, 3, '0')}
+menu		LAST OUT  {upper(either(game.last, 'never'))}	上次借阅  {upper(either(game.last, '从未'))}
+menu		FAVOURITE	收藏
+menu		CARD {game.index + 1} OF {games.count}	卡片 {game.index + 1} / {games.count}
+menu		Borrowed {num(game.plays) + 1} times	已借阅 {num(game.plays) + 1} 次
+menu		CHECKED OUT	已借出
+menu		Opening	正在翻开
+menu		page {round(312 * clamp(lp / 0.8, 0, 1))} of 312	第 {round(312 * clamp(lp / 0.8, 0, 1))} / 312 页
+menu		EX LIBRIS  ·  {upper(either(brand, 'BananaOS'))}	藏书票  ·  {upper(either(brand, 'BananaOS'))}
+menu		PAYLOAD	载荷
+menu		SORTIES	出击次数
+menu		FLIGHT TIME	飞行时长
+menu		SECTOR	星区
+menu		* MARKED	* 已标记
+menu		RESUME > {upper(sys.resumeTitle)}	继续 > {upper(sys.resumeTitle)}
+menu		DOCKING BAYS	停泊舱
+menu		BAY {pad(cursor + 1, 2)} / {pad(count, 2)}	舱位 {pad(cursor + 1, 2)} / {pad(count, 2)}
+menu		BAY {pad(i + 1, 2)}	舱位 {pad(i + 1, 2)}
+menu		{pad(item.games, 3)} TGT	{pad(item.games, 3)} 目标
+menu		{upper(sys.name)}  //  {upper(plural(sys.games, 'target'))}  //  {either(sys.time, '0m')} LOGGED	{upper(sys.name)}  //  {upper(plural(sys.games, 'target'))}  //  已记录 {either(sys.time, '0m')}
+menu		TGT-{pad(cursor + 1, 3)}	目标-{pad(cursor + 1, 3)}
+menu		MISSION FILE	任务档案
+menu		LAST CONTACT	最后联络
+menu		STATUS	状态
+menu		PRIORITY	优先
+menu		STANDBY	待命
+menu		OBJECTIVES	任务目标
+menu		TELEMETRY	遥测数据
+menu		TRACKING {pad(cursor + 1, 3)} / {pad(count, 3)}	追踪 {pad(cursor + 1, 3)} / {pad(count, 3)}
+menu		MISSION LOG // {upper(sys.name)}	任务日志 // {upper(sys.name)}
+menu		{pad(count, 3)} ENTRIES	{pad(count, 3)} 条记录
+menu		NO TARGETS IN RANGE	范围内无目标
+menu		ACQUIRING LOCK	正在锁定
+menu		LOCK ACQUIRED	已锁定
+menu		IGNITION SEQUENCE	点火程序
+menu		THRUST	推力
+menu		{upper(sys.name)}  //  TGT-{pad(game.index + 1, 3)}	{upper(sys.name)}  //  目标-{pad(game.index + 1, 3)}
+menu		 DECK	 甲板
+menu		LINK OK	链路正常
+menu		NO LINK	无链路
+menu		 in here	 在这里
+menu		• played for 	• 已玩 
+menu		no time yet	暂无时长
+menu		• by 	• 出品：
+menu		→ carry on: 	→ 继续玩：
+menu		→ nothing started yet	→ 尚未开始
+menu		★ starred	★ 已星标
+menu		page {cursor + 1}	第 {cursor + 1} 页
+menu		My systems	我的主机
+menu		• played 	• 已玩 
+menu		• total: 	• 总计：
+menu		not yet	暂无
+menu		• last: 	• 上次：
+menu		★ a favourite!	★ 最爱！
+menu		☆ not starred yet	☆ 尚未星标
+menu		To play: {sys.name}	待玩：{sys.name}
+menu		Date	日期
+menu		now playing	正在游玩
+menu		have fun!	玩得开心！
+menu		see you later!	回头见！
+menu		[ /sys/info ]	[ /sys/info ]
+menu		maker ........	厂商 ........
+menu		games ........	游戏 ........
+menu		played ........	已玩 ........
+menu		uptime ........	时长 ........
+menu		% played	% 已玩
+menu		> last session: {sys.resumeTitle}	> 上次会话：{sys.resumeTitle}
+menu		> no saved session	> 无已保存会话
+menu		  press [X] to resume it	  按 [X] 继续
+menu		{systems.count} filesystems mounted on /roms   |   {either(brand, 'BananaOS')}	已在 /roms 挂载 {systems.count} 个文件系统   |   {either(brand, 'BananaOS')}
+menu		Last login: {date} on tty1. Type 'help' for help.	上次登录：{date} 于 tty1。输入 'help' 获取帮助。
+menu		root@banana:~$ ls -l /roms	root@banana:~$ ls -l /roms
+menu		total {systems.count}	总计 {systems.count}
+menu		root@banana:~/roms/{lower(game.systemId)}$ stat \\"{game.title}\\"	root@banana:~/roms/{lower(game.systemId)}$ stat \\"{game.title}\\"
+menu		[ NO SIGNAL ]	[ 无信号 ]
+menu		ach   (none recorded)	成就  （无记录）
+menu		File: {game.rom}	文件：{game.rom}
+menu		inode {game.index + 1} of {games.count} in {game.systemName}	{game.systemName} 中的第 {game.index + 1} / {games.count} 个 inode
+menu		$ ls -l ~/roms/{lower(sys.id)}	$ ls -l ~/roms/{lower(sys.id)}
+menu		MODE	模式
+menu		root@banana:~$ exec \\"{game.rom}\\"	root@banana:~$ exec \\"{game.rom}\\"
+menu		[  OK  ]	[  OK  ]
+menu		Mounting /roms/	正在挂载 /roms/
+menu		Loading 	正在加载 
+menu		Reading ROM header	正在读取 ROM 文件头
+menu		Verifying checksum	正在校验和
+menu		Restoring save RAM	正在恢复存档 RAM
+menu		Mapping input devices	正在映射输入设备
+menu		Allocating video memory	正在分配显存
+menu		Syncing audio clock	正在同步音频时钟
+menu		Releasing the console	正在释放控制台
+menu		Handing over. Good luck.	移交控制权。祝你好运。
+menu		[ loading image ]	[ 正在加载图像 ]
+menu		do not power off the console	请勿关闭主机电源
+menu		BANANA tty1	BANANA tty1
+menu		AC	交流电
+menu		Continue (X)	继续 (X)
+menu		Starred	已星标
+menu		Index	索引
+menu		Nothing here yet.	这里空空如也。
+menu		No. {pad(game.index + 1, 3)}	No. {pad(game.index + 1, 3)}
+menu		Offline	离线
+menu		NOW SPINNING	正在旋转
+menu		Various artists	群星
+menu		NOW PLAYING	正在播放
+menu		Resume where you left off	从上次离开处继续
+menu		THE DECK IS QUIET	唱盘一片寂静
+menu		Pick a record and press A to put it on.	挑一张唱片，按 A 放上唱盘。
+menu		THE CRATE	唱片箱
+menu		LP	LP
+menu		SIDE {side}	{side} 面
+menu		IN THE COLLECTION	已收录
+menu		SIDE PROGRESS	本面进度
+menu		TRACK {game.index + 1} OF {count}	第 {game.index + 1} / {count} 曲
+menu		  ·  TRACKLIST	  ·  曲目单
+menu		NEEDLE DOWN	落针播放
+menu		CUEING UP	正在对轨
+menu		SIDE {side}  ·  {upper(sys.name)}	{side} 面  ·  {upper(sys.name)}
+menu		DROPPING THE NEEDLE	正在落针
+menu		33⅓ RPM	33⅓ RPM
+menu		Platter at speed. Enjoy the record.	转盘已就绪，请欣赏唱片。
+menu		ON AIR	直播中
+systems		Commodore	Commodore
+systems		Sinclair	Sinclair
+systems		Nintendo 3DS	Nintendo 3DS
+systems		Store	商店
+systems		Activity	游玩记录
+systems		Apps	应用
+settings		that is a package for the {package's handheld}, this is the {board}	该更新包适用于 {package's handheld}，当前设备为 {board}
+settings		the package's sha256sums doesn't list {file}: download it again	更新包的 sha256sums 未包含 {file}：请重新下载
+settings		writing {n}%	正在写入 {n}%
+# (the durations' lines below (#364) take their units from this file's "%ldh %02ldm", "%lld min ago" and "After 10 s" rows: to check)
+menu		%ldm	%ld分
+settings		%d s	%d 秒
+settings		%d min	%d 分钟
+settings		%d h %d min	%d 小时 %d 分钟

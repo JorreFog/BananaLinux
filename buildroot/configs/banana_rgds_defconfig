@@ -10,6 +10,11 @@ BR2_GLOBAL_PATCH_DIR="$(BR2_EXTERNAL_BANANA_PATH)/patches"
 BR2_TOOLCHAIN_EXTERNAL=y
 BR2_TOOLCHAIN_EXTERNAL_BOOTLIN=y
 BR2_TOOLCHAIN_EXTERNAL_BOOTLIN_AARCH64_GLIBC_STABLE=y
+# file sharing (#252): ksmbd.mountd turns the names in its answers to Windows (the share list, the user's name) between
+# UTF-8 and UTF-16 with iconv, and glibc's converter for UTF-16 is one of its gconv modules: without them every such
+# answer failed ("Can't convert string"), which Windows Explorer takes its time over
+BR2_TOOLCHAIN_GLIBC_GCONV_LIBS_COPY=y
+BR2_TOOLCHAIN_GLIBC_GCONV_LIBS_LIST="UTF-16 UNICODE"
 BR2_CCACHE=y
 BR2_CCACHE_INITIAL_SETUP="--max-size=3G"
 # BR2_DOWNLOAD_FORCE_CHECK_HASHES is not set
@@ -77,6 +82,9 @@ BR2_PACKAGE_SUPERDRASTIC=y
 BR2_PACKAGE_DRASTIC=y
 BR2_PACKAGE_BANANADS=y
 BR2_PACKAGE_BANANAFRONT=y
+# the 3DS shelf: Pocket Native's handheld program (the games come from its PC kit; the RG DS too since 0.6.0: a
+# tester's kit games ran from ports but not from the shelf, which had only the kit's own program to fall back on)
+BR2_PACKAGE_POCKET_NATIVE=y
 # the other systems: RetroArch and its cores (all on by default under it)
 BR2_PACKAGE_RETROARCH=y
 
@@ -125,6 +133,10 @@ BR2_PACKAGE_LDACBT=y
 BR2_PACKAGE_DROPBEAR=y
 # BR2_PACKAGE_DROPBEAR_CLIENT is not set
 BR2_PACKAGE_DROPBEAR_DISABLE_REVERSEDNS=y
+# SFTP over it: File sharing's name and password (ssh sftp-on, sftp-session), and root's keys (#299). Passwords
+# need crypt(), which the toolchain's glibc no longer has
+BR2_PACKAGE_GESFTPSERVER=y
+BR2_PACKAGE_LIBXCRYPT=y
 BR2_PACKAGE_CA_CERTIFICATES=y
 # Ports and PortMaster (from the Store): bash for the ports' scripts, Python for PortMaster's own menu, the
 # SDL2 add-ons and sound libraries ports load from the system

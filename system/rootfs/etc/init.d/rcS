@@ -4,10 +4,23 @@
 export PATH=/usr/sbin:/usr/bin:/sbin:/bin
 mount -t proc proc /proc
 mount -t sysfs sysfs /sys
+# the crash records of the last reset, in RAM (ramoops): mounted early so boot-log, 20 s in, finds them; a kernel
+# with no pstore or no ramoops node (QEMU) has nothing to fill it, and the empty mount is harmless
+mount -t pstore pstore /sys/fs/pstore 2>/dev/null
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
 # both panels powered up now, beside the rest of the boot: the menu waited for that at its start (the RG DS Plus's
 # panels ~1.2 s, the RG DS's ~0.3 s); its own start then finds them lit. Only the display, nothing on the card
-banana-ui --panels-on </dev/null >/dev/null 2>&1 &
+# Its lines go to the kernel log, kept by boot-log as logs/dmesg.txt (banana.console=1 puts them on the console too):
+# /run and /data, where the menu's own log is, aren't mounted yet at this line. A failed light-up leaves one panel (or
+# both) dark, and a line or two says why. Only its stderr is taken (stdout stays on /dev/null, as before), and
+# every line is read even after the 64th: a `head` that exits would give banana-ui SIGPIPE in the middle of the light-up
+banana-ui --panels-on </dev/null 2>&1 >/dev/null | {
+    n=0
+    while IFS= read -r l || [ -n "$l" ]; do
+        n=$((n + 1))
+        if [ "$n" -le 64 ]; then printf '<3>panels-on: %s\n' "$l" > /dev/kmsg 2>/dev/null; fi
+    done
+} &
 mkdir -p /dev/pts /dev/shm
 mount -t devpts devpts /dev/pts
 mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm
@@ -49,8 +62,23 @@ hostname banana	# (before syslogd: it takes the name once, and the kernel's defa
 syslogd -O /run/banana/messages -s 256 -b 1
 
 # the card we booted from: the system is one of its two root slots (partitions 2 and 3, banana-root-a and -b; the
-# kernel's root= says which one booted), the games and settings its fourth partition
-for u in /sys/class/block/*p2/uevent; do
+# kernel's root= says which one booted), the games and settings its fourth partition. The card the root is on, asked of
+# the kernel and not looked for by its partitions' names: with another Banana card in the RG DS Plus's second slot
+# (the old card, to copy its games from) there are two banana-root-a, and the last one found, the second slot's
+# (mmcblk2), was taken for this card: its games and settings shown as this one's, an update written to its slots
+# root_disk <mountinfo> <sys>: the disk of the partition mounted at /, as /dev/<disk>; nothing when the root isn't a
+# partition named <disk>p<n> (the names the rest of the boot goes by)
+root_disk() {
+    _d=$(awk '$5 == "/" { d = $3 } END { print d }' "$1" 2>/dev/null)   # (its major:minor; the last mount at /)
+    [ -n "$_d" ] || return 0
+    _p=$(readlink "$2/dev/block/$_d" 2>/dev/null)                      # (.../block/mmcblk1/mmcblk1p2)
+    _n=${_p##*/}; _p=${_p%/*}; _p=${_p##*/}
+    case $_n in "$_p"p[0-9]*) [ -n "$_p" ] && echo "/dev/$_p" ;; esac
+    return 0
+}
+DISK=$(root_disk /proc/self/mountinfo /sys)
+# (a root the kernel can't name that way: the card with a banana-root-a, as before)
+[ -n "$DISK" ] || for u in /sys/class/block/*p2/uevent; do
     grep -q '^PARTNAME=banana-root-a$' "$u" 2>/dev/null || continue
     p=${u%/uevent}; DISK=/dev/${p##*/}; DISK=${DISK%p2}
 done
@@ -65,6 +93,10 @@ elif grep -q '^PARTNAME=banana-new$' /sys/class/block/${DISK##*/}p4/uevent 2>/de
     # a first boot cut off before the partition was formatted (it is still named banana-new): format it now
     /usr/libexec/banana/firstboot --format "$DISK"
 fi
+# the boot partition, read-only (the panel tuner writes the DTB there once). Before /data: an update's trial is here,
+# and /data is what could hang; a system on trial that doesn't reach the menu goes back to the one before (#90)
+mount -t vfat -o ro,noatime ${DISK}p1 /boot 2>/dev/null
+/usr/libexec/banana/boot-guard early
 # exFAT, so the card can be read and filled on any computer
 data() { mount -t exfat -o noatime,uid=0,gid=0,fmask=0000,dmask=0000,iocharset=utf8,errors=remount-ro ${DISK}p4 /data 2>/dev/null; }
 data || {
@@ -78,9 +110,27 @@ data || {
     echo "${DISK}p4 could not be mounted" > /run/banana/data-failed
 }
 /usr/libexec/banana/data-layout
+# a machine id of the card's own (#174): the image had none, so every handheld was the same machine to a program that
+# asks - BananaDS makes the DS's network address from it, and two handhelds in one game need two. Made once and kept on
+# the card; /etc/machine-id (the root is read-only) points at the copy in /run
+# machine_id <the card's file> <the copy>
+machine_id() {
+    # (32 hex digits, as systemd's: the kernel's random UUID without its dashes; a file that isn't that is made again.
+    # By its length too: a file of hex digits only but not 32 of them, one cut short, counted as an id, was then not
+    # copied for its size and never made again, so that card had no machine id at any boot)
+    _m=$(cat "$1" 2>/dev/null)
+    case $_m in *[!0-9a-f]*) _m= ;; esac
+    if [ ${#_m} != 32 ]; then
+        tr -d '-' < /proc/sys/kernel/random/uuid > "$1.new" 2>/dev/null && mv -f "$1.new" "$1"
+        _m=$(cat "$1" 2>/dev/null)
+    fi
+    [ ${#_m} = 32 ] && echo "$_m" > "$2" 2>/dev/null
+    return 0
+}
+machine_id /data/banana/machine-id /run/banana/machine-id
 mark "rcS: data partition ready"
-# the boot partition, read-only (the panel tuner writes the DTB there once)
-mount -t vfat -o ro,noatime ${DISK}p1 /boot 2>/dev/null
+# the boot's breadcrumbs on the card while it runs (#90): logs/boot-progress.txt, the boot before in .1.txt
+/usr/libexec/banana/boot-guard progress &
 
 bananad &
 # the power and volume keys live before the menu's boot animation (#87): bananad creates bananad-ready once its loop

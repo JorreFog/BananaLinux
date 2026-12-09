@@ -17,6 +17,7 @@
 #include <linux/input.h>
 #include "kms.h"
 #include "library.h"
+#include "away.h"
 #include "soft.h"
 #include "splash.h"
 #include "arrival.h"
@@ -41,6 +42,8 @@
 #include "carts.h"
 #include "layout.h"
 #include "nas.h"
+#include "gamesync.h"
+#include "gbarun.h"
 
 #include <algorithm>
 #include <atomic>
@@ -51,6 +54,7 @@
 #include <csignal>
 #include <cstdio>
 #include <cstring>
+#include <dirent.h>
 #include <fcntl.h>
 #include <fstream>
 #include <functional>
@@ -63,12 +67,16 @@
 #include <poll.h>
 #include <sstream>
 #include <sys/eventfd.h>
+#include <sys/file.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #ifndef SYS_pidfd_open
 #define SYS_pidfd_open 434	// (the toolchain's headers predate it; the handhelds' kernel has it)
 #endif
 #include <sys/inotify.h>
+#include <arpa/inet.h>
+#include <ifaddrs.h>
+#include <netinet/in.h>
 #include <set>
 #include <sys/socket.h>
 #include <linux/netlink.h>
@@ -85,6 +93,14 @@ static double nowMs()
 	timespec ts;
 	clock_gettime(CLOCK_MONOTONIC, &ts);
 	return ts.tv_sec * 1000.0 + ts.tv_nsec / 1e6;
+}
+
+// bananad's seconds away by now (#338, away.h: the lid shut, asleep, dark on the charger), on the same clock as nowMs
+static double awayNow()
+{
+	std::ifstream f("/run/banana/away");
+	std::string t((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+	return banana::awaySeconds(t, nowMs() / 1000);
 }
 
 static void logf(const char* fmt, ...) __attribute__((format(printf, 1, 2)));
@@ -176,17 +192,87 @@ static bool stbSize(const std::string& path, int& w, int& h)
 
 // settings.conf: key = value lines, the image's defaults under the card's own (settings_defaults.cpp)
 
-static std::string shellQuote(const std::string& s)
-{
-	std::string r = "'";
-	for (char c : s) { if (c == '\'') r += "'\\''"; else r += c; }
-	return r + "'";
-}
+using gamesync::shellQuote;
 
 static std::string replaceAll(std::string s, const std::string& from, const std::string& to)
 {
 	for (size_t at = 0; (at = s.find(from, at)) != std::string::npos; at += to.size()) s.replace(at, from.size(), to);
 	return s;
+}
+
+// systems.conf's pick: a command run just before one of the system's games starts, with %ROM% and %SYSTEM% filled in as
+// for run (and BANANA_ROM / BANANA_SYSTEM set). If it exits 0 having printed a line, that line is this game's run line,
+// and everything that follows from the run line (the game panel, the recorder's launcher name) goes by it; otherwise
+// (nothing printed, another exit code, no such command, 3 s gone by) the system's own run line, as if there were no
+// pick. So an app that plays only some of a system's games (GBA DS) can take those and leave the rest as they were,
+// game panel and all, without replacing the system's run line. A line naming one of the menu's own pages (banana:...)
+// is not taken. Logged either way.
+static std::string pickRun(const SystemDef& sd, const std::string& rom)
+{
+	if (sd.pick.empty()) return sd.run;
+	std::string cmd = replaceAll(replaceAll(sd.pick, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
+	int fd[2];
+	if (pipe2(fd, O_CLOEXEC) != 0) { logf("pick (%s): no pipe: %s: the system's run line", sd.id.c_str(), strerror(errno)); return sd.run; }
+	pid_t pid = fork();
+	if (pid < 0)
+	{
+		logf("pick (%s): fork failed: %s: the system's run line", sd.id.c_str(), strerror(errno));
+		::close(fd[0]); ::close(fd[1]);
+		return sd.run;
+	}
+	if (pid == 0)
+	{
+		setpgid(0, 0);	// (its own group: a pick that hangs is stopped with everything it started)
+		signal(SIGPIPE, SIG_DFL);
+		sigset_t none;
+		sigemptyset(&none);
+		sigprocmask(SIG_SETMASK, &none, nullptr);
+		int devnull = ::open("/dev/null", O_RDONLY);
+		if (devnull >= 0) { dup2(devnull, 0); if (devnull > 2) ::close(devnull); }
+		dup2(fd[1], 1);
+		setenv("BANANA_ROM", rom.c_str(), 1);
+		setenv("BANANA_SYSTEM", sd.id.c_str(), 1);
+		execl("/bin/sh", "sh", "-c", cmd.c_str(), (char*)nullptr);
+		_exit(127);
+	}
+	setpgid(pid, pid);	// (both sides: whichever runs first)
+	::close(fd[1]);
+	std::string out;
+	const double until = nowMs() + 3000;
+	bool timedOut = false;
+	for (;;)
+	{
+		int left = (int)(until - nowMs());
+		if (left <= 0) { timedOut = true; break; }
+		pollfd p = { fd[0], POLLIN, 0 };
+		int r = poll(&p, 1, left);
+		if (r < 0 && errno == EINTR) continue;
+		if (r <= 0) { timedOut = r == 0; break; }
+		char buf[512];
+		ssize_t n = read(fd[0], buf, sizeof buf);
+		if (n < 0 && errno == EINTR) continue;
+		if (n <= 0) break;
+		if (out.size() < 4096) out.append(buf, (size_t)n);
+	}
+	::close(fd[0]);
+	if (timedOut) kill(-pid, SIGKILL);
+	int status = 0;
+	while (waitpid(pid, &status, 0) < 0 && errno == EINTR) {}
+	if (timedOut) { logf("pick (%s): no answer in 3 s: the system's run line", sd.id.c_str()); return sd.run; }
+	if (!WIFEXITED(status) || WEXITSTATUS(status) != 0)
+	{
+		logf("pick (%s): %s %d: the system's run line", sd.id.c_str(), WIFEXITED(status) ? "exit" : "signal",
+			WIFEXITED(status) ? WEXITSTATUS(status) : WTERMSIG(status));
+		return sd.run;
+	}
+	std::string line = out.substr(0, out.find('\n'));
+	while (!line.empty() && (line.back() == '\r' || line.back() == ' ' || line.back() == '\t')) line.pop_back();
+	size_t at = line.find_first_not_of(" \t");
+	line = at == std::string::npos ? "" : line.substr(at);
+	if (line.empty()) { logf("pick (%s): nothing printed: the system's run line", sd.id.c_str()); return sd.run; }
+	if (line.compare(0, 7, "banana:") == 0) { logf("pick (%s): %s is one of the menu's pages, not taken: the system's run line", sd.id.c_str(), line.c_str()); return sd.run; }
+	logf("pick (%s): %s", sd.id.c_str(), line.c_str());
+	return line;
 }
 
 // ---- the Source with a few host settings on top -------------------------------------------------------------------
@@ -349,6 +435,66 @@ static const char* soundOf(Key k, rnds::UI::View before, rnds::UI::View after)
 	}
 }
 
+// what a finger did on the menu's bottom screen sounds as the button that does the same (#276: the home row and the game
+// lists were silent by touch, while Settings' rows weren't): a game or an app started is A's chime, a list opened A's
+// select, back B's, and the cursor on another tile (a tap on it, a swipe, the rail) the d-pad's scroll
+static const char* touchSound(rnds::UI::View before, int sysBefore, int gameBefore, rnds::UI::View after, int sys, int game)
+{
+	if (after != before)
+	{
+		if (after == rnds::UI::LAUNCH) return "ready";
+		return before == rnds::UI::LAUNCH || after == rnds::UI::HOME ? "back" : "select";
+	}
+	if (after == rnds::UI::HOME) return sys != sysBefore ? "scroll" : nullptr;
+	if (after == rnds::UI::LIBRARY) return game != gameBefore ? "scroll" : nullptr;
+	return nullptr;
+}
+
+// GBA DS's folder, where the Store or a hand install put it ("" not there): for a game whose own choice is GBA DS
+// (gbarun.h) when the list's line doesn't name it
+static std::string gbadsInstalled()
+{
+	for (const char* d : { "/data/store/apps/gbads", "/data/roms/ports/gba-ds" })
+		if (access((std::string(d) + "/launch.sh").c_str(), F_OK) == 0) return d;
+	return "";
+}
+
+// the line a Game Boy Advance game starts with (gbarun.h, #322): GBA DS's on the list gives a game a companion on
+// the game panel is for the list's own line; the game page's choice (banana/gba-per-game.conf) wins.
+//   conf the menu's settings.conf, data the card's banana/ folder, image the image's systems list
+static std::string gbaRunFor(Settings& sv, const std::map<std::string, std::string>& conf, const std::string& data,
+	const std::string& image, const std::string& rom, const std::string& listRun,
+	const std::string& listPick = "", bool* decided = nullptr)
+{
+	if (decided) *decided = false;
+	const std::string choice = sv.gbaEmulator(rom.substr(rom.rfind('/') + 1));
+	const bool gbads = gbarun::isGbads(listRun) || gbarun::isGbads(listPick);
+	if (!gbads && choice != "gbads" && choice != "banana") return listRun;	// (no GBA DS in it, and not asked for: nothing read, as before)
+	std::string dir = gbarun::gbadsDir(listRun);
+	if (dir.empty()) dir = gbarun::gbadsDir(listPick);
+	if (dir.empty()) dir = gbadsInstalled();
+	auto on = [&](const char* k) { auto it = conf.find(k); return it != conf.end() && it->second == "on"; };
+	bool comp = false;
+	if (gbads && choice.empty())
+		comp = (on("pokemon_companion") && pkmn::Companion::knows(rom)) ||
+			(on("game_companion") && (!gcomp::findDef(data + "/companions", rom, nullptr, "gba").empty() ||
+				!gcomp::findDef("/usr/share/banana/companions", rom, nullptr, "gba").empty()));
+	std::string own;
+	{
+		std::ifstream f(data + "/systems.conf");
+		own = gbarun::markedRun(f);
+	}
+	if (own.empty())
+	{
+		std::ifstream f(image);
+		own = gbarun::sectionValue(f, "gba", "run");
+	}
+	if (decided) *decided = choice == "banana" || (choice == "gbads" && !dir.empty()) || comp;
+	std::string r = gbarun::pick(listRun, choice, comp, own, dir);
+	if (r != listRun) logf("gba: %s for this game (%s)", r.c_str(), choice.empty() ? "a companion's game" : ("its own choice: " + choice).c_str());
+	return r;
+}
+
 // a tile whose run is "banana:<page>" is one of the menu's own pages (systems.conf's [files]), not a program: A or X
 // on it opens the page at once, with no cartridge going in, and a launch of its entry (by touch, or the Carts and
 // layout themes' own start of an app) does the same. The page's name, or "" for a program
@@ -360,6 +506,26 @@ static bool openPage(Settings& st, const std::string& page)
 	if (page == "files") { st.openFiles(); return true; }
 	if (page == "bshare") { st.openBshare(); return true; }
 	return false;
+}
+
+// a game's (or an app's) play added to playstats.tsv as it ends (runGame, and the headless "gameend <seconds>"). Settings >
+// System > Apps in play time off (#348): an app's (the Store, Activity, Banana Player, PortMaster...: playtime.h) is left
+// out, so the play time and Activity count games only
+static void recordPlay(Host& lib, const std::string& data, int game, long secs, int achA, int achB)
+{
+	const bool apps = getConfValue(data + "/settings.conf", "playtime_apps", settingDefault("playtime_apps")) != "off";
+	lib.recordPlay(game, secs, achA, achB, apps);
+}
+
+// where the menu comes back to when a game or an app ends (runGame, and the headless "gameend"): a game to its
+// system's list with the cursor on it; an app ("[app]" in the theme's systems.cfg: Activity, the Store, Döda Kvarter)
+// to the home row on its tile, where A started it. Its one-entry list, the game card the app's entry is drawn as,
+// isn't a place anyone went to (#228: quitting Activity landed there)
+template <class H, class U> static void backFromGame(H& lib, U& ui, int game)
+{
+	const int sys = lib.currentShelf();
+	if (sys >= 0 && sys < lib.systemCount() && lib.system(sys).app) ui.setHome(sys);
+	else ui.setLibrary(sys, game);
 }
 
 // a favourite starred or unstarred: once the shelf shows, the Favorites collection and the favourite systems are put
@@ -453,9 +619,10 @@ static void bootMark(const char* what)
 }
 
 // ---- the low-battery notice ---------------------------------------------------------------------------------------
-// At 20% (the LED turns red), 10% and 5% (it blinks), on the battery: a notice over the top panel for 8 s, which any
-// button hides. Each step once, until the charger has been on; a step passed during a game shows when the menu is
-// back. bananad does the shutting down (battery_shutdown_percent); this only says it is coming.
+// At 20% (the LED turns red), 15%, 10%, 5% (it blinks) and each percent below, on the battery (as Android warns): a
+// banner at the top for 5 s, which any button hides. Each step once, until the charger has been on; during a RetroArch
+// game on the game panel, during another game when the menu is back. bananad does the
+// shutting down (battery_shutdown_percent); this only says it is coming.
 struct LowBattery
 {
 	int shownStep = 101, percent = -1;
@@ -472,13 +639,13 @@ struct LowBattery
 			shownStep = 101;
 			return hide(now);
 		}
-		int step = p.percent <= 5 ? 5 : p.percent <= 10 ? 10 : p.percent <= 20 ? 20 : 0;
+		int step = p.percent <= 5 ? std::max(1, p.percent) : p.percent <= 10 ? 10 : p.percent <= 15 ? 15 : p.percent <= 20 ? 20 : 0;
 		if (!step || step >= shownStep) return false;
 		shownStep = step;
 		percent = p.percent;
-		until = now + 8000;
+		until = now + 5000;
 		std::string off = std::to_string(shutdownAt) + "%";
-		if (step == 5)
+		if (step <= 5)
 		{
 			title = "Battery nearly empty: " + std::to_string(percent) + "%";
 			body = "Save your game now. At " + off + " Banana closes it and shuts down.";
@@ -614,6 +781,201 @@ struct FetchNotice
 	}
 };
 
+// ---- the system's notifications -----------------------------------------------------------------------------------
+// What changed that is worth a word, shown as Bshare's news is (the banner at the top, 4 s, any press hides it): Wi-Fi
+// connected, Bluetooth headphones connected or gone, the flight recorder on. Looked at once a second; a newer one
+// replaces the one showing. Not said: what a sleep does by itself (the Wi-Fi going and coming back within two minutes
+// awake, the headphones' hold through a sleep: bananad's /run/banana/bt/hold).
+struct EventNotice
+{
+	std::string title, body;
+	int sign = 1;			// Settings::banner's
+	uint32_t accent = 0x6ad07a;
+	double until = 0, lookedAt = -1e9, wifiDownAt = -1e9;
+	int recording = -1, wifi = -1, bt = -1;	// (-1: not looked at yet)
+	bool btHeld = false;	// the headphones gone for a sleep: their coming back isn't news
+	bool showing(double now) const { return until > now; }
+	bool hide(double now) { bool was = showing(now); until = 0; return was; }
+	void show(const std::string& t, const std::string& b, int sg, uint32_t acc, double now)
+	{
+		title = t; body = b; sign = sg; accent = acc; until = now + 4000;
+	}
+	static std::string address()
+	{
+		std::string a;
+		ifaddrs* ifs = nullptr;
+		if (getifaddrs(&ifs) != 0) return a;
+		for (ifaddrs* i = ifs; i && a.empty(); i = i->ifa_next)
+			if (i->ifa_addr && i->ifa_addr->sa_family == AF_INET && i->ifa_name && !strcmp(i->ifa_name, "wlan0"))
+			{
+				char b[INET_ADDRSTRLEN] = "";
+				inet_ntop(AF_INET, &((sockaddr_in*)i->ifa_addr)->sin_addr, b, sizeof b);
+				a = b;
+			}
+		freeifaddrs(ifs);
+		return a;
+	}
+	// true when a new one came
+	bool check(double now)
+	{
+		if (now - lookedAt < 1000) return false;
+		lookedAt = now;
+		bool came = false;
+		int rec = access("/run/banana/recording", F_OK) == 0;
+		if (rec != recording)
+		{
+			if (rec) { show("Flight recorder on", "Hold Select for 2 seconds to mark a moment.", 3, 0xff5a4f, now); came = true; }
+			recording = rec;
+		}
+		std::string op;
+		{ std::ifstream f("/sys/class/net/wlan0/operstate"); std::getline(f, op); }
+		int up = op == "up";
+		if (up != wifi)
+		{
+			if (up && wifi >= 0 && now - wifiDownAt > 120000)
+			{
+				std::string a = address();
+				show("Wi-Fi connected", a.empty() ? "" : "Address " + a, 1, 0x5ac8fa, now);
+				came = true;
+			}
+			if (!up) wifiDownAt = now;
+			wifi = up;
+		}
+		int head = access("/run/banana/bt/audio", F_OK) == 0;
+		if (head != bt)
+		{
+			bool held = access("/run/banana/bt/hold", F_OK) == 0;
+			if (bt >= 0 && head && !btHeld) { show("Bluetooth headphones connected", "The sound plays through them.", 1, 0x5ac8fa, now); came = true; }
+			if (bt >= 0 && !head && !held) { show("Bluetooth headphones disconnected", "The sound is back on the speakers.", 2, 0xffb340, now); came = true; }
+			btHeld = !head && held;
+			bt = head;
+		}
+		return came;
+	}
+};
+// The home-server game sync has its own end-of-game notice.
+// the top as Files' and Bshare's news are, so leaving a game says whether its save reached the server. banana-sync
+// writes its lines to a file of this game end's own, <run>/gameend-<ms>.status ("running ..." then "done <games>
+// <removed> <up> <down> <conflicts> <errors>|<first error or note>"), so an earlier game's sync still going, which
+// writes to its own, isn't read as this one's.
+// A sync that takes more than a second shows "Syncing the save" while it runs (a press hides that, the outcome still
+// shows); a sync that wrote nothing in 15 s (not paired: banana-sync says nothing then), or whose "running" line is
+// 120 s old with no run holding save.lock, is let go quietly
+struct GameEndNotice
+{
+	std::string title, body, game, file, run;
+	int sign = 1;
+	uint32_t accent = 0x6ad07a;
+	double until = 0, from = 0, lookedAt = -1e9;
+	bool watching = false, running = false, quiet = false;
+	bool showing(double now) const { return until > now; }
+	bool hide(double now) { bool was = showing(now); until = 0; if (running) quiet = true; return was; }
+	void arm(const std::string& runDir, const std::string& name, double now)
+	{
+		run = runDir;
+		file = run + "/gameend-" + std::to_string((long long)now) + ".status";
+		unlink(file.c_str());
+		sweep();
+		game = name;
+		from = now;
+		lookedAt = -1e9;
+		watching = true;
+		running = quiet = false;
+		until = 0;
+	}
+	// a run holds save.lock: a shared look that fails while one has it, and leaves it as it was
+	bool saveLockHeld() const
+	{
+		int fd = open((run + "/save.lock").c_str(), O_RDONLY | O_CLOEXEC);
+		if (fd < 0) return false;
+		bool held = flock(fd, LOCK_SH | LOCK_NB) != 0;
+		close(fd);
+		return held;
+	}
+	// the earlier game ends' files, each gone once its run is over: read already and removed then, or let go while its
+	// sync still ran. One still running is left to finish; the next look (a game's end, or this one's last line) removes it
+	void sweep() const
+	{
+		if (DIR* d = opendir(run.c_str()))
+		{
+			while (dirent* e = readdir(d))
+			{
+				std::string n = e->d_name, p = run + "/" + n;
+				if (n.compare(0, 8, "gameend-") != 0 || n.size() < 15 || n.compare(n.size() - 7, 7, ".status") != 0 || p == file) continue;
+				std::string line;
+				std::getline(std::ifstream(p), line);
+				if (line.compare(0, 5, "done ") == 0 || line.compare(0, 6, "error ") == 0 || line == "error" || runGone(p, line)) unlink(p.c_str());
+			}
+			closedir(d);
+		}
+	}
+	// a run gone without its last line, crashed: "running" unchanged for 120 s and save.lock, which the run holds while
+	// it works, free. A long upload writes no new line, and is still holding it
+	bool runGone(const std::string& path, const std::string& line) const
+	{
+		struct stat st;
+		return line.compare(0, 7, "running") == 0 && stat(path.c_str(), &st) == 0 && time(nullptr) - st.st_mtime > 120 && !saveLockHeld();
+	}
+	// how soon the loop should look again (-1: not watching)
+	int wake(double now) const { return watching ? std::max(1, (int)(lookedAt + 500 - now) + 1) : -1; }
+	// true when what is shown changed
+	bool check(double now)
+	{
+		if (!watching || now - lookedAt < 500) return false;
+		lookedAt = now;
+		std::string line;
+		std::getline(std::ifstream(file), line);
+		std::istringstream in(line);
+		std::string state;
+		in >> state;
+		std::string rest = line.find('|') == std::string::npos ? "" : line.substr(line.find('|') + 1);
+		auto show = [&](const std::string& t, const std::string& b, int sg, uint32_t acc, double ms)
+		{
+			title = t; body = b; sign = sg; accent = acc; until = now + ms;
+		};
+		if (state == "running")
+		{
+			if (runGone(file, line))
+			{
+				unlink(file.c_str());
+				watching = running = false;
+				bool was = showing(now);
+				until = 0;
+				logf("game end: the sync said nothing more");
+				return was;
+			}
+			running = true;
+			if (quiet || now - from < 1000) return false;
+			bool was = showing(now);
+			show("Syncing the save", game, 0, 0x4a9bff, 1500);	// (kept up by each look while it runs)
+			return !was;
+		}
+		if (state == "done" || state == "error")
+		{
+			watching = running = false;
+			unlink(file.c_str());	// (the run is over: its line read, nothing more to come)
+			sweep();
+			// (banana-sync's own words, "saves: " off them; it says itself when the save waits for the next sync)
+			const size_t sp = line.find(' ');
+			std::string why = state != "error" ? rest : sp == std::string::npos ? "" : line.substr(sp + 1);
+			if (why.compare(0, 7, "saves: ") == 0) why = why.substr(7);
+			const std::string about = why.empty() ? game : game + ": " + why;
+			if (state == "error") { show("Save not synced", about, 2, 0xffb340, 4000); return true; }
+			int g = 0, rm = 0, up = 0, dn = 0, cf = 0, er = 0;
+			in >> g >> rm >> up >> dn >> cf >> er;
+			// (sync.cpp's line for a game whose saves stay on this handheld: nothing to say)
+			if (rest == "its saves stay on this handheld") { bool was = showing(now); until = 0; return was; }	// ("Syncing the save" taken down if it was up)
+			if (er) show("Save not synced", about, 2, 0xffb340, 4000);
+			else if (cf) show("Save conflict", game + ": settle it in Settings > Network > Home server > Manage saves.", 3, 0xffb340, 5000);
+			// (a note beside it, a state kept in the vault or a save held back: said, with "!" rather than the tick)
+			else show(up || dn ? "Save synced" : "Save up to date", about, why.empty() ? 1 : 3, why.empty() ? 0x6fdc87 : 0xffb340, why.empty() ? 3000 : 4000);
+			return true;
+		}
+		if (now - from > 15000) { watching = running = false; until = 0; }
+		return false;
+	}
+};
+
 static int shutdownPercent(const std::string& data)
 {
 	return atoi(getConfValue(data + "/bananad.conf", "battery_shutdown_percent",
@@ -629,10 +991,20 @@ static bool launchPath(Host& lib, const std::string& want)
 	return false;
 }
 
+// a game's title in the library by its path (its file's name, without the extension, when it isn't there)
+static std::string gameTitle(Host& lib, const std::string& path)
+{
+	for (int s = 0; s < lib.systemCount(); s++)
+		for (auto& g : lib.shelf(s).games)
+			if (g.path == path && !g.title.empty()) return g.title;
+	std::string n = path.substr(path.find_last_of('/') + 1);
+	return n.substr(0, n.find_last_of('.'));
+}
+
 // Settings > Sleep & power > Power off after sleeping: bananad saved the game's resume state and shut the handheld
 // down, naming the game in banana/resume-boot ("rom=", "emulator=" lines). It starts again once, at this boot: the
 // marker goes first (a game that fails at once isn't started at every boot), and once (/run/banana/resume-once) names
-// it for its launcher, which loads the resume state then, Quick resume on or off. (once null: the headless test.)
+// it for its launcher, which loads the resume state then, Quick resume on or off.
 // A game on the second SD card isn't in the library yet at boot (bananad's sd2 mounts it beside the menu's start: QA
 // #8, back on the home row): it is kept in later and tried again after each new read of the games, for 30 s or until
 // a press (the menu is someone's by then).
@@ -645,9 +1017,9 @@ struct ResumeLater
 
 static bool resumeLaunch(Host& lib, const std::string& rom, const std::string& emu, const char* once)
 {
-	if (once) std::ofstream(once) << rom << "\n";
+	std::ofstream(once) << rom << "\n";
 	if (launchPath(lib, rom)) { logf("resume after power-off: %s (%s)", rom.c_str(), emu.c_str()); return true; }
-	if (once) unlink(once);
+	unlink(once);
 	return false;
 }
 
@@ -879,14 +1251,30 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 	LowBattery low;
 	FetchNotice fetchNotice;
 	fetchNotice.check(o.data, now);	// (the jobs finished before: not news)
+	GameEndNotice gameEnd;
 	int looking = 0;	// "looking 1|2|0": the games-being-read pop-up as the device shows it (a change waiting, the second card)
+	// the sync before a game as on the device, with its files under the output prefix and Wi-Fi as "wifi" says; its two
+	// settings read from the card at each game, as the device's are (a pairing turns Auto sync on)
+	auto homesync = [&](const char* key) { return getConfValue(o.data + "/settings.conf", key, "off"); };
+	gamesync::Wait gate;
+	gamesync::WifiFacts testWifi;
+	const std::string testRun = o.headless + "run";
+	std::string gateRom, gateSys;
+	auto gamePlays = [&] { if (!gate.active()) { if (gate.backed()) logf("game not started: %s", gateRom.c_str()); else logf("game starts: %s", gateRom.c_str()); } };
+	gate.wifi = [&] { return testWifi; };
+	settings.setWifiFacts([&] { return testWifi; });
+	gate.log = [](const std::string& s) { logf("%s", s.c_str()); };
 	be.overlay = [&](int screen)
 	{
-		if (screen == 0 && low.showing(now)) settings.notice(low.title, low.body, low.percent);
+		std::string gl1, gl2;
+		if (screen == 0 && gate.text(gl1, gl2)) settings.popup(gl1, gl2);
+		else if (screen == 0 && low.showing(now)) settings.notice(low.title, low.body, low.percent);
 		else if (screen == 0 && fetchNotice.showing(now)) settings.banner(fetchNotice.title, fetchNotice.body, fetchNotice.sign, fetchNotice.accent);
+		else if (screen == 0 && gameEnd.showing(now)) settings.banner(gameEnd.title, gameEnd.body, gameEnd.sign, gameEnd.accent);
 		else if (screen == 0 && looking) settings.popup(looking == 2 ? "Reading the second SD card" : "Looking for games",
 			looking == 2 ? "Its games join the list in a moment" : "The game list is updated in a moment");
 	};
+	int lastLaunch = -1;	// (the headless "gameend": the game the last launch started)
 	while (std::getline(ss, cmd, ';'))
 	{
 		std::stringstream cs(cmd);
@@ -905,18 +1293,74 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			logf("homeid %s: tile %d", id.c_str(), at);
 		}
 		else if (op == "lib") { int s = 0, g = 0; cs >> s >> g; lib.openLibrary(s); ui.setLibrary(s, g); }
+		else if (op == "games")
+		{
+			// games <system id>: that system's entries as the card has them ("@sd2/" before the second card's)
+			std::string id, all; cs >> id;
+			int at = -1;
+			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == id) at = i;
+			if (at >= 0) for (auto& g : lib.shelf(at).games) all += " [" + g.rel + "]";
+			logf("games %s:%s", id.c_str(), at < 0 ? " not on the shelf" : all.c_str());
+		}
+		// gbarun <rom>: the line a Game Boy Advance game would start with (gbarun.h), the shelf's [gba] line as the list's
+		else if (op == "gbarun")
+		{
+			std::string rom; std::getline(cs >> std::ws, rom);
+			int at = -1;
+			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == "gba") at = i;
+			if (at < 0) { logf("gbarun: no gba system"); return 2; }
+			logf("gbarun %s: %s", rom.c_str(), gbaRunFor(settings, readSettings(o.data), o.data, o.systems, rom, lib.shelf(at).def.run).c_str());
+		}
+		// ended <game>: the program started from the open shelf has ended (what the handheld's loop does then)
+		// gameclose: the game panel's game has ended (what runGame does with the panel then)
+		else if (op == "gameclose") { settings.gameClose(); logf("gameclose"); }
+		else if (op == "ended") { int g = 0; cs >> g; backFromGame(lib, ui, g); logf("ended: view %d sys %d", (int)ui.view(), ui.systemIndex()); }
 		else if (op == "wait") { double ms = 0; cs >> ms; now += ms; }
 		// sleep <ms>: as wait, but the time really passes (a helper process working meanwhile: the update download)
 		else if (op == "sleep") { double ms = 0; cs >> ms; usleep((useconds_t)(ms * 1000)); now += ms; settings.update(now); }
+		else if (op == "levels") logf("levels: %s", settings.levelsLine().c_str());	// the Volume and brightness rows' steps
 		else if (op == "upstate") { settings.update(now); logf("upstate: %s", settings.updateState().c_str()); }
 		// type <text>: typed on the open keyboard at once (the rest of the command, spaces too; never logged)
 		else if (op == "type") { std::string t; std::getline(cs >> std::ws, t); settings.typeText(t); }
-		else if (op == "resumeboot") { ResumeLater later; resumeAfterPoweroff(lib, o.data, nullptr, &later, now); }	// as at boot after Power off after sleeping
+		else if (op == "resumeboot") { ResumeLater later; resumeAfterPoweroff(lib, o.data, (testRun + "/resume-once").c_str(), &later, now); }	// as at boot after Power off after sleeping
 		// filesdone: real time until Files' job on its thread (BANANA_FILES_ASYNC) is over, 30 s at most; the update
 		// after this command tells its outcome
 		else if (op == "filesdone") { for (int i = 0; i < 3000 && settings.filesWorking(); i++) usleep(10000); }
 		// fetchdone: banana-fetch's runner said a job finished (fetch.finished), as the device's loop hears of it
 		else if (op == "fetchdone") { if (fetchNotice.check(o.data, now)) { logf("notice: %s: %s", fetchNotice.title.c_str(), fetchNotice.body.c_str()); settings.offerSd2Roms(); } }
+		// wifi online|coming|none: what wlan0 says from now on, as the sync before a game reads it
+		else if (op == "wifi")
+		{
+			std::string w; cs >> w;
+			testWifi = {};
+			testWifi.operUp = w == "online" || w == "coming";
+			testWifi.hasAddr = w == "online";
+		}
+		else if (op == "launchpath") { std::string p; std::getline(cs >> std::ws, p); if (!launchPath(lib, p)) logf("no game at %s", p.c_str()); }
+		// gameend [seconds]: what the menu does when the game last started ends; with seconds, its play recorded as
+		// runGame records it (playstats.tsv)
+		else if (op == "gameend")
+		{
+			if (lastLaunch < 0 && gateRom.empty()) { logf("gameend: nothing was launched"); return 2; }
+			// (the menu back as runGame brings it back; a game started some other way, a resume's, has no place to go back to)
+			if (lastLaunch >= 0)
+			{
+				long secs = 0;
+				if (cs >> secs) recordPlay(lib, o.data, lastLaunch, secs, -1, 0);
+				backFromGame(lib, ui, lastLaunch);
+				ui.update(now);
+				logf("gameend: view %d sys %d game %d (%s)", (int)ui.view(), ui.systemIndex(), ui.gameIndex(),
+					ui.systemIndex() >= 0 && ui.systemIndex() < lib.systemCount() ? lib.shelf(ui.systemIndex()).def.id.c_str() : "-");
+				lastLaunch = -1;
+			}
+			if (gamesync::gamePlayed(gateSys, gateRom)) logf("game end: nds-saves told");
+			if (gamesync::syncsAfterGame(homesync("homesync_auto")) && !gamesync::shutdownAtGameEnd(o.data, testRun))
+			{
+				gameEnd.arm(testRun, gameTitle(lib, gateRom), now);
+				if (gamesync::syncAfterGame(gamesync::syncTool(), gateRom, testRun, gameEnd.file)) logf("game end: home server sync started");
+				else gameEnd.watching = false;
+			}
+		}
 		else if (op == "battery")
 		{
 			// battery <percent> [charging]: what /sys would say from now on
@@ -935,14 +1379,20 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			auto it = keys.find(b);
 			if (it == keys.end()) { logf("unknown button %s", b.c_str()); return 2; }
 			if (low.hide(now)) logf("press %s: notice hidden", b.c_str());
+			if (gate.active()) { gate.press(it->second == Key::B ? 'b' : it->second == Key::A ? 'a' : it->second == Key::X ? 'x' : 0); gamePlays(); continue; }
+			// (as the handheld's own loop: no search and no settings while a game is being started, and X only on a game
+			// that is there - a search with no result has none; a script that did either crashed the test run)
+			if (!settings.isOpen() && ui.view() == rnds::UI::LAUNCH && (it->second == Key::SELECT || it->second == Key::START)) { logf("press %s: ignored (launching)", b.c_str()); continue; }
 			if (!settings.isOpen() && it->second == Key::SELECT) { settings.openSearch(lib.searchQuery()); logf("press select: search open"); continue; }
-			if (!settings.isOpen() && it->second == Key::X && ui.view() == rnds::UI::LIBRARY && ui.gameIndex() >= 0)
+			if (!settings.isOpen() && it->second == Key::X && ui.view() == rnds::UI::LIBRARY && ui.gameIndex() >= 0 && ui.gameIndex() < lib.gameCount())
 			{
 				const std::string& path = lib.gameAt(ui.gameIndex()).path;
 				std::string key = lib.gameKey(ui.gameIndex());
 				auto t = lib.gameTitles(key);
-				settings.openGame(lib.gameAt(ui.gameIndex()).title, path.substr(path.rfind('/') + 1), lib.systemOf(ui.gameIndex()).id == "nds", key, t.name, t.sort, path, lib.gameAt(ui.gameIndex()).scraped);
+				settings.openGame(lib.gameAt(ui.gameIndex()).title, path.substr(path.rfind('/') + 1), lib.systemOf(ui.gameIndex()).id == "nds", key, t.name, t.sort, path, lib.gameAt(ui.gameIndex()).scraped,
+					lib.systemOf(ui.gameIndex()).id, lib.systemOf(ui.gameIndex()).folder);
 				logf("press x: game page for %s", path.c_str());
+				logf("game page title: %s", lib.gameAt(ui.gameIndex()).title.c_str());
 				continue;
 			}
 			if (!settings.isOpen() && (it->second == Key::A || it->second == Key::X) && ui.view() == rnds::UI::HOME && ui.systemIndex() >= 0 &&
@@ -1049,6 +1499,9 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 		}
 		// helpcheck: every Settings row's help (and a game page's) laid out as the top panel would: fits or OVERFLOW
 		else if (op == "helpcheck") { int n = settings.helpCheck([&](const std::string& l) { logf("%s", l.c_str()); }); logf("helpcheck: %d texts", n); }
+		// helpof <key>: that Settings row's help as it is worded now, in the language loaded (a line put together from
+		// what the card holds, which helpcheck's layout doesn't read)
+		else if (op == "helpof") { std::string k; cs >> k; logf("helpof %s: %s", k.c_str(), settings.helpShown(k).c_str()); }
 		// search <text>: the search keyboard open with that text typed (START then searches)
 		else if (op == "search") { std::string t; std::getline(cs, t); size_t b = t.find_first_not_of(' '); settings.openSearch(b == std::string::npos ? "" : t.substr(b)); logf("search open: \"%s\"", t.c_str()); }
 		else if (op == "inkon")
@@ -1107,8 +1560,31 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			}
 			else
 			{
+				auto before = ui.view();
+				int sysBefore = ui.systemIndex(), gameBefore = ui.gameIndex();
 				ui.touch(scr, x * k, y * k, true);
 				logf("touch %.0f %.0f: %s", x, y, ui.touch(scr, x * k, y * k, false) ? "used" : "unused");
+				if (const char* snd = touchSound(before, sysBefore, gameBefore, ui.view(), ui.systemIndex(), ui.gameIndex())) logf("touch sound: %s", snd);
+			}
+		}
+		else if (op == "touchdown" || op == "touchmove" || op == "touchup")
+		{
+			// touchdown / touchmove / touchup <screen> <x> <y>: a finger's drag, in px of a 640x480 panel
+			int scr = 1; float x = 0, y = 0;
+			cs >> scr >> x >> y;
+			float k = o.h / 480.0f;
+			if (op == "touchdown")
+			{
+				settle(); ui.render();
+				logf("touchdown %.0f %.0f: %s", x, y, ui.touch(scr, x * k, y * k, true) ? "used" : "unused");
+			}
+			else if (op == "touchmove")
+				logf("touchmove %.0f %.0f: %s", x, y, ui.touchMove(scr, x * k, y * k) ? "used" : "unused");
+			else
+			{
+				bool used = ui.touch(scr, x * k, y * k, false);
+				logf("touchup %.0f %.0f: %s, view %d sys %d game %d", x, y, used ? "used" : "unused",
+					(int)ui.view(), ui.systemIndex(), ui.gameIndex());
 			}
 		}
 		else if (op == "gamepanel")
@@ -1178,6 +1654,34 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			settings.gameComp = on ? &gc : nullptr;
 			settings.gameOpen("Companion Test", "Game Boy Advance", scr, true);
 			logf("gcpanel %s: companion %s", rom.c_str(), on ? gc.game()->title.c_str() : "none");
+		}
+		else if (op == "achdone")
+		{
+			// achdone: real time until the Achievements page's list (and its badges asked for so far) is there, 10 s at most;
+			// its state logged
+			for (int i = 0; i < 1000 && settings.achWorking(); i++) usleep(10000);
+			settings.update(now);
+			logf("achdone: %s", settings.achState().c_str());
+		}
+		else if (op == "achopen")
+		{
+			// achopen <system id> <rom>: that game's Achievements page, as from its game page
+			std::string sys, rom;
+			cs >> sys;
+			std::getline(cs >> std::ws, rom);
+			std::string name = rom.substr(rom.rfind('/') + 1);
+			settings.openAchievements(name.substr(0, name.rfind('.')), rom, sys);
+			logf("achopen %s %s: %s", sys.c_str(), rom.c_str(), settings.achState().c_str());
+		}
+		else if (op == "gamesys")
+		{
+			// gamesys <system id> <rom>: the game panel's game (before gamepanel): its system and file, as runGame gives them
+			std::string sys, rom;
+			cs >> sys;
+			std::getline(cs >> std::ws, rom);
+			settings.gameSystem(sys);
+			settings.gameRom(rom);
+			logf("gamesys %s %s", sys.c_str(), rom.c_str());
 		}
 		else if (op == "gstates")
 		{
@@ -1361,11 +1865,22 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			settings.touch(x1 * k, y1 * k, true);
 			logf("swipe %.0f %.0f -> %.0f %.0f: settings result %d", x1, y1, x2, y2, (int)settings.touch(x2 * k, y2 * k, false));
 		}
-		else if (op == "shot")
+		else if (op == "unlink")
 		{
+			// unlink <path>: remove a test file after a completed headless shot
+			std::string path;
+			std::getline(cs >> std::ws, path);
+			if (path.empty() || std::remove(path.c_str()) != 0) { logf("unlink %s: %s", path.c_str(), strerror(errno)); return 1; }
+			logf("unlink %s", path.c_str());
+		}
+		else if (op == "shot" || op == "snap")
+		{
+			// snap: the menu as one frame on the device shows it, its pictures' loads finished once (a shot settles
+			// twice: a picture the cache dropped meanwhile is back)
 			std::string name; cs >> name;
 			double t0 = 0, t1 = 0;
-			if (settings.isOpen())
+			if (op == "snap") { settle(); t0 = nowMs(); ui.render(); t1 = nowMs(); }
+			else if (settings.isOpen())
 			{
 				settings.update(now);	// what came back since the last command (a press skips the update below)
 				settings.update(now);
@@ -1449,6 +1964,8 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 		}
 		else if (!op.empty()) { logf("unknown command %s", op.c_str()); return 2; }
 		if (settings.isOpen()) { settings.update(now); settings.update(now); }
+		if (gameEnd.check(now)) logf("notice: %s: %s", gameEnd.title.c_str(), gameEnd.body.c_str());
+		if (lib.pendingLaunch() >= 0 && lib.pendingLaunch() >= lib.gameCount()) lib.clearLaunch();	// (the shelf changed under it)
 		if (lib.pendingLaunch() >= 0)
 		{
 			int g = lib.pendingLaunch();
@@ -1456,11 +1973,35 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			lib.clearLaunch();
 			// (an internal page's entry first: in a test there is no .app file for it, so no game at g)
 			if (openPage(settings, internalPage(lib.systemOf(g)))) { ui.setHome(lib.currentShelf()); logf("launch %d: %s open", g, lib.systemOf(g).run.c_str()); }
-			else logf("launch %d: %s (system %s)", g, lib.gameAt(g).path.c_str(), lib.systemOf(g).id.c_str());
+			else
+			{
+				logf("launch %d: %s (system %s)", g, lib.gameAt(g).path.c_str(), lib.systemOf(g).id.c_str());
+				lastLaunch = g;
+				const SystemDef& sd = lib.systemOf(g);
+				const std::string& rom = lib.gameAt(g).path;
+				bool decided = false;
+				if (sd.id == "gba")
+				{
+					std::string r = gbaRunFor(settings, readSettings(o.data), o.data, o.systems, rom, sd.run, sd.pick, &decided);
+					if (decided && !sd.pick.empty()) logf("pick (%s): skipped (gba choice/companion: %s)", sd.id.c_str(), r.c_str());
+				}
+				if (!decided) pickRun(sd, rom);	// (the system's pick, if it has one, as a launch runs it: logged)
+				gateRom = lib.gameAt(g).path; gateSys = lib.systemOf(g).id;
+				if (gamesync::wanted(homesync("homesync_auto"), homesync("homesync_launch"), o.data + "/romsync.json", o.roms, gateRom, testRun + "/resume-once", gamesync::sd2Roms(testRun)))
+					gate.begin(gamesync::syncTool(), gateRom, testRun, now);
+				unlink((testRun + "/resume-once").c_str());	// (its launcher's to remove)
+				gamePlays();
+			}
+		}
+		else if (gate.active())
+		{
+			gate.step(now);
+			gamePlays();
 		}
 		ui.update(now);
 		if (rearrange(lib, ui)) logf("shelf: %d systems, cursor on %s", lib.systemCount(), lib.shelf(ui.systemIndex()).def.id.c_str());
 	}
+	gate.end();
 	return 0;
 }
 
@@ -2072,11 +2613,14 @@ int main(int argc, char** argv)
 	// the card's settings.conf made whole (missing keys added, invalid values put back): first boot and after an update
 	normalizeSettings(o.data);
 	auto settings = readSettings(o.data);
+	// the home server's Auto sync and Sync before playing, read from the card at each game: a pairing turns Auto sync on
+	// without the settings above being read again
+	auto homesync = [&](const char* key) { return getConfValue(o.data + "/settings.conf", key, "off"); };
 	if (!o.theme.empty()) settings["theme"] = "file:" + o.theme;	// --theme: the theme being made (headless render)
 	// the menu's language (Settings > System > Language): every text laid out goes through its translations; the lines
 	// with none stay English and are listed in /run/banana/lang-missing.txt (for the translator's next round)
 	const std::string langDir = o.assets + "/../lang";
-	if (lang::load(langDir, settings["language"], { "menu", "settings", "systems" }) && lang::active())
+	if (lang::load(langDir, settings["language"], lang::uiParts()) && lang::active())
 	{
 		lang::missingLog(envOr("BANANA_LANG_MISSING", "/run/banana/lang-missing.txt"));
 		rnds::setTranslator(lang::tr32);
@@ -2167,7 +2711,6 @@ int main(int argc, char** argv)
 	// (a library's cue is a launch animation's: its sound the last before the game, so the device closes once it has played)
 	lib.onCue = [&sound](const std::string& n) { sound.play(n, true); };
 
-	// the library and the menu are made on another thread while the boot animation plays
 	std::shared_ptr<Menu> uiPtr;
 	// the theme's menu: Carts (Banana's own), else ROCKNIXDS Pixel's engine in the dark or light palette
 	auto makeMenu = [&](const std::string& theme, float sc) -> Menu*
@@ -2177,6 +2720,15 @@ int main(int argc, char** argv)
 		if (isLayoutTheme(layout)) { applyTheme(theme, settings["accent"]); return new LayoutMenu(&lib, &be, layout, sc, o.assets + "/fonts", o.banana + "/fonts"); }
 		return new RndsMenu(&lib, &be, o.assets, sc, applyTheme(theme, settings["accent"]) == "light" ? "light" : "dark");
 	};
+	// the ROM folders and the second card's folder, watched before the library is read: bananad's sd2 scan mounts the
+	// card beside the boot and names its roms folder in /run/banana/sd2, often while this menu is starting. With the
+	// watches installed after the read (they were, after the boot animation) a folder appearing between the two was no
+	// change anyone heard: the card's games stayed missing until it was put back in or Settings ran a scan (issue #65's
+	// report on 0.5.3.4, a card in at boot). From here on whatever comes or goes is a change, and the games are read
+	// again once the copying has been quiet for 2 s.
+	RomWatch roms;
+	roms.watch(lib.watchDirs());
+	// the library and the menu are made on another thread while the boot animation plays
 	std::atomic<bool> ready{ false };
 	std::thread loader([&]
 	{
@@ -2260,6 +2812,9 @@ int main(int argc, char** argv)
 	}
 	else irisToMenu(disp, be, *ui);
 	bootMark("banana-ui: the menu");
+	// the boot guard's confirmation (#90): a system on trial stays once this file is here, and a boot that never gets
+	// here is the one that goes back.
+	if (FILE* f = fopen("/run/banana/boot-ok", "w")) fclose(f);
 	recordEvent("menu", "up");
 
 	// the bottom panel's idle dim (settings.conf's bottom_idle_seconds / bottom_dim_percent): the bottom backlight's
@@ -2289,6 +2844,7 @@ int main(int argc, char** argv)
 	int lastMinute = -1;
 	pkmn::Companion companion;	// the game panel's Pokémon companion (pokemon.h), for the game running
 	std::string gameRomPath;	// the running game's file (the game panel's save states)
+	std::string gameSysId;		// its system (the game panel's achievements list)
 	CompLink compLink;	// the emulator's memory export (complink.h), when the emulator attaches to it (BananaFront, BananaDS)
 	nds::Overlay ndsOverlay;	// the DS companion's picture for BananaDS's bottom screen (nds/overlay.h)
 	gcomp::Engine gameComp;		// or its game companion (gamecomp.h), for another GBA game with a definition
@@ -2297,13 +2853,38 @@ int main(int argc, char** argv)
 	BshareNotice bsNotice;
 	FetchNotice fetchNotice;
 	fetchNotice.check(o.data, nowMs());	// (the jobs finished before the menu started: not news)
+	EventNotice events;		// Wi-Fi, Bluetooth headphones, the flight recorder
+	int gameNoticeScreen = -1;	// a RetroArch game's panel (gamePanel): the notifications there meanwhile
+	// the notification showing, if any (the battery's first)
+	auto drawNotice = [&](double t)
+	{
+		if (low.showing(t)) settingsView.notice(low.title, low.body, low.percent);
+		else if (bsNotice.showing(t)) settingsView.banner(bsNotice.title, bsNotice.body, bsNotice.sign, bsNotice.accent);
+		else if (fetchNotice.showing(t)) settingsView.banner(fetchNotice.title, fetchNotice.body, fetchNotice.sign, fetchNotice.accent);
+		else if (events.showing(t)) settingsView.banner(events.title, events.body, events.sign, events.accent);
+		else return false;
+		return true;
+	};
+	auto noticeTitle = [&](double t) -> std::string
+	{
+		return low.showing(t) ? low.title : bsNotice.showing(t) ? bsNotice.title : fetchNotice.showing(t) ? fetchNotice.title
+			: events.showing(t) ? events.title : "";
+	};
+	GameEndNotice gameEnd;				// the sync after a game: what it did
 	bool fetchDone = false;				// /run/banana/fetch.finished written: a Files job finished
 	// a job of Files' the last menu paused for a game and never let go on (it went away during the game): on again, or
 	// it would hold the sleep (bananad) and the queue until a reboot
 	nas::pauseRunner(fetch::Paths::fromEnv(o.data), false);
 	bool batteryDue = true;
-	RomWatch roms;
-	roms.watch(lib.watchDirs());
+	// (the ROM folders were watched before the library's first read, above: a card that came in after that read is a
+	// change this loop hears. If the card named its folder between the read and the watches after all, read again —
+	// the first read had no games from it, and no change would come for a folder written before a watch existed.)
+	if (lib.sd2RootAppeared())
+	{
+		logf("the second card came in while the library was read: the games again in 2 s");
+		roms.changed.insert("/run/banana/sd2");	// (as the change would have said: the card's folders are new to it)
+		roms.due = nowMs() + 2000;
+	}
 	// the systems' "changed" commands once at the start, now that the folders are watched: what was copied while the
 	// menu wasn't running, and the second card when it was mounted before this (one mounted after is a change)
 	roms.run(lib.changedCommands(), "the menu started");
@@ -2322,16 +2903,25 @@ int main(int argc, char** argv)
 		// game quit back to the list (owner, beta.7)
 		return roms.due > 0 && ui->view() == rnds::UI::HOME ? 1 : 0;
 	};
+	gamesync::Wait gate;	// the sync before a game
+	int gateGame = -1;
+	gate.wifi = [] { return gamesync::readWifi("/run/banana"); };
+	gate.log = [](const std::string& s) { logf("%s", s.c_str()); };
 	be.overlay = [&](int screen)
 	{
+		if (screen == gameNoticeScreen) { drawNotice(nowMs()); return; }
 		if (screen != 0) return;
 		double t = nowMs();
 		// the flight recorder recording (bananad's /run/banana/recording): a small red dot in the top corner
 		if (access("/run/banana/recording", F_OK) == 0)
 			be.fill(std::round(disp.width() - 16 * scale), std::round(6 * scale), std::round(6 * scale), std::round(6 * scale), rnds::Color::hex(0xff3b30));
-		if (low.showing(t)) settingsView.notice(low.title, low.body, low.percent);
+		if (drawNotice(t)) {}
+		std::string gl1, gl2;
+		if (gate.text(gl1, gl2)) settingsView.popup(gl1, gl2);
+		else if (low.showing(t)) settingsView.notice(low.title, low.body, low.percent);
 		else if (bsNotice.showing(t)) settingsView.banner(bsNotice.title, bsNotice.body, bsNotice.sign, bsNotice.accent);
 		else if (fetchNotice.showing(t)) settingsView.banner(fetchNotice.title, fetchNotice.body, fetchNotice.sign, fetchNotice.accent);
+		else if (gameEnd.showing(t)) settingsView.banner(gameEnd.title, gameEnd.body, gameEnd.sign, gameEnd.accent);
 		else if (osdUntil > t) settingsView.level(osdLabel, osdPercent);
 		else if (int k = looking())
 			settingsView.popup(k == 2 ? "Reading the second SD card" : "Looking for games",
@@ -2378,6 +2968,7 @@ int main(int argc, char** argv)
 			ui->setLog([](const std::string& m) { logf("%s", m.c_str()); });
 			worker.attach(uiPtr);
 			ui->setHome(sys);
+			sound.reload(o.assets + "/sounds");
 			sound.play("select");
 			break;
 		}
@@ -2430,8 +3021,16 @@ int main(int argc, char** argv)
 		if (ev.type == InputEvent::PRESS || ev.type == InputEvent::TOUCH_DOWN) { boost.frame(nowMs()); fstat.press(ev.t); }	// what it starts drawn fast
 		if (ev.type == InputEvent::PRESS || ev.type == InputEvent::TOUCH_DOWN)
 		{
-			bool lowWas = low.hide(nowMs()), bsWas = bsNotice.hide(nowMs()), fetchWas = fetchNotice.hide(nowMs());	// (all hidden, whichever showed)
-			if (lowWas || bsWas || fetchWas) dirty = true;
+			double t = nowMs();
+			bool lowWas = low.hide(t), bsWas = bsNotice.hide(t), fetchWas = fetchNotice.hide(t), eventWas = events.hide(t);	// (all hidden, whichever showed)
+			if (lowWas || bsWas || fetchWas || eventWas) dirty = true;
+		}
+		// the sync before a game: the menu is waiting, not listening. B plays now, a press ends a notice, and a question
+		// takes A, X and B
+		if (gate.active() && (ev.type == InputEvent::PRESS || ev.type == InputEvent::TOUCH_DOWN))
+		{
+			gate.press(ev.type != InputEvent::PRESS ? 0 : ev.key == Key::B ? 'b' : ev.key == Key::A ? 'a' : ev.key == Key::X ? 'x' : 0);
+			return;
 		}
 		if ((ev.type == InputEvent::PRESS || ev.type == InputEvent::TOUCH_DOWN) && resumeLater.until > 0)
 		{
@@ -2467,7 +3066,8 @@ int main(int argc, char** argv)
 				auto t = lib.gameTitles(key);
 				ui->touchCancel();
 				settingsView.setVariant(settings["theme"]);
-				settingsView.openGame(lib.gameAt(g).title, path.substr(path.rfind('/') + 1), lib.systemOf(g).id == "nds", key, t.name, t.sort, path, lib.gameAt(g).scraped);
+				settingsView.openGame(lib.gameAt(g).title, path.substr(path.rfind('/') + 1), lib.systemOf(g).id == "nds", key, t.name, t.sort, path, lib.gameAt(g).scraped,
+					lib.systemOf(g).id, lib.systemOf(g).folder);
 				rep.key = Key::NONE;
 				sound.play("select");
 				dirty = true;
@@ -2500,9 +3100,20 @@ int main(int argc, char** argv)
 			dirty = true;
 			return;
 		}
-		if (ev.type == InputEvent::TOUCH_DOWN) { std::lock_guard<std::mutex> l(worker.uiLock); dirty |= ui->touch(ev.screen, ev.x, ev.y, true); return; }
-		if (ev.type == InputEvent::TOUCH_MOVE) { std::lock_guard<std::mutex> l(worker.uiLock); dirty |= ui->touchMove(ev.screen, ev.x, ev.y); return; }
-		if (ev.type == InputEvent::TOUCH_UP) { std::lock_guard<std::mutex> l(worker.uiLock); dirty |= ui->touch(ev.screen, ev.x, ev.y, false); return; }
+		if (ev.type == InputEvent::TOUCH_DOWN || ev.type == InputEvent::TOUCH_MOVE || ev.type == InputEvent::TOUCH_UP)
+		{
+			std::lock_guard<std::mutex> l(worker.uiLock);
+			auto before = ui->view();
+			int sysBefore = ui->systemIndex(), gameBefore = ui->gameIndex();
+			if (ev.type == InputEvent::TOUCH_MOVE) dirty |= ui->touchMove(ev.screen, ev.x, ev.y);
+			else dirty |= ui->touch(ev.screen, ev.x, ev.y, ev.type == InputEvent::TOUCH_DOWN);
+			const char* s = touchSound(before, sysBefore, gameBefore, ui->view(), ui->systemIndex(), ui->gameIndex());
+			// (a tap on one of the menu's own pages' tiles, Files: its page opens with no cartridge going in, as A's select)
+			int at = ui->systemIndex();
+			if (s && before == rnds::UI::HOME && ui->view() == rnds::UI::LAUNCH && at >= 0 && at < lib.systemCount() && !internalPage(lib.shelf(at).def).empty()) s = "select";
+			if (s) sound.play(s);
+			return;
+		}
 		if (ev.type == InputEvent::RELEASE) { if (rep.key == ev.key) rep.key = Key::NONE; return; }
 		if (ev.type == InputEvent::PRESS && (ev.key == Key::A || ev.key == Key::X))
 		{
@@ -2567,16 +3178,19 @@ int main(int argc, char** argv)
 			settingsView.gameComp = outFd >= 0 && gameComp.active() ? &gameComp : nullptr;
 			settingsView.link = compLink.open() ? &compLink : nullptr;	// (the emulator's RA block, once it attaches)
 			settingsView.gameRom(gameRomPath);
+			settingsView.gameSystem(gameSysId);
 			settingsView.gameKeyboard(keysOn ? &vkbd : nullptr);
 			settingsView.gameOpen(title, sysName, panelScreen, input.hasTouch(panelScreen));
 			settingsView.gbaAttach(gbaHost.get());
 		}
+		gameNoticeScreen = panelScreen;	// (the notifications on the panel meanwhile)
 		be.invalidate();
 		bool want = true;
 		// the game's end wakes the loop at once (a pidfd is readable then): the 100 ms poll alone kept the menu up to that
 		// much longer before it saw it
 		const int pidFd = (int)syscall(SYS_pidfd_open, pid, 0);
 		bool linkSeen = false, pipeWarned = false;
+		const int offAt = shutdownPercent(o.data);	// (the low-battery notice's: read once a game, not every 100 ms)
 		for (;;)
 		{
 			pid_t w = waitpid(pid, &status, WNOHANG);
@@ -2607,6 +3221,21 @@ int main(int argc, char** argv)
 						gameComp.feed(rep.data(), rep.size());
 					}
 				}
+			}
+			{
+				// the notifications meanwhile: on the panel, lit
+				bool was = !noticeTitle(t).empty(), came = false;
+				if (low.check(lib.power(), offAt, t) && low.showing(t)) came = true;
+				if (bsNotice.check(t)) came = true;
+				if (events.check(t)) came = true;
+				std::string nt = noticeTitle(t);
+				if (came && !nt.empty())
+				{
+					bottomIdle.activity(t);
+					logf("notice in a game: %s", nt.c_str());
+					recordEvent("notice", "%s", nt.c_str());
+				}
+				if (came || was != !nt.empty()) want = true;
 			}
 			{
 				std::lock_guard<std::mutex> l(worker.uiLock);
@@ -2717,6 +3346,7 @@ int main(int argc, char** argv)
 					});
 		}
 		if (pidFd >= 0) ::close(pidFd);
+		gameNoticeScreen = -1;
 		if (gbaHost)
 		{
 			// (before gbaHost goes: the panel's pages let go of it; the Session saves the journey as it stops)
@@ -2731,12 +3361,21 @@ int main(int argc, char** argv)
 		const SystemDef& sd = lib.systemOf(game);
 		std::string rom = lib.gameAt(game).path;
 		gameRomPath = rom;
-		std::string cmd = replaceAll(replaceAll(sd.run, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
+		gameSysId = sd.id;
+		// the system's run line, or the one its pick named for this game (the panels and the rest go by it);
+		// a Game Boy Advance game's own choice or companion override (gbaRunFor, #322) takes precedence over pick
+		std::string run;
+		bool gbaDecided = false;
+		if (sd.id == "gba")
+			run = gbaRunFor(settingsView, settings, o.data, "/etc/banana/systems.conf", rom, sd.run, sd.pick, &gbaDecided);
+		if (!gbaDecided)
+			run = pickRun(sd, rom);
+		std::string cmd = replaceAll(replaceAll(run, "%ROM%", shellQuote(rom)), "%SYSTEM%", shellQuote(sd.id));
 		const double letGo = nowMs();
 		logf("starting %s: %s", sd.id.c_str(), cmd.c_str());
 		{
 			// the recorder: the game, its system, how it's run (the launcher's name: run-retroarch, run-nds...)
-			std::string how = sd.run.substr(0, sd.run.find(' '));
+			std::string how = run.substr(0, run.find(' '));
 			how = how.substr(how.rfind('/') + 1);
 			recordEvent("game", "start: %s (%s, %s)", lib.gameAt(game).title.c_str(), sd.id.c_str(), how.c_str());
 		}
@@ -2760,9 +3399,9 @@ int main(int argc, char** argv)
 		// (settings.conf retroarch_panel) and its touch tiles too; the official PICO-8, when it is on the card, takes
 		// the panels itself.
 		// BananaFront (run-bananafront) takes the same lease, pipe and tiles: it answers RetroArch's commands
-		bool ra = sd.run.find("run-retroarch") != std::string::npos || sd.run.find("run-ps1") != std::string::npos ||
-			sd.run.find("run-bananafront") != std::string::npos ||
-			(sd.run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
+		bool ra = run.find("run-retroarch") != std::string::npos || run.find("run-ps1") != std::string::npos ||
+			run.find("run-bananafront") != std::string::npos ||
+			(run.find("run-pico8") != std::string::npos && access("/data/roms/pico-8/pico8_64", F_OK) != 0);
 		bool panel = ra && settings["retroarch_panel"] != "off" && disp.isOpen();
 		int gameScreen = 0, leaseFd = -1, cmdFd = -1, outFd = -1;
 		const char* OUT = "/run/banana/retroarch.out";	// RetroArch's stdout, for the Pokémon companion
@@ -2813,7 +3452,8 @@ int main(int argc, char** argv)
 		gameComp.close();
 		// Settings > Other systems > Second screen > Game companion: the same for another GBA game with a definition in
 		// /data/banana/companions (the card's own, written or tried out there) or /usr/share/banana/companions
-		// (gamecomp.h; the Pokémon games are the Pokémon companion's)
+		// (gamecomp.h; the Pokémon games are the Pokémon companion's). A translation is lang/<code>/ under either
+		// folder, words put over the English definition (which is still the one matched and read).
 		bool pkOn = panel && sd.id == "gba" && settings["pokemon_companion"] == "on" && companion.open(rom);
 		// (any system with a definition: the GBA's in the folder itself, another system's in <folder>/<system>/, schema 2)
 		bool gcOn = !pkOn && panel && settings["game_companion"] == "on" &&
@@ -2825,7 +3465,8 @@ int main(int argc, char** argv)
 			if (mkfifo(OUT, 0600) == 0) outFd = ::open(OUT, O_RDWR | O_NONBLOCK | O_CLOEXEC);
 			if (outFd < 0) { logf("companion: no pipe for RetroArch's replies"); companion.close(); gameComp.close(); }
 			else if (pkOn) logf("pokemon companion: %s", companion.game()->name);
-			else logf("game companion: %s (%s)", gameComp.game()->title.c_str(), gameComp.game()->file.c_str());
+			else logf("game companion: %s (%s%s%s)", gameComp.game()->title.c_str(), gameComp.game()->file.c_str(),
+				gameComp.game()->translation.empty() ? "" : ", words from ", gameComp.game()->translation.c_str());
 		}
 		// the DS Pokémon companion (alpha; settings.conf nds_companion): no panel of its own beside a DS game, so its
 		// pages go to BananaDS through the companion overlay (nds/overlay.h), which BananaDS shows on the bottom screen
@@ -2922,7 +3563,17 @@ int main(int argc, char** argv)
 		nas::pauseRunner(fetchPaths, true);
 		const char* PROGRESS = "/run/banana/ra-progress";	// "<unlocked> <total>", from the emulator (docs/EMULATORS.md)
 		unlink(PROGRESS);
+		// no sync touches the saves while the game has them (a sync of every save still going stops at its next game; one
+		// placing a save, as the sync after the last game may be when it is started again at once, is given 2 s to end).
+		// A sync that keeps the lock past that is told the game is starting all the same (game.pid can only name it once
+		// it runs): a save it was about to place stays unplaced, for the next sync to decide
+		std::ofstream("/run/banana/game.starting") << getpid() << "\n";
+		gamesync::gamePlayedDone();	// (the last DS game's end, told to nds-saves before this one's launcher asks it)
+		int saveLock = gamesync::holdSaves("/run/banana", 2000);
+		if (saveLock < 0) logf("game start: another sync is saving");
 		double start = nowMs();
+		// (#338: the time away from it, the lid shut or asleep, comes off the game's time at its end: bananad's count)
+		const double away0 = awayNow();
 		pid_t pid = fork();
 		// The parent lets go of its copy of the lease right away, whether the fork worked or not: the child has its own
 		// through the fd table it inherited, and a fork that failed (pid < 0) would otherwise leak the lease fd, which
@@ -2958,10 +3609,22 @@ int main(int argc, char** argv)
 		int status = 0;
 		if (pid > 0)
 		{
-			std::ofstream f("/run/banana/game.pid");	// bananad: the game to pause before a sleep
-			f << pid;
-			if (unsigned long long st = procStart(pid)) f << " " << st;	// (a reused pid is not this game)
-			f << "\n";
+			{
+				// bananad: the game to pause before a sleep, and no idle dim or sleep while it runs. Written to a
+				// new file and renamed, and closed here: the stream used to stay open (unflushed) until the game
+				// ended, so the file was empty the whole session and bananad dimmed and slept mid-game (#242)
+				std::ofstream f("/run/banana/game.pid.new");
+				f << pid;
+				if (unsigned long long st = procStart(pid)) f << " " << st;	// (a reused pid is not this game)
+				f << "\n";
+				f.close();
+				if (!f || rename("/run/banana/game.pid.new", "/run/banana/game.pid") != 0)
+					logf("game.pid not written: %s", strerror(errno));
+			}
+		}
+		unlink("/run/banana/game.starting");
+		if (pid > 0)
+		{
 			if (panel)
 			{
 				gamePanel(pid, status, gameScreen, cmdFd, outFd, lib.gameAt(game).title, sd.name);
@@ -3021,6 +3684,7 @@ int main(int argc, char** argv)
 			ndsOverlay.close();
 			compLink.close();
 		}
+		gamesync::releaseSaves(saveLock);
 		const double ended = nowMs();
 		if (panel)
 		{
@@ -3044,8 +3708,9 @@ int main(int argc, char** argv)
 			input.close();
 			disp.close();
 		}
-		long secs = (long)((nowMs() - start) / 1000);
-		logf("game ended after %ld s (status %d)", secs, status);
+		const double away1 = awayNow();
+		long secs = playSeconds(start, nowMs(), away0, away1);
+		logf("game ended after %ld s (status %d), not counting %.0f s away (the lid shut, asleep)", secs, status, away1 > away0 ? away1 - away0 : 0.0);
 		recordEvent("game", "ended after %ld s (status %d)", secs, status);
 		int openTries = 0;
 		for (; !disp.open(o.top, err) && openTries < 100; openTries++) usleep(50000);
@@ -3069,10 +3734,10 @@ int main(int argc, char** argv)
 		{
 			int achA = -1, achB = 0;
 			std::ifstream(PROGRESS) >> achA >> achB;
-			lib.recordPlay(game, secs, achA, achB);	// (a start that failed straight away isn't a play)
+			recordPlay(lib, o.data, game, secs, achA, achB);	// (a start that failed straight away isn't a play)
 		}
 		ui->dataChanged();
-		ui->setLibrary(lib.currentShelf(), game);
+		backFromGame(lib, *ui, game);
 		if (disp.isOpen()) irisFromGame(disp, be, *ui);
 		if (!forceStorm && stormIrqs >= 0 && disp.isOpen())
 		{
@@ -3081,29 +3746,19 @@ int main(int argc, char** argv)
 			if (c >= 0 && ms > 50 && (c - stormIrqs) * 1000 / ms > 20000) disp.stormCheck();	// (calm: ~120 a second)
 		}
 		gameEnded = nowMs();
-		// Settings > Network > Home server > Auto sync: the saves to the server now the game has let go of them
-		// (banana-sync reads the setting too, and does nothing unpaired or while another sync runs)
-		if (settings["homesync_auto"] == "quit" || settings["homesync_auto"] == "both")
+		// a DS game: its saves as it left them, told to nds-saves, which drops a resume state the next start finds over
+		// another save (one put there by hand since) instead of loading it
+		if (gamesync::gamePlayed(sd.id, rom)) logf("game end: nds-saves told");
+		// Settings > Network > Home server > Auto sync: the game's save to the server now the game has let go of it
+		// (banana-sync reads the setting too, and does nothing unpaired; beside a sync copying games it takes its turn
+		// over the saves)
+		// (not when the game's end is a shutdown, bananad's own or Power off after sleeping: the handheld turns off
+		// now, which would cut the sync; the game's next start sends the save)
+		if (gamesync::syncsAfterGame(homesync("homesync_auto")) && !gamesync::shutdownAtGameEnd(o.data, "/run/banana"))
 		{
-			const char* tool = getenv("BANANA_SYNC") ? getenv("BANANA_SYNC") : "/usr/bin/banana-sync";
-			if (access(tool, X_OK) == 0)
-			{
-				pid_t p = fork();
-				if (p == 0)
-				{
-					if (fork() == 0)
-					{
-						setsid();
-						int nul = open("/dev/null", O_RDWR);
-						if (nul >= 0) { dup2(nul, 0); dup2(nul, 1); dup2(nul, 2); }
-						execl(tool, tool, "sync", "--auto", "quit", (char*)nullptr);
-						_exit(127);
-					}
-					_exit(0);
-				}
-				if (p > 0) waitpid(p, nullptr, 0);
-				logf("game end: home server sync started");
-			}
+			gameEnd.arm("/run/banana", gameTitle(lib, rom), nowMs());
+			if (gamesync::syncAfterGame(gamesync::syncTool(), rom, "/run/banana", gameEnd.file)) logf("game end: home server sync started");
+			else gameEnd.watching = false;
 		}
 		// the menu's clocks only now: the panels opened again and the iris ran at the game's (~1.4 GHz at most on schedutil
 		// otherwise, from the game's end)
@@ -3199,8 +3854,16 @@ int main(int argc, char** argv)
 			if (settingsView.update(now)) dirty = true;	// a Wi-Fi scan came back, a network joined
 			if (settingsView.takeLibraryChanged()) roms.due = now;	// box art fetched: the library again, at home
 		}
+		else if (settingsView.syncWaitsForWifi() || settingsView.watchesSync())
+		{
+			std::lock_guard<std::mutex> l(worker.uiLock);
+			// (Sync now, left waiting for Wi-Fi: started once it's back; Get games' picks: the next run started for a game
+			// picked after the last one's last look at the list; the library again for the games that came)
+			settingsView.update(now);
+			if (settingsView.takeLibraryChanged()) roms.due = now;
+		}
 		// for testing over SSH: a game's path written to /run/banana/launch starts it, as A on it in the library would
-		if (access("/run/banana/launch", F_OK) == 0)
+		if (!gate.active() && access("/run/banana/launch", F_OK) == 0)
 		{
 			std::string want;
 			{
@@ -3222,7 +3885,7 @@ int main(int argc, char** argv)
 			else if (now > launchLaterUntil) { logf("launch file: no game at %s (20 s)", launchLater.c_str()); launchLater.clear(); }
 		}
 		int g = lib.pendingLaunch();
-		if (g >= 0)
+		if (g >= 0 && !gate.active())
 		{
 			lib.clearLaunch();
 			std::string page = internalPage(lib.systemOf(g));
@@ -3237,6 +3900,22 @@ int main(int argc, char** argv)
 				else logf("launch: no page %s", page.c_str());
 				continue;
 			}
+			// the game's save first, while the menu still has the panels (the game waits, the menu goes on drawing)
+			gateGame = g;
+			const std::string& path = lib.gameAt(g).path;
+			if (gamesync::wanted(homesync("homesync_auto"), homesync("homesync_launch"), o.data + "/romsync.json", o.roms, path, "/run/banana/resume-once", gamesync::sd2Roms("/run/banana")))
+			{
+				rep.key = Key::NONE;
+				gate.begin(gamesync::syncTool(), path, "/run/banana", nowMs());
+				dirty = true;
+			}
+		}
+		if (gate.active() && gate.step(nowMs())) dirty = true;
+		if (gateGame >= 0 && !gate.active())
+		{
+			g = gateGame;
+			gateGame = -1;
+			if (gate.backed()) { dirty = true; continue; }
 			runGame(g);
 			continue;
 		}
@@ -3251,7 +3930,7 @@ int main(int argc, char** argv)
 		time_t wall = time(nullptr);
 		int minute = (int)(wall / 60);
 		if (minute != lastMinute) { lastMinute = minute; dirty = true; batteryDue = true; }
-		if (roms.due > 0 && now >= roms.due && !settingsView.isOpen())
+		if (roms.due > 0 && now >= roms.due && !settingsView.isOpen() && !gate.active())	// (a waiting game is held by its place in the list)
 		{
 			std::lock_guard<std::mutex> l(worker.uiLock);
 			if (ui->view() == rnds::UI::HOME)
@@ -3279,7 +3958,7 @@ int main(int argc, char** argv)
 			logf("resume after power-off: %s didn't come in 30 s", resumeLater.rom.c_str());
 			resumeLater.until = 0;
 		}
-		else if (resumeLater.until > 0 && now >= resumeLater.next && !settingsView.isOpen())
+		else if (resumeLater.until > 0 && now >= resumeLater.next && !settingsView.isOpen() && !gate.active())
 		{
 			resumeLater.next = now + 500;
 			struct stat st;
@@ -3301,15 +3980,18 @@ int main(int argc, char** argv)
 			if (low.check(lib.power(), shutdownPercent(o.data), now))
 			{
 				dirty = true;
-				if (low.showing(now)) recordEvent("notice", "%s", low.title.c_str());
+				if (low.showing(now)) { recordEvent("notice", "%s", low.title.c_str()); sound.play("notify"); }
 			}
 		}
+		if (bsNotice.check(now)) { logf("notice: %s", bsNotice.title.c_str()); dirty = true; sound.play("notify"); }
+		if (events.check(now)) { logf("notice: %s", events.title.c_str()); recordEvent("notice", "%s", events.title.c_str()); dirty = true; sound.play("notify"); }
 		if (bsNotice.check(now)) { logf("notice: %s", bsNotice.title.c_str()); dirty = true; }
+		if (gameEnd.check(now)) { logf("notice: %s: %s", gameEnd.title.c_str(), gameEnd.body.c_str()); dirty = true; }
 		if (fetchDone)
 		{
 			fetchDone = false;
 			std::lock_guard<std::mutex> l(worker.uiLock);
-			if (fetchNotice.check(o.data, now)) { logf("notice: %s", fetchNotice.title.c_str()); settingsView.offerSd2Roms(); dirty = true; }
+			if (fetchNotice.check(o.data, now)) { logf("notice: %s", fetchNotice.title.c_str()); settingsView.offerSd2Roms(); dirty = true; sound.play("notify"); }
 		}
 
 		bool want;
@@ -3352,6 +4034,7 @@ int main(int argc, char** argv)
 		{
 			std::lock_guard<std::mutex> l(worker.uiLock);
 			timeout = want || drawn ? -1 : (settingsView.isOpen() ? settingsView.nextWake(now) : ui->nextWake());	// a frame is wanted: the flip event wakes us
+			if (!want && !drawn && !settingsView.isOpen() && (settingsView.syncWaitsForWifi() || settingsView.watchesSync())) timeout = timeout < 0 ? 250 : std::min(timeout, 250);
 		}
 		if (want && !drawn && !disp.flipPending())	// ...unless no flip is pending: then the end of the quiet refresh
 			timeout = std::max(1, (int)(quietUntil - nowMs() + 0.999));
@@ -3368,7 +4051,7 @@ int main(int argc, char** argv)
 		bool rescanCan;
 		{
 			std::lock_guard<std::mutex> l(worker.uiLock);
-			rescanCan = roms.due > 0 && !settingsView.isOpen() && ui->view() == rnds::UI::HOME;	// else the next press brings it
+			rescanCan = roms.due > 0 && !settingsView.isOpen() && !gate.active() && ui->view() == rnds::UI::HOME;	// else the next press brings it
 		}
 		if (rescanCan)
 		{
@@ -3376,6 +4059,7 @@ int main(int argc, char** argv)
 			if (timeout < 0 || left < timeout) timeout = left;
 		}
 		if (resumeLater.until > 0 && (timeout < 0 || timeout > 500)) timeout = 500;
+		if (gate.polls() && (timeout < 0 || timeout > 100)) timeout = 100;
 		if (low.showing(now))
 		{
 			int left = (int)(low.until - now) + 1;
@@ -3391,6 +4075,17 @@ int main(int argc, char** argv)
 			int left = (int)(fetchNotice.until - now) + 1;
 			if (timeout < 0 || left < timeout) timeout = left;
 		}
+		if (events.showing(now))
+		{
+			int left = (int)(events.until - now) + 1;
+			if (timeout < 0 || left < timeout) timeout = left;
+		}
+		if (gameEnd.showing(now))
+		{
+			int left = (int)(gameEnd.until - now) + 1;
+			if (timeout < 0 || left < timeout) timeout = left;
+		}
+		if (int left = gameEnd.wake(now); left > 0 && (timeout < 0 || left < timeout)) timeout = left;
 		{
 			int left = (int)(bsNotice.lookedAt + 5000 - now) + 1;	// (a look at least every 5 s: the menu idle isn't woken more)
 			if (left > 0 && (timeout < 0 || left < timeout)) timeout = left;
@@ -3502,6 +4197,7 @@ int main(int argc, char** argv)
 				input.read(p.fd, handle);
 		}
 	}
+	gate.end();	// (a quit while a game waited: no sync left behind)
 	{
 		std::ofstream f(o.data + "/last-system");
 		f << ui->systemIndex() << "\n";

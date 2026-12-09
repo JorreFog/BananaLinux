@@ -59,7 +59,9 @@ namespace banana::nds::nitro
 		for (size_t i = 0; i < fat_.size(); i++)
 		{
 			fat_[i] = { rd32(&fat[i * 8]), rd32(&fat[i * 8 + 4]) };
-			if (fat_[i].second < fat_[i].first || fat_[i].second > size_) return fail("a file outside the ROM");
+			// (a file outside the ROM - a hack's tool left an entry it doesn't use, or the image was trimmed - is one
+			// that doesn't read, not a ROM that doesn't open: #264's Following Platinum. Kept as "none", first > second)
+			if (fat_[i].second < fat_[i].first || fat_[i].second > size_) fat_[i] = { 1, 0 };
 		}
 		// FNT: per directory (id 0xF000 + n) an 8-byte entry: its sub-table's offset and its first file's id; the
 		// sub-table lists names: a length byte (bit 7: a directory, followed by its id), 0 ends it
@@ -104,14 +106,14 @@ namespace banana::nds::nitro
 
 	bool Rom::read(int id, Bytes& out) const
 	{
-		if (id < 0 || (size_t)id >= fat_.size()) return false;
+		if (id < 0 || (size_t)id >= fat_.size() || fat_[id].second < fat_[id].first) return false;
 		out.resize(fat_[id].second - fat_[id].first);
 		return readAt(fat_[id].first, out.size(), out.data());
 	}
 
 	bool Rom::readPart(int id, uint64_t off, size_t n, uint8_t* dst) const
 	{
-		if (id < 0 || (size_t)id >= fat_.size()) return false;
+		if (id < 0 || (size_t)id >= fat_.size() || fat_[id].second < fat_[id].first) return false;
 		const uint64_t len = fat_[id].second - fat_[id].first;
 		if (off > len || n > len - off) return false;
 		return readAt(fat_[id].first + off, n, dst);
@@ -193,7 +195,9 @@ namespace banana::nds::nitro
 		uint8_t c[12];
 		if (!rom.readPart(id_, p, 12, c) || memcmp(c, "BTAF", 4) != 0) return false;
 		const uint32_t btafLen = rd32(c + 4), count = rd32(c + 8);
-		if (btafLen < 12 || count > (btafLen - 12) / 8) return false;
+		// (the table is read whole: no bigger than the tables read elsewhere - a count gone wrong in the file asked for
+		// up to 4 GB here, more than the handheld has, before the read could say the file doesn't hold it)
+		if (btafLen < 12 || count > (btafLen - 12) / 8 || (size_t)count * 8 > MAX_TABLE) return false;
 		Bytes fat((size_t)count * 8);
 		if (count && !rom.readPart(id_, p + 12, fat.size(), fat.data())) return false;
 		p += btafLen;
@@ -219,7 +223,9 @@ namespace banana::nds::nitro
 		auto it = read_.find(i);
 		if (it == read_.end())
 		{
-			Bytes b(fat_[i].second - fat_[i].first);
+			// (a member as large as anything unpacked here may be, no more: its size is the file's word for it)
+			Bytes b;
+			if (fat_[i].second - fat_[i].first <= MAX_UNPACKED) b.resize(fat_[i].second - fat_[i].first);
 			if (!b.empty() && !rom_->readPart(id_, img_ + fat_[i].first, b.size(), b.data())) b.clear();
 			it = read_.emplace(i, std::move(b)).first;
 		}

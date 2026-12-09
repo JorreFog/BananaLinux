@@ -42,6 +42,16 @@ class H(http.server.BaseHTTPRequestHandler):
             self.wfile.write(b'{}')
             return
         rel = self.path.split('?')[0]
+        if rel.startswith('/moved/'):
+            # GitHub's API after a repository changes owner: 301 to the new address, with headers of its own (the
+            # ETag and the hourly limit read from the answer must be the last one's, the list's)
+            self.send_response(301)
+            self.send_header('Location', self.path[6:])
+            self.send_header('ETag', '"redirect"')
+            self.send_header('X-RateLimit-Reset', '1')
+            self.send_header('Content-Length', '0')
+            self.end_headers()
+            return
         if rel.startswith('/auth/'):
             if self.headers.get('Authorization', '') != 'Basic ' + base64.b64encode(b'beta:BetaTesting0.5.0').decode():
                 self.send_response(401); self.send_header('WWW-Authenticate', 'Basic realm="BananaOS beta"')
