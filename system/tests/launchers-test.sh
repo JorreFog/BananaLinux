@@ -365,9 +365,16 @@ card() {
 }
 card dsv
 cp -p "$D/saves/nds/Game.sav" "$D/saves/nds/Game.sav.bak"
-( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" > "$T/log" 2>&1 )
+( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" ) > "$T/log" 2>&1; rc=$?
+check "$rc" "6" "nds-saves: a temporary-copy write failure is not reported as an unreadable save"
 check "$(held)" "8192d 8192s " "nds-saves, DraStic's newer: BananaDS's .sav kept whole on a full card"
 check "$(wc -c < "$D/saves/nds/Game.sav.bak" | tr -d ' ')" "8192" "...and its .bak too"
+card dsv
+mkdir -p "$D/banana/nds-saves"; echo prior > "$D/banana/nds-saves/Game.played"
+cp "$D/banana/nds-saves/Game.played" "$D/played.before"
+( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" --played ) > "$T/log" 2>&1; rc=$?
+check "$rc" "6" "nds-saves --played: a temporary-copy write failure is reported"
+check "$(cmp -s "$D/banana/nds-saves/Game.played" "$D/played.before" && echo same)" "same" "nds-saves --played: the prior played record survives a failed copy"
 card sav
 cp -p "$D/drastic/backup/Game.dsv" "$D/drastic/backup/Game.dsv.bak"
 ( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" > "$T/log" 2>&1 )
