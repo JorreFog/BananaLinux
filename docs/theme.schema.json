@@ -436,6 +436,7 @@
         "launchMs": { "type": "number", "description": "How long the launch view lasts before the game starts, in ms." },
         "settleMs": { "type": "number", "description": "How long the menu keeps redrawing after a move or a view change, for the theme's animations." },
         "scrollMs": { "type": "number", "description": "The list scroll's easing time constant, in ms." },
+        "scrollEase": { "type": "string", "enum": ["bounce"], "description": "\"bounce\": the scroll goes past the target and comes back, scrollMs being the whole move's length." },
         "fps": { "type": "number", "description": "The redraw rate for a theme that reads \"time\", 1..60." },
         "wrap": { "type": "boolean", "description": "true: the buttons wrap the selection around the ends." },
         "extraHints": { "type": "boolean", "description": "true: Banana's own hints (SELECT Search, ...) are added to the theme's." },
