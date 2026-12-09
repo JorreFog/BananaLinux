@@ -290,6 +290,9 @@ namespace banana::pkmn
 		// the game in rom (a .gba or a .zip with one): false, and nothing to do, when it isn't one the companion knows.
 		// The ROM's tables are read on a thread.
 		bool open(const std::string& rom);
+		// whether open(rom) would take the game: its header only, nothing read on a thread (the menu's choice of the
+		// Game Boy Advance line before the game starts, gbarun.h)
+		static bool knows(const std::string& rom);
 		void close();
 		bool active() const { return info != nullptr; }
 		const GameProfile* game() const { return info; }

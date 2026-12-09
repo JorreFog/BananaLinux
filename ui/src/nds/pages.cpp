@@ -84,9 +84,10 @@ namespace banana::nds
 		std::string trType(Type t) { return t < NUM_TYPES ? lang::tr("Pokémon types", TYPE_NAMES[t]) : std::string(); }
 		std::string playTime(uint32_t sec)
 		{
+			// (drawn raw, so translated here, by the library's "%ldh %02ldm" line, same output in English: #364)
 			char b[32];
-			snprintf(b, sizeof b, "%uh %02um", sec / 3600, (sec / 60) % 60);
-			return b;
+			snprintf(b, sizeof b, "%ldh %02ldm", (long)(sec / 3600), (long)((sec / 60) % 60));
+			return lang::tr(b);
 		}
 		// the games' status word: sleep turns (bits 0-2), poison 3, burn 4, freeze 5, paralysis 6, bad poison 7
 		const char* statusName(uint32_t st)

@@ -28,7 +28,7 @@ A pixel-art menu, two DS emulators and a system built around your handheld's two
 </p>
 
 > [!WARNING]
-> **Beta 0.5.3.6.** An update over Wi-Fi on top of 0.5.0: install 0.5.0 from its card image, then update in Settings › System › Update. Read the known issues under [Status](#status) before installing. If something goes wrong, [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) explains which logs to include in a report.
+> **Beta 0.6.0.** An update over Wi-Fi on top of 0.5.0: install 0.5.0 from its card image, then update in Settings › System › Update. Read the known issues under [Status](#status) before installing. If something goes wrong, [docs/FIRST-BOOT.md](docs/FIRST-BOOT.md) explains which logs to include in a report.
 
 <a id="what-it-is"></a>
 <img src="docs/img/readme/h-what.png" width="100%" alt="">
@@ -37,7 +37,7 @@ A pixel-art menu, two DS emulators and a system built around your handheld's two
 
 BananaOS is a complete Linux system built specifically for the RG DS and RG DS Plus. It uses Buildroot, a Linux kernel with [ROCKNIX](https://rocknix.org) hardware support, BusyBox init and a dedicated interface for both screens. The system image is read-only; games, saves and settings live on a separate exFAT partition.
 
-It starts directly in the menu, releases display, input and audio resources when launching a game, and pauses play when you close the lid. Updates come over Wi-Fi and install to a second system slot, so the previous version remains one restart away. The menu speaks English, Simplified Chinese (简体中文, translated by Majirefy), Russian (Русский, translated by Vladislav (LVD) and Ruslan (Nestrahoff)), Italian (Italiano, translated by Olympicus), Finnish (Suomi, translated by HANHITSI) and Spanish (Español, translated by Pixelado Dev).
+It starts directly in the menu, releases display, input and audio resources when launching a game, and pauses play when you close the lid. Updates come over Wi-Fi and install to a second system slot, so the previous version remains one restart away. The menu speaks English, Simplified Chinese (简体中文, translated by Majirefy), Russian (Русский, translated by Vladislav (LVD) and Ruslan (Nestrahoff)), Italian (Italiano, translated by Olympicus), Finnish (Suomi, translated by HANHITSI), Spanish (Español, translated by Pixelado Dev), Brazilian Portuguese (Português (Brasil), translated by marlupatrocinio) and Traditional Chinese (繁體中文, translated by Majirefy and Zhimiao).
 
 <p align="center">
   <img src="docs/img/readme/stats.png" width="100%" alt="9.8 s from the power button to the menu, BananaDS 12.6% faster, 10 built-in layout themes, 2 DS emulators">
@@ -67,8 +67,24 @@ It starts directly in the menu, releases display, input and audio resources when
 </table>
 <p align="center"><sub>Thank you all! Made a video about BananaOS? Tell us on <a href="https://discord.gg/3wf73cK2Qq">Discord</a>.</sub></p>
 
-<a id="new-in-0-5-3-6"></a>
+<a id="new-in-0-6-0"></a>
 <img src="docs/img/readme/h-new.png" width="100%" alt="">
+
+## New in 0.6.0
+
+The full list: the [0.6.0 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.6.0). Over Wi-Fi only: there is no new card image.
+
+**0.6.0.1** (over Wi-Fi): Update keeps finding new versions when BananaOS's GitHub home moves to the Bananalinux organization. Install it before the move; 0.6.0 and older stop finding updates there.
+
+- **No more silent speakers on the RG DS Plus:** the amplifiers start when the sound does, so a game started after the menu sat idle has sound on both speakers (#272 by VektorKnight).
+- **Nintendo 3DS:** a shelf for games rebuilt with [Pocket Native](https://github.com/whovian64/pocket-native)'s PC kit from your own dumps (copy the kit's "Pocket Native" folder into `roms/3ds`), on both handhelds.
+- **Commodore 64 at full speed** on the RG DS Plus, the panel at the C64's 50 Hz in BananaFront, and the on-screen keyboard types into C64 and ZX Spectrum games there.
+- **Box art per screen:** pick the top and bottom screens' covers (libretro, TwilightBoxart or IGDB) for all games, a system or one game.
+- **New in the Store:** Pixelado Party (Pixelado Dev), Banana Kana (Parzival3971), EasyCast and EasyPSP (artmanul7), PokeDaisy and Pocket Native.
+- **Fixes from your reports:** CJK game names in the pause menus, PortMaster's phantom stick on the Plus, separate Swap A/B and Swap X/Y, play time without lid-closed time and optionally without apps, touch after a screen swap in SuperDrastic, PortMaster ports that wouldn't start, and .7z DS and N64 games.
+- **Translations:** Chinese updated by Majirefy, Spanish updated by Pixelado Dev.
+
+<a id="new-in-0-5-3-6"></a>
 
 ## New in 0.5.3.6
 
@@ -191,13 +207,15 @@ Insert the card and power on. The first boot prepares your data partition, plays
 
 - **From 0.4.x:** put `banana-rgds-plus-0.5.0.update.tar` (RG DS Plus) or `banana-rgds-0.5.0.update.tar` (RG DS) in `banana/updates` on the card, then Settings › System › Update, A on the package and A again. It installs to the card's other system slot and runs from the next restart; the version you had stays one restart away (Settings › System › Previous version). Games, saves and settings stay.
 - **From a 0.5.0 beta:** Settings › System › Update finds 0.5.0 over Wi-Fi. Beta testers: switch Beta channel off there to follow the releases from now on.
-- **From 0.5.0 on, updates come over Wi-Fi:** Settings › System › Update (Settings › System › Updates from 0.5.2.2 on) checks the releases, downloads the package for your handheld and checks it before installing. On 0.5.0 or later it finds 0.5.3.6. If a package ever says it is damaged, download it again and compare its SHA-256 with the release's `SHA256SUMS-<handheld>.txt` file.
+- **From 0.5.0 on, updates come over Wi-Fi:** Settings › System › Update (Settings › System › Updates from 0.5.2.2 on) checks the releases, downloads the package for your handheld and checks it before installing. On 0.5.0 or later it finds 0.6.0. If a package ever says it is damaged, download it again and compare its SHA-256 with the release's `SHA256SUMS-<handheld>.txt` file.
 
 The first start after the update runs the new first-time setup once, prefilled with what your card already has.
 
 ### Move your saves
 
 Coming from GammaOS or ROCKNIX? The [Save Mover](https://jorrefog.github.io/BananaLinux/save-mover/) backs up your saves, converts them and places them in the card's folders, all in your browser. A ROCKNIX `.dsv` next to a game is used as its save the first time.
+
+Where they are on the card: since 0.5.3 every system RetroArch and BananaFront run (PlayStation and N64 too) keeps its saves in `saves/` itself, one folder for all, so Home server sync finds them; only the Game Boy Advance's are in `saves/gba` (one save for gpSP and mGBA) and the DS's in `saves/nds` (BananaDS) and `drastic/backup` (DraStic). Older per-core folders were moved there once, a copy kept in `banana/saves-legacy`.
 
 <a id="a-tour"></a>
 <img src="docs/img/readme/h-tour.png" width="100%" alt="">
@@ -269,10 +287,11 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 - Ports and PICO-8: PortMaster (from the App Store) with its ports, as on ROCKNIX; PICO-8 through fake-08, or the official PICO-8 when it is on the card.
 - App Store: install and update Döda Kvarter, Poketool (a Pokémon bank and save editor), PortMaster, GBA DS (dual-screen GBA by kyannon), Bshare (LocalSend) and eReaderDS from the menu.
 - Activity: your play time, a timeline and trends, and what to play next, from a tile on the home row.
-- Search and artwork: search names, genres or years across every system (Select), Recently played and Favorites shelves, box art from libretro or [TwilightBoxart](https://boxart.kirovair.com/), and games on a second SD card on the RG DS Plus.
-- Your library on a home server: sync games, box art and saves with BananaOS's own Romhost or with RomM (Settings › Network › Home server).
+- Randomizer: one random game from the card on the top screen and start / pick another / close on the bottom one.
+- Search and artwork: search names, genres or years across every system (Select; a Chinese name also by the first letters of its pinyin, "sed" for 塞尔达), Recently played and Favorites shelves, box art from libretro or [TwilightBoxart](https://boxart.kirovair.com/), and games on a second SD card on the RG DS Plus.
+- Your library on a home server (Settings › Network › Home server): BananaOS's own Romhost syncs games, box art and saves; with RomM, saves sync both ways (by RomM 5.4's save slots, before and after a game; an older RomM's sync after a game, with no slots) and a game comes by Get games, one download each, with its box art (not in a release yet: up to and including 0.5.3.4 RomM's games sync as Romhost's do, with no Get games page). How saves are kept safe: [below](#saves-and-a-home-server).
 - Files: copy, move, rename and delete files and folders, and make folders, on the card and the RG DS Plus's second SD card, from a tile on the home screen (it stays open while it copies; Y twice stops). It also gets games from a NAS or a computer over SMB, SFTP or FTP(S): into the folder their type says, or any folder chosen (or made) on either card, or pasted where you want them. A cut download resumes where it stopped, whatever the protocol; zip, 7z and RAR archives are unpacked (multi-volume and password-protected ones as well), and archives already on a card too. Close the lid and the download finishes before the handheld sleeps.
-- File sharing: over Wi-Fi the card is `\\<address>\banana` (log in as `banana` / `linux`). Copied games show up in the menu.
+- File sharing: over Wi-Fi the card is `\\<address>\banana` (log in as `banana` / `linux`), and `sftp://<address>` with the same login for FileZilla or a phone's file manager. Copied games show up in the menu.
 
 | System | Core (first is the default; RetroArch 1.22's cores, built for the RK3566's Cortex-A55) |
 |---|---|
@@ -286,6 +305,25 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | ZX Spectrum | Fuse |
 | PlayStation | PCSX ReARMed |
 | N64 | Mupen64Plus-Next |
+| Nintendo 3DS (RG DS Plus) | [Pocket Native](https://github.com/whovian64/pocket-native): games rebuilt on a PC with its kit from your own dumps, copied as its "Pocket Native" folder into roms/3ds |
+
+### Saves and a home server
+
+*Not in a release yet. Up to and including 0.5.3.4, a RomM save changed on both sides goes to the newer, the other kept on the card as a `.bak`.*
+
+With **RomM 5.4 or newer**, each game's save is its ROM's `autosave` slot, shared with the other devices on your RomM (Grout, other handhelds), unless Save slot on the Home server page names another: only devices on the same slot share a save. Which way a save goes is decided by its contents against the version both sides last had, never by the files' dates, so a handheld whose clock is wrong can't send an old save over a new one.
+
+- **A save is never lost to the sync.** Every save it replaces is kept on the card first, in `banana/save-vault`, and nothing on the server is deleted or written over.
+- **Changed on both sides:** both are kept and the save is held. You are asked before the game starts (this handheld's, the server's, or later), or you choose on Settings › Network › Home server › Manage saves, which also lists the kept copies, to put back.
+- **A save gone or blank on the card** (an emulator reset, a cleared folder) is never sent, and one that had synced before is never refilled by itself: you are asked whether to take the server's. A game that never synced takes the server's save.
+- **Around a game,** with Auto sync on (Leaving a game, or And on Wi-Fi; a pairing turns it on when it was off): its save goes to the server as you leave it, and is kept in the vault at once when the server can't be reached. On RomM 5.4 or newer it is also brought up to date before the game starts (Sync before playing, which a pairing turns on as well): up to 20 s, of which about 8 s for Wi-Fi coming up and 5 s for the server's first answer; B plays at once.
+- **DS:** DraStic's and BananaDS's saves are kept in step by their contents; when both changed, the emulator you start plays its own and the other is kept in the vault. Only the first time after the update, with nothing yet to compare the contents against, do two that differ go to the newer file, as they did before it, the other kept in the vault. A DraStic `.dsv` from another device is taken as the raw save.
+- **Held, not taken:** a save in a format or size this handheld can't use (an N64 standalone emulator's file, a zip, a DS save of no cartridge's size) stays on the server (and in the vault when it could be fetched), and Manage saves says why.
+- **Save states,** with RomM, sync only when you switch them on (Settings › Network › Home server › Save states); a state from the server goes to the vault, never in place of yours.
+- **Updating from 0.5.3.4 or before,** whose sync kept RomM's saves outside the slots: each game's save moves into the slot at its first sync. One that another handheld had played on since comes down first, and two that can't be told apart are kept on both sides until you choose. The old saves stay on the server as they were.
+- **An older RomM** (before 5.4) has no save slots: every save syncs after a game, none before one, a save going up only when the server's copy is the one this handheld last synced, and one changed on both sides kept on both until you choose. And **Romhost** follows the plan of Homeport (the home server app Romhost is part of), which decides its conflicts.
+
+Back up `saves/`, `states/` and `drastic/` on the card before your first sync with a new server. Nothing on the handheld removes a kept copy; `banana/save-vault` can be cleared by hand.
 
 <a id="themes"></a>
 <img src="docs/img/readme/h-themes.png" width="100%" alt="">
@@ -301,6 +339,7 @@ In 0.5.0 a theme file can draw the whole menu: where everything is, how it looks
 
 - Make your own, or edit one of these: open the [Banana Theme Studio](https://jorrefog.github.io/BananaLinux/theme-studio/). Nothing to install, and nothing you make leaves your computer.
 - Put your theme in `banana/themes/` on the card (over file sharing, or with the card in a computer), then pick it in Settings. A file there with the same name as a built-in theme replaces it. Pick **Dark** to go straight back to the normal look.
+- The built-in themes can't be deleted: they are part of the read-only system and always stay in the list. The copies in `banana/themes/` are yours to change or delete; a deleted copy only brings back the built-in one of that name.
 - The guide: [docs/MAKE-A-THEME.md](docs/MAKE-A-THEME.md). The file format: [docs/THEMES.md](docs/THEMES.md).
 
 <a id="made-for-it"></a>
@@ -309,6 +348,7 @@ In 0.5.0 a theme file can draw the whole menu: where everything is, how it looks
 ## Built for two screens and a lid
 
 - Suspend and resume: close the lid and the game pauses, the card is flushed and the handheld sleeps. Open it and the game carries on. Woken in a bag, it goes back to sleep. With Power off after sleeping, a long sleep on the battery saves the game and turns the handheld off; press power and you are back in it.
+- Deep sleep is that same sleep, with nothing to switch on: closing the lid, a short press of the power button, **Sleep** in the Power menu (START on the home screen, then Y) and idle minutes in the menu (10 unless changed) all suspend the handheld to RAM (`mem_sleep = deep` in `bananad.conf`, the default). Only if a suspend fails does that one sleep use a lighter kind. On the charger it stays awake with the screens off instead, so the charging light stays on. `banana/logs/sleep.log` on the card has a line for every sleep.
 - Sound without setup: the speakers or headphones switch the moment headphones are plugged in, during a game too. Bluetooth headphones and speakers work as well, with aptX, aptX HD, LDAC and FastStream. A speaker EQ (Settings › Look & sound) has a tuned profile for the RG DS Plus speakers.
 - Battery care: while asleep it checks the battery and shuts down cleanly before it runs flat. The LEDs work as on ROCKNIX: green, red at 20%, blinking red at 5%, amber while charging.
 
@@ -326,9 +366,17 @@ In 0.5.0 a theme file can draw the whole menu: where everything is, how it looks
 
 ## Status and known issues
 
-BananaOS is a beta. The QA team tested 0.5.0 on both handhelds through 0.5.0-beta.1 to beta.12 (a 36-item test plan), with every confirmed report fixed or listed below. Both its update packages were installed over earlier builds through Settings › System › Update and over Wi-Fi from the beta channel, and every speed claim was measured on the handhelds' own screens. 0.5.2.2 was tested on both handhelds, with the DS companion checked game by game, 0.5.3.4 was installed through the update on both handhelds, with each DS emulator and BananaFront run on them, and 0.5.3.6 was installed through the update on both handhelds and run with stress test ROMs in BananaDS, SuperDrastic and BananaFront. These are checks of those releases, not a compatibility guarantee.
+BananaOS is a beta. The QA team tested 0.5.0 on both handhelds through 0.5.0-beta.1 to beta.12 (a 36-item test plan), with every confirmed report fixed or listed below. Both its update packages were installed over earlier builds through Settings › System › Update and over Wi-Fi from the beta channel, and every speed claim was measured on the handhelds' own screens. 0.5.2.2 was tested on both handhelds, with the DS companion checked game by game, 0.5.3.4 was installed through the update on both handhelds, with each DS emulator and BananaFront run on them, 0.5.3.6 was installed through the update on both handhelds and run with stress test ROMs in BananaDS, SuperDrastic and BananaFront, and 0.6.0 was installed through the update on both handhelds, with each fix checked on the RG DS Plus. These are checks of those releases, not a compatibility guarantee.
 
-Known issues in 0.5.3.6:
+Known issues in 0.6.0:
+
+- **Not yet tried on a handheld:** .7z N64 games, real Dreamcast and PSP games in EasyCast and EasyPSP, and EasyCast on the RG DS.
+- **The C64 and ZX Spectrum keyboard** in BananaFront was checked at the BASIC prompt, not yet in games.
+- **Puzzle Quest** in SuperDrastic still starts with its screens swapped on the RG DS ([#333](https://github.com/JorreFog/BananaLinux/issues/333)).
+- **Translations:** the Swap X and Y and Apps in play time rows are machine drafts in the other languages until the translators check them.
+- **DS shader "None"** is "None (smooth)": the panels' scaler always smooths; pick a pixel shader for sharp pixels.
+
+Known issues from 0.5.3.6:
 
 - **Translations:** lines added in 0.5.3.5 and 0.5.3.6 (the achievements list, Integer scaling) show in English in the other languages until the next round.
 - **The DS microphone fix** was checked with a recorded speech-level signal; tell us how it does with your own voice. SuperDrastic still has only its blow key.
@@ -348,7 +396,7 @@ Known issues from 0.5.2.2:
 
 Known issues from 0.5.0:
 
-- **DSi games and DSiWare** (.dsi, .cia; unpack a .7z first) run on BananaDS with the BIOS dumped from your own DSi: put `dsi_bios9.bin` and `dsi_bios7.bin` (64 KB each; a dump's `DSI_bios9.bin` names and a `DSi BIOS` folder inside it work too) in `bios/` on the card. Your DSi's NAND (`dsi_nand.bin`, optional) goes there too; without it BananaDS keeps DSiWare saves on a NAND of its own. Without the BIOS they stop at a white screen. DSi-enhanced DS games (Pokémon Black 2 / White 2) run as DS games.
+- **DSi games and DSiWare** (.dsi, .cia, also zipped or 7z'd) run on BananaDS with the BIOS dumped from your own DSi: put `dsi_bios9.bin` and `dsi_bios7.bin` (64 KB each; a dump's `DSI_bios9.bin` names and a `DSi BIOS` folder inside it work too) in `bios/` on the card. Your DSi's NAND (`dsi_nand.bin`, optional) goes there too; without it BananaDS keeps DSiWare saves on a NAND of its own. Without the BIOS they stop at a white screen. DSi-enhanced DS games (Pokémon Black 2 / White 2) run as DS games.
 - **SuperDrastic's low latency on the RG DS Plus** is a little rougher than with it off. BananaDS's low latency is smooth on both.
 - **The heaviest themes** (Neon Arcade, Vinyl Lounge, Oak Bookshelf) can still drop frames while scrolling the home row.
 - **Chinese:** lines added after Majirefy's 0.5.0 translation (the first-time setup's slides, the new low-latency help texts, a few Credits lines) still show in English or as a draft, for the next round.
@@ -356,7 +404,10 @@ Known issues from 0.5.0:
 - **4x resolution** heats the handheld in heavy 3D games; use 2x for long sessions.
 - **A DS game can freeze after a very long sleep** (reported after 2 hours with the lid shut): the in-game menu still works and quitting is fine. Being investigated.
 - **Charging while switched off:** it charges, but no light shows it (the lights are the system's, and it isn't running), and after such a charge the percentage can read low, or stop near 95%, until the charge finishes ([#99](https://github.com/JorreFog/BananaLinux/issues/99), [#104](https://github.com/JorreFog/BananaLinux/issues/104), [#116](https://github.com/JorreFog/BananaLinux/issues/116)).
+- **Black screens at power-on that depend on the card:** some handhelds start BananaOS from one microSD card and not from another written with the same image, or only after the card is taken out and put back ([#183](https://github.com/JorreFog/BananaLinux/issues/183), [#267](https://github.com/JorreFog/BananaLinux/issues/267), [#311](https://github.com/JorreFog/BananaLinux/issues/311)). The cause isn't known yet. What has helped in the reports: another card (not the one that came with the handheld), written again.
 - **Bluetooth headphones** were tested with a SteelSeries headset (and AirPods on an earlier beta); tell us how others do.
+
+Home server saves (not in a release yet): the save sync was tested on PCs against a stand-in for RomM 5.4.1, its behaviour measured on a real one, with Grout's side scripted or run from Grout's own sync code, and inside the card image in QEMU (power cuts during a sync, the server gone at a game's start). Still to be checked on the handhelds: Grout on a real device, a sync around Power off after sleeping, the wait's timings on real Wi-Fi, and DS saves carried over from another device in real games. Its Chinese, Russian, Finnish and Italian lines are machine-translated drafts for the translators to check; Spanish has none yet.
 
 Not available yet:
 
@@ -371,7 +422,7 @@ What's next: [docs/ROADMAP.md](docs/ROADMAP.md). Every release's notes: [Release
 
 ### Build from source
 
-On Linux (Debian/Ubuntu: `build-essential bc bison flex libssl-dev libelf-dev unzip rsync cpio python3-dev swig libgnutls28-dev`). The latest release is the tag `v0.5.3.6`:
+On Linux (Debian/Ubuntu: `build-essential bc bison flex libssl-dev libelf-dev unzip rsync cpio python3-dev swig libgnutls28-dev`). The latest release is the tag `v0.6.0`:
 
 ```sh
 make rgds          # output/rgds/images/banana-rgds.img.gz
@@ -388,6 +439,8 @@ No handheld needed:
 make ui            # ui/banana-ui for this computer
 make test          # renders the menu from a test library into ui/tests/out
 ```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the packages to install, every test suite and what it needs, and how reports, translations and pull requests get in.
 
 | Path | What |
 |---|---|
@@ -408,7 +461,7 @@ make test          # renders the menu from a test library into ui/tests/out
 The people who make BananaOS (also in Settings › System › Credits):
 
 - **Development:** JorreFog (maintainer) · jesussaves-ai · marlupatrocinio
-- **Translation:** Majirefy (简体中文, Simplified Chinese) · Vladislav (LVD) and Ruslan (Nestrahoff) (Русский, Russian) · Olympicus (Italiano, Italian) · HANHITSI (Suomi, Finnish) · Pixelado Dev (Español, Spanish)
+- **Translation:** Majirefy (简体中文, Simplified Chinese) · Vladislav (LVD) and Ruslan (Nestrahoff) (Русский, Russian) · Olympicus (Italiano, Italian) · HANHITSI (Suomi, Finnish) · Pixelado Dev (Español, Spanish) · marlupatrocinio (Português (Brasil), Brazilian Portuguese) · Majirefy and Zhimiao (繁體中文, Traditional Chinese)
 - **QA:** Duncan · Majirefy · Smizzle · nigel777 · v (QA and mod)
 - **UI/UX:** Numberjerry
 
@@ -418,11 +471,14 @@ Thanks to:
 - Olympicus for the Italian (Italiano) translation.
 - HANHITSI for the Finnish (Suomi) translation.
 - Pixelado Dev for the Spanish (Español) translation.
+- marlupatrocinio for the Brazilian Portuguese (Português (Brasil)) translation.
+- Majirefy and Zhimiao for the Traditional Chinese (繁體中文) translation.
 - Majirefy for the Simplified Chinese (简体中文) translation. The characters are drawn with [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) (缝合像素字体) by TakWolf. To translate BananaOS into your language, ask for the translation document; `tools/lang-from-docx.py` turns a filled-in one into `ui/assets/lang/<language>.tsv`.
 - jesussaves-ai: the [BananaLinux Flasher](https://github.com/jesussaves-ai/banana-linux-flasher), the card writer for Windows, Linux and macOS, and in BananaOS the PS1 game panel, the game panel's idle dimming, the microphone routing and the Reset rows.
 - casualducko: the zero-copy panel patch for LÖVE apps on both panels (eReaderDS).
 - swouapiy: the shutdown animation (the boot animation backwards).
 - The Pokémon companion is inspired by [PokeDaisy](https://github.com/lidor30/pokedaisy) by Lidor Itzhari (lidor30), the companion app for Android handhelds with two screens. BananaOS's is its own code, written from the games' documented data.
+- 3DS games on the RG DS Plus run in [Pocket Native](https://github.com/whovian64/pocket-native) by whovian64, a fork of fearkov's [Zakuro](https://github.com/fearkov/zakuro) (MIT); the Store also has [PokeDaisy](https://gitlab.com/pokedaisy/pokedaisy) (pokedaisy.com, GPL-3.0).
 - The menu is ROCKNIXDS Pixel, from [ROCKNIXDS](https://github.com/JorreFog/ROCKNIXDS), where BananaOS started. Banana's mark is the bunch of BananaUI, redrawn as pixel art.
 - The RG DS's kernel support, device trees and drivers come from [ROCKNIX](https://rocknix.org). DS emulation is DraStic by Exophase (through [SuperDrastic](https://github.com/JorreFog/SuperDrastic)) and [melonDS](https://melonds.kuribo64.net/)'s core (BananaDS).
 - [Retro Game Corps](https://www.youtube.com/@RetroGameCorps), [forthenext](https://www.youtube.com/@forthenext) and [Trenton Faykus](https://www.youtube.com/@trentonfaykus) for showing BananaOS to a lot of people, and GammaOS for all the inspiration.

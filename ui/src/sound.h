@@ -38,7 +38,7 @@ namespace banana
 		std::thread th;
 		std::mutex m;
 		std::condition_variable cv;
-		std::string queued;
+		std::shared_ptr<const Clip> queued;
 		bool stop = false, closeNow = false, closeAfterQueued = false;
 		void run();
 	};

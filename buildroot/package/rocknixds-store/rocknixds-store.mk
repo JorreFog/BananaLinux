@@ -20,7 +20,7 @@ define ROCKNIXDS_STORE_BUILD_CMDS
 	cd $(@D)/store && $(TARGET_CC) $(TARGET_CFLAGS) -O2 -w -DBANANA \
 		-DSTORE_VERSION="\"$$(cat VERSION)-banana\"" -I../dodakvarter/src \
 		-I$(STAGING_DIR)/usr/include/libdrm -I$(STAGING_DIR)/usr/include/SDL2 \
-		-o store src/main.c src/job.c src/catalog.c $(addprefix ../dodakvarter/src/,$(ROCKNIXDS_STORE_DK_SRC)) \
+		-o store src/main.c src/eshop.c src/dsi.c src/fx.c src/job.c src/catalog.c $(addprefix ../dodakvarter/src/,$(ROCKNIXDS_STORE_DK_SRC)) \
 		-ldrm -lm -lpthread -ldl
 endef
 

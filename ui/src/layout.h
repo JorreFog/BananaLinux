@@ -30,13 +30,15 @@ namespace banana
 		void setLibrary(int sys, int game) override;
 		void dataChanged() override;
 		void trim() override;
+		void timeLeftAt(float& x, float& y, float& room) const override;
 		View view() const override { return mView; }
 		int systemIndex() const override { return mSys; }
 		int gameIndex() const override { return mGame; }
 		bool press(Button b) override;
+		bool pressNamed(const std::string& name, bool* used) override;
 		bool touch(int screen, float x, float y, bool down) override;
 		bool touchMove(int screen, float x, float y) override;
-		void touchCancel() override { mDown = false; }
+		void touchCancel() override;
 		std::string takeTapKey() override;
 		void update(double nowMs) override;
 		void render() override;
@@ -53,6 +55,7 @@ namespace banana
 		struct Node;
 		struct Impl;
 	private:
+		bool endDrag();
 		bool runAction(const std::string& action);
 		std::unique_ptr<Impl> d;
 		rnds::Source* src;

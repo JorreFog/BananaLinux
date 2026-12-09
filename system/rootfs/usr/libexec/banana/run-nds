@@ -21,6 +21,10 @@ case $1 in
 *.zip|*.ZIP)
     if unzip -l "$1" 2>/dev/null | grep -qiE '\.(dsi|cia)$'; then dsi=1
     elif [ "$(unzip -p "$1" '*.nds' '*.NDS' 2>/dev/null | od -An -tu1 -j18 -N1 2>/dev/null | tr -d ' ')" = 3 ]; then dsi=1; fi ;;
+# a 7z'd one, the same (7zz streams the first .nds; od stops it there)
+*.7z|*.7Z)
+    if 7zz l -slt -ba -p -- "$1" </dev/null 2>/dev/null | grep -qiE '^Path = .*\.(dsi|cia)$'; then dsi=1
+    elif [ "$(7zz e -so -p -r -- "$1" '*.nds' '*.NDS' </dev/null 2>/dev/null | od -An -tu1 -j18 -N1 2>/dev/null | tr -d ' ')" = 3 ]; then dsi=1; fi ;;
 esac
 if [ $dsi = 1 ] && [ "$want" != bananads ]; then
     echo "run-nds: ${1##*/} is a DSi game: BananaDS" >&2; want=bananads

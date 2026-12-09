@@ -306,7 +306,11 @@ namespace banana
 			Item it;
 			it.system = modelOf(g.icon.empty() ? si.id : g.icon);
 			if (it.system == "other") it.system = modelOf(si.id);
-			it.art = !g.cartArt.empty() ? g.cartArt : !g.box.empty() ? g.box : !g.label.empty() ? g.label : g.cart;
+			// the shelf's (bottom screen's): a source picked for it, else the DS icon, the cover, the title screen, the scan;
+			// the large one on the top screen: a source picked for it, else the same
+			const std::string& box = g.bottomBox.empty() ? g.box : g.bottomBox;
+			it.art = g.bottomPicked && !g.bottomBox.empty() ? g.bottomBox : !g.cartArt.empty() ? g.cartArt : !box.empty() ? box : !g.label.empty() ? g.label : g.cart;
+			it.artTop = g.topArt;
 			it.icon = g.icon.empty() ? si.icon : g.icon;
 			it.band = si.name;
 			it.title = g.title;
@@ -598,7 +602,7 @@ namespace banana
 		}
 		rnds::Bitmap art = j.art.empty() ? rnds::Bitmap() : rnds::decodeFile(j.art);
 		// a handheld's box art: its side band (the console's name down the left edge) isn't on the cartridge's label
-		if (!art.empty() && !art.alpha && j.art.find("/media/box/") != std::string::npos &&
+		if (!art.empty() && !art.alpha && j.art.find("/media/box") != std::string::npos &&
 			(j.system == "gba" || j.system == "nds" || j.system == "gb" || j.system == "gbc"))
 		{
 			int cut = art.w * 14 / 100;
@@ -836,8 +840,10 @@ namespace banana
 		float cx = 176 + dx;
 		// as tall as HERO_H, or narrower for a wide cartridge (an N64's, a SNES's): it stays left of the words
 		float heroH = std::min(HERO_H, 285 / (cartAspect(it.system) * 1.12f));
-		const CartTex* hero = cart(it, (int)std::lround(X(heroH)), -28, 9);
-		if (!hero) hero = cart(it, (int)std::lround(X(PICK_H)), -12, 6);	// (the shelf's while the large one is made)
+		Item heroIt = it;
+		if (!it.artTop.empty()) heroIt.art = it.artTop;
+		const CartTex* hero = cart(heroIt, (int)std::lround(X(heroH)), -28, 9);
+		if (!hero) hero = cart(heroIt, (int)std::lround(X(PICK_H)), -12, 6);	// (the shelf's while the large one is made)
 		// the light its art throws on the wall behind it: a piece of the wall made with it (once the cartridge is, as
 		// its colour comes from the art; not over the last colour's wall)
 		if (hero && wallReady)

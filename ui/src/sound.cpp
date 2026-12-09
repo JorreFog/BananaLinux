@@ -94,7 +94,7 @@ namespace banana
 			got[key] = c;
 			return true;
 		};
-		for (const char* n : { "scroll", "select", "back", "fav", "ready", "insert" })
+		for (const char* n : { "scroll", "select", "back", "fav", "ready", "insert", "notify" })
 		{
 			// the menu's own sound, for the intro and the outro ("base:"), whatever the theme
 			load(dir + "/" + n + ".wav", std::string("base:") + n);
@@ -125,8 +125,9 @@ namespace banana
 		if (!enabled) return;
 		{
 			std::lock_guard<std::mutex> l(m);
-			if (!clips.count(name)) return;
-			queued = name;
+			auto it = clips.find(name);
+			if (it == clips.end()) return;
+			queued = it->second;
 			closeAfterQueued = closeAfter;
 		}
 		cv.notify_all();
@@ -137,7 +138,7 @@ namespace banana
 		{
 			std::lock_guard<std::mutex> l(m);
 			closeNow = true;
-			queued.clear();
+			queued.reset();
 		}
 		cv.notify_all();
 		if (!wait) return;
@@ -172,7 +173,7 @@ namespace banana
 		auto routeId = [] { struct stat st; return stat("/run/banana/asound.conf", &st) ? 0LL : (long long)st.st_ino * 1000003LL + st.st_mtim.tv_sec * 1000000000LL + st.st_mtim.tv_nsec; };
 		long long routeLoaded = routeId();
 		int routeCheck = 0;
-		std::shared_ptr<const Clip> cur, next;	// (held: a reload doesn't free the one playing)
+		std::shared_ptr<const Clip> cur;
 		size_t at = 0;			// cur's next frame
 		// the sound cur cut in on, when cur is a launch's last cue (the cartridge's click): played on under it to its end
 		// instead of cut off. A starts the launch with the "ready" chime (0.46 s) and the click comes ~140 ms later since
@@ -189,26 +190,20 @@ namespace banana
 		auto lastSound = std::chrono::steady_clock::now();
 		for (;;)
 		{
-			std::string name;
+			std::shared_ptr<const Clip> next;
 			{
 				std::unique_lock<std::mutex> l(m);
-				if (!pcm) cv.wait(l, [this] { return stop || closeNow || !queued.empty(); });	// closed: nothing to do
+				if (!pcm) cv.wait(l, [this] { return stop || closeNow || queued; });	// closed: nothing to do
 				if (stop) break;
 				if (closeNow)	// a game is starting: the device closed, after the sound still playing (the chime)
 				{
 					if (pcm && (cur || under || tail > 0)) closing = true;
 					else { closeDev(); cur = under = nullptr; tail = -1; closeAfter = closing = false; closeNow = false; continue; }
 				}
-				name = queued;
-				queued.clear();
-				if (!name.empty())
-				{
-					auto it = clips.find(name);
-					if (it == clips.end()) name.clear();
-					else { next = it->second; closeAfter = closeAfterQueued; tail = -1; }
-				}
+				next = std::move(queued);
+				if (next) { closeAfter = closeAfterQueued; tail = -1; }
 			}
-			if (name.empty() && !cur && !under && tail == 0)
+			if (!next && !cur && !under && tail == 0)
 			{
 				closeDev();
 				tail = -1;
@@ -218,7 +213,7 @@ namespace banana
 				continue;
 			}
 			auto now = std::chrono::steady_clock::now();
-			if (!name.empty())
+			if (next)
 			{
 				const Clip& c = *next;
 				// (only a launch's cue plays over the sound before it; any other cuts it, as a held direction's scroll must)
@@ -246,6 +241,7 @@ namespace banana
 			if (++routeCheck >= 25) { routeCheck = 0; if (routeId() != routeLoaded) { closeDev(); cur = under = nullptr; continue; } }
 			// the next 10 ms: the sound's, or silence
 			const int16_t* p = silence.data();
+			std::shared_ptr<const Clip> playing;	// keep the samples alive until snd_pcm_writei returns
 			snd_pcm_sframes_t frames = (snd_pcm_sframes_t)(silence.size() / openCh);
 			if (cur && !under)
 			{
@@ -253,7 +249,7 @@ namespace banana
 				frames = (snd_pcm_sframes_t)std::min<size_t>((size_t)frames, total - at);
 				p = cur->pcm.data() + at * openCh;
 				at += (size_t)frames;
-				if (at >= total) { cur = nullptr; lastSound = now; if (closeAfter || closing) tail = TAIL; }
+				if (at >= total) { playing = std::move(cur); lastSound = now; if (closeAfter || closing) tail = TAIL; }
 			}
 			else if (cur || under)
 			{
@@ -289,10 +285,10 @@ namespace banana
 		std::unique_lock<std::mutex> l(m);
 		for (;;)
 		{
-			cv.wait(l, [this] { return stop || closeNow || !queued.empty(); });
+			cv.wait(l, [this] { return stop || closeNow || queued; });
 			if (stop) break;
 			closeNow = false;
-			queued.clear();
+			queued.reset();
 		}
 #endif
 	}

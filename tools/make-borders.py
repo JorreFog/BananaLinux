@@ -12,7 +12,7 @@ one borders.conf: `<mode> <system> <x> <y> <w> <h>`, the picture's rectangle, wh
 custom viewport so the game is drawn exactly in the hole.
 
 Where the picture goes, per system: its whole-number size (k x its native height, k as large as fits) when that is at
-least 80% of the size that fills the panel, else the size that fills it (aspect kept); margins even on both sides. A
+least 74% of the size that fills the panel, else the size that fills it (aspect kept); margins even on both sides. A
 system whose picture fills the panel either way (N64 and PS1 on the RG DS: 640x480 at 4:3) gets no border there and
 is left out of borders.conf (the setting does nothing for it), as is the N64 (see SYSTEMS). Run again after changing anything here; the output is
 the same for the same input (PNG written without timestamps)."""
@@ -75,8 +75,9 @@ def mix(a, b, t):
 def theme_palettes():
     """dark, light, and every example theme in the image (its base palette with the colours it names)"""
     out = {"dark": dict(BASE["dark"]), "light": dict(BASE["light"])}
+    examples = {"canvas", "ocean", "sakura", "sunset", "terminal"}
     for f in sorted(os.listdir(THEMES)):
-        if not f.endswith(".json"):
+        if not f.endswith(".json") or f[:-5] not in examples:
             continue
         txt = open(os.path.join(THEMES, f), encoding="utf-8").read()
         txt = re.sub(r"/\*.*?\*/", "", txt, flags=re.S)
@@ -96,9 +97,10 @@ def theme_palettes():
 def rect_for(system, W, H):
     _, _, _, aspect, lines = SYSTEMS[system]
     fit_h = min(H, W / aspect)
-    k = int(H // lines)
+    # largest integer scale k that fits in both width and height
+    k = max(1, int(min(H // lines, W / (lines * aspect))))
     h = k * lines
-    if h < 0.8 * fit_h or round(h * aspect) > W:
+    if h < 0.74 * fit_h:
         if W / aspect <= H:
             w, h = W, round(W / aspect)        # fills the width
         else:
