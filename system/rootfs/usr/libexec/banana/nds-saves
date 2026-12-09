@@ -92,8 +92,13 @@ size() { wc -c 2>/dev/null < "$1" || echo 0; }
 # version (20 bytes from the end) not 0, or the padded size not the file less one of the footer's two lengths, 122
 # bytes or the 40 an older DraStic wrote without the text line. Such a file is left for its owner, not guessed at
 raw_of_dsv() {
-    _n=$(wc -c < "$1") || return 1
-    if [ "$_n" -gt 40 ] && [ "$(tail -c 16 "$1")" = "|-DESMUME SAVE-|" ]; then
+    _n=$(wc -c < "$1") || return 2
+    if [ "$_n" -gt 40 ]; then
+        _tail=$(tail -c 16 "$1") || return 2
+    else
+        _tail=
+    fi
+    if [ "$_n" -gt 40 ] && [ "$_tail" = "|-DESMUME SAVE-|" ]; then
         _v=$(od -An -tu4 -j $((_n - 20)) -N 4 "$1" | tr -d ' \n')
         _p=$(od -An -tu4 -j $((_n - 36)) -N 4 "$1" | tr -d ' \n')
         [ "$_v" = 0 ] || return 1
@@ -101,10 +106,11 @@ raw_of_dsv() {
     else
         _p=$_n
     fi
-    # (a DS save is 512 bytes to 8 MiB, a power of two, as the sync takes them: anything else is a file cut short)
+    # (a DS save is 512 bytes to 8 MiB, as the sync takes them: anything else is a file cut short)
     [ "$_p" -ge 512 ] && [ "$_p" -le 8388608 ] && [ $((_p & (_p - 1))) = 0 ] || return 1
-    # (the write checked, and its size: on a full card a copy cut short counted as done and went over the save)
-    head -c "$_p" "$1" > "$2" && [ "$(size "$2")" = "$_p" ]
+    # A failed temporary write is not an unreadable save: leave both originals alone and report the card full.
+    head -c "$_p" "$1" > "$2" || return 2
+    [ "$(size "$2")" = "$_p" ] || return 2
 }
 # whole_sav: BananaDS's save is of a size a DS save has, as raw_of_dsv asks of DraStic's (under 512 bytes is no save,
 # and the rules for that decide it)
@@ -160,7 +166,16 @@ if [ -n "$PLAYED" ]; then
     # saved since, as at a start that finds the end never told)
     # (a save that can't be read isn't one that changed: its emulator's state is left)
     _o=; _pd=; _ps=; _rd=1; _rs=1
-    if [ -f "$DSV" ]; then raw_of_dsv "$DSV" "$RAW" && _pd=$(md5 "$RAW"); [ -n "$_pd" ] || _rd=; fi
+    if [ -f "$DSV" ]; then
+        if raw_of_dsv "$DSV" "$RAW"; then
+            _pd=$(md5 "$RAW")
+            [ -n "$_pd" ] || _rd=
+        else
+            _raw_status=$?
+            [ "$_raw_status" = 1 ] || done_ "$FAILED"
+            _rd=
+        fi
+    fi
     if [ -f "$SAV" ]; then _ps=$(md5 "$SAV"); [ -n "$_ps" ] || _rs=; fi
     [ -n "$_rd" ] && stale dsv "$_pd" "$(state_of dsv)" && rm -f "$(state_of dsv)" &&
         echo "nds-saves: $G: the game ended with no resume state written: the one from before the session dropped (dsv)"
@@ -182,12 +197,17 @@ if [ -f "$DSV" ]; then
         [ -s "$SAV" ] || done_
         [ "$_z" = 0 ] || keep "$DSV" "$(md5 "$DSV")" || { echo "nds-saves: $G: DraStic's file can't be kept in the vault (card full?): neither touched"; done_ "$FAILED"; }
         echo "nds-saves: $G: DraStic's save is empty ($_z bytes): BananaDS's kept, DraStic takes it"
-    elif ! raw_of_dsv "$DSV" "$RAW"; then
-        echo "nds-saves: $G: DraStic's save can't be read (its footer doesn't add up, or a size no DS save has): left as it is, and BananaDS's as it is"
-        done_ "$UNREADABLE"
-    else
+    elif raw_of_dsv "$DSV" "$RAW"; then
         d=$(md5 "$RAW")
         [ -n "$d" ] || { echo "nds-saves: $G: DraStic's save can't be read: neither touched"; done_ "$FAILED"; }
+    else
+        _raw_status=$?
+        if [ "$_raw_status" = 1 ]; then
+            echo "nds-saves: $G: DraStic's save can't be read (its footer doesn't add up, or a size no DS save has): left as it is, and BananaDS's as it is"
+            done_ "$UNREADABLE"
+        fi
+        echo "nds-saves: $G: DraStic's save couldn't be copied (card full?): neither touched"
+        done_ "$FAILED"
     fi
 fi
 if [ -f "$SAV" ]; then
