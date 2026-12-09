@@ -93,6 +93,10 @@ elif grep -q '^PARTNAME=banana-new$' /sys/class/block/${DISK##*/}p4/uevent 2>/de
     # a first boot cut off before the partition was formatted (it is still named banana-new): format it now
     /usr/libexec/banana/firstboot --format "$DISK"
 fi
+# the boot partition, read-only (the panel tuner writes the DTB there once). Before /data: an update's trial is here,
+# and /data is what could hang; a system on trial that doesn't reach the menu goes back to the one before (#90)
+mount -t vfat -o ro,noatime ${DISK}p1 /boot 2>/dev/null
+/usr/libexec/banana/boot-guard early
 # exFAT, so the card can be read and filled on any computer
 data() { mount -t exfat -o noatime,uid=0,gid=0,fmask=0000,dmask=0000,iocharset=utf8,errors=remount-ro ${DISK}p4 /data 2>/dev/null; }
 data || {
@@ -125,8 +129,8 @@ machine_id() {
 }
 machine_id /data/banana/machine-id /run/banana/machine-id
 mark "rcS: data partition ready"
-# the boot partition, read-only (the panel tuner writes the DTB there once)
-mount -t vfat -o ro,noatime ${DISK}p1 /boot 2>/dev/null
+# the boot's breadcrumbs on the card while it runs (#90): logs/boot-progress.txt, the boot before in .1.txt
+/usr/libexec/banana/boot-guard progress &
 
 bananad &
 # the power and volume keys live before the menu's boot animation (#87): bananad creates bananad-ready once its loop

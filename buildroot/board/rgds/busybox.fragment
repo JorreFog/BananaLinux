@@ -7,7 +7,7 @@ CONFIG_BB_SYSCTL=y
 CONFIG_PGREP=y
 CONFIG_PKILL=y
 CONFIG_TIMEOUT=y
-# a port on the second SD card runs with mounts of its own (usr/libexec/banana/run-port, #235)
+# File sharing's SFTP and port processes run in private mount namespaces (sftp-session, run-port #235)
 CONFIG_UNSHARE=y
 # tar that reads compressed archives, as PortMaster and ports expect (#275, #246). PortMaster's funcs.txt, sourced by
 # every port and by PortMaster itself, unpacks its fonts with `tar -xf NotoSans.tar.xz`; nine ports unpack with
