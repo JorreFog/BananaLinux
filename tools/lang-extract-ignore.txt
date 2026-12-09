@@ -18,7 +18,7 @@ WAVE
 Content-Type: %s
 X-Twilight-Key: {key}
 X-Twilight-Client: BananaOS/banana-scrape
-BananaOS banana-scrape (+https://github.com/JorreFog/BananaLinux)
+BananaOS banana-scrape (+https://github.com/Bananalinux/BananaLinux)
 BananaDS/%s (BananaOS) %s
 COMPLETED
 OK

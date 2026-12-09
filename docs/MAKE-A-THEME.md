@@ -107,7 +107,7 @@ There are two versions, and they look and work the same. Take whichever suits yo
 
 **In a browser**
 
-Open **<https://jorrefog.github.io/BananaLinux/theme-studio/>**: nothing to install, and nothing you make leaves
+Open **<https://bananalinux.github.io/BananaLinux/theme-studio/>**: nothing to install, and nothing you make leaves
 your computer (the page runs on its own once loaded). Or offline, from a checkout:
 
 ```sh

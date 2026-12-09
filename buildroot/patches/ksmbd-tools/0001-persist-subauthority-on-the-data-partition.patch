@@ -4,7 +4,7 @@ The root image is read-only, so mountd cannot create its subauthority
 file under /etc. Keep it alongside BananaOS settings on the data
 partition so the server domain SID survives share restarts and reboots.
 
-Refs: https://github.com/JorreFog/BananaLinux/issues/252
+Refs: https://github.com/Bananalinux/BananaLinux/issues/252
 ---
  include/tools.h | 5 ++++-
  1 file changed, 4 insertions(+), 1 deletion(-)

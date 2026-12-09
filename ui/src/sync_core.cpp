@@ -471,7 +471,7 @@ namespace bsync
 		else cu.reset(h);
 		if (!h) { r.err = "libcurl"; return r; }
 		cu.setopt(h, O_URL, q.url.c_str());
-		cu.setopt(h, O_USERAGENT, "BananaOS banana-sync/1.0 (+https://github.com/JorreFog/BananaLinux)");
+		cu.setopt(h, O_USERAGENT, "BananaOS banana-sync/1.0 (+https://github.com/Bananalinux/BananaLinux)");
 		cu.setopt(h, O_NOSIGNAL, 1L);
 		cu.setopt(h, O_CONNECTTIMEOUT, connectTimeout);
 		if (q.timeout) cu.setopt(h, O_TIMEOUT, q.timeout);
