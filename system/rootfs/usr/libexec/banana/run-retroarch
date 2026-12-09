@@ -9,6 +9,36 @@ setting() {
     [ -n "$v" ] || v=$(sed -n "/^ *$1 *= */{s///;h};\${x;p}" /etc/banana/settings.conf 2>/dev/null)
     printf '%s' "$v"
 }
+# The Commodore 64 (VICE x64sc, both frontends read its .opt): reSID's "fast" sampling, set once per card (marker
+# c64-resid-fast); a change in the core's options after that is kept. Its default, "resampling", cost 19-21 ms of CPU
+# a frame on the RG DS Plus (2026-11-28, tools/stress-roms/c64): 27 frames a second of 50 and the sound breaking up
+# ~100 times in 10 s; "interpolation" 16.3 ms, still too slow; "fast" 12 ms, the full 50. (Once, not only when the line
+# is missing: RetroArch writes every option to the .opt, so a card that ran the C64 there has "resampling" in it.)
+#   c64_resid_fast <.opt> <marker>
+c64_resid_fast() {
+    [ -f "$2" ] && return 0
+    mkdir -p "${1%/*}"
+    { grep -v '^vice_resid_sampling = ' "$1" 2>/dev/null; echo 'vice_resid_sampling = "fast"'; } > "$1.new" && mv -f "$1.new" "$1" &&
+        touch "$2"
+}
+# VICE's stock drive-sound and autoload-warp options for the C64: seed missing options once; existing .opt values cannot
+# be distinguished from explicit user choices and are left alone.
+c64_vice_defaults() {
+    [ -f "$2" ] && return 0
+    mkdir -p "${1%/*}"
+    cat "$1" 2>/dev/null | awk '
+        /^vice_drive_sound_emulation = / { sound = 1 }
+        /^vice_autoloadwarp = / { warp = 1 }
+        { print }
+        END {
+            if (!sound) print "vice_drive_sound_emulation = \"disabled\""
+            if (!warp) print "vice_autoloadwarp = \"enabled\""
+        }
+    ' > "$1.new" && mv -f "$1.new" "$1" &&
+        touch "$2"
+}
+[ "$BANANA_SYSTEM" = c64 ] && c64_resid_fast "/data/retroarch/config/VICE x64sc/VICE x64sc.opt" /data/banana/.c64-resid-fast &&
+    c64_vice_defaults "/data/retroarch/config/VICE x64sc/VICE x64sc.opt" /data/banana/.c64-vice-defaults && sync
 # Settings > Other systems > Frontend (ra_frontend): BananaOS's own BananaFront instead of RetroArch for the 2D
 # systems (the same cores, saves, states and settings; RetroArch stays as the fallback). Auto: BananaFront only for the
 # systems checked on it (BF_SYSTEMS, both handhelds: stress ROM at least as fast, saves carried over, a game played);
@@ -131,9 +161,9 @@ fi
 [ -d /data/retroarch/cores ] || mkdir -p /data/retroarch/cores
 # RetroArch's menu in the menu's language (Settings > System > Language): its user_language follows Banana's while it
 # is still the one Banana last set (English at first); one picked in RetroArch's own menu is kept. QA #15: the menu in
-# Chinese, RetroArch's still in English. (RetroArch's numbers: 0 English, 3 Spanish, 5 Italian, 23 Finnish, 9 Russian, 12 Simplified Chinese.)
+# Chinese, RetroArch's still in English. (RetroArch's numbers: 0 English, 3 Spanish, 5 Italian, 7 Brazilian Portuguese, 23 Finnish, 9 Russian, 11 Traditional Chinese, 12 Simplified Chinese.)
 L=/data/retroarch/.banana-language
-case $(setting language) in es) want=3 ;; fi) want=23 ;; it) want=5 ;; ru) want=9 ;; zh-cn) want=12 ;; *) want=0 ;; esac
+case $(setting language) in es) want=3 ;; fi) want=23 ;; it) want=5 ;; pt-br) want=7 ;; ru) want=9 ;; zh-hant) want=11 ;; zh-cn) want=12 ;; *) want=0 ;; esac
 have=$(sed -n 's/^user_language = "\(.*\)"/\1/p' $CFG | tail -n 1)
 if [ "$have" = "$(cat $L 2>/dev/null || echo 0)" ] || [ -z "$have" ]; then
     [ "$have" = "$want" ] || set_cfg user_language $want
@@ -157,10 +187,12 @@ fi
 # Settings > Other systems > Picture & sound > Shader: RetroArch's global preset, a reference to one of the image's presets. Only a
 # global.glslp Banana wrote (its first line) is changed or removed: one saved from RetroArch's own menu stays.
 GP=/data/retroarch/config/global.glslp
-look=$(setting ra_shader)
+# (the look for this system: Display appropriate gives each system its own, LCD or CRT, #273)
+look=$(/usr/libexec/banana/shader-look "$BANANA_SYSTEM")
 SHADE=/data/banana/.ra-shader
-# Only when Settings' value changed (or on a card from before the marker): a shader picked in RetroArch's own
-# menu is kept from launch to launch, as the comment above says.
+# Only when the look changed (or on a card from before the marker): a shader picked in RetroArch's own
+# menu is kept from launch to launch, as the comment above says. With Display appropriate the look changes with
+# the system too, so a Game Boy game after a Super Nintendo one gets the LCD preset back in place of the CRT one.
 if [ ! -f "$SHADE" ] || [ "$look" != "$(cat "$SHADE" 2>/dev/null)" ]; then
     case $look in
     lcd) SP=handheld/zfast-lcd.glslp ;;
@@ -234,6 +266,16 @@ if [ -f $KEEP ]; then
     echo "run-retroarch: the hotkey lines of a run cut short put back" >&2
 fi
 grep -q '^joypad_autoconfig_dir = "/run/' $CFG && set_cfg joypad_autoconfig_dir /usr/share/libretro/autoconfig
+# Other systems > Buttons > the system > Swap A and B, Swap X and Y (ra_swap_ab.<system>, ra_swap_xy.<system>; one row
+# for both before #343, so no ra_swap_xy line: ra_swap_ab's): the RetroPad's A on the pad's B and so on (the profile's
+# A 1, B 0, X 2, Y 3), in the game and in RetroArch's menu. Prints the binds for the system
+swap_binds() {
+    ab=$(setting "ra_swap_ab.$1"); xy=$(setting "ra_swap_xy.$1")
+    [ -n "$xy" ] || xy=$ab
+    [ "$ab" = on ] && printf 'input_player1_a_btn = "0"\ninput_player1_b_btn = "1"\n'
+    [ "$xy" = on ] && printf 'input_player1_x_btn = "3"\ninput_player1_y_btn = "2"\n'
+    return 0
+}
 # Settings > Other systems > Buttons > the system (ra_btn_l2.<system> ... ra_btn_r3.<system>): L2, R2, L3 or R3 alone, a job of
 # RetroArch's instead of the game's button (fast-forward on and off, save or load a state, its menu, pause, a
 # screenshot, nothing), as Nintendo DS > Buttons is for the DS. RetroArch's hotkeys only work with F held, so bananad
@@ -269,9 +311,8 @@ case $BANANA_SYSTEM in
         fi
         n=$((n + 1))
     done
-    # Other systems > Buttons > the system > Swap A/B and X/Y (ra_swap_ab.<system>): the RetroPad's A on the pad's B and
-    # so on (the profile's A 1, B 0, X 2, Y 3), in the game and in RetroArch's menu
-    [ "$(setting "ra_swap_ab.$BANANA_SYSTEM")" = on ] && printf 'input_player1_a_btn = "0"\ninput_player1_b_btn = "1"\ninput_player1_x_btn = "3"\ninput_player1_y_btn = "2"\n' >> $RBCFG
+    # (no file made for nothing: an empty one would still be appended and its keys kept below)
+    sw=$(swap_binds "$BANANA_SYSTEM"); [ -n "$sw" ] && printf '%s\n' "$sw" >> $RBCFG
     # the left stick as the d-pad (#142) on every system whose pad had no stick: all but N64. RetroArch's "Left Analog"
     # (1), not the forced one: it only applies while the core's pad is digital, so a PlayStation game with the core's
     # DualShock keeps its analog stick
@@ -279,7 +320,7 @@ case $BANANA_SYSTEM in
     if [ -f $RBCFG ]; then
         grep -E "$RBKEYS" $CFG > $RBKEEP.new; mv -f $RBKEEP.new $RBKEEP && sync
         RBA="|$RBCFG"
-        echo "run-retroarch: buttons: $(tr '\n' ' ' 2>/dev/null < $RBF)$(grep -q '_a_btn' $RBCFG && echo 'A/B and X/Y swapped ')$(grep -q analog_dpad $RBCFG && echo 'left stick as d-pad')" >&2
+        echo "run-retroarch: buttons: $(tr '\n' ' ' 2>/dev/null < $RBF)$(grep -q '_a_btn' $RBCFG && echo 'A/B swapped ')$(grep -q '_x_btn' $RBCFG && echo 'X/Y swapped ')$(grep -q analog_dpad $RBCFG && echo 'left stick as d-pad')" >&2
     fi
     ;;
 esac
@@ -341,52 +382,19 @@ EOF
 fi
 # The Game Boy Advance's saves in one folder for every GBA core, /data/saves/gba/<game>.srm (QA: "would like to be
 # able to use the same save file across both"): RetroArch otherwise keeps a folder per core (sort_savefiles_enable),
-# so a game started in mGBA didn't see its gpSP save. The cores write the same raw save (gpSP pads it to 128 KB with
-# 0xff, mGBA writes the cartridge's size: 512 bytes for a small EEPROM; RetroArch loads the part a core asks for), so
-# one file serves both. A game with no save there yet gets a copy of its newest one from a core's folder (one with
-# data in it: a core that only ever wrote a blank one doesn't win); the core folders' files stay as they were, as
-# backups. States stay per core (their formats differ). What RetroArch saves of the two keys on exit is put back below.
-# flat_gba_save <game name> <rom>: saves/<name>.srm when it can only be this GBA game's save. Every other system's saves
-# are there, so the Save Mover's packs (before it knew) and saves copied by hand put a GBA save there too, where no GBA
-# core looked: the game started without it. Not when another system's folder has a game of that name (a Game Boy
-# game's save is there as well, and the two can't be told apart by their size), on either card.
-# (BANANA_ROOT, BANANA_RUN: the tests' made-up card, as nds-saves and saves-flat)
-flat_gba_save() {
-    _d=${BANANA_ROOT:-/data}; _f=$_d/saves/$1.srm
-    [ -s "$_f" ] || return 0
-    _roots="$_d/roms
-$(cat "${BANANA_RUN:-/run/banana}/sd2/roms" 2>/dev/null)"
-    # (the game's own system folder, the part after its card's roms/)
-    _mine=$(printf '%s\n' "$_roots" | while read -r _r; do [ -n "$_r" ] || continue; case $2 in "$_r"/*/*) _m=${2#"$_r"/}; echo "${_m%%/*}" ;; esac; done | head -n 1)
-    printf '%s\n' "$_roots" | while read -r _r; do
-        [ -n "$_r" ] || continue
-        for _g in "$_r"/*/"$1".* "$_r"/*/*/"$1".*; do
-            [ -e "$_g" ] || continue
-            _s=${_g#"$_r"/}; [ "${_s%%/*}" = "$_mine" ] || { echo other; exit; }
-        done
-    done | grep -q other || echo "$_f"
-}
+# so a game started in mGBA didn't see its gpSP save. The cores write the same raw save, 128 KB with 0xff past the
+# game's data (gpSP always did; our mGBA is patched to, where upstream writes the size the game reached that
+# session, which cut a Flash 1M save to 64 KB or an 8 KB EEPROM one to 512 bytes when the game stayed low; RetroArch
+# loads the part a core asks for), so one file serves both. A game with no save there yet gets a copy of its newest
+# one from a core's folder (one with data in it: a core that only ever wrote a blank one doesn't win; gba-seed, which
+# run-bananafront runs too); the core folders' files stay as they were, as backups. States stay per core (their
+# formats differ). What RetroArch saves of the two keys on exit is put back below.
 GBASAVE=
 if [ "$BANANA_SYSTEM" = gba ]; then
     GBASAVE=/data/saves/gba
     mkdir -p $GBASAVE
-    n=${2##*/}; n=${n%.*}
-    if [ ! -f "$GBASAVE/$n.srm" ]; then
-        best=
-        for d in gpSP mGBA "VBA Next" "VBA-M" Meteor ""; do
-            f="/data/saves/$d/$n.srm"
-            [ -n "$d" ] || f=$(flat_gba_save "$n" "$2")     # (and the one in saves/ itself, when it is this game's)
-            [ -s "$f" ] || continue
-            # (blank: only 0xff or only 0x00 bytes; counted, not compared: the shell drops a NUL from $(...))
-            [ "$(tr -d '\377' < "$f" | head -c 1 | wc -c)" = 0 ] && continue
-            [ "$(tr -d '\000' < "$f" | head -c 1 | wc -c)" = 0 ] && continue
-            if [ -z "$best" ] || [ "$f" -nt "$best" ]; then best=$f; fi
-        done
-        if [ -n "$best" ]; then
-            cp -p "$best" "$GBASAVE/$n.srm.new" && mv "$GBASAVE/$n.srm.new" "$GBASAVE/$n.srm" && sync
-            echo "run-retroarch: the GBA save from $best, now $GBASAVE/$n.srm (every GBA core)" >&2
-        fi
-    fi
+    # (gba-seed: the copy from a core's folder, written under a name of its own and synced before its rename)
+    /usr/libexec/banana/gba-seed "$2"
     SVD=$(sed -n '/^savefile_directory = "\(.*\)"/{s//\1/;h};${x;p}' $CFG)
     SVS=$(sed -n '/^sort_savefiles_enable = "\(.*\)"/{s//\1/;h};${x;p}' $CFG)
 fi

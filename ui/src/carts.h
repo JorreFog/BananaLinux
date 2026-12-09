@@ -65,6 +65,7 @@ namespace banana
 		{
 			std::string system;		// the cartridge's model ("gba", "nds", ...)
 			std::string art;		// the label's picture (box art, else the title screen, a DS game's icon)
+			std::string artTop;		// the top screen's large cartridge's, when a source was picked for it ("": art)
 			std::string icon;		// the system's pixel icon (a plain label's mark)
 			std::string band;		// the label band's text: the system's name
 			std::string title, sub, eyebrow;

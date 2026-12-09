@@ -98,6 +98,13 @@ grep -q "^error=GitHub's address couldn't be looked up" "$OUT/nodns.out" || bad 
 # GitHub's hourly limit reached
 FEED=$WEB/limited u limited check && bad "limited: exit 0"
 grep -q "^error=GitHub's limit of 60 checks an hour from this network was reached: try again after [0-9][0-9]:[0-9][0-9]" "$OUT/limited.out" || bad "limited: $(grep error= "$OUT/limited.out")"
+# the repository moved to another owner (JorreFog -> the Bananalinux organization): GitHub answers the old address
+# with 301; the check follows it, keeps the list's own ETag (not the redirect's), and the hourly limit still says when
+FEED=$WEB/moved/good/feed.json u moved check || bad "moved: exit $? $(cat "$OUT/moved.err")"
+has moved state=newer; has moved latest=0.4.3
+[ "$(cat "$OUT/moved/data/updates/.feed.etag" 2>/dev/null)" = '"fake"' ] || bad "moved: etag '$(cat "$OUT/moved/data/updates/.feed.etag" 2>/dev/null)'"
+FEED=$WEB/moved/limited u movedlim check && bad "movedlim: exit 0"
+grep -q "^error=GitHub's limit of 60 checks an hour from this network was reached: try again after [0-9][0-9]:[0-9][0-9]" "$OUT/movedlim.out" || bad "movedlim: $(grep error= "$OUT/movedlim.out")"
 # the list fetched a moment ago is used again (the hourly limit): no request, even with the network gone
 u cached check
 REUSE=300 FEED=http://127.0.0.1:9/feed.json u cached check || bad "cached: exit $?"
@@ -208,7 +215,7 @@ ui() {
         BANANA_UPDATE_FEED="$f" BANANA_UPDATE_BETA_FEED="$WEB/auth/beta/feed.json" BANANA_UPDATE_REUSE=0 BANANA_LANG_MISSING="$OUT/ui-$n/missing.txt" \
         "$HERE/banana-ui" --headless "$OUT/ui-$n-" --size 640x480 --assets "$HERE/assets/rnds" \
         --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$FX/roms" --data "$FX/data" \
-        --script "home 0; press start; press r; press r; press r; press r; press r; press a; press a; press a; $*" \
+        --script "home 0; press start; row System sys_updates; press a; press a; $*" \
         2> "$OUT/ui-$n.log" || bad "ui $n: banana-ui exited $?"
 }
 upstate() { grep -q "upstate: .*$2" "$OUT/ui-$1.log" || bad "ui $1: no '$2' in: $(grep upstate "$OUT/ui-$1.log" | tail -n 3)"; }

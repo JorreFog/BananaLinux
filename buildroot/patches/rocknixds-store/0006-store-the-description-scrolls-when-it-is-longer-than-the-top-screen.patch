@@ -1,0 +1,118 @@
+From 409af59bbcf51d39147005ad255027b7933c388f Mon Sep 17 00:00:00 2001
+From: tom <tom@localhost>
+Date: Mon, 7 Dec 2026 00:49:54 -0500
+Subject: [PATCH] store: the description scrolls when it is longer than the top
+ screen
+
+In the Store's about view (SELECT) a description longer than the top
+screen was cut off, and Up and Down moved the list to another app instead
+of reading on (BananaLinux #368).
+
+While the description is shown and does not fit, Up and Down (the sticks
+send them too) now scroll it a line at a time, stopped at the first and
+last line, with a thin bar at the right edge showing where it is. The
+selection stays where it was. A description that fits, and the list when
+the description is not shown, behave as before. The store's tests scroll
+a description on a small screen and check that the list's selection stays.
+---
+ store/src/main.c   | 29 ++++++++++++++++++++++++++---
+ store/tests/run.sh |  8 +++++++-
+ 2 files changed, 33 insertions(+), 4 deletions(-)
+
+diff --git a/store/src/main.c b/store/src/main.c
+index 6768f7d..3280a80 100644
+--- a/store/src/main.c
++++ b/store/src/main.c
+@@ -56,6 +56,7 @@ typedef struct {
+     int tab, sel[TAB_COUNT], scroll[TAB_COUNT];
+     int view[MAX_APPS], nview;          /* the current tab's apps, as indexes into cat */
+     int about;                          /* the top screen shows the whole description */
++    int about_y, about_max;             /* how far the description is scrolled, and the most it can be (pixels; draw_top sets it) (BananaLinux #368) */
+     int confirm;                        /* 1: remove the selected app? */
+     int modal;                          /* a job's box on the bottom screen (install, update, remove) */
+     int refreshing, offline;
+@@ -163,6 +164,14 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
+         return;
+     }
+     int n = U.nview, *sel = &U.sel[U.tab];
++    /* a description longer than the top screen: Up and Down (the sticks send them too) scroll it a line, and the
++       selection stays; one that fits leaves them to the list (BananaLinux #368) */
++    if (U.about && U.about_max > 0 && pressed & (BIT(B_UP) | BIT(B_DOWN))) {
++        int step = text_h(FONT_NORMAL);
++        if (pressed & BIT(B_UP)) U.about_y = MAX(0, U.about_y - step);
++        if (pressed & BIT(B_DOWN)) U.about_y = MIN(U.about_max, U.about_y + step);
++        pressed &= ~(BIT(B_UP) | BIT(B_DOWN));
++    }
+     if (pressed & BIT(B_UP) && n) *sel = (*sel + n - 1) % n;
+     if (pressed & BIT(B_DOWN) && n) *sel = (*sel + 1) % n;
+     if (pressed & (BIT(B_LEFT) | BIT(B_L1))) { set_tab((U.tab + TAB_COUNT - 1) % TAB_COUNT); U.moved = 1; }
+@@ -177,7 +186,7 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
+         if (updates_count(&U.cat)) start_job("update", 0);
+         else toast("Everything is up to date");
+     }
+-    if (pressed & BIT(B_SELECT)) U.about = !U.about;
++    if (pressed & BIT(B_SELECT)) { U.about = !U.about; U.about_y = 0; }
+     if (pressed & BIT(B_START)) refresh();
+     if (pressed & BIT(B_B)) stop = 1;
+     /* touch on the bottom screen: a tab, a row, the row's button */
+@@ -202,7 +211,7 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
+     if (*sel >= U.scroll[U.tab] + rows) U.scroll[U.tab] = *sel - rows + 1;
+ }
+ 
+-static void set_tab(int t) { U.tab = CLAMP(t, 0, TAB_COUNT - 1); build_view(); U.about = 0; }
++static void set_tab(int t) { U.tab = CLAMP(t, 0, TAB_COUNT - 1); build_view(); U.about = 0; U.about_y = 0; }
+ 
+ /* updates out: the Updates tab, unless the person has already gone somewhere else, and a word about Y */
+ static void updates_found(void) {
+@@ -282,6 +291,7 @@ static void text_fit(Surf *s, int font, int x, int y, int w, uint32_t c, const c
+ }
+ 
+ static void draw_top(Surf *s) {
++    U.about_max = 0;
+     int W = s->w, H = s->h;
+     fill(s, C_BG);
+     App *a = cur();
+@@ -339,7 +349,20 @@ static void draw_top(Surf *s) {
+     } else if (U.about || !a->shot.px) {
+         int y = y0;
+         if (!U.about) { y += text_wrap(s, FONT_NORMAL, 10, y, W - 20, C_TEXT, a->summary) + 4; }
+-        text_wrap(s, FONT_NORMAL, 10, y, W - 20, U.about ? C_TEXT : C_DIM, a->desc[0] ? a->desc : a->summary);
++        const char *body = a->desc[0] ? a->desc : a->summary;
++        if (U.about) {
++            /* the whole description, scrolled: how much is left over decides what Up and Down do, and a bar on the
++               right shows where it is */
++            int avail = H - 14 - y0, total = text_wrap(0, FONT_NORMAL, 10, 0, W - 28, C_TEXT, body);
++            U.about_max = MAX(0, total - avail);
++            U.about_y = CLAMP(U.about_y, 0, U.about_max);
++            text_wrap(s, FONT_NORMAL, 10, y - U.about_y, W - 28, C_TEXT, body);
++            if (U.about_max > 0) {
++                int th = MAX(8, avail * avail / total), ty = y0 + (avail - th) * U.about_y / U.about_max;
++                rectf(s, W - 6, y0, 2, avail, C_PANEL2);
++                rectf(s, W - 6, ty, 2, th, C_DIM);
++            }
++        } else text_wrap(s, FONT_NORMAL, 10, y, W - 20, C_DIM, body);
+     } else {
+         int sw = a->shot.w, sh = a->shot.h;
+         rectf(s, 9, y0 + 1, sw + 2, sh + 2, 0x000000);
+diff --git a/store/tests/run.sh b/store/tests/run.sh
+index a013ac0..537dd8b 100755
+--- a/store/tests/run.sh
++++ b/store/tests/run.sh
+@@ -27,7 +27,13 @@ RNDS_STORE_NO_REFRESH=1 ./build/store --backend headless --size 1024x768 --scrip
+ [ ! -e "$R/emulationstation/es_systems_rocknixds-store.cfg" ] || { echo "FAIL: hello's tile stayed"; exit 1; }
+ grep -qx 0.3.0 "$R/rocknixds/dodakvarter/VERSION" || { echo "FAIL: the wrong app went"; exit 1; }
+ [ -s "$T/plus.png" ] || { echo "FAIL: no plus.png"; exit 1; }
+-# 3. the package installs as the Store installs itself
++# 3. a description longer than the top screen scrolls with Down and Up, and the list's selection stays (BananaLinux #368)
++RNDS_STORE_NO_REFRESH=1 ./build/store --backend headless --size 320x150 --script "select; shot $T/d0.png; down; down; shot $T/d2.png;
++    up; up; shot $T/d0b.png; select; shot $T/dback.png; select; down; down; select; shot $T/dback2.png; quit"
++cmp -s "$T/dback.png" "$T/dback2.png" || { echo "FAIL: scrolling moved the selection"; exit 1; }
++cmp -s "$T/d0.png" "$T/d2.png" && { echo "FAIL: Down didn't scroll the description"; exit 1; }
++cmp -s "$T/d0.png" "$T/d0b.png" || { echo "FAIL: Up didn't scroll the description back"; exit 1; }
++# 4. the package installs as the Store installs itself
+ sh build.sh >/dev/null
+ sh tools/package.sh build/store "$T/dist" >/dev/null
+ tar tzf "$T"/dist/rocknixds-store-*-aarch64.tar.gz | grep -qx 'store/rocknixds-store' || { echo "FAIL: package"; exit 1; }
+-- 
+2.56.1
+

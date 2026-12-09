@@ -191,10 +191,12 @@ namespace
 			X509_gmtime_adj(X509_getm_notBefore(x), 0);
 			X509_gmtime_adj(X509_getm_notAfter(x), 3650L * 24 * 3600);
 			X509_set_pubkey(x, key);
-			X509_NAME* nm = X509_get_subject_name(x);
-			X509_NAME_add_entry_by_txt(nm, "CN", MBSTRING_ASC, (const unsigned char*)"Bshare", -1, -1, 0);
-			X509_set_issuer_name(x, nm);
-			ok = X509_sign(x, key, EVP_sha256()) > 0;
+			// a name of its own, set as subject and issuer (OpenSSL 3.5+ hands out the certificate's own as const)
+			X509_NAME* nm = X509_NAME_new();
+			ok = nm && X509_NAME_add_entry_by_txt(nm, "CN", MBSTRING_ASC, (const unsigned char*)"Bshare", -1, -1, 0)
+				&& X509_set_subject_name(x, nm) && X509_set_issuer_name(x, nm);
+			X509_NAME_free(nm);
+			ok = ok && X509_sign(x, key, EVP_sha256()) > 0;
 		}
 		if (ok)
 		{

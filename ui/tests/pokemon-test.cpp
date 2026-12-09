@@ -805,6 +805,7 @@ int main(int argc, char** argv)
 		}
 		// the companion on the file: the game from its header, the tables read on the thread
 		Companion cc;
+		CHECK(Companion::knows(romPath));	// (the menu's choice of the GBA line before the start: gbarun.h, #322)
 		CHECK(cc.open(romPath));
 		CHECK(cc.game() && std::string(cc.game()->code) == "BPEE");
 		std::shared_ptr<const RomTables> tt;
@@ -834,10 +835,12 @@ int main(int argc, char** argv)
 		rom[0xac] = 'X';
 		if ((f = fopen(romPath.c_str(), "wb"))) { fwrite(rom.data(), 1, 0xc0, f); fclose(f); }
 		Companion other;
+		CHECK(!Companion::knows(romPath));
 		CHECK(!other.open(romPath) && !other.active());
 		if (dir.empty()) unlink(romPath.c_str());
 		else if ((f = fopen(romPath.c_str(), "wb"))) { rom[0xac] = 'B'; fwrite(rom.data(), 1, rom.size(), f); fclose(f); }
 		CHECK(!other.open("/nonexistent/x.gba"));
+		CHECK(!Companion::knows("/nonexistent/x.gba"));
 	}
 
 	// ---- a CFRU hack told by its byte replacements: the Pokémon not encrypted, the Pokédex flags at a fixed address;

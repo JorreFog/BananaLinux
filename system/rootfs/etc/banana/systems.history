@@ -1,13 +1,12 @@
 # The values earlier BananaOS systems.conf files shipped and this one doesn't (tools/systems-history.sh, from git):
 # systems-merge takes such a value on the card for the old default it is, so this image's value is used.
 # id<TAB>key<TAB>value
-gameandwatch	ext	mgw zip 7z
-gameandwatch	perf	powersave
-gameandwatch	run	/usr/libexec/banana/run-retroarch gw %ROM%
 gb	ext	gb zip
 gba	ext	gba zip
 gbc	ext	gbc gb zip
 megadrive	ext	md gen bin smd zip
+n64	ext	n64 z64 v64 zip
+nds	ext	nds dsi cia zip
 nds	ext	nds zip
 nds	run	/usr/libexec/banana/run-drastic %ROM%
 nes	ext	nes zip

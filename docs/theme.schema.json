@@ -8,7 +8,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "description": "The theme's name, shown in Settings > Display & sound > Theme. Falls back to the file name."
+      "description": "The theme's name, shown in Settings > Look & sound > Theme. Falls back to the file name."
     },
     "author": {
       "type": "string",
@@ -350,7 +350,7 @@
         "direction": {
           "description": "A list's direction.",
           "anyOf": [
-            { "enum": ["row", "column", "grid", "free"] },
+            { "enum": ["row", "column", "grid", "free", "pages"] },
             { "type": "string", "pattern": "^\\s*(=|\\{)", "description": "An =expression or {template} that yields one of the values above." }
           ]
         },
@@ -436,6 +436,21 @@
         "launchMs": { "type": "number", "description": "How long the launch view lasts before the game starts, in ms." },
         "settleMs": { "type": "number", "description": "How long the menu keeps redrawing after a move or a view change, for the theme's animations." },
         "scrollMs": { "type": "number", "description": "The list scroll's easing time constant, in ms." },
+        "scrollEase": { "type": "string", "enum": ["bounce"], "description": "\"bounce\": the scroll goes past the target and comes back, scrollMs being the whole move's length." },
+        "zoom": {
+          "description": "The \"zoom\" hook's steps, changed by the zoom in / zoom out buttons and kept per view: a number of steps, or { \"steps\": n, \"start\": i } for the step a view opens on. 0 or left out: no zoom.",
+          "anyOf": [
+            { "type": "number" },
+            {
+              "type": "object",
+              "properties": {
+                "steps": { "type": "number", "description": "How many steps the zoom has (0..9)." },
+                "start": { "type": "number", "description": "The step a view opens on (0..steps-1)." }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
         "fps": { "type": "number", "description": "The redraw rate for a theme that reads \"time\", 1..60." },
         "wrap": { "type": "boolean", "description": "true: the buttons wrap the selection around the ends." },
         "extraHints": { "type": "boolean", "description": "true: Banana's own hints (SELECT Search, ...) are added to the theme's." },

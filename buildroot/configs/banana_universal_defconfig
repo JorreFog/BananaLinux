@@ -63,7 +63,7 @@ BR2_TARGET_UBOOT_CUSTOM_MAKEOPTS="BL31=$(BR2_EXTERNAL_BANANA_PATH)/board/rgds/rk
 BR2_PACKAGE_ROCKCHIP_RKBIN=y
 BR2_PACKAGE_ROCKCHIP_RKBIN_TPL_FILENAME="bin/rk35/rk3568_ddr_1056MHz_v1.23.bin"
 
-# the root filesystem: squashfs, LZ4
+# the root filesystem: squashfs, zstd (the kernel reads LZ4 too, for a system from before)
 BR2_TARGET_ROOTFS_SQUASHFS=y
 BR2_TARGET_ROOTFS_SQUASHFS4_ZSTD=y
 # BR2_TARGET_ROOTFS_TAR is not set
@@ -133,6 +133,10 @@ BR2_PACKAGE_LDACBT=y
 BR2_PACKAGE_DROPBEAR=y
 # BR2_PACKAGE_DROPBEAR_CLIENT is not set
 BR2_PACKAGE_DROPBEAR_DISABLE_REVERSEDNS=y
+# SFTP over it: File sharing's name and password (ssh sftp-on, sftp-session), and root's keys (#299). Passwords
+# need crypt(), which the toolchain's glibc no longer has
+BR2_PACKAGE_GESFTPSERVER=y
+BR2_PACKAGE_LIBXCRYPT=y
 BR2_PACKAGE_CA_CERTIFICATES=y
 # Ports and PortMaster (from the Store): bash for the ports' scripts, Python for PortMaster's own menu, the
 # SDL2 add-ons and sound libraries ports load from the system

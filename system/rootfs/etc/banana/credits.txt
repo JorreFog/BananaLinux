@@ -17,11 +17,13 @@ marlupatrocinio = Dev
 
 [Translations]
 Majirefy = 简体中文 translation (Simplified Chinese)
+Majirefy, Zhimiao = 繁體中文 translation (Traditional Chinese)
 Vladislav (LVD) = Русский translation (Russian)
 Ruslan (Nestrahoff) = Русский translation (Russian)
 Olympicus = Italiano translation (Italian)
 HANHITSI = Suomi translation (Finnish)
 Pixelado Dev = Español translation (Spanish)
+marlupatrocinio = Português (Brasil) translation (Brazilian Portuguese)
 
 [Testing]
 Duncan = QA
@@ -44,4 +46,15 @@ Exophase = DraStic (through SuperDrastic)
 melonDS = The DS emulator core behind BananaDS
 Retro Game Corps = For showing BananaOS to a lot of people
 forthenext = For showing BananaOS to a lot of people
+Trenton Faykus = For showing BananaOS to a lot of people
 GammaOS = for all the inspiration
+VektorKnight = The RG DS Plus speaker amplifier fix (sound after the menu sat idle)
+watchmakerers = .7z games for the DS and N64
+whovian64 and fearkov = Pocket Native: 3DS games rebuilt for the handheld
+artmanul7 = EasyCast and EasyPSP (Dreamcast and PSP with Vulkan)
+Parzival3971 = Banana Kana
+Pixelado Dev = Pixelado Party (DS and GBA games together over Wi-Fi)
+
+[Artwork]
+libretro = Plaza theme: the system icons (retroarch-assets, CC BY 4.0)
+The Nunito Project Authors = Plaza theme: the Nunito typeface (SIL OFL 1.1)
