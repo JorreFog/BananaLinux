@@ -478,16 +478,30 @@ else
     echo "  skipped: the zip stand-in (no python3)"
 fi
 
-echo "run-retroarch: the C64's reSID sampling set to fast once per card; a change after that is kept"
-fn "$L/run-retroarch" c64_resid_fast
-O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker
+echo "run-retroarch: C64 VICE defaults seeded only when missing and preserved on repeat runs"
+fn "$L/run-retroarch" c64_resid_fast c64_vice_defaults
+O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker; V=$T/c64/vice-marker
+mkdir -p "$T/c64/VICE x64sc"
+printf 'vice_resid_sampling = "interpolation"\nvice_drive_true_emulation = "enabled"\n' > "$O"; rm -f "$M"
 c64_resid_fast "$O" "$M"
-check "$(cat "$O")" 'vice_resid_sampling = "fast"' "a card with no VICE options: the line written"
-printf 'vice_drive_true_emulation = "enabled"\nvice_resid_sampling = "resampling"\n' > "$O"; rm -f "$M"
-c64_resid_fast "$O" "$M"
-check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "RetroArch's full .opt with the old default: replaced, the rest kept"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_resid_sampling = "fast"|' "reSID fast migration replaces old sampling while retaining other options"
+rm -f "$O" "$M"; c64_resid_fast "$O" "$M"; c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_resid_sampling = "fast"|vice_drive_sound_emulation = "disabled"|vice_autoloadwarp = "enabled"|' "a card with no VICE options gets fast SID, quiet drive and automatic loading warp"
+printf 'vice_drive_true_emulation = "enabled"\nvice_drive_sound_emulation = "20%%"\nvice_autoloadwarp = "disabled"\n' > "$O"; rm -f "$V"
+c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_true_emulation = "enabled"|vice_drive_sound_emulation = "20%"|vice_autoloadwarp = "disabled"|' "existing stock-valued options remain untouched"
+printf 'vice_drive_sound_emulation = "20%%"\n' > "$O"; rm -f "$V"
+c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "20%"|vice_autoloadwarp = "enabled"|' "a missing option is seeded without changing a present stock-valued option"
+printf 'vice_drive_sound_emulation = "50%%"\nvice_autoloadwarp = "disk_mute"\nvice_resid_sampling = "fast"\n' > "$O"; rm -f "$V"
+c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "50%"|vice_autoloadwarp = "disk_mute"|vice_resid_sampling = "fast"|' "custom VICE options remain intact"
 sed -i 's/"fast"/"interpolation"/' "$O"; c64_resid_fast "$O" "$M"
-check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "the user's choice afterwards kept (the marker there)"
+check "$(grep resid "$O")" 'vice_resid_sampling = "interpolation"' "a later reSID choice is kept once seeded"
+printf 'vice_drive_sound_emulation = "100%%"\nvice_autoloadwarp = "tape"\n' > "$O"
+c64_vice_defaults "$O" "$V"
+check "$(tr '\n' '|' < "$O")" 'vice_drive_sound_emulation = "100%"|vice_autoloadwarp = "tape"|' "repeat migration leaves later option changes alone"
+test -f "$V" || fail "C64 VICE defaults marker written"
 echo "run-ps1: three swapchain images for PCSX-ReARMed (R111); the two the other systems get stay"
 # run-ps1 with its paths in a made-up root; run-retroarch is a stand-in that says it was handed over to
 P1="$T/ps1"; mkdir -p "$P1/lib" "$P1/bin" "$P1/root/config/PCSX-ReARMed" "$P1/root/config/Snes9x"
