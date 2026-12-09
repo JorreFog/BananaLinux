@@ -16,7 +16,7 @@ case "$(basename "$1")" in
         SWAPS_FILE=${BANANA_PROC_SWAPS:-/proc/swaps}
         if [ ! -r "$SWAPS_FILE" ]; then
             NOSWAP=1
-            NOSWAP_BIN=${BANANA_NOSWAP_BIN:-/usr/libexec/banana/noswap}
+            NOSWAP_BIN=${BANANA_NOSWAP_BIN:-/usr/libexec/banana-noswap}
         fi
         ;;
 esac

@@ -4,7 +4,7 @@
 # a made-up data partition (BANANA_ROOT): an empty save never goes over a real one (#96).
 #   sh system/tests/launchers-test.sh
 cd "$(dirname "$0")/../.." || exit 1
-R=$PWD L=$PWD/system/rootfs/usr/libexec/banana
+R=$PWD L=$PWD/system/rootfs/usr/libexec/banana NSB=$PWD/system/rootfs/usr/libexec/banana-noswap
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 passed=0 failed=0
@@ -594,11 +594,11 @@ printf 'stale' > "$UD/.banana_swapfile"
 cat > "$NS/app/OtherApp.sh" << EOF
 #!/bin/sh
 case ":\$PATH:" in
-    *:"$L/noswap":*|*:"$L/noswap/":*) exit 30 ;;
+    *:"$NSB":*|*:"$NSB/":*) exit 30 ;;
 esac
 exit 0
 EOF
-BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$NSB" \
     sh "$L/run-store-app" "$NS/app/OtherApp.sh" >/dev/null 2>&1
 check "$?:$([ -f "$UD/.banana_swapfile" ] && echo present || echo gone)" \
     "0:present" "noswap kernel: non-BananaBrowser Store app gets untouched PATH and does not touch BananaBrowser userdata"
@@ -614,7 +614,7 @@ dd if=/dev/zero of="$UD/foo.banana_swapfile" bs=1K count=1 2>/dev/null || exit 1
 dd if=/dev/zero of="$UD/normal.bin" bs=1K count=1 2>/dev/null || exit 13
 exit 0
 EOF
-BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap/" \
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$NSB/" \
     sh "$L/run-store-app" "$NS/app/BananaBrowser.sh" >/dev/null 2>&1
 check "$?:$([ -e "$UD/.banana_swapfile" ] && echo present || echo gone):$([ -s "$UD/normal.bin" ] && echo ok || echo bad):$([ -s "$UD/foo.banana_swapfile" ] && echo ok || echo bad):$(cat "$UD/settings.ini")" \
     "0:gone:ok:ok:keep=1" "noswap kernel: BananaBrowser stale swapfile cleared, exact .banana_swapfile blocked, trailing-slash PATH safe"
@@ -626,7 +626,7 @@ cat > "$NS/kill/BananaBrowser.sh" << EOF
 printf 'partial' > "$UD/.banana_swapfile"
 kill -KILL \$\$
 EOF
-BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$NSB" \
     sh "$L/run-store-app" "$NS/kill/BananaBrowser.sh" >/dev/null 2>&1
 check "$([ -e "$UD/.banana_swapfile" ] && echo present || echo gone):$(cat "$UD/settings.ini")" \
     "gone:keep=1" "noswap kernel: post-exit cleanup clears stale swapfile after SIGKILL without touching userdata"
@@ -634,7 +634,7 @@ check "$([ -e "$UD/.banana_swapfile" ] && echo present || echo gone):$(cat "$UD/
 ln -s "$UD/settings.ini" "$UD/.banana_swapfile"
 mkdir -p "$NS/noop"
 printf '#!/bin/sh\nexit 0\n' > "$NS/noop/BananaBrowser.sh"
-BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$NSB" \
     sh "$L/run-store-app" "$NS/noop/BananaBrowser.sh" >/dev/null 2>&1
 check "$([ -L "$UD/.banana_swapfile" ] && echo link || echo gone):$(cat "$UD/settings.ini")" \
     "link:keep=1" "noswap kernel: symlink named .banana_swapfile is not followed or deleted"
@@ -643,7 +643,7 @@ NS_VICTIM=$NS/victim
 mkdir -p "$NS_VICTIM" "$NS/data2/roms/ports/BananaBrowser"
 printf 'keep-victim\n' > "$NS_VICTIM/.banana_swapfile"
 ln -s "$NS_VICTIM" "$NS/data2/roms/ports/BananaBrowser/userdata"
-BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data2" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data2" BANANA_PROC_SWAPS="$NS/no-swaps" BANANA_NOSWAP_BIN="$NSB" \
     sh "$L/run-store-app" "$NS/noop/BananaBrowser.sh" >/dev/null 2>&1
 check "$(cat "$NS_VICTIM/.banana_swapfile" 2>/dev/null || echo gone)" \
     "keep-victim" "noswap kernel: symlinked parent directory is not traversed for swapfile deletion"
@@ -655,7 +655,7 @@ cat > "$NS/withswap/BananaBrowser.sh" << EOF
 dd if=/dev/zero of="$UD/.banana_swapfile" bs=1K count=4 2>/dev/null || exit 20
 exit 0
 EOF
-BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/swaps" BANANA_NOSWAP_BIN="$L/noswap" \
+BANANA_SYS_MODULE="$SA/mod" BANANA_DATA="$NS/data" BANANA_PROC_SWAPS="$NS/swaps" BANANA_NOSWAP_BIN="$NSB" \
     sh "$L/run-store-app" "$NS/withswap/BananaBrowser.sh" >/dev/null 2>&1
 check "$?:$([ -s "$UD/.banana_swapfile" ] && echo present || echo gone)" \
     "0:present" "swap-enabled kernel: no interference with swapfile creation"
