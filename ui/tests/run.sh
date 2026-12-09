@@ -3,6 +3,10 @@
 # must hold (the right view after each button, a game launched from the ready screen, frames rendered) and
 # timed. The PNGs are left in $OUT for a look.
 set -e
+# the clock every headless render draws: the same one for the whole suite. The library screens show the time, and
+# two renders a minute apart drew different pictures, so a check that compares one run's picture with another's failed
+# whenever a minute boundary fell between them (the verbatim check, which compares English with a test language).
+export BANANA_FAKE_NOW=1767225600
 # a /run of its own, where this can make one (root, with unshare: a container, a build machine): banana-ui keeps a few
 # files in /run/banana whatever --data says (the box art's and the sync's progress, the recorder's socket), and the
 # last check below makes that folder. With it there, one run's files were the next run's menus' (the setup's box art

@@ -414,6 +414,24 @@ done
 [ -n "$a" ] && [ $gl_bad = 0 ] || { echo "FAIL $size: fixed wallpaper probe differed in $gl_bad of 200 frames (initial probe RGB $a; corner RGB $first_rgb)"; fail=1; }
 rm -f "$OUT/$size"-ux-lru-[0-9]*
 
+# the volume and brightness keys (bananad) change the volume and the backlights while Display & sound is open (#362): the
+# rows follow them within a second or two, and a press on Volume sets the level the next key starts from. The volume
+# script and the backlights are stand-ins in files (BANANA_VOLUME, BANANA_BACKLIGHT); Display & sound is the third tile
+VB=$UXFX/levels; rm -rf "$VB"; mkdir -p "$VB/bl/backlight0" "$VB/bl/backlight1" "$VB/run"
+echo 255 > "$VB/bl/backlight0/max_brightness"; echo 255 > "$VB/bl/backlight1/max_brightness"
+echo 128 > "$VB/bl/backlight0/brightness"; echo 128 > "$VB/bl/backlight1/brightness"; echo 30 > "$VB/volume.level"
+cat > "$VB/volume" <<EOS
+#!/bin/sh
+case \$1 in get) cat "$VB/volume.level" ;; set) echo "\$2" > "$VB/volume.level" ;; esac
+EOS
+chmod +x "$VB/volume"
+( sleep 1; echo 90 > "$VB/volume.level"; echo 51 > "$VB/bl/backlight1/brightness" ) &
+ux_run levels "home 0; press start; press r; press r; press a; sleep 300; levels; sleep 3500; levels; press right; sleep 300; press left" \
+    BANANA_VOLUME="$VB/volume" BANANA_BACKLIGHT="$VB/bl" BANANA_RUN="$VB/run"
+wait
+ux_check levels "levels: Volume 3, Top brightness 4, Bottom brightness 4"
+ux_check levels "levels: Volume 9, Top brightness 1, Bottom brightness 4"
+[ "$(cat "$VB/volume.level")" = 90 ] || { echo "FAIL $size (levels): Right then Left on Volume left the level at $(cat "$VB/volume.level"), not 90 (a stale row stepped from its old one)"; fail=1; }
 # Plaza: the games in pages side by side (5 x 3 at its start). Right at a row's end goes on to the next page's same
 # row, a swipe turns the page, up stays on the page; R and L zoom (kept per system in zoom.txt); the A-Z button
 # (tapped) goes to the next letter's first game; a tapped X is the host's (the game's page)
