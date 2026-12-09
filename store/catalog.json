@@ -4,6 +4,58 @@
  "_comment": "BananaOS's Store catalog (rocknixds-store reads it with RNDS_STORE_PLATFORM=banana). Paths are ROCKNIX's, mapped by the Store: /storage/.config/rocknixds/<id> -> /data/store/apps/<id>, the tile folder -> /data/store/tiles. Döda Kvarter and Bank come with the system (\"builtin\": removing one takes its tile off the menu, installing puts it back), and so does the Store.",
  "apps": [
   {
+   "id": "qmunana",
+   "name": "Qmunana",
+   "tile": "Qmunana",
+   "kind": "app",
+   "developer": "Majirefy",
+   "genre": "Media",
+   "players": "1",
+   "releasedate": "20261209T003000",
+   "accent": "#5CE1A0",
+   "summary": "QQ Music on both RG DS Plus screens, with library pages, offline downloads and synced lyrics.",
+   "description": "Qmunana is an unofficial dual-screen QQ Music client for BananaOS on the RG DS Plus. The top screen shows the album cover, KTV lyrics, the current source and a 360 ms dissolve transition; the bottom screen is a touch player with a left icon tab bar, dedicated Daily, Liked, Playlists and Hot Chart pages, a queue, transport controls, volume and brightness. Library pages load asynchronously, cache for five minutes and quietly refresh in the background. Sign in by QQ QR code to sync liked songs and playlists. Playback is audio-only through libmpv; the app streams audio and never bundles music. Offline download, audio quality selection, sleep timer, per-song lyric offset and translation toggle are included. Resume restores the last source, song and position. Requires internet access for QQ Music APIs.",
+   "icon": "apps/qmunana/icon.png",
+   "screenshots": [
+    "apps/qmunana/screen-top.png",
+    "apps/qmunana/screen-bottom.png",
+    "apps/qmunana/screen-settings.png"
+   ],
+   "devices": [
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "Majirefy/Qmunana",
+    "tag_prefix": "v",
+    "asset": "Qmunana-{version}-aarch64.zip"
+   },
+   "package": {
+    "root": "Qmunana",
+    "dest": "/storage/.config/rocknixds/qmunana",
+    "check": "bin/qmunana",
+    "keep": [
+     "data",
+     "cache"
+    ],
+    "executable": [
+     "launch.sh",
+     "bin/qmunana"
+    ],
+    "version_file": "VERSION",
+    "version_match": "([0-9]+[.][0-9]+[.][0-9]+)"
+   },
+   "menu": {
+    "system": "qmunana",
+    "folder": "/storage/.config/rocknixds/apps/qmunana",
+    "entry": "Qmunana.sh",
+    "launch": "launch.sh",
+    "ports": false,
+    "media": {
+     "image": "assets/icon-256.png"
+    }
+   }
+  },
+  {
    "id": "ereaderds",
    "name": "eReaderDS",
    "tile": "eReaderDS",
