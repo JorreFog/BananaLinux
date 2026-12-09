@@ -414,7 +414,8 @@ rm -f "$OUT/$size"-ux-lru-[0-9]*
 
 # the volume and brightness keys (bananad) change the volume and the backlights while Look & sound is open (#362): the
 # rows follow them within a second or two, and a press on Volume sets the level the next key starts from. The volume
-# script and the backlights are stand-ins in files (BANANA_VOLUME, BANANA_BACKLIGHT); Look & sound is the third tile
+# script and the backlights are stand-ins in files (BANANA_VOLUME, BANANA_BACKLIGHT). The Volume row has no key of
+# its own (a live row, not a saved setting), so it is reached from Screen colours, the keyed row above it
 VB=$UXFX/levels; rm -rf "$VB"; mkdir -p "$VB/bl/backlight0" "$VB/bl/backlight1" "$VB/run"
 echo 255 > "$VB/bl/backlight0/max_brightness"; echo 255 > "$VB/bl/backlight1/max_brightness"
 echo 128 > "$VB/bl/backlight0/brightness"; echo 128 > "$VB/bl/backlight1/brightness"; echo 30 > "$VB/volume.level"
@@ -424,11 +425,12 @@ case \$1 in get) cat "$VB/volume.level" ;; set) echo "\$2" > "$VB/volume.level" 
 EOS
 chmod +x "$VB/volume"
 ( sleep 1; echo 90 > "$VB/volume.level"; echo 51 > "$VB/bl/backlight1/brightness" ) &
-ux_run levels "home 0; press start; press r; press r; press a; sleep 300; levels; sleep 3500; levels; press right; sleep 300; press left" \
+ux_run levels "home 0; press start; row Look & sound colors; press down; sleep 300; levels; sleep 3500; levels; press right; sleep 300; press left" \
     BANANA_VOLUME="$VB/volume" BANANA_BACKLIGHT="$VB/bl" BANANA_RUN="$VB/run"
 wait
-ux_check levels "levels: Volume 3, Top brightness 4, Bottom brightness 4"
-ux_check levels "levels: Volume 9, Top brightness 1, Bottom brightness 4"
+# (the line lists the rows in the order the page has them: the brightness rows come before Volume now)
+ux_check levels "levels: Top brightness 4, Bottom brightness 4, Volume 3"
+ux_check levels "levels: Top brightness 1, Bottom brightness 4, Volume 9"
 [ "$(cat "$VB/volume.level")" = 90 ] || { echo "FAIL $size (levels): Right then Left on Volume left the level at $(cat "$VB/volume.level"), not 90 (a stale row stepped from its old one)"; fail=1; }
 # with BananaDS chosen, Nintendo DS > Emulator settings opens BananaDS's page (its header isn't SuperDrastic's)
 echo "nds_emulator = bananads" >> "$UXFX/data/settings.conf"
