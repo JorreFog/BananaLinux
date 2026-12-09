@@ -142,7 +142,7 @@ namespace banana
 		long playLeft();
 		double playLeftAt = -1e9;
 		long playLeftSeen = -1;
-		// Settings > Display & sound > Menu look > DS cartridges: "box" (the scraped box art, the game's own icon without one) or
+		// Settings > Look & sound > Menu look > DS cartridges: "box" (the scraped box art, the game's own icon without one) or
 		// "icon" (the DS game's own icon on every cartridge, as the DSi menu shows it)
 		bool dsCartIcons = false;
 

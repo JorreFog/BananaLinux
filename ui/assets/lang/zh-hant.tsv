@@ -99,7 +99,7 @@ settings		New York, Toronto	紐約、多倫多
 settings		Halifax	哈利法克斯
 settings		Santiago	聖地牙哥
 settings		Sao Paulo, Buenos Aires	聖保羅、布宜諾斯艾利斯
-settings		Display & sound	顯示與音效
+settings		Look & sound	顯示與音效
 settings		Theme	主題
 settings		ROCKNIXDS Pixel's two palettes, dark or light for daylight; or Carts (experimental): your games as cartridges on a shelf, in a clean typeface.	ROCKNIXDS Pixel 的兩套配色，深色或適合白天的淺色；或 Carts（實驗性）：將你的遊戲像卡匣一樣擺在架子上，搭配簡潔字體。
 settings		Dark	深色
@@ -809,7 +809,7 @@ settings		The buttons that do something everywhere, in the menu and in each emul
 settings		Volume keys	音量鍵
 settings		Everywhere, in games too: the speakers, or the headphones while they are in.	隨處可用（包括遊戲中）：喇叭，或插入時的耳機。
 settings		F + volume	F + 音量鍵
-settings		Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Display & sound.	隨處可用（包括遊戲中）：同時調整兩塊螢幕的背光。單獨調整某塊螢幕：設定 > 顯示與音效。
+settings		Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Look & sound.	隨處可用（包括遊戲中）：同時調整兩塊螢幕的背光。單獨調整某塊螢幕：設定 > 顯示與音效。
 settings		Everywhere: a press sleeps (a game is paused where it is), a press wakes. Closing the lid does the same.	隨處可用：按一下休眠（遊戲在原處暫停），再按一下喚醒。闔上上蓋效果相同。
 settings		Hold power	長按電源鍵
 settings		Everywhere: held for 2 seconds. A game running saves first.	隨處可用：長按 2 秒。執行中的遊戲會先儲存。

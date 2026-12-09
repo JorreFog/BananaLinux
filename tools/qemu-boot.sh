@@ -154,9 +154,9 @@ add_update() { mkdir -p "$DATA/banana/updates"; make_update "$DATA/banana/update
 with_data add_update
 boot third
 grep -q "rcS: slot a booted" "$OUT/serial.log" && ok "the third boot ran slot a" || bad "the third boot didn't say it ran slot a"
-# Start > System (L from the first group) > Updates (its first row) > the package, then its confirmation (the keys as
-# the settings are laid out since Updates moved to the top of System, checked in QEMU)
-key s pgup ret ret ret; sleep 1; shot third-updates; key up ret ret
+# Start > System (L from the first group) > Updates (its third row since System was reorganised: Language,
+# Time zone, Updates) > the package, then its confirmation (the rest as on main)
+key s pgup ret down down ret ret; sleep 1; shot third-updates; key up ret ret
 wait_for "written to slot b" 300 "the update was written to slot b and checked"
 sleep 2; shot third-updated
 key ret            # Restart
@@ -171,9 +171,9 @@ if mtype -i "$CARD@@$BOOT_AT" ::/trial >/dev/null 2>&1; then
 else
     ok "the fourth boot's menu confirmed the update (trial cleared)"
 fi
-# Start > System > Updates (its first row) > Previous version (Up: its last row) > A twice: back to slot a from the
-# next boot
-key s pgup ret ret up ret ret
+# Start > System > Updates (its third row since System was reorganised) > Previous version (Up: its last row) >
+# A twice: back to slot a from the next boot
+key s pgup ret down down ret up ret ret
 for i in $(seq 120); do kill -0 $QEMU 2>/dev/null || break; sleep 0.5; done
 kill -0 $QEMU 2>/dev/null && { bad "no restart from Previous version"; kill $QEMU; } || ok "restarted from Previous version"
 wait $QEMU 2>/dev/null || true
