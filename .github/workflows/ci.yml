@@ -85,6 +85,8 @@ jobs:
         run: sudo sh system/tests/launchers-test.sh
       - name: Crash records (ramoops in both device trees, boot-log's copy of pstore against made-up files)
         run: sh system/tests/pstore-test.sh
+      - name: Build stamp (post-build.sh records the build id a build names itself, against a made-up target)
+        run: sh system/tests/post-build-test.sh
       - name: Shell scripts parse
         run: for f in system/rootfs/etc/init.d/* system/rootfs/usr/bin/* system/rootfs/usr/libexec/banana/* system/rootfs/etc/banana/sleep.d/* buildroot/board/rgds/*.sh tools/*.sh; do case "$(head -n 1 "$f")" in '#!'*python*) continue;; esac; sh -n "$f" || exit 1; done
       # past parsing: what ShellCheck calls a warning or an error in the same scripts, read as dash (the nearest it
