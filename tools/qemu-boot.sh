@@ -22,9 +22,9 @@ MODE=test; [ "$OUT" = --interactive ] && { MODE=interactive; OUT=qemu-out; }
 # an update package made from the system on the card itself (version qemu-test), as the build makes them
 make_update() {    # make_update <dir>
     U=$1/banana-$BOARD-qemu-test.update; rm -rf "$U"; mkdir -p "$U"
-    mcopy -o -i "$CARD@@$BOOT_AT" ::/a/Image "$U/Image"
+    mcopy -n -o -i "$CARD@@$BOOT_AT" ::/a/Image "$U/Image"
     DTBS=; for d in $(mdir -i "$CARD@@$BOOT_AT" -b ::/a/ | grep -i '\.dtb$'); do
-        d=${d##*/}; DTBS="$DTBS $d"; mcopy -o -i "$CARD@@$BOOT_AT" "::/a/$d" "$U/$d"
+        d=${d##*/}; DTBS="$DTBS $d"; mcopy -n -o -i "$CARD@@$BOOT_AT" "::/a/$d" "$U/$d"
     done
     # the squashfs out of slot a, its size from its superblock (bytes_used, 8 bytes at offset 40)
     off=$(part_offset 2)
