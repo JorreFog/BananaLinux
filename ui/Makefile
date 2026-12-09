@@ -132,6 +132,10 @@ tests/textfile-test: tests/textfile-test.cpp src/textfile.cpp src/textfile.h
 tests/wav-test: tests/wav-test.cpp src/sound.cpp src/sound.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/wav-test.cpp -lpthread
 
+# theme sound reload through ALSA's file/null plugins (requires ALSA development files)
+tests/sound-reload-test: tests/sound-reload-test.cpp src/sound.cpp src/sound.h
+	$(CXX) $(CXXFLAGS) -DBANANA_ALSA -Isrc -o $@ tests/sound-reload-test.cpp src/sound.cpp $(shell $(PKG_CONFIG) --cflags --libs alsa) -lpthread
+
 # the menu's language lookup on the shipped translations (tests/run.sh runs it)
 tests/lang-test: tests/lang-test.cpp src/lang.cpp src/lang.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/lang-test.cpp src/lang.cpp -lpthread
@@ -156,6 +160,13 @@ tests/kms-retry-test: tests/kms-retry-test.cpp src/kms_retry.h
 # second SD card racing the first library scan (tests/run.sh runs it)
 tests/sd2-race-test: tests/sd2-race-test.cpp src/library.cpp src/library.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/sd2-race-test.cpp src/library.cpp -lpthread
+
+# PICO-8 cart artwork and cover precedence
+tests/pico8-art-test: tests/pico8-art-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pico8-art-test.cpp src/library.cpp -lpthread
+# PortMaster's installed gameinfo artwork and its precedence against gamelist.xml
+tests/portmaster-art-test: tests/portmaster-art-test.cpp src/library.cpp src/library.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/portmaster-art-test.cpp src/library.cpp -lpthread
 
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui

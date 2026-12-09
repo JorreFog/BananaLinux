@@ -21,7 +21,24 @@ c64_resid_fast() {
     { grep -v '^vice_resid_sampling = ' "$1" 2>/dev/null; echo 'vice_resid_sampling = "fast"'; } > "$1.new" && mv -f "$1.new" "$1" &&
         touch "$2"
 }
-[ "$BANANA_SYSTEM" = c64 ] && c64_resid_fast "/data/retroarch/config/VICE x64sc/VICE x64sc.opt" /data/banana/.c64-resid-fast && sync
+# VICE's stock drive-sound and autoload-warp options for the C64: seed missing options once; existing .opt values cannot
+# be distinguished from explicit user choices and are left alone.
+c64_vice_defaults() {
+    [ -f "$2" ] && return 0
+    mkdir -p "${1%/*}"
+    cat "$1" 2>/dev/null | awk '
+        /^vice_drive_sound_emulation = / { sound = 1 }
+        /^vice_autoloadwarp = / { warp = 1 }
+        { print }
+        END {
+            if (!sound) print "vice_drive_sound_emulation = \"disabled\""
+            if (!warp) print "vice_autoloadwarp = \"enabled\""
+        }
+    ' > "$1.new" && mv -f "$1.new" "$1" &&
+        touch "$2"
+}
+[ "$BANANA_SYSTEM" = c64 ] && c64_resid_fast "/data/retroarch/config/VICE x64sc/VICE x64sc.opt" /data/banana/.c64-resid-fast &&
+    c64_vice_defaults "/data/retroarch/config/VICE x64sc/VICE x64sc.opt" /data/banana/.c64-vice-defaults && sync
 # Settings > Other systems > Frontend (ra_frontend): BananaOS's own BananaFront instead of RetroArch for the 2D
 # systems (the same cores, saves, states and settings; RetroArch stays as the fallback). Auto: BananaFront only for the
 # systems checked on it (BF_SYSTEMS, both handhelds: stress ROM at least as fast, saves carried over, a game played);

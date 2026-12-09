@@ -48,4 +48,10 @@ ui/tests/nds-romfile-test
 /ui/tests/textfile-test
 /ui/libasound_module_pcm_banana_eq.so
 /ui/tests/ach-test
+/ui/tests/kms-retry-test
+/ui/tests/pbp-test
+/ui/tests/sd2-race-test
+/ui/tests/pico8-art-test
+/ui/tests/portmaster-art-test
+/ui/tests/sound-reload-test
 /ui/rc-obj/

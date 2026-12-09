@@ -3,6 +3,10 @@
 # must hold (the right view after each button, a game launched from the ready screen, frames rendered) and
 # timed. The PNGs are left in $OUT for a look.
 set -e
+# the clock every headless render draws: the same one for the whole suite. The library screens show the time, and
+# two renders a minute apart drew different pictures, so a check that compares one run's picture with another's failed
+# whenever a minute boundary fell between them (the verbatim check, which compares English with a test language).
+export BANANA_FAKE_NOW=1767225600
 # a /run of its own, where this can make one (root, with unshare: a container, a build machine): banana-ui keeps a few
 # files in /run/banana whatever --data says (the box art's and the sync's progress, the recorder's socket), and the
 # last check below makes that folder. With it there, one run's files were the next run's menus' (the setup's box art
@@ -101,6 +105,8 @@ make -s -C "$HERE" tests/playtime-test >/dev/null && "$HERE/tests/playtime-test"
 make -s -C "$HERE" tests/away-test >/dev/null && "$HERE/tests/away-test" 2> "$OUT/away-test.log" || { echo "FAIL play time while away: $(grep FAIL "$OUT/away-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/lang-test >/dev/null && "$HERE/tests/lang-test" "$HERE/assets/lang" 2> "$OUT/lang-test.log" || { echo "FAIL the menu's languages: $(grep FAIL "$OUT/lang-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/sd2-race-test >/dev/null && "$HERE/tests/sd2-race-test" "$OUT" 2> "$OUT/sd2-race-test.log" || { echo "FAIL the second card boot race: $(grep FAIL "$OUT/sd2-race-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/pico8-art-test >/dev/null && "$HERE/tests/pico8-art-test" "$OUT" 2> "$OUT/pico8-art-test.log" || { echo "FAIL PICO-8 cart artwork: $(grep FAIL "$OUT/pico8-art-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/portmaster-art-test >/dev/null && "$HERE/tests/portmaster-art-test" 2> "$OUT/portmaster-art-test.log" || { echo "FAIL PortMaster artwork: $(grep FAIL "$OUT/portmaster-art-test.log" | head -3)"; fail=1; }
 # every icon the theme's systems.cfg names is there (Poketool's tile pointed at the old Bank & Trade logo)
 awk '!/^#/ && NF >= 3 && $2 != "-" { print $2 }' "$HERE/assets/rnds/systems.cfg" | while read -r ic; do
     [ -f "$HERE/assets/rnds/icons/$ic" ] || { echo "FAIL systems.cfg: no icons/$ic"; exit 1; }
@@ -1299,6 +1305,7 @@ OUT="$OUT" sh "$HERE/tests/achievements.sh" || fail=1
 # updates over the air (#69): the update script against a stand-in for GitHub, and the Update page
 OUT="$OUT" "$HERE/tests/ota.sh" || fail=1
 OUT="$OUT" bash "$HERE/tests/update-apply.sh" || fail=1
+OUT="$OUT" bash "$HERE/tests/boot-guard.sh" || fail=1
 # home server sync (banana-sync) against a stand-in RomM and, when its source is here, the real Romhost
 OUT="$OUT" "$HERE/tests/sync.sh" || fail=1
 # the flight recorder's part in banana-ui: with /run/banana/recording there, its events go to the recorder's socket

@@ -528,7 +528,7 @@
    "developer": "PokeDaisy",
    "genre": "Emulator",
    "players": "1",
-   "releasedate": "20261126T000000",
+   "releasedate": "20261202T000000",
    "accent": "#e0a526",
    "summary": "Pokémon games from Game Boy to DS with a companion: party, Pokédex, routes and more beside the game.",
    "description": "An emulator made for the Pokémon games (Game Boy, Game Boy Color, Game Boy Advance and DS) with a companion beside the game: your party and its stats, the Pokédex, what can be caught on the route you're on, type match-ups in battle. It lists the Pokémon games in your roms/gb, gbc, gba and nds folders by itself (and its own folder, /data/apps/pokedaisy/roms). The Menu button opens its menu, where you quit. Its saves are its own (in /data/apps/pokedaisy, with its states and settings; removing it leaves them): they are not the saves the other emulators keep, copy a .sav in to carry on with a game. It runs on the top screen. Made by the PokeDaisy team (pokedaisy.com, free software, GPL-3.0); the Store follows its releases.",
@@ -544,10 +544,10 @@
     "bananaos": "0.5.4.1"
    },
    "release": {
-    "url": "https://pokedaisy.com/dl/v1.6.2.2/pokedaisy-portmaster-aarch64.zip",
-    "version": "1.6.2.2",
-    "sha256": "6fda4a7a5b8af3e61a2f2ad085d7370c9c1e15dcb4d5d775362d065dbad8da67",
-    "size": 15303993
+    "url": "https://pokedaisy.com/dl/v1.7.0/pokedaisy-portmaster-aarch64.zip",
+    "version": "1.7.0",
+    "sha256": "6d1edd72c1cb90baf816316e6ecdcbec5430da2e2816f72a99077ec5753771a5",
+    "size": 16073364
    },
    "package": {
     "root": "pokedaisy-portmaster-aarch64/pokedaisy",
