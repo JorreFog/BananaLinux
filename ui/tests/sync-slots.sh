@@ -809,7 +809,9 @@ PATH=$OUT/nomd5:$PATH ndsrun; rc=$?
 cat "$Q" > "$QD"; mv "$C/banana/nds-saves" "$OUT/rec.saved"; : > "$C/banana/nds-saves"; ndsrun; rc=$?; rm "$C/banana/nds-saves"; mv "$OUT/rec.saved" "$C/banana/nds-saves"
 [ $rc = 6 ] || bad "a failed write of the record exited $rc"
 STALE_PID=$(python3 -c 'import itertools, os; print(next(p for p in itertools.count(999) if not os.path.exists("/proc/%d" % p)))')
+# what a cut run left beside the files is cleared, and was never a save
 : > "$Q.nds-saves.$STALE_PID.tmp"; : > "$QD.nds-saves.$STALE_PID.tmp"; mkdir -p "$C/banana/save-vault/saves/nds/Peel Quest (USA)"; : > "$C/banana/save-vault/saves/nds/Peel Quest (USA)/x-aaaaaaaa.sav.nds-saves.$STALE_PID.tmp"; ndsrun
+ls "$C/saves/nds" "$C/drastic/backup" "$C/banana/save-vault/saves/nds/Peel Quest (USA)" | grep -q '\.tmp$' && bad "a cut run's file not cleared"
 # (one a run still going left, a launcher's beside a sync's, is that run's own)
 : > "$Q.nds-saves.$$.tmp"; ndsrun; [ -e "$Q.nds-saves.$$.tmp" ] || bad "a running nds-saves' file removed by another"; rm -f "$Q.nds-saves.$$.tmp"
 # the vault unable to keep the save to be replaced: neither touched, a failure (6, a start's too), not two that both
