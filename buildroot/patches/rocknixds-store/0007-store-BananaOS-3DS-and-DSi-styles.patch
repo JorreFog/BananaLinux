@@ -9,6 +9,21 @@ the art is drawn in code; their typeface is M PLUS Rounded 1c (SIL OFL 1.1),
 baked into src/nfont_data.h by tools/make-nfont.py.
 
 ---
+
+ store/build.sh                 |    2 +-
+ store/src/OFL-MPLUSRounded.txt |   93 ++
+ store/src/dsi.c                |  500 +++++++++
+ store/src/eshop.c              |  483 +++++++++
+ store/src/fx.c                 |  149 +++
+ store/src/fx.h                 |   22 +
+ store/src/logo_data.h          |  810 ++++++++++++++
+ store/src/main.c               |  307 ++++--
+ store/src/nfont_data.h         | 2274 ++++++++++++++++++++++++++++++++++++++++
+ store/src/ui.h                 |   91 ++
+ store/tools/make-logo.py       |   99 ++
+ store/tools/make-nfont.py      |   43 +
+ 12 files changed, 4789 insertions(+), 84 deletions(-)
+
 diff --git a/store/build.sh b/store/build.sh
 index a33a435..25215c0 100644
 --- a/store/build.sh
@@ -2116,7 +2131,7 @@ index 0000000..1c6887c
 +},
 +};
 diff --git a/store/src/main.c b/store/src/main.c
-index 483fb7c..9aec7d9 100644
+index 3280a80..2b58548 100644
 --- a/store/src/main.c
 +++ b/store/src/main.c
 @@ -9,7 +9,7 @@
@@ -2128,7 +2143,7 @@ index 483fb7c..9aec7d9 100644
  #include <stdio.h>
  #include <stdlib.h>
  #include <string.h>
-@@ -35,43 +35,13 @@
+@@ -35,44 +35,13 @@
  #endif
  #define UPDATE_EXIT 75                  /* the Store updated itself: the session starts the new one */
  
@@ -2153,6 +2168,7 @@ index 483fb7c..9aec7d9 100644
 -    int tab, sel[TAB_COUNT], scroll[TAB_COUNT];
 -    int view[MAX_APPS], nview;          /* the current tab's apps, as indexes into cat */
 -    int about;                          /* the top screen shows the whole description */
+-    int about_y, about_max;             /* how far the description is scrolled, and the most it can be (pixels; draw_top sets it) (BananaLinux #368) */
 -    int confirm;                        /* 1: remove the selected app? */
 -    int modal;                          /* a job's box on the bottom screen (install, update, remove) */
 -    int refreshing, offline;
@@ -2174,7 +2190,7 @@ index 483fb7c..9aec7d9 100644
  
  static void build_view(void) {
      U.nview = 0;
-@@ -84,12 +54,14 @@ static void reload(void) {
+@@ -85,12 +54,14 @@ static void reload(void) {
      App *a = cur(); if (a) snprintf(keep, sizeof keep, "%s", a->id);
      catalog_load(&U.cat);
      build_view();
@@ -2192,7 +2208,7 @@ index 483fb7c..9aec7d9 100644
      if (b <= 0) { o[0] = 0; return; }
      if (b >= 1024L * 1024) snprintf(o, n, "%.1f MB", b / 1048576.0);
      else snprintf(o, n, "%ld KB", (b + 1023) / 1024);
-@@ -108,7 +80,7 @@ static const char *action_label(const App *a) {
+@@ -109,7 +80,7 @@ static const char *action_label(const App *a) {
      }
  }
  
@@ -2201,7 +2217,7 @@ index 483fb7c..9aec7d9 100644
      char args[160], what[96];
      snprintf(args, sizeof args, "%s %s", verb, a ? a->id : "");
      if (!strcmp(verb, "install")) snprintf(what, sizeof what, "Installing %s", a->name);
-@@ -125,17 +97,107 @@ static void start_job(const char *verb, App *a) {
+@@ -126,17 +97,107 @@ static void start_job(const char *verb, App *a) {
      U.modal = 1;
  }
  
@@ -2312,7 +2328,7 @@ index 483fb7c..9aec7d9 100644
      App *a = cur();
      if (!a) return;
      if (a->state == ST_INSTALL || a->state == ST_UPDATE) start_job(a->state == ST_INSTALL ? "install" : "update", a);
-@@ -145,6 +207,13 @@ static void press_a(void) {
+@@ -146,6 +207,13 @@ static void press_a(void) {
      else toast(U.offline ? "No network: connect to Wi-Fi, then START" : "No release of it yet");
  }
  
@@ -2326,7 +2342,7 @@ index 483fb7c..9aec7d9 100644
  static void handle(uint32_t pressed, const Input *in, const Input *prev) {
      int jst = job_state(0, 0, 0, 0);
      /* a job's box: A or B closes it once the job is done */
-@@ -160,25 +229,40 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
+@@ -161,8 +229,34 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
      if (U.confirm) {
          if (pressed & (BIT(B_A) | BIT(B_X))) { U.confirm = 0; start_job("remove", cur()); }
          else if (pressed & BIT(B_B)) U.confirm = 0;
@@ -2352,15 +2368,16 @@ index 483fb7c..9aec7d9 100644
 +        return;
 +    }
 +    if (pressed & BIT(B_R2)) { open_picker(); return; }
-+    if (pressed & BIT(B_SELECT)) U.about = !U.about;
++    if (pressed & BIT(B_SELECT)) { U.about = !U.about; U.about_y = 0; }
 +    if (pressed & BIT(B_START)) refresh();
 +    if (pressed & BIT(B_Y)) update_all();
 +    if (pressed & BIT(B_X)) ask_remove();
 +    if (U.style == STYLE_3DS) { eshop_handle(pressed, in, prev); return; }
 +    if (U.style == STYLE_DSI) { dsi_handle(pressed, in, prev); return; }
      int n = U.nview, *sel = &U.sel[U.tab];
-     if (pressed & BIT(B_UP) && n) *sel = (*sel + n - 1) % n;
-     if (pressed & BIT(B_DOWN) && n) *sel = (*sel + 1) % n;
+     /* a description longer than the top screen: Up and Down (the sticks send them too) scroll it a line, and the
+        selection stays; one that fits leaves them to the list (BananaLinux #368) */
+@@ -177,17 +271,6 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
      if (pressed & (BIT(B_LEFT) | BIT(B_L1))) { set_tab((U.tab + TAB_COUNT - 1) % TAB_COUNT); U.moved = 1; }
      if (pressed & (BIT(B_RIGHT) | BIT(B_R1))) { set_tab((U.tab + 1) % TAB_COUNT); U.moved = 1; }
      if (pressed & BIT(B_A)) press_a();
@@ -2373,12 +2390,12 @@ index 483fb7c..9aec7d9 100644
 -        if (updates_count(&U.cat)) start_job("update", 0);
 -        else toast("Everything is up to date");
 -    }
--    if (pressed & BIT(B_SELECT)) U.about = !U.about;
+-    if (pressed & BIT(B_SELECT)) { U.about = !U.about; U.about_y = 0; }
 -    if (pressed & BIT(B_START)) refresh();
      if (pressed & BIT(B_B)) stop = 1;
      /* touch on the bottom screen: a tab, a row, the row's button */
      if (in->touch[1] && !prev->touch[1]) {
-@@ -192,17 +276,16 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
+@@ -201,17 +284,16 @@ static void handle(uint32_t pressed, const Input *in, const Input *prev) {
              }
          } else if (y >= U.BH - 16) {
              /* the help bar: A's word, Y's (update all) in the middle, B's (quit) at the end */
@@ -2395,12 +2412,12 @@ index 483fb7c..9aec7d9 100644
 +    keep_in_view((U.BH - 16 - 22) / 36);
  }
  
--static void set_tab(int t) { U.tab = CLAMP(t, 0, TAB_COUNT - 1); build_view(); U.about = 0; }
-+void set_tab(int t) { U.tab = CLAMP(t, 0, TAB_COUNT - 1); build_view(); U.about = 0; }
+-static void set_tab(int t) { U.tab = CLAMP(t, 0, TAB_COUNT - 1); build_view(); U.about = 0; U.about_y = 0; }
++void set_tab(int t) { U.tab = CLAMP(t, 0, TAB_COUNT - 1); build_view(); U.about = 0; U.about_y = 0; }
  
  /* updates out: the Updates tab, unless the person has already gone somewhere else, and a word about Y */
  static void updates_found(void) {
-@@ -249,13 +332,13 @@ static void job_poll(void) {
+@@ -258,13 +340,13 @@ static void job_poll(void) {
  }
  
  /* ---- drawing ------------------------------------------------------------------------------------------------------- */
@@ -2416,7 +2433,7 @@ index 483fb7c..9aec7d9 100644
      int sz = 32 * k;
      if (a->icon.px) {
          if (k == 1) blit(s, &a->icon, x + (32 - a->icon.w) / 2, y + (32 - a->icon.h) / 2, 0);
-@@ -269,7 +352,7 @@ static void icon_box(Surf *s, const App *a, int x, int y, int k) {
+@@ -278,7 +360,7 @@ static void icon_box(Surf *s, const App *a, int x, int y, int k) {
  }
  
  /* text cut to w pixels, "..." at the end when it doesn't fit */
@@ -2425,16 +2442,16 @@ index 483fb7c..9aec7d9 100644
      char b[200]; snprintf(b, sizeof b, "%s", str);
      if (text_w(font, b) <= w) { text(s, font, x, y, c, b); return; }
      size_t n = strlen(b);
-@@ -281,7 +364,7 @@ static void text_fit(Surf *s, int font, int x, int y, int w, uint32_t c, const c
+@@ -290,7 +372,7 @@ static void text_fit(Surf *s, int font, int x, int y, int w, uint32_t c, const c
      }
  }
  
 -static void draw_top(Surf *s) {
 +static void banana_top(Surf *s) {
+     U.about_max = 0;
      int W = s->w, H = s->h;
      fill(s, C_BG);
-     App *a = cur();
-@@ -365,7 +448,7 @@ static void draw_top(Surf *s) {
+@@ -388,7 +470,7 @@ static void draw_top(Surf *s) {
      text(s, FONT_NORMAL, W - 6 - text_w(FONT_NORMAL, hint), H - 11, C_FAINT, hint);
  }
  
@@ -2443,7 +2460,7 @@ index 483fb7c..9aec7d9 100644
      char b[200]; snprintf(b, sizeof b, "%s", items);
      for (char *t = strtok(b, "|"); t; t = strtok(0, "|")) {
          char key[8]; int k = 0; while (t[k] && t[k] != ' ' && k < 7) { key[k] = t[k]; k++; } key[k] = 0;
-@@ -377,7 +460,7 @@ static void help(Surf *s, int x, int y, const char *items) {   /* "A Install|X R
+@@ -400,7 +482,7 @@ static void help(Surf *s, int x, int y, const char *items) {   /* "A Install|X R
      }
  }
  
@@ -2452,7 +2469,7 @@ index 483fb7c..9aec7d9 100644
      int W = s->w, H = s->h;
      fill(s, C_BG);
      /* tabs */
-@@ -437,47 +520,89 @@ static void draw_bottom(Surf *s) {
+@@ -460,47 +542,89 @@ static void draw_bottom(Surf *s) {
          int th = (H - 16 - 22) * rows / U.nview, ty = 22 + (H - 16 - 22 - th) * U.scroll[U.tab] / MAX(1, U.nview - rows);
          rectf(s, W - 2, ty, 2, th, C_LINE);
      }
@@ -2557,7 +2574,7 @@ index 483fb7c..9aec7d9 100644
              } else if (st == JOB_DONE) {
                  if (U.restart) snprintf(t, sizeof t, "The Store is updated. A starts the new one.");
                  else if (!strncmp(job_args(), "remove", 6)) snprintf(t, sizeof t, "Removed.");
-@@ -486,25 +611,38 @@ static void draw_bottom(Surf *s) {
+@@ -509,25 +633,38 @@ static void draw_bottom(Surf *s) {
                  else snprintf(t, sizeof t, "Done%s%s. Its tile is " WHERE_TILE " when you leave the Store.",
                                step[0] ? ": version " : "", step);
                  rectf(s, bx + 10, by + 30, 6, 6, C_GREEN);
@@ -2601,7 +2618,7 @@ index 483fb7c..9aec7d9 100644
      for (int i = 0; i < ARRAY_LEN(m); i++) if (!strcmp(w, m[i].n)) return m[i].b;
      return -1;
  }
-@@ -553,6 +691,7 @@ int main(int argc, char **argv) {
+@@ -576,6 +713,7 @@ int main(int argc, char **argv) {
      surf_alloc(&top, pi.top_w, pi.top_h);
      surf_alloc(&bot, pi.bot_w, pi.bot_h);
      U.W = pi.top_w; U.H = pi.top_h; U.BW = pi.bot_w; U.BH = pi.bot_h;
@@ -2609,7 +2626,7 @@ index 483fb7c..9aec7d9 100644
      reload();
      if (updates_count(&U.cat)) set_tab(TAB_UPDATES);       /* the last check found updates: they come first */
      if (!getenv("RNDS_STORE_NO_REFRESH")) refresh();
-@@ -567,6 +706,9 @@ int main(int argc, char **argv) {
+@@ -590,6 +728,9 @@ int main(int argc, char **argv) {
          job_poll();
          handle(pressed, &in, &prev);
          prev = in;
@@ -4901,10 +4918,10 @@ index 0000000..43a3381
 +};
 diff --git a/store/src/ui.h b/store/src/ui.h
 new file mode 100644
-index 0000000..9d2c7cf
+index 0000000..47c08e2
 --- /dev/null
 +++ b/store/src/ui.h
-@@ -0,0 +1,90 @@
+@@ -0,0 +1,91 @@
 +// ui.h: what the Store's screens share. main.c keeps the state, the jobs, the Banana style and what is drawn over
 +// every style (toasts, questions, a job's box, the style picker); eshop.c (3DS style) and dsi.c (DSi style) lay the
 +// same catalog and the same actions out their own way.
@@ -4947,6 +4964,7 @@ index 0000000..9d2c7cf
 +    int tab, sel[TAB_COUNT], scroll[TAB_COUNT];
 +    int view[MAX_APPS], nview;          /* the current tab's apps, as indexes into cat */
 +    int about;                          /* the top screen shows the whole description */
++    int about_y, about_max;             /* how far the description is scrolled, and the most it can be (pixels; banana_top sets it) (BananaLinux #368) */
 +    int confirm;                        /* 1: remove the selected app? */
 +    int modal;                          /* a job's box on the bottom screen (install, update, remove) */
 +    int refreshing, offline;
@@ -5149,3 +5167,6 @@ index 0000000..9244b47
 +for i in range(0, len(bits), 32):
 +    print(",".join(map(str, bits[i:i + 32])) + ",")
 +print("};")
+
+-- 
+2.56.1
