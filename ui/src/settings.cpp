@@ -851,6 +851,18 @@ namespace banana
 		if (access("/run/banana/sd2/slot", F_OK) == 0)	// a second card slot (bananad's sd2 script): the RG DS Plus
 		add(S, "gear", "Second SD card", "Games on the card in the second slot.", menu, "sd2_roms", { "Show its games", "Off" }, { "on", "off" });
 		items.back().hints = { "Its games show with the others while it's in. exFAT or FAT32.", "Its games stay hidden." };
+		add(S, "gear", "Parental controls", "Only the games you allow, and Settings locked by a PIN.", "", "sys_parental", {}, {}, Item::PAGE);
+		// the Parental controls page (System > Parental controls; settings_parental.cpp)
+		{
+			const char* PC = "Parental controls";
+			add(PC, "gear", "Parental controls", "Shows only the allowed games, and asks for the PIN before Settings open.",
+				menu, "parental", { "Off", "On" }, { "off", "on" });
+			items.back().hints = { "Every game shows, and Settings open freely.", "Only the allowed games. Volume and brightness still work." };
+			add(PC, "gear", "PIN", "The PIN that unlocks Settings while the controls are on. A changes it.", "", "parental_pin", {}, {}, Item::PAGE);
+			add(PC, "gear", "Allowed games", "The games shown while the controls are on. A opens the list.", "", "parental_games", {}, {}, Item::PAGE);
+			add(PC, "gear", "Daily play time", "How long games can be played each day. Warnings come 10 minutes and 1 minute before the end; then the game is saved and closed until tomorrow.",
+				menu, "parental_minutes", { "No limit", "30 min", "45 min", "1 h", "1 h 30", "2 h", "3 h" }, { "0", "30", "45", "60", "90", "120", "180" });
+		}
 		add(S, "gear", "First-time setup", "The first boot's setup again, a step at a time.", "", "setup", {}, {}, Item::PAGE);
 			add(S, "gear", "Reset options", "Settings back to how they came. Games and saves stay.", "", "sys_reset", {}, {}, Item::PAGE);
 			// the Reset options page (System > Reset options), as Android's
@@ -1085,7 +1097,7 @@ namespace banana
 			{ "Network", { "Wi-Fi", "Bluetooth", "File sharing", "Home server", "Network" } },
 			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "Waking up", "LEDs" } },
 			// (the two rows main gained since: the RetroAchievements account and Apps in play time)
-			{ "System", { "Language", "Time zone", "Updates", "Second SD card", "Hotkeys", "First-time setup", "Reset options", "RetroAchievements account", "Apps in play time", "About", "Credits", "Developer options" } },
+			{ "System", { "Language", "Time zone", "Updates", "Second SD card", "Hotkeys", "First-time setup", "Reset options", "Parental controls", "RetroAchievements account", "Apps in play time", "About", "Credits", "Developer options" } },
 			{ "SuperDrastic", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Threaded 3D", "Microphone", "Low latency (experimental)", "Hotkeys", "Reset buttons", "Reset DraStic" } },
 			{ "BananaDS", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Timing", "DS CPU speed", "Microphone", "Mic sensitivity", "Edge marking", "Fog", "Low latency (experimental)", "Hotkeys", "Reset BananaDS" } },
 			{ "Picture & sound", { "Shader", "Screen border", "VSync", "Audio latency", "Integer scaling", "Game Boy colours", "GBC colour correction" } },
@@ -1415,6 +1427,7 @@ namespace banana
 		}
 		if (it.file == data + "/bananad.conf") poke("bananad");
 		if (it.key == "timezone") { setenv("TZ", v.c_str(), 1); tzset(); poke("bananad"); }	// bananad's logs too
+		if (it.key == "parental" || it.key == "parental_minutes") poke("bananad");	// (it counts the play time)
 		if (it.key == "wifi") spawn("/usr/libexec/banana/wifi", v == "on" ? "up" : "down");
 		if (it.key == "bluetooth")
 		{
@@ -1451,6 +1464,7 @@ namespace banana
 				{ "net_share", "File sharing", "share" },
 				{ "sys_updates", "Updates" },
 				{ "sys_boxart", "Box art" },
+				{ "sys_parental", "Parental controls", "parental" },
 					{ "boxart_top_sys", "Top screen per system" },
 					{ "boxart_bottom_sys", "Bottom screen per system" },
 					{ "sys_reset", "Reset options" },
@@ -1529,6 +1543,8 @@ namespace banana
 			if (it.key == "hs_name") { homeServer(); startEntry(ENTRY_HS_NAME, "Device name", "As RomM lists this handheld", LIST, hsPairedName); return MOVED; }
 			if (it.key == "hs_slot") { startEntry(ENTRY_HS_SLOT, "Save slot", "Empty for Autosave", LIST, hsSlot() == "autosave" ? "" : hsSlot()); return MOVED; }
 			if (it.key == "credits") { openCredits(); return MOVED; }
+			if (it.key == "parental_pin") { pinThenOn = false; openPin(PIN_NEW); return MOVED; }
+			if (it.key == "parental_games") { openKidGames(); return MOVED; }
 			if (it.key == "update") openUpdates(); else if (it.key == "setup") openSetup(false, ""); else openNetworks();
 			return MOVED;
 		}
@@ -1636,8 +1652,16 @@ namespace banana
 			armed = -1;
 			return MOVED;
 		}
+		if (it.key == "parental" && it.values[at] == "on" && !parental::hasPin(data))
+		{
+			// on, but no PIN yet: one chosen first (typed twice), then it turns on (settings_parental.cpp)
+			pinThenOn = true;
+			openPin(PIN_NEW);
+			return MOVED;
+		}
 		it.at = at;
 		save(it);
+		if (it.key == "parental") return SHELVES;	// (the home row read again: only the allowed games, or all of them)
 		if (it.key == "language") return LANGUAGE;	// (saved above; the menu starts again in it)
 		if (it.key.compare(0, 6, "shelf.") == 0) return SHELVES;	// (the home row read again)
 		if (it.key.compare(0, 10, "boxart_top") == 0 || it.key.compare(0, 13, "boxart_bottom") == 0) return SHELVES;	// (the covers again)
@@ -1732,6 +1756,8 @@ namespace banana
 		if (page == THEMES) return pressThemes(k);
 		if (page == CREDITS) return pressCredits(k);
 		if (page == PICKGAMES) return pressPickGames(k);
+		if (page == PIN) return pressPin(k);
+		if (page == KIDGAMES) return pressKidGames(k);
 		if (page == FILES) return pressFiles(k);
 		if (page == SAVES) return pressSaves(k);
 		if (page == TEXT) return pressText(k);
@@ -1939,6 +1965,8 @@ namespace banana
 		if (page == THEMES) return touchThemes(cx, cy);
 		if (page == CREDITS) { if (downY >= 418 && downY <= 466 && downX < 320) return pressCredits(Key::B); return NONE; }
 		if (page == PICKGAMES) { if (downY >= 418 && downY <= 466 && downX < 320) return pressPickGames(Key::B); return NONE; }
+		if (page == PIN) return touchPin(cx, cy);
+		if (page == KIDGAMES) return touchKidGames(cx, cy);
 		if (page == FILES) return touchFiles(cx, cy);
 		if (page == SAVES) { if (downY >= 418 && downY <= 466 && downX < 320) return pressSaves(Key::B); return NONE; }
 		if (page == HOMESRV) return touchHome(cx, cy);
@@ -2263,8 +2291,14 @@ namespace banana
 				p.ditherA = Color(1, 1, 1, 0.10f); p.ditherB = Color(1, 1, 1, 0.05f);
 			}
 			else if (kind == "kbd") { st.radius = X(4); st.bg = p.kbdBg; }
+			// the play time left (timeLeftPill): a pill, the accent or red, the same in every look
+			else if (kind == "timeleft" || kind == "timeleft-last")
+			{
+				st.radius = X(h / 2); st.bg = kind == "timeleft" ? p.pick : Color::hex(0xff453a);
+				st.shadows = { outer(X(2), X(2), Color(0, 0, 0, 0.25f)) };
+			}
 			st.ditherScale = s; st.ditherA = p.ditherA; st.ditherB = p.ditherB;
-			if (cleanFonts)
+			if (cleanFonts && kind.compare(0, 8, "timeleft") != 0)
 			{
 				// the Carts theme: flat panels, a hairline edge, no dither, bands or hard shadows
 				rnds::BoxStyle c;
@@ -2539,6 +2573,23 @@ namespace banana
 			int lv = percent <= 0 ? 0 : std::max(1, (int)std::lround(16 * std::min(100, percent) / 100.0f));
 			if (lv > 0) be->fill(bx + 3 * k, by + 3 * k, (float)lv * k, (float)8 * k, percent <= 10 ? red : Color::hex(0x12181f));
 		}
+	}
+
+	void Settings::timeLeftPill(long minutes, float cx, float cy, float room)
+	{
+		SPal p = pal(light);
+		std::string mm = (minutes % 60 < 10 ? "0" : "") + std::to_string(minutes % 60);
+		std::string t = minutes < 60 ? std::to_string(minutes) + " min left" : std::to_string(minutes / 60) + " h " + mm + " left";
+		float w = std::round(text(t, true, 15, 0, 0, p.ink, false, 0, true) + 22), h = 24;
+		if (w > room)
+		{
+			t = minutes < 60 ? std::to_string(minutes) + " min" : std::to_string(minutes / 60) + " h " + mm;
+			w = std::round(text(t, true, 15, 0, 0, p.ink, false, 0, true) + 22);
+		}
+		bool last = minutes <= 5;
+		float x = std::round(cx - w / 2), y = std::round(cy - h / 2);
+		box(last ? "timeleft-last" : "timeleft", false, x, y, w, h);
+		text(t, true, 15, x + 11, y + 4, last ? Color(1, 1, 1, 1) : p.onPick);
 	}
 
 	void Settings::banner(const std::string& title, const std::string& body, int sign, uint32_t accent)
@@ -2936,6 +2987,8 @@ namespace banana
 		if (page == THEMES) { renderThemes(); return; }
 		if (page == CREDITS) { renderCredits(); return; }
 		if (page == PICKGAMES) { renderPickGames(); return; }
+		if (page == PIN) { renderPin(); return; }
+		if (page == KIDGAMES) { renderKidGames(); return; }
 		if (page == FILES) { renderFiles(); return; }
 		if (page == SAVES) { renderSaves(); return; }
 		if (page == TEXT) { renderText(); return; }

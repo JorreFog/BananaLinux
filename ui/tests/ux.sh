@@ -395,6 +395,48 @@ ux_crop2 "$OUT/$size-ux-mq-g1-bot.png" 190 24 20 154 "$OUT/$size-ux-mq-tile1.png
 ux_run mq-en "home 0; wait 2400; shot ux-mq-en"
 grep -q "shot ux-mq-en (frame [0-9.]* ms, wake -1)" "$OUT/$size-mq-en.log" || { echo "FAIL $size: the English home screen wakes for something: $(grep 'shot ux-mq-en' "$OUT/$size-mq-en.log")"; fail=1; }
 
+# System > Parental controls (parental.h): only the allowed games on the row, X's game page off, Settings behind the
+# PIN (1234 here: a wrong one first, then the right one on the keypad), and Allowed games' Select all saved
+PCFX=$UXFX/data
+cp "$PCFX/settings.conf" "$PCFX/settings.conf.pc"
+echo "parental = on" >> "$PCFX/settings.conf"
+printf 'salt = ab\npin = %s\n' "$(printf 'ab1234' | sha256sum | cut -d' ' -f1)" > "$PCFX/parental.conf"
+printf 'nds/Peel Quest.nds\ngba/Orchard Tactics.gba\n' > "$PCFX/parental-games.txt"
+ux_run pc "home 0; wait 2400; shot ux-pc-home; press left; press right; press a; wait 2400; shot ux-pc-lib; press x; press b; \
+press start; shot ux-pc-pin; press a; press a; press a; press a; press down; press down; press down; press right; press right; press a; shot ux-pc-wrong; \
+press up; press up; press up; press left; press left; press a; press right; press a; press right; press a; press down; press left; press left; press a; \
+press down; press down; press right; press right; press a; shot ux-pc-unlocked; press start; \
+row Parental controls parental_games; press a; shot ux-pc-games; press down; press down; press a; shot ux-pc-system; press b; press up; press up; press a; press b; wait 2400; shot ux-pc-after"
+ux_check pc "press left: used, view 0 sys 1"                    # (two systems: the DS's and the GBA's allowed games)
+ux_check pc "press x: parental controls, no game page"
+ux_check pc "press start: settings open (locked: the PIN first)"
+[ "$(wc -l < "$PCFX/parental-games.txt" | tr -d ' ')" -ge 8 ] || { echo "FAIL $size: Select all didn't allow every game: $(cat "$PCFX/parental-games.txt")"; fail=1; }
+# the daily play time used up (30 min, bananad's count for today): no game starts
+echo "parental_minutes = 30" >> "$PCFX/settings.conf"
+echo "$(date +%F) 1800" > "$PCFX/playtime.txt"
+ux_run pc-up "lib 0 0; press a; wait 3000; shot ux-pc-up; wait 500; shot ux-pc-up-banner"
+ux_check pc-up "launch refused: today's play time is up"
+echo "$(date +%F) 600" > "$PCFX/playtime.txt"
+ux_run pc-left "lib 0 0; press a; wait 3000; shot ux-pc-left"
+grep -q "launch refused" "$OUT/$size-pc-left.log" && { echo "FAIL $size: a launch refused with 20 minutes left"; fail=1; }
+# the play time left, over every theme's status bar (drawTimeLeft: the middle, or a theme's own "timeLeft"): 20 min
+# left, a pill there in each (the shots, for a look; the version beside the logo as on the device), and in the
+# default theme's free middle and not without the limit
+for th in dark light carts $(ls "$HERE/../system/rootfs/usr/share/banana/themes/"*.json); do
+    nm=$(basename "$th" .json)
+    case $th in /*) ta="--theme $th" ;; *) ta=""; sed -i '/^theme = /d' "$PCFX/settings.conf"; echo "theme = $th" >> "$PCFX/settings.conf" ;; esac
+    "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --splash "$HERE/assets/splash" \
+        --banana "$HERE/assets/banana" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$UXFX/roms" --data "$UXFX/data" \
+        --brand "Alpha 0.5.3.4+sw1" $ta --script "home 0; wait 1500; shot ux-pc-time-$nm" 2> "$OUT/$size-pc-time-$nm.log" || { echo "FAIL $size: banana-ui (play time, $nm) exited $?"; fail=1; }
+done
+sed -i '/^theme = /d' "$PCFX/settings.conf"
+mv "$PCFX/settings.conf.pc" "$PCFX/settings.conf"; rm -f "$PCFX/parental.conf" "$PCFX/parental-games.txt" "$PCFX/playtime.txt"
+"$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --splash "$HERE/assets/splash" \
+    --banana "$HERE/assets/banana" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$UXFX/roms" --data "$UXFX/data" \
+    --brand "Alpha 0.5.3.4+sw1" --script "home 0; wait 1500; shot ux-pc-time-none" 2> "$OUT/$size-pc-time-none.log"
+tl=$(ux_std "$OUT/$size-ux-pc-time-dark-top.png" 60 16 440 24); tn=$(ux_std "$OUT/$size-ux-pc-time-none-top.png" 60 16 440 24)
+awk -v a="$tl" -v b="$tn" 'BEGIN { exit !(a != "" && b != "" && a > b + 0.05) }' ||
+    { echo "FAIL $size: no play time pill in the default theme's status bar (its middle: $tl, with no limit $tn)"; fail=1; }
 # Chinese: a word's characters stand in the middle of the capitals beside them (#296: on the Latin baseline the
 # fallback font's characters sat 3 px high in a button, 5 on the Plus). The library's B button: the middle of Back's
 # two characters within 2 px (of 640x480) of the middle of the key cap beside them (3.5 before)
