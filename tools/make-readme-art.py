@@ -574,7 +574,7 @@ def themes(previews):
 # ---- ROCKNIXDS's front page: where its work went -----------------------------------------------------------------
 
 def moved(grabs):
-    """For JorreFog/ROCKNIXDS's README: its development continues as BananaOS. A card with the handheld running
+    """For Bananalinux/ROCKNIXDS's README: its development continues as BananaOS. A card with the handheld running
     BananaOS, the wordmark, and the menu's yellow plate as the button."""
     k = 4
     W, H = 1280, 448

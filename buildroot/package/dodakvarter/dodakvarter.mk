@@ -4,9 +4,9 @@
 #
 ################################################################################
 
-# From ROCKNIXDS (dodakvarter/ in JorreFog/ROCKNIXDS): 0.3.0, as in the RG DS Plus test build 7 (refs/testers/plus-test-7)
+# From ROCKNIXDS (dodakvarter/ in Bananalinux/ROCKNIXDS): 0.3.0, as in the RG DS Plus test build 7 (refs/testers/plus-test-7)
 DODAKVARTER_VERSION = ed9e3b543e6891ec4d75ceb490f73d37ebe84002
-DODAKVARTER_SITE = $(call github,JorreFog,ROCKNIXDS,$(DODAKVARTER_VERSION))
+DODAKVARTER_SITE = $(call github,Bananalinux,ROCKNIXDS,$(DODAKVARTER_VERSION))
 DODAKVARTER_LICENSE = MIT
 DODAKVARTER_LICENSE_FILES = LICENSE
 DODAKVARTER_DEPENDENCIES = libdrm sdl2

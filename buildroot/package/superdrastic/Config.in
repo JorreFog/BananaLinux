@@ -7,4 +7,4 @@ config BR2_PACKAGE_SUPERDRASTIC
 	select BR2_PACKAGE_ZLIB
 	help
 	  SuperDrastic: DraStic straight onto both panels, with frame pacing, shaders, touch, the microphone,
-	  RetroAchievements and its own CPU governor (github.com/JorreFog/SuperDrastic).
+	  RetroAchievements and its own CPU governor (github.com/Bananalinux/SuperDrastic).

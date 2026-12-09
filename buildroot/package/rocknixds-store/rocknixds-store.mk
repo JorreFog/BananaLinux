@@ -4,11 +4,11 @@
 #
 ################################################################################
 
-# From ROCKNIXDS (store/ in JorreFog/ROCKNIXDS), the commit dodakvarter pins: the Store's app is built on Döda
+# From ROCKNIXDS (store/ in Bananalinux/ROCKNIXDS), the commit dodakvarter pins: the Store's app is built on Döda
 # Kvarter's platform code (dodakvarter/src), and both stay in step. BananaOS's changes are a patch
 # (buildroot/patches/rocknixds-store): RNDS_STORE_PLATFORM=banana in the package manager, -DBANANA in the app.
 ROCKNIXDS_STORE_VERSION = ed9e3b543e6891ec4d75ceb490f73d37ebe84002
-ROCKNIXDS_STORE_SITE = $(call github,JorreFog,ROCKNIXDS,$(ROCKNIXDS_STORE_VERSION))
+ROCKNIXDS_STORE_SITE = $(call github,Bananalinux,ROCKNIXDS,$(ROCKNIXDS_STORE_VERSION))
 ROCKNIXDS_STORE_LICENSE = MIT
 ROCKNIXDS_STORE_LICENSE_FILES = LICENSE
 ROCKNIXDS_STORE_DEPENDENCIES = libdrm sdl2

@@ -7,9 +7,9 @@
 # BananaGBA: BananaOS's mGBA (libretro's mGBA fork + the handhelds' changes: the threaded renderer, workload
 # counters; ~/banana-emu/BananaGBA, branch banana/main). The same CMake build as libretro-mgba; installed beside it as
 # bananagba_libretro.so (Settings > Other systems > Game Boy Advance > BananaGBA; BananaFront or RetroArch run it).
-# The repository JorreFog/BananaGBA is created at the release step (until then: a local build).
+# The repository Bananalinux/BananaGBA is created at the release step (until then: a local build).
 LIBRETRO_BANANAGBA_VERSION = d6c1aac631c38b3e1ddc37d31beb9e86a3204520
-LIBRETRO_BANANAGBA_SITE = $(call github,JorreFog,BananaGBA,$(LIBRETRO_BANANAGBA_VERSION))
+LIBRETRO_BANANAGBA_SITE = $(call github,Bananalinux,BananaGBA,$(LIBRETRO_BANANAGBA_VERSION))
 LIBRETRO_BANANAGBA_LICENSE = MPL-2.0
 LIBRETRO_BANANAGBA_LICENSE_FILES = LICENSE
 # the threaded renderer on "auto" (on in BananaFront: the cluster runs at half the clock; off in RetroArch, whose GBA
