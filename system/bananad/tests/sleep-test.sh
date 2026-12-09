@@ -199,12 +199,14 @@ soon test -s /run/test/port.pid || bad "the stand-in port didn't start"
 PORT=$(cat /run/test/port.pid)
 echo $RP > /run/banana/game.pid
 pstate() { awk '{print $3}' /proc/$PORT/stat 2>/dev/null; }
+port_is() { [ "$(pstate)" = "$1" ]; }     # (for soon: read again at each look)
+port_runs() { [ "$(pstate)" != T ]; }
 start
 echo 1 > /run/test/lid; ev $EV_SW $SW_LID 1
 asleep && ok "suspended with a port running" || bad "no suspend"
-soon test "$(pstate)" = T && ok "the port stopped while asleep" || bad "the port not stopped ($(pstate))"
+soon port_is T && ok "the port stopped while asleep" || bad "the port not stopped ($(pstate))"
 echo 0 > /run/test/lid; wake
-soon test "$(pstate)" != T && ok "the port running again after the wake" || bad "the port still stopped"
+soon port_runs && ok "the port running again after the wake" || bad "the port still stopped"
 kill $PORT $RP 2>/dev/null || true
 echo $GAME > /run/banana/game.pid
 stop
