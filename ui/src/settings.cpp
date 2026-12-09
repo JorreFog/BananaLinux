@@ -1827,13 +1827,6 @@ namespace banana
 		for (auto& g : groups) if (!tileless(g)) n++;
 		return std::max(1, std::min(6, n));
 	}
-	void Settings::toRow(const std::string& key)
-	{
-		for (int i = 0; i < (int)items.size(); i++) if (items[i].key == key) sel = i;
-		top = std::max(groupStart(groupOf(sel)), sel - ROWS + 1);
-		armed = -1;
-	}
-
 	void Settings::openSection(const std::string& section)
 	{
 		if (!mOpen) open();

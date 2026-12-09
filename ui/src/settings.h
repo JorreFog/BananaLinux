@@ -55,7 +55,6 @@ namespace banana
 		void openPower();	// the Power list (Sleep, Restart, Shut down): Y on the groups
 		void toRow(const std::string& key);		// the cursor on that row, in its group's list (headless runs: row)
 		void openSection(const std::string& section);	// a list with no tile (Shown systems)
-		void toRow(const std::string& key);		// the cursor on that row, in its group's list
 		// the systems for Shown systems (id, name): settings.conf's shelf.<id>; a change there is SHELVES
 		void setSystems(const std::vector<std::pair<std::string, std::string>>& systems);
 		std::vector<std::pair<std::string, std::string>> shelfSystems;
