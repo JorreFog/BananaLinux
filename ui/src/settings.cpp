@@ -228,6 +228,10 @@ namespace banana
 		updateTool = up ? up : "/usr/libexec/banana/update";
 		const char* run = getenv("BANANA_RUN");
 		runDir = run ? run : "/run/banana";
+		const char* bl = getenv("BANANA_BACKLIGHT");	// (the test's stand-in for /sys/class/backlight)
+		backlightDir = bl ? bl : "/sys/class/backlight";
+		const char* vt = getenv("BANANA_VOLUME");	// (the test's stand-in for the volume script)
+		volumeTool = vt ? vt : "/usr/libexec/banana/volume";
 		updatesDir = data + "/updates";
 		build();
 	}
@@ -1059,14 +1063,16 @@ namespace banana
 			// this panel's level as set (bananad keeps "<top> <bottom>" in banana/backlight; the live one is lower while
 			// the idle menu is dimmed, and the press that opened Settings undims it at the same moment), else its
 			// backlight's now, in tenths
-			int i = it.key == "bottom" ? 1 : 0, pm = backlightPair("/run/banana/dim", i);	// (dimmed now: the level before)
-			if (pm <= 0) pm = backlightPair(data + "/backlight", i);
+			// (the backlight's own level before the saved one: bananad keeps that a moment after a brightness key, and
+			// the keys' change showed here only after it, #362)
+			int i = it.key == "bottom" ? 1 : 0, pm = backlightPair(runDir + "/dim", i);	// (dimmed now: the level before)
 			if (pm <= 0)
 			{
-				std::string b = std::string("/sys/class/backlight/") + BACKLIGHT[i];
+				std::string b = backlightDir + "/" + BACKLIGHT[i];
 				int max = atoi(readLine(b + "/max_brightness").c_str()), cur = atoi(readLine(b + "/brightness").c_str());
-				if (max > 0) pm = cur * 1000 / max;
+				if (max > 0 && cur > 0) pm = (cur * 1000 + max / 2) / max;
 			}
+			if (pm <= 0) pm = backlightPair(data + "/backlight", i);
 			it.at = pm <= 0 ? 9 : std::min(9, std::max(0, (pm + 50) / 100 - 1));
 			return;
 		}
@@ -1074,7 +1080,7 @@ namespace banana
 		{
 			// the playing card's level, from the volume script (bananad writes which card plays), in the background: the
 			// script took ~22 ms on the RG DS, a fifth of every Settings open; update() puts its answer on the row
-			if (!volJob.running()) volJob.start("/usr/libexec/banana/volume get 2>/dev/null", sync);
+			if (!volJob.running()) volJob.start(volumeTool + " get 2>/dev/null", sync);
 			volPending = true;
 			return;
 		}
@@ -1252,14 +1258,14 @@ namespace banana
 		if (it.kind == Item::BRIGHTNESS)
 		{
 			int pm = atoi(v.c_str()), i = it.key == "bottom" ? 1 : 0;
-			std::string b = std::string("/sys/class/backlight/") + BACKLIGHT[i];
+			std::string b = backlightDir + "/" + BACKLIGHT[i];
 			int max = atoi(readLine(b + "/max_brightness").c_str());
 			if (max > 0) std::ofstream(b + "/brightness") << std::max(1, (max * pm + 500) / 1000) << "\n";
 			// both panels' levels kept for bananad to restore at boot: this one changed, the other as it was
 			int other = backlightPair(data + "/backlight", 1 - i);
 			if (other <= 0)
 			{
-				std::string o = std::string("/sys/class/backlight/") + BACKLIGHT[1 - i];
+				std::string o = backlightDir + "/" + BACKLIGHT[1 - i];
 				int omax = atoi(readLine(o + "/max_brightness").c_str());
 				other = omax > 0 ? (atoi(readLine(o + "/brightness").c_str()) * 1000 + omax / 2) / omax : pm;
 			}
@@ -1271,7 +1277,7 @@ namespace banana
 		}
 		if (it.kind == Item::VOLUME)
 		{
-			if (system(("/usr/libexec/banana/volume set " + std::to_string(atoi(v.c_str())) + " 2>/dev/null").c_str()) != 0) {}
+			if (system((volumeTool + " set " + std::to_string(atoi(v.c_str())) + " 2>/dev/null").c_str()) != 0) {}
 			poke("bananad");	// it keeps the level across reboots
 			return;
 		}
@@ -1550,14 +1556,14 @@ namespace banana
 				while (dirent* e = readdir(d))
 				{
 					if (e->d_name[0] == '.') continue;
-					std::string b = std::string("/sys/class/backlight/") + e->d_name;
+					std::string b = backlightDir + "/" + e->d_name;
 					int max = atoi(readLine(b + "/max_brightness").c_str());
 					if (max > 0) std::ofstream(b + "/brightness") << max << "\n";
 				}
 				closedir(d);
 			}
 			std::ofstream(data + "/backlight") << "1000\n";
-			if (system("/usr/libexec/banana/volume set 50 2>/dev/null") != 0) {}
+			if (system((volumeTool + " set 50 2>/dev/null").c_str()) != 0) {}
 			// the side effects save() runs for keys that live outside settings.conf
 			std::map<std::string, std::string> rs = readSettings(data);
 			if (!rs["timezone"].empty()) { setenv("TZ", rs["timezone"].c_str(), 1); tzset(); }
@@ -2961,10 +2967,44 @@ namespace banana
 		if (nsel >= ntop + ROWS) ntop = nsel - ROWS + 1;
 	}
 
+	// the rows of the page in view that show the volume or a backlight: the hardware keys change those behind them (#362)
+	bool Settings::levelsShowing() const
+	{
+		if (!mOpen || page != LIST || inGroups || sel < 0 || sel >= (int)items.size()) return false;
+		for (const auto& it : items)
+			if (it.section == items[sel].section && (it.kind == Item::VOLUME || it.kind == Item::BRIGHTNESS)) return true;
+		return false;
+	}
+
+	std::string Settings::levelsLine() const
+	{
+		std::string r;
+		for (const auto& it : items)
+			if (it.kind == Item::VOLUME || it.kind == Item::BRIGHTNESS) r += (r.empty() ? "" : ", ") + it.label + " " + std::to_string(it.at);
+		return r;
+	}
+
 	bool Settings::update(double t)
 	{
 		now = t;
 		if (!mOpen) return false;
+		bool levels = false;
+		if (now >= nextLevels)
+		{
+			// the keys (bananad) move the volume and the backlights while this page is open: read them again each
+			// second (two small files and one run of the volume script in the background, not every frame)
+			nextLevels = now + 1000;
+			if (levelsShowing())
+			{
+				for (auto& it : items)
+					if (it.section == items[sel].section && (it.kind == Item::VOLUME || it.kind == Item::BRIGHTNESS))
+					{
+						int was = it.at;
+						load(it);
+						if (it.at != was) levels = true;
+					}
+			}
+		}
 		bool scrapeChanged = pollScrape(t);
 		scrapeChanged |= pollSync(t);
 		scrapeChanged |= pollPickGames();
@@ -3017,7 +3057,7 @@ namespace banana
 			if (!joining.empty() && now >= nextStatus) pollStatus();
 			if (joining.empty() && now >= nextScan) startScan();
 		}
-		bool changed = scrapeChanged || changed0;
+		bool changed = scrapeChanged || changed0 || levels;
 		changed |= btUpdate();
 		if (fm && updateFiles(t)) changed = true;	// (a job's progress, its end)
 		if (bs && page == BSHARE && updateBshare(t)) changed = true;
@@ -3114,6 +3154,8 @@ namespace banana
 	{
 		if (!mOpen) return -1;
 		int w = pageWake(t);
+		int lv = levelsShowing() ? std::max(0, (int)(nextLevels - t)) : -1;	// the volume and brightness rows read again
+		if (lv >= 0 && (w < 0 || lv < w)) w = lv;
 		if (mqWake >= 0 && (w < 0 || mqWake < w)) w = (int)std::ceil(mqWake);	// a marquee's next move
 		// the account check's answer, and the pop-up going away
 		int mine = raCheck ? 200 : toastUntil > t ? std::max(0, (int)(toastUntil - t) + 1) : -1;

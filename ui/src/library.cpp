@@ -1114,9 +1114,18 @@ namespace banana
 		return r;
 	}
 
+	// the clock the status bar draws: the real one, or the one a test names. Two headless renders a minute apart
+	// must draw the same picture (the verbatim check compares them pixel for pixel), and the wall clock alone made
+	// that fail whenever a minute boundary fell between them.
+	static time_t clockNow()
+	{
+		const char* f = getenv("BANANA_FAKE_NOW");
+		return f && *f ? (time_t)strtoll(f, nullptr, 10) : time(nullptr);
+	}
+
 	std::string Library::clockText()
 	{
-		time_t now = time(nullptr);
+		time_t now = clockNow();
 		struct tm t;
 		localtime_r(&now, &t);
 		char b[16];
@@ -1126,7 +1135,7 @@ namespace banana
 
 	std::string Library::dateText()
 	{
-		time_t now = time(nullptr);
+		time_t now = clockNow();
 		struct tm t;
 		localtime_r(&now, &t);
 		char b[16];
