@@ -47,7 +47,7 @@ namespace rnds
 		std::string cart;		// the real cartridge scan (its label art fills the drawn cartridge)
 		std::string label;		// label art made from the cover (the media tool's "boxback"), when there is no scan
 		std::string cartArt;	// the bottom screen's cartridge picture when the host chose one (the DS game's own icon,
-								// Settings > Display & sound > DS cartridges): before the art above on the shelf
+								// Settings > Look & sound > Menu look > DS cartridges): before the art above on the shelf
 		std::string rom;		// a DS ROM (.nds, .zip) whose own icon goes on the bottom screen's cartridge instead
 								// of the art above (the host's opt-in setting; the art when the ROM has no icon)
 		std::string topArt;		// the top screen's cover when a source was picked for it (Settings > System > Box art, the
