@@ -96,7 +96,7 @@ settings		Mexico City	Ciudad de México
 settings		New York, Toronto	Nueva York, Toronto
 settings		Halifax	Halifax
 settings		Santiago	Santiago
-settings		Display & sound	Pantalla y sonido
+settings		Look & sound	Pantalla y sonido
 settings		Theme	Tema
 settings		How the menu looks. Your own themes go in banana/themes on the card.	Cómo se ve el menú. Tus propios temas van en banana/themes de la tarjeta.
 settings	Pokémon types	Dark	Siniestro
@@ -848,7 +848,7 @@ settings		The buttons that do something in BananaDS's games.	Los botones que hac
 settings		Volume keys	Teclas de volumen
 settings		Everywhere, in games too: the speakers, or the headphones while they are in.	En todas partes, también en juegos: los altavoces, o los auriculares mientras están puestos.
 settings		F + volume	F + volumen
-settings		Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Display & sound.	En todas partes, también en juegos: la luz de ambas pantallas juntas. La de cada una: Ajustes > Pantalla y sonido.
+settings		Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Look & sound.	En todas partes, también en juegos: la luz de ambas pantallas juntas. La de cada una: Ajustes > Pantalla y sonido.
 settings		Everywhere: a press sleeps (a game is paused where it is), a press wakes. Closing the lid does the same.	En todas partes: una pulsación suspende (un juego se pausa donde está), otra despierta. Cerrar la tapa hace lo mismo.
 settings		Hold power	Mantener encendido
 settings		Everywhere: held for 2 seconds. A game running saves first.	En todas partes: mantenido 2 segundos. Si hay un juego, guarda primero.
