@@ -264,7 +264,7 @@ for size in 640x480 1024x768; do
     for s in bt-row bt-devices-row bt-list bt-paired bt-forgot bt-refused bt-off bt-audio; do
         [ -s "$OUT/$size-$s-top.png" ] && [ -s "$OUT/$size-$s-bot.png" ] || { echo "FAIL $size: no $s shot"; fail=1; }
     done
-    # the file sharing login (#24): Network > File sharing (two up from the first row) > Sharing name and password, the keyboard on the name (banana), START, then
+    # the file sharing login (#24): Network > File sharing (the third row) > Sharing name and password, the keyboard on the name (banana), START, then
     # on the password (linux), START: both in accounts.conf, where the share script reads them
     alog=$OUT/$size-smb.log
     rm -f "$FX/data/accounts.conf"
@@ -405,7 +405,7 @@ EOF
         || { echo "FAIL $size: banana-ui (screen colours 3) exited $?"; fail=1; }
     [ "$(grep -E '^(screen|red|green|blue) ' "$CF" | tr '\n' ' ')" = "screen = bottom red = 1.00 green = 1.00 blue = 0.80 " ] || { echo "FAIL $size: a hand-edited file: $(grep -v '^#' "$CF" | tr '\n' ' ')"; fail=1; }
     rm -f "$CF"
-    # Speaker EQ: Display & sound > Speaker EQ (the second row). The page writes what the speakers' ALSA plugin plays
+    # Speaker EQ: Look & sound > Speaker EQ (its last row). The page writes what the speakers' ALSA plugin plays
     # (BANANA_SPEAKER_EQ stands in for /run/banana/speaker-eq): the RG DS Plus's tuned profile from the start; 8 kHz
     # down 3 dB and A keeps it in settings.conf and the file; B puts back what was kept; Off and A: no file; a profile of
     # the player's own in banana/speaker-eq (comments dropped, its preamp kept), picked with Right twice from Tuned
