@@ -51,6 +51,7 @@ ui:
 
 test: ui
 	ui/tests/run.sh
+	@sh store/apps/randomizer/tests/run.sh
 	@if [ -x ui/banana-bshare ]; then sh ui/tests/bshare-test.sh; fi
 	@if [ -x ui/banana-fetch ]; then sh ui/tests/fetch-test.sh; fi
 	sh store/apps/activity/tests/sync-test.sh
