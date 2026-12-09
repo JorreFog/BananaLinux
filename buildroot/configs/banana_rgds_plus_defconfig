@@ -85,6 +85,7 @@ BR2_PACKAGE_BANANADS=y
 BR2_PACKAGE_BANANAFRONT=y
 # the 3DS shelf: Pocket Native's handheld program (the games come from its PC kit)
 BR2_PACKAGE_POCKET_NATIVE=y
+BR2_PACKAGE_PPSSPP=y
 # the other systems: RetroArch and its cores (all on by default under it)
 BR2_PACKAGE_RETROARCH=y
 
