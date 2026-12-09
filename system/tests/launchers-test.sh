@@ -634,13 +634,111 @@ for i in zipfile.ZipFile(sys.argv[1]).infolist(): print(i.filename, "SD"[i.compr
     ln -s ../elsewhere "$ZL/assets/dirlink"; ln -s .. "$ZL/assets/real/up"; mkfifo "$ZL/assets/pipe"
     (cd "$ZL" && timeout 20 python3 "$Z" -q -r -0 ./game.port ./assets/ 2>/dev/null); check "$?" "0" "a tree with a linked folder, a link back up and a FIFO: packed, not waited on for ever"
     check "$(names "$ZL/game.port" | tr ';' '\n' | grep -c -e '^assets/dirlink/f.txt S 3$' -e '^assets/real/r.txt S 2$'):$(names "$ZL/game.port" | grep -c -e pipe -e 'up/assets')" "2:0" "...the linked folder's file is in, the FIFO and the way back up aren't"
-    # a quit while it writes (the port quit at its first start): the old archive whole, no temporary file left beside it
+    # Signal the Python process directly: this shell's background compound command has a wrapper PID.
     ZT=$T/zipterm; mkdir -p "$ZT/assets"; truncate -s 1500M "$ZT/assets/big"; echo old > "$ZT/keep.txt"
     (cd "$ZT" && python3 "$Z" -q game.port keep.txt)
-    (cd "$ZT" && exec python3 "$Z" -q -r -6 ./game.port ./assets/) & zp=$!
-    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ls -A "$ZT" | grep -q '^\.zip-' && break; sleep 0.1; done
-    during=$(ls -A "$ZT" | grep -c '^\.zip-'); kill -TERM $zp; wait $zp; zrc=$?
-    check "$during:$zrc:$(ls -A "$ZT" | grep -c '^\.zip-'):$(names "$ZT/game.port")" "1:143:0:keep.txt D 4;" "a TERM while it writes: exit 143, its temporary file gone, the archive as it was"
+    python3 - "$Z" "$ZT" <<'PY'
+import os
+import signal
+import subprocess
+import sys
+import time
+import zipfile
+
+script, folder = sys.argv[1:]
+proc = subprocess.Popen([sys.executable, script, "-q", "-r", "-6", "./game.port", "./assets/"], cwd=folder)
+for _ in range(300):
+    if any(name.startswith(".zip-") for name in os.listdir(folder)):
+        break
+    time.sleep(0.1)
+else:
+    raise AssertionError("temporary archive was not created")
+proc.send_signal(signal.SIGTERM)
+assert proc.wait() == 128 + signal.SIGTERM
+assert not [name for name in os.listdir(folder) if name.startswith(".zip-")]
+with zipfile.ZipFile(os.path.join(folder, "game.port")) as archive:
+    assert [(item.filename, item.file_size) for item in archive.infolist()] == [("keep.txt", 4)]
+PY
+    check "$?" "0" "a TERM while it writes leaves no temporary archive and keeps the old one"
+    # Deliver TERM after mkstemp creates the file but before it returns the name.
+    ZTC=$T/zipterm-create; mkdir "$ZTC"; cp "$ZT/game.port" "$ZTC/game.port"; cp "$ZT/keep.txt" "$ZTC/keep.txt"
+    python3 - "$Z" "$ZTC" <<'PY'
+import os
+import runpy
+import signal
+import sys
+import tempfile
+import zipfile
+
+script, folder = sys.argv[1:]
+os.chdir(folder)
+sys.argv = [script, "-q", "game.port", "keep.txt"]
+mkstemp = tempfile.mkstemp
+
+def term_after_create(*args, **kwargs):
+    result = mkstemp(*args, **kwargs)
+    os.kill(os.getpid(), signal.SIGTERM)
+    return result
+
+tempfile.mkstemp = term_after_create
+try:
+    runpy.run_path(script, run_name="__main__")
+except SystemExit as exc:
+    assert exc.code == 128 + signal.SIGTERM
+else:
+    raise AssertionError("TERM did not exit")
+assert not [name for name in os.listdir(".") if name.startswith(".zip-")]
+with zipfile.ZipFile("game.port") as archive:
+    assert [(item.filename, item.file_size) for item in archive.infolist()] == [("keep.txt", 4)]
+PY
+    check "$?" "0" "TERM during temporary-file creation leaves no temporary archive"
+    python3 - "$Z" "$ZTC" <<'PY'
+import contextlib
+import io
+import os
+import runpy
+import signal
+import sys
+import tempfile
+
+script, folder = sys.argv[1:]
+os.chdir(folder)
+sys.argv = [script, "-q", "game.port", "keep.txt"]
+mkstemp = tempfile.mkstemp
+pthread_sigmask = signal.pthread_sigmask
+
+def run_case(inject, expected):
+    tempfile.mkstemp = mkstemp
+    signal.pthread_sigmask = pthread_sigmask
+    inject()
+    stderr = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(stderr):
+            try:
+                runpy.run_path(script, run_name="__main__")
+            except SystemExit as exc:
+                assert exc.code == expected
+            else:
+                raise AssertionError("injected failure did not exit")
+    finally:
+        tempfile.mkstemp = mkstemp
+        signal.pthread_sigmask = pthread_sigmask
+    assert "Traceback" not in stderr.getvalue()
+    assert not [name for name in os.listdir(".") if name.startswith(".zip-")]
+
+def fail_mkstemp():
+    tempfile.mkstemp = lambda **kwargs: (_ for _ in ()).throw(OSError("injected"))
+
+def term_before_mask():
+    def send_term(*args):
+        os.kill(os.getpid(), signal.SIGTERM)
+        return pthread_sigmask(*args)
+    signal.pthread_sigmask = send_term
+
+run_case(fail_mkstemp, 15)
+run_case(term_before_mask, 128 + signal.SIGTERM)
+PY
+    check "$?" "0" "mkstemp failure and TERM before masking keep their exit codes without tracebacks"
 else
     echo "  skipped: the zip stand-in (no python3)"
 fi
