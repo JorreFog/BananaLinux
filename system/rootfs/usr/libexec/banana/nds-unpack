@@ -11,7 +11,35 @@ unpack() {
     case $1 in
     # (-p: an empty password, so an encrypted archive fails instead of waiting to be asked)
     *.7z|*.7Z) 7zz x -y -bd -p -o"$2/.unzip" -- "$1" </dev/null >/dev/null ;;
-    *) unzip -q -o "$1" -d "$2/.unzip" ;;
+    *)
+        if ! unzip -q -o "$1" -d "$2/.unzip" </dev/null; then
+            # Non-UTF-8 entry names in a zip (e.g. CP949/Shift-JIS from Windows) fail on exFAT with EILSEQ (#428).
+            # Stream the first game entry straight to a safe temp file without creating its archive name on exFAT.
+            rm -rf "$2/.unzip"
+            mkdir -p "$2/.unzip" || return 2
+            command -v python3 >/dev/null 2>&1 || { rm -rf "$2/.unzip"; return 2; }
+            python3 - "$1" "$2/.unzip/game.nds" <<'PY'
+import shutil, sys, zipfile
+try:
+    with zipfile.ZipFile(sys.argv[1]) as z:
+        hit = next((i for i in z.infolist() if not i.is_dir() and i.filename.lower().endswith((".nds", ".dsi", ".cia"))), None)
+        if hit is None:
+            sys.exit(1)
+        with z.open(hit) as src, open(sys.argv[2], "wb") as dst:
+            shutil.copyfileobj(src, dst, 1024 * 1024)
+except SystemExit:
+    raise
+except Exception:
+    sys.exit(2)
+PY
+            _r=$?
+            if [ "$_r" != 0 ]; then
+                rm -rf "$2/.unzip"
+                [ "$_r" = 1 ] || _r=2
+                return "$_r"
+            fi
+        fi
+        ;;
     esac || { rm -rf "$2/.unzip"; return 2; }
     # (a DSi game's .dsi or .cia too: BananaDS tells them by their contents, not their names)
     _e=$(find "$2/.unzip" -type f \( -iname '*.nds' -o -iname '*.dsi' -o -iname '*.cia' \) | head -n 1)
