@@ -1037,7 +1037,9 @@
       into = h("div", { class: "tpl-grid" }); card.appendChild(into);
     };
     const add = (name, desc, t, fn, pic) => {
-      const th = pic ? h("div", { class: "thumb" }, h("img", { src: pic, alt: "", loading: "lazy" })) : thumb(t);
+      // the pictures load at once: a gallery of two dozen small JPEGs, and the lazily loaded ones below the fold stay
+      // blank until the card is scrolled, which left the bottom rows of the gallery without their pictures
+      const th = pic ? h("div", { class: "thumb" }, h("img", { src: pic, alt: "" })) : thumb(t);
       const b = h("button", { type: "button", class: "tpl" }, th, h("b", null, name), h("span", null, desc)); b.onclick = fn; into.appendChild(b);
     };
     const open = (t) => () => {
