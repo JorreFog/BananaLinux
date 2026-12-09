@@ -561,6 +561,12 @@ namespace banana
 		double dlStarted = 0, nextDl = 0;
 		int utop = 0;					// the page's first row shown
 		std::string updateTool, runDir, updatesDir;
+		std::string backlightDir, volumeTool;	// /sys/class/backlight and the volume script (the tests name their own)
+		double nextLevels = 0;		// when the open Volume and brightness rows look at their levels again (#362: the keys change them)
+		bool levelsShowing() const;
+	public:
+		std::string levelsLine() const;	// the Volume and brightness rows' steps, for the test script's "levels"
+	private:
 		void readOnline();
 		void pollDownload();
 		void startCheck();

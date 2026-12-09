@@ -1318,6 +1318,7 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 		else if (op == "wait") { double ms = 0; cs >> ms; now += ms; }
 		// sleep <ms>: as wait, but the time really passes (a helper process working meanwhile: the update download)
 		else if (op == "sleep") { double ms = 0; cs >> ms; usleep((useconds_t)(ms * 1000)); now += ms; settings.update(now); }
+		else if (op == "levels") logf("levels: %s", settings.levelsLine().c_str());	// the Volume and brightness rows' steps
 		else if (op == "upstate") { settings.update(now); logf("upstate: %s", settings.updateState().c_str()); }
 		// type <text>: typed on the open keyboard at once (the rest of the command, spaces too; never logged)
 		else if (op == "type") { std::string t; std::getline(cs >> std::ws, t); settings.typeText(t); }
@@ -1864,11 +1865,22 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			settings.touch(x1 * k, y1 * k, true);
 			logf("swipe %.0f %.0f -> %.0f %.0f: settings result %d", x1, y1, x2, y2, (int)settings.touch(x2 * k, y2 * k, false));
 		}
-		else if (op == "shot")
+		else if (op == "unlink")
 		{
+			// unlink <path>: remove a test file after a completed headless shot
+			std::string path;
+			std::getline(cs >> std::ws, path);
+			if (path.empty() || std::remove(path.c_str()) != 0) { logf("unlink %s: %s", path.c_str(), strerror(errno)); return 1; }
+			logf("unlink %s", path.c_str());
+		}
+		else if (op == "shot" || op == "snap")
+		{
+			// snap: the menu as one frame on the device shows it, its pictures' loads finished once (a shot settles
+			// twice: a picture the cache dropped meanwhile is back)
 			std::string name; cs >> name;
 			double t0 = 0, t1 = 0;
-			if (settings.isOpen())
+			if (op == "snap") { settle(); t0 = nowMs(); ui.render(); t1 = nowMs(); }
+			else if (settings.isOpen())
 			{
 				settings.update(now);	// what came back since the last command (a press skips the update below)
 				settings.update(now);
@@ -2608,7 +2620,7 @@ int main(int argc, char** argv)
 	// the menu's language (Settings > System > Language): every text laid out goes through its translations; the lines
 	// with none stay English and are listed in /run/banana/lang-missing.txt (for the translator's next round)
 	const std::string langDir = o.assets + "/../lang";
-	if (lang::load(langDir, settings["language"], { "menu", "settings", "systems" }) && lang::active())
+	if (lang::load(langDir, settings["language"], lang::uiParts()) && lang::active())
 	{
 		lang::missingLog(envOr("BANANA_LANG_MISSING", "/run/banana/lang-missing.txt"));
 		rnds::setTranslator(lang::tr32);
@@ -2953,6 +2965,7 @@ int main(int argc, char** argv)
 			ui->setLog([](const std::string& m) { logf("%s", m.c_str()); });
 			worker.attach(uiPtr);
 			ui->setHome(sys);
+			sound.reload(o.assets + "/sounds");
 			sound.play("select");
 			break;
 		}

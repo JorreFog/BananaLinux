@@ -51,9 +51,10 @@ namespace banana
 
 		std::string duration(double s)
 		{
-			if (s < 60) return std::to_string((int)s + 1) + " s";
-			if (s < 3600) return std::to_string((int)(s / 60) + 1) + " min";
-			return std::to_string((int)(s / 3600)) + " h " + std::to_string((int)(s / 60) % 60) + " min";
+			// (one line of its own, so the translations' "%d s", "%d min" and "%d h %d min" find it: #364)
+			if (s < 60) return lang::tr(std::to_string((int)s + 1) + " s");
+			if (s < 3600) return lang::tr(std::to_string((int)(s / 60) + 1) + " min");
+			return lang::tr(std::to_string((int)(s / 3600)) + " h " + std::to_string((int)(s / 60) % 60) + " min");
 		}
 
 		std::string pathJoin(const std::string& dir, const std::string& name) { return !dir.empty() && dir.back() == '/' ? dir + name : dir + "/" + name; }
@@ -859,10 +860,12 @@ namespace banana
 			Top t;
 			const Row* cur = sel[sub] < (int)r.size() ? &r[sel[sub]] : nullptr;
 			std::string clipNote;
+			// (translated here: the help line it is added to is laid out as it is, and the .tsv's frames for these notes
+			// hold the values untouched (#404))
 			if (!rclip.items.empty())
-				clipNote = " In the clipboard: " + clipWhat() + " to download, from " + rclip.title + " " + rclip.dir + ".";
+				clipNote = " " + lang::tr("In the clipboard: " + clipWhat() + " to download, from " + rclip.title + " " + rclip.dir + ".");
 			else if (!clip.empty())
-				clipNote = " In the clipboard: " + what(baseNames(clip)) + (clipOp == files::Op::COPY ? " to copy" : " to move") + ", from " + where(clipFrom) + ".";
+				clipNote = " " + lang::tr("In the clipboard: " + what(baseNames(clip)) + (clipOp == files::Op::COPY ? " to copy" : " to move") + ", from " + where(clipFrom) + ".");
 			// (choosing a folder: what it is for, not the clipboard)
 			if (pick) clipNote.clear();
 			std::string pickNote = pick ? (pick == PICK_UNPACK ? "Unpacking " : "Downloading ") + pickWhat + ": " : "";
@@ -934,7 +937,14 @@ namespace banana
 				else t.accent = files::bytes((uint64_t)e->size) + (e->mtime > 0 ? " \xc2\xb7 " + date(e->mtime) : "");
 				std::string name = ui->fit(e->name, true, 30, 420) == e->name ? "" : e->name + ". ";
 				bool reads = !e->dir && textfile::readable(e->name);
-				t.help = name + (e->dir ? "A opens it, Y marks, X: " : reads ? "A reads it, Y marks, X: " : "Y marks, A or X: ") + "copy, move, rename, delete, unpack, a new folder. B goes up." + clipNote;
+				// (#404) the actions have their own line, with the note after them in a slot; a line's slots take one
+				// character at least, so an empty note is asked for as a space and taken off again. The lead's line
+				// takes the actions as its value, so it is translated first and the actions with the whole.
+				std::string actions = "copy, move, rename, delete, unpack, a new folder. B goes up.";
+				std::string help = lang::tr((e->dir ? "A opens it, Y marks, X: " : reads ? "A reads it, Y marks, X: " : "Y marks, A or X: ") + actions);
+				help = lang::tr(help + (clipNote.empty() ? " " : clipNote));
+				if (clipNote.empty() && help.back() == ' ') help.pop_back();
+				t.help = name + help;
 				if (parts.count(e->name)) t.help = name + "A download is writing it: it takes its own name once it is whole." + clipNote;
 				if (!marked.empty()) t.help = plural((long long)marked.size(), "item marked", "items marked") + ": X for what to do with them." + clipNote;
 				if (pick) t.help = pickNote + name + (e->dir ? "A opens it. Y takes" : "A or Y takes") + " the folder shown (" + where(dir) + "), X makes a new one in it. B goes up; from the cards, back to the download as it was.";

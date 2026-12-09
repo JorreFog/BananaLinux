@@ -409,3 +409,63 @@ ux_mid() { convert "$1" -crop "$(awk -v k=$ux_k -v w=$2 -v x=$3 'BEGIN { printf 
 zh_word=$(ux_mid "$OUT/$size-ux-zh-lib-bot.png" 46 62); zh_cap=$(ux_mid "$OUT/$size-ux-zh-lib-bot.png" 20 34)
 awk -v a="$zh_word" -v b="$zh_cap" -v k=$ux_k 'BEGIN { d = a - b; if (d < 0) d = -d; exit !(a != "" && b != "" && d <= 2 * k) }' \
     || { echo "FAIL $size: Chinese text isn't in the middle of its button (the word's middle at $zh_word, the key cap's at $zh_cap)"; fail=1; }
+# Artwork cache regression: a fixed background image remains visible while scrolling past more than the cache limit
+# of distinct game images. Use the stock canvas theme, with a temporary fixed image inserted for this test only.
+LRUFX=$OUT/ux-lru-fixture-$size
+rm -rf "$LRUFX"; "$HERE/tests/fixture.sh" "$LRUFX" >/dev/null
+mkdir -p "$LRUFX/roms/gba/media/box"
+convert -size 300x200 "gradient:#c04080-#203060" "$OUT/lru-art.png"
+convert -size 300x200 xc:'#26a56b' "$OUT/lru-wallpaper.png"
+for i in $(seq 100 299); do cp "$LRUFX/roms/gba/Orchard Tactics.gba" "$LRUFX/roms/gba/LRU $i.gba"; printf '%s' "$i" >> "$LRUFX/roms/gba/LRU $i.gba"; cp "$OUT/lru-art.png" "$LRUFX/roms/gba/media/box/LRU $i.png"; done
+LRUTHEME=$OUT/ux-lru-theme-$size.json
+python3 - "$HERE/../system/rootfs/usr/share/banana/themes/canvas.json" "$LRUTHEME" "$OUT/lru-wallpaper.png" <<'PY'
+import pathlib, sys
+source, output, wallpaper = map(pathlib.Path, sys.argv[1:])
+theme = source.read_text()
+marker = '        { "type": "rect", "gradient": { "angle": 90, "stops": [ "=alpha(bg, 0.95)", "=alpha(bg, 0.5)" ] } },'
+insert = marker + '\n        { "type": "image", "src": "' + str(wallpaper) + '", "fit": "cover", "x": 0, "y": 0, "w": 60, "h": 30 },'
+if marker not in theme:
+    raise SystemExit("canvas theme library marker missing")
+output.write_text(theme.replace(marker, insert, 1))
+PY
+gl_script="lib 1 0; wait 5000; shot ux-lru-first; unlink $OUT/lru-wallpaper.png"
+for i in $(seq 200); do gl_script="$gl_script; press down; wait 40; snap ux-lru-$i"; done
+"$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
+    --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$LRUFX/roms" --data "$LRUFX/data" \
+    --theme "$LRUTHEME" --script "$gl_script" 2> "$OUT/$size-lru.log" || { echo "FAIL $size: banana-ui (image cache) exited $?"; fail=1; }
+gl_full_crop() { awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 60 * k, 30 * k, 0, 0 }'; }
+gl_probe_crop() { awk -v k=$ux_k 'BEGIN { printf "%dx%d+%d+%d", 6 * k, 6 * k, 1 * k, 1 * k }'; }
+gl_corner() { convert "$1" -crop "$(gl_full_crop)" -format '%[fx:int(255*mean.g)]' info: 2>/dev/null; }
+gl_rgb() { convert "$1" -crop "$(gl_full_crop)" -format '%[fx:int(255*mean.r)],%[fx:int(255*mean.g)],%[fx:int(255*mean.b)]' info: 2>/dev/null; }
+gl_probe() { convert "$1" -crop "$(gl_probe_crop)" -format '%[fx:int(255*mean.r)],%[fx:int(255*mean.g)],%[fx:int(255*mean.b)]' info: 2>/dev/null; }
+a=$(gl_probe "$OUT/$size-ux-lru-first-top.png"); first_rgb=$(gl_rgb "$OUT/$size-ux-lru-first-top.png"); gl_bad=0
+[ "$a" = "38,165,107" ] || { echo "FAIL $size: fixed wallpaper wasn't visible before cache pressure (probe RGB $a; corner mean green $(gl_corner "$OUT/$size-ux-lru-first-top.png"); corner RGB $first_rgb)"; fail=1; }
+for i in $(seq 200); do
+    frame="$OUT/$size-ux-lru-$i-top.png"
+    current=$(gl_probe "$frame")
+    if [ "$current" != "$a" ]; then
+        gl_bad=$((gl_bad + 1))
+        echo "LRU_DIAG $size frame=$i probe_rgb=$current expected_probe_rgb=$a corner_mean_green=$(gl_corner "$frame") corner_rgb=$(gl_rgb "$frame") expected_corner_rgb=$first_rgb"
+    fi
+done
+[ -n "$a" ] && [ $gl_bad = 0 ] || { echo "FAIL $size: fixed wallpaper probe differed in $gl_bad of 200 frames (initial probe RGB $a; corner RGB $first_rgb)"; fail=1; }
+rm -f "$OUT/$size"-ux-lru-[0-9]*
+
+# the volume and brightness keys (bananad) change the volume and the backlights while Display & sound is open (#362): the
+# rows follow them within a second or two, and a press on Volume sets the level the next key starts from. The volume
+# script and the backlights are stand-ins in files (BANANA_VOLUME, BANANA_BACKLIGHT); Display & sound is the third tile
+VB=$UXFX/levels; rm -rf "$VB"; mkdir -p "$VB/bl/backlight0" "$VB/bl/backlight1" "$VB/run"
+echo 255 > "$VB/bl/backlight0/max_brightness"; echo 255 > "$VB/bl/backlight1/max_brightness"
+echo 128 > "$VB/bl/backlight0/brightness"; echo 128 > "$VB/bl/backlight1/brightness"; echo 30 > "$VB/volume.level"
+cat > "$VB/volume" <<EOS
+#!/bin/sh
+case \$1 in get) cat "$VB/volume.level" ;; set) echo "\$2" > "$VB/volume.level" ;; esac
+EOS
+chmod +x "$VB/volume"
+( sleep 1; echo 90 > "$VB/volume.level"; echo 51 > "$VB/bl/backlight1/brightness" ) &
+ux_run levels "home 0; press start; press r; press r; press a; sleep 300; levels; sleep 3500; levels; press right; sleep 300; press left" \
+    BANANA_VOLUME="$VB/volume" BANANA_BACKLIGHT="$VB/bl" BANANA_RUN="$VB/run"
+wait
+ux_check levels "levels: Volume 3, Top brightness 4, Bottom brightness 4"
+ux_check levels "levels: Volume 9, Top brightness 1, Bottom brightness 4"
+[ "$(cat "$VB/volume.level")" = 90 ] || { echo "FAIL $size (levels): Right then Left on Volume left the level at $(cat "$VB/volume.level"), not 90 (a stale row stepped from its old one)"; fail=1; }
