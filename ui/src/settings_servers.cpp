@@ -91,9 +91,10 @@ namespace banana
 
 		std::string duration(int64_t s)
 		{
-			if (s < 60) return std::to_string(s) + " s";
-			if (s < 3600) return std::to_string(s / 60) + " min";
-			return std::to_string(s / 3600) + " h " + std::to_string(s / 60 % 60) + " min";
+			// (one line of its own, so the translations' "%d s", "%d min" and "%d h %d min" find it: #364)
+			if (s < 60) return lang::tr(std::to_string(s) + " s");
+			if (s < 3600) return lang::tr(std::to_string(s / 60) + " min");
+			return lang::tr(std::to_string(s / 3600) + " h " + std::to_string(s / 60 % 60) + " min");
 		}
 
 		// a file's date for its row
@@ -1713,7 +1714,7 @@ namespace banana
 			std::vector<Row> r = rows();
 			Top t = topPanel(r);
 			rnds::Backend* be = ui->be;
-			be->beginScreen(0);
+			ui->beginScreen(0);
 			ui->box("screen", false, 0, 0, 640, 480);
 			ui->box("hero", false, 18, 20, 604, 436);
 			ui->icon("files", 50, 56, 3);
@@ -1730,7 +1731,7 @@ namespace banana
 			}
 			be->endScreen();
 
-			be->beginScreen(1);
+			ui->beginScreen(1);
 			ui->box("screen", false, 0, 0, 640, 480);
 			ui->box("bubble", false, 18, 14, 604, 54);
 			std::string count = r.empty() ? "" : std::to_string(sel[sub] + 1) + " / " + std::to_string(r.size());

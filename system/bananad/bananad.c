@@ -100,10 +100,14 @@ static double sel_since;
 
 static volatile sig_atomic_t reload, stopping;
 static void on_hup(int sig) { (void)sig; reload = 1; }
-static volatile sig_atomic_t in_poll;	/* the main loop's poll: a TERM there is taken by the loop (the recording written out) */
-/* rcK's: the recording written out, then gone. Anywhere but the main loop's poll (a sleep's or a shutdown's own waits,
- * which may not come back to the loop) at once, as before the recorder */
-static void on_term(int sig) { (void)sig; stopping = 1; if (!in_poll) _exit(0); }
+/* the main loop, its poll and its own work, and a sleep from its wake on: a TERM there is taken by the loop at its next
+ * turn (the recording written out). Only the poll before: a TERM while the loop read a datagram of banana-ui's, read
+ * the touchscreen (every 0.2 s while recording), blinked the LED for a marker, or just after a wake, ended bananad at
+ * once, and the last half-minute of the recording was lost at that restart */
+static volatile sig_atomic_t term_to_loop;
+/* rcK's: the recording written out, then gone. Anywhere else (a sleep's or a shutdown's own waits, which may not come
+ * back to the loop) at once, as before the recorder */
+static void on_term(int sig) { (void)sig; stopping = 1; if (!term_to_loop) _exit(0); }
 
 static double mono(void)
 {
@@ -314,17 +318,40 @@ static void osd(const char *what, int percent)
 	if (ui > 0) kill(ui, SIGUSR2);
 }
 
+/* The time away from the game, for banana-ui's play time (#338): the lid shut, or a sleep (suspend_now: the hooks, and
+ * on the charger the whole of it, dark and awake so the charging light stays on). A real suspend doesn't move
+ * CLOCK_MONOTONIC, the clock banana-ui times a game with, so only these count. Without them a game left on the charger
+ * with the lid shut counted every hour as play. /run/banana/away: "<seconds away in all> <since>", since the monotonic
+ * second this time away began, 0 when not away now; banana-ui reads it as a game starts and as it ends. */
+static int in_sleep;	/* suspend_now running */
+static double away_total, away_since;
+static void away_update(void)
+{
+	static int written;
+	int away = in_sleep || lid_closed;
+	if (away && !away_since) away_since = mono();
+	else if (!away && away_since) { away_total += mono() - away_since; away_since = 0; }
+	else if (written) return;
+	FILE *f = fopen("/run/banana/away.new", "w");
+	if (!f) return;
+	fprintf(f, "%.3f %.3f\n", away_total, away_since);
+	if (fclose(f) == 0 && rename("/run/banana/away.new", "/run/banana/away") == 0) written = 1;
+}
+
 /* the lid's state as the kernel has it now (EVIOCGSW), not from events: closed means closed on any device */
 static const char *test_lid;	/* tests (tests/sleep-test.sh): the lid's state from this file, not the kernel */
 static void read_lid(void)
 {
-	if (test_lid) { lid_closed = read_int(test_lid, 0); return; }
-	lid_closed = 0;
-	for (int i = 0; i < ndev; i++) {
-		unsigned long sw[(SW_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
-		if (ioctl(devfd[i], EVIOCGSW(sizeof sw), sw) >= 0 && (sw[SW_LID / (8 * sizeof(long))] >> (SW_LID % (8 * sizeof(long))) & 1))
-			lid_closed = 1;
+	if (test_lid) lid_closed = read_int(test_lid, 0);
+	else {
+		lid_closed = 0;
+		for (int i = 0; i < ndev; i++) {
+			unsigned long sw[(SW_MAX + 8 * sizeof(long)) / (8 * sizeof(long))] = { 0 };
+			if (ioctl(devfd[i], EVIOCGSW(sizeof sw), sw) >= 0 && (sw[SW_LID / (8 * sizeof(long))] >> (SW_LID % (8 * sizeof(long))) & 1))
+				lid_closed = 1;
+		}
 	}
+	away_update();
 }
 
 /* the headphone jack's state as the kernel has it (the codec's jack is an input device with a switch) */
@@ -339,11 +366,17 @@ static int headphones_in(void)
 	return 0;
 }
 
-static void drain_inputs(void)
+static int drain_inputs(void)
 {
+	int saw_power = 0;
 	struct input_event ev[64];
-	for (int i = 0; i < ndev; i++)
-		while (read(devfd[i], ev, sizeof ev) > 0) {}
+	for (int i = 0; i < ndev; i++) {
+		ssize_t r;
+		while ((r = read(devfd[i], ev, sizeof ev)) > 0)
+			for (int k = 0; k < r / (ssize_t)sizeof ev[0]; k++)
+				if (ev[k].type == EV_KEY && ev[k].code == KEY_POWER) saw_power = 1;
+	}
+	return saw_power;
 }
 
 /* ---- sleep ------------------------------------------------------------------------------------------------------
@@ -358,6 +391,14 @@ static int battery_discharging_pct(void);
  * unmounted put the handheld to sleep instead, found asleep hours later */
 static int shutting_down;
 static int powering_off(void) { return shutting_down || access("/run/banana/powering-off", F_OK) == 0; }
+/* rcK's flag, written here too before a game is asked to quit for a shutdown: the menu comes back from the game while
+ * the handheld is still going down, and reads it to leave the game's save unsynced (a sync cut by the power, or one
+ * that put the server's save in place over the resume state just written); the game's next start sends it */
+static void mark_powering_off(void)
+{
+	int fd = open("/run/banana/powering-off", O_WRONLY | O_CREAT | O_CLOEXEC, 0644);
+	if (fd >= 0) close(fd);
+}
 static int sleep_fallback;		/* 0 as configured; 1 devices one at a time; 2 also s2idle (a suspend failed) */
 /* (the fallback to s2idle is for the one sleep that needed it: the next sleep, and a sleep again after the battery
  * check, try deep again. Both handhelds' xhci-hcd fails a suspend now and then ("Clearing Run/Stop bit failed",
@@ -770,6 +811,17 @@ static void ra_button(const char *name)	/* (c: a command of up to 38, the newlin
 	fclose(f);
 }
 
+/* a DS game quit by bananad itself, not through the menu (Power off after sleeping, a shutdown under a game): nds-saves
+ * told what its saves hold now, as the menu tells it when a game ends. The game's resume state belongs with those saves,
+ * and the launcher's nds-saves drops it at the next start when the save is another by then (replaced on a PC) */
+static void nds_played(const char *rom)
+{
+	if (!rom[0]) return;
+	const char *tool = getenv("BANANAD_TEST_NDS_SAVES");	/* (sleep-test.sh's stand-in) */
+	char *played[] = { (char *)(tool ? tool : "/usr/libexec/banana/nds-saves"), (char *)rom, "--played", NULL };
+	run(played);
+}
+
 /* waits up to secs for the game to quit, the backlights kept off meanwhile (a display handed back, or banana-ui's
  * modeset, can switch a panel's backlight on again); 1 when it has */
 static int game_gone(pid_t game, double secs)
@@ -785,6 +837,7 @@ static void sleep_poweroff(pid_t game, pid_t pg, double asleep)
 {
 	sleep_log("asleep %.0f min: the game saved, then shutting down (poweroff_after_sleep_minutes)", asleep / 60);
 	backlights_power(0);
+	mark_powering_off();
 	if (game) {
 		/* quiet: the game runs again for a moment to save. The levels kept first (the next boot restores them), then
 		 * the volume down; not Bluetooth headphones, whose own volume would stay down */
@@ -855,6 +908,7 @@ static void sleep_poweroff(pid_t game, pid_t pg, double asleep)
 			wait = 10;
 		}
 		if (game_gone(game, wait)) {
+			int ds = emu && (!strcmp(emu, "superdrastic") || !strcmp(emu, "bananads"));
 			/* SuperDrastic quits after 5 s whether or not DraStic wrote the state, and BananaDS when it can't
 			 * write it: then an older resume state (or none) is all there is, and the next boot mustn't start the
 			 * game from it as if it were this one (review 0.4.3: resume-boot was written either way) */
@@ -876,6 +930,9 @@ static void sleep_poweroff(pid_t game, pid_t pg, double asleep)
 				}
 				sleep_log("%s saved %s: it starts again at the next boot", emu, rom);
 			}
+			/* (after resume-boot, which the menu, back from the game by now, also reads before it syncs: nds-saves
+			 * reads both saves and syncs the card twice, and resume-boot waited behind that) */
+			if (ds) nds_played(rom);
 		} else sleep_log("the game hasn't quit after %.0f s: shutting down anyway", wait);
 	}
 	backlights_power(0);
@@ -885,13 +942,16 @@ static void sleep_poweroff(pid_t game, pid_t pg, double asleep)
 
 static void suspend_now(const char *why)
 {
-	if (powering_off()) { static int told; if (!told++) say("no sleep (%s): shutting down", why); return; }
+	/* (stopping: a TERM the loop took while it was busy, the stop next: no sleep before it) */
+	if (powering_off() || stopping) { static int told; if (!told++) say("no sleep (%s): shutting down", why); return; }
+	term_to_loop = 0;	/* (a TERM while asleep or dark: gone at once, see on_term) */
 	double t0 = mono();
 	/* the panels dark first: the pre-sleep hooks (Wi-Fi down and its driver unloaded, Bluetooth down) take ~2 s on the
 	 * RG DS Plus, and the panels stayed lit that long with the lid shut. The wake lights them again (below: the lid
 	 * open, or dark while charging) */
 	backlights_power(0);
 	lid_held = 0;
+	in_sleep = 1; away_update();	/* (#338: from here to the wake, no play time) */
 	pid_t game = pid_of("/run/banana/game.pid");
 	pid_t pg = game ? getpgid(game) : 0;
 	if (pg > 0) kill(-pg, SIGSTOP);	/* DraStic's dynarec mustn't run on while the clocks drop (ROCKNIX's finding) */
@@ -899,7 +959,7 @@ static void suspend_now(const char *why)
 	sync();
 	if (sleep_fallback > 1) sleep_fallback = 1;	/* deep again (devices one at a time), see sleep_fallback */
 	sleep_mode();
-	int cycles = 0, rtc_wakes = 0, failures = 0, dark = 0, dark_lid = 0;
+	int cycles = 0, rtc_wakes = 0, failures = 0, dark = 0, dark_active = 0, dark_lid = 0;
 	double asleep = 0, dark_from = 0, led_at = 0;
 	int dark_cap = -1;	/* the battery when the dark state began (a charger that can't keep up: it falls from there) */
 	const char *woke = "?";
@@ -917,6 +977,7 @@ static void suspend_now(const char *why)
 		 * from a sleep), or the charger is pulled out (then a real sleep). Since 0.4.2 a power-button sleep too, not
 		 * only the lid's (#8: the light went out when the handheld was put to sleep on the charger). */
 		if (charger_online()) {
+			dark_active = 1;
 			/* (no Power off after sleeping here: nothing drains, the charging light would go out, and the handheld is
 			 * picked up charged; unplugged, the deadline starts at the real sleep) */
 			off_at = 0;
@@ -948,10 +1009,15 @@ static void suspend_now(const char *why)
 			if (!dark_lid && lid_closed) dark_lid = 1;	/* shut meanwhile: opening it wakes too */
 			continue;
 		}
+		/* unplugged after dark while charging: measure "ms to suspend" from unplug, not from dark entry */
+		if (dark_active) { dark_active = 0; t0 = mono(); }
 		/* the RTC alarm: the sooner of the battery check and the deadline (passed: woken for it, or anything else
-		 * after it with the lid shut, and the game is saved and the handheld shut down) */
-		if (cfg.poweroff_after_min > 0 && !off_at) off_at = time(NULL) + (time_t)(cfg.poweroff_after_min * 60 + 0.5);
-		if (off_at && time(NULL) >= off_at) {
+		 * after it with the lid shut, and the game is saved and the handheld shut down). One reading of the clock for
+		 * the check and the alarm: read again for the alarm, a second that ticked over in between gave an alarm of 0 s,
+		 * which is none, and the handheld slept past the deadline and the battery check until someone woke it */
+		time_t now = time(NULL);
+		if (cfg.poweroff_after_min > 0 && !off_at) off_at = now + (time_t)(cfg.poweroff_after_min * 60 + 0.5);
+		if (off_at && now >= off_at) {
 			if (dark) inputs_grab(0);
 			sleep_poweroff(game, pg, asleep);
 			return;
@@ -969,13 +1035,16 @@ static void suspend_now(const char *why)
 			}
 		}
 		int secs = (int)(cfg.sleep_check_hours * 3600);
-		if (off_at && (secs <= 0 || off_at - time(NULL) < secs)) secs = (int)(off_at - time(NULL));
+		if (off_at && (secs <= 0 || off_at - now < secs)) secs = (int)(off_at - now);	/* (>= 1: checked above) */
 		time_t alarm = rtc_alarm(secs);
 		double t_in = mono();
 		struct timespec b0, b1;
 		clock_gettime(CLOCK_BOOTTIME, &b0);	/* BOOTTIME counts the time asleep, MONOTONIC doesn't */
-		if (cycles == 0) sleep_log("sleep (%s): %.0f ms to suspend%s", why, (t_in - t0) * 1000, game ? ", game paused" : "");
+		if (cycles == 0 && failures == 0) sleep_log("sleep (%s): %.0f ms to suspend%s", why, (t_in - t0) * 1000, game ? ", game paused" : "");
 		rec_flush();	/* (the recording on the card before the sleep) */
+		drain_inputs();	/* clear pre-suspend events so an earlier KEY_POWER is not misattributed on wake */
+		read_lid();
+		int lid_at_sleep = lid_closed;
 		int r = write_file("/sys/power/state", "mem");
 		int err = errno;
 		clock_gettime(CLOCK_BOOTTIME, &b1);
@@ -984,7 +1053,6 @@ static void suspend_now(const char *why)
 		read_str("/sys/class/rtc/rtc0/wakealarm", pending, sizeof pending);
 		int rtc_fired = alarm && (!pending[0] || time(NULL) >= alarm);
 		rtc_alarm(0);
-		cycles++;
 		if (r) {
 			/* it didn't suspend: devices one at a time, then the lighter s2idle, then give up and blank the panels.
 			 * Already one at a time (an earlier sleep failed): that once more before s2idle */
@@ -1000,6 +1068,7 @@ static void suspend_now(const char *why)
 			if (lid_closed) lid_retry_off = 1;
 			break;
 		}
+		cycles++;	/* the suspends that happened: a failed one doesn't count as "slept again" */
 		asleep += (b1.tv_sec - b0.tv_sec) + (b1.tv_nsec - b0.tv_nsec) / 1e9;
 		failures = 0;	/* it slept: a sleep again (the battery check, the lid still shut) starts from deep */
 		if (sleep_fallback > 1) { sleep_fallback = 1; sleep_mode(); }
@@ -1017,10 +1086,11 @@ static void suspend_now(const char *why)
 		}
 		read_lid();
 		if (lid_closed && cfg.lid_sleep) { woke = "lid shut"; continue; }	/* not meant: back to sleep */
-		woke = lid_closed ? "power button" : "lid opened";
+		woke = (lid_at_sleep && !lid_closed) ? "lid opened" : NULL;
 		break;
 	}
-	/* awake: the game and the menu first */
+	/* awake: the game and the menu first. From here on back to the loop (a TERM now: the recording written out there) */
+	term_to_loop = 1;
 	double t_wake = mono();
 	/* the panels on when the lid is open: dark while charging, or dark from a lid shut with lid_sleep off before a
 	 * power-button sleep (the lid-open event that would light them is drained below) */
@@ -1033,9 +1103,15 @@ static void suspend_now(const char *why)
 	undim();
 	hooks("post", 1);
 	panel_off_again();
-	/* the press that woke us comes in now: it is not a new request. Draining also drops the lid-open event, so the
-	 * lid's state is read from the kernel instead */
-	drain_inputs();
+	/* drain evdev after wake so the wake press is not handled as a new sleep request. Draining also drops the
+	 * lid-open event, so the lid's state is read from the kernel above ("lid opened" takes precedence when the lid
+	 * was shut at sleep). Otherwise, "power button" means a KEY_POWER event was observed on /dev/input between the
+	 * pre-suspend drain and this post-wake drain — evidence of a press around the wake, not kernel IRQ proof of
+	 * wake causation (a press just before freeze, right after wake, or from an external HID keyboard also emits
+	 * KEY_POWER, while a hardware pwrkey wake that delivers no evdev KEY_POWER logs "other"). */
+	int woke_power = drain_inputs();
+	if (!woke) woke = woke_power ? "power button" : "other";
+	in_sleep = 0;	/* (read_lid ends the time away when the lid is open: #338) */
 	read_lid();
 	if (!lid_closed) lid_retry_off = 0;	/* (the lid's opening was drained above: what its event would have done) */
 	/* a sleep the menu asked for half a second before this one began (Power > Sleep, then the lid shut at once) is
@@ -1054,15 +1130,20 @@ static void suspend_now(const char *why)
 
 static void shutdown_now(const char *why)
 {
+	term_to_loop = 0;	/* (a TERM during its wait for the game: gone at once) */
 	say("shutting down (%s)", why);
 	shutting_down = 1;
 	rec("power", "shutting down (%s)", why);
 	rec_flush();
+	mark_powering_off();
 	pid_t game = pid_of("/run/banana/game.pid");
 	if (game) {
 		pid_t pg = getpgid(game);
+		char rom[1024] = "";
+		if (pg > 0 && (pgrp_member(pg, "drastic") || pgrp_member(pg, "bananads"))) game_rom(game, rom, sizeof rom);
 		kill(pg > 0 ? -pg : game, SIGTERM);	/* let the emulator write its saves */
 		for (int i = 0; i < 50 && kill(game, 0) == 0; i++) usleep(100000);
+		if (kill(game, 0) != 0) nds_played(rom);
 	}
 	sync();
 	/* busybox init runs /etc/init.d/rcK (unmount, sync) on SIGUSR2 = poweroff */
@@ -1811,6 +1892,37 @@ static int quiet_scan(void)
 	return 1;
 }
 
+/* The buttons bananad follows from press to release (power: held 2 s shuts down; F: the volume keys change the
+ * brightness; Select: the recorder's marker), after the devices were opened again: an event that came between the last
+ * read and the close went with the old descriptors (the 0.2 s the loop waits for a new node, mostly). A release lost
+ * that way left the button "held": a tap of the power button as a pad connected, or as a port's virtual pad
+ * (gptokeyb's uinput device) came or went, shut the handheld down 2 s later. So what the kernel says is held now
+ * (EVIOCGKEY) takes a button bananad still has down back up; the tap itself is dropped, no sleep from it.
+ * (Only asked while one is down: the ioctl also empties the descriptor's queue of key events.) */
+static const char *test_keys;	/* tests (tests/sleep-test.sh): the codes of the keys held now from this file, not the kernel */
+static void read_held(void)
+{
+	if (!power_down && !fn_held && !sel_down) return;
+	int known = 0, power = 0, fn = 0, sel = 0;
+	if (test_keys) {
+		FILE *f = fopen(test_keys, "r");
+		if (!f) return;
+		known = 1;
+		for (int c; fscanf(f, "%d", &c) == 1; ) { power |= c == KEY_POWER; fn |= c == BTN_MODE; sel |= c == BTN_SELECT; }
+		fclose(f);
+	}
+	for (int i = 0; i < ndev && !test_keys; i++) {
+		unsigned long keys[(KEY_CNT + 8 * sizeof(long) - 1) / (8 * sizeof(long))] = { 0 };
+		if (ioctl(devfd[i], EVIOCGKEY(sizeof keys), keys) < 0) continue;
+		known = 1;
+		power |= test_bit(keys, KEY_POWER); fn |= test_bit(keys, BTN_MODE); sel |= test_bit(keys, BTN_SELECT);
+	}
+	if (!known) return;
+	if (power_down && !power) { power_down = 0; say("the power button's release was lost while the input devices were opened again: not held"); }
+	if (fn_held && !fn) fn_held = 0;
+	if (sel_down && !sel) sel_down = 0;
+}
+
 static void open_inputs(void)
 {
 	for (int i = 0; i < ndev; i++) close(devfd[i]);
@@ -1840,6 +1952,7 @@ static void open_inputs(void)
 	}
 	closedir(d);
 	read_lid();
+	read_held();
 }
 
 /* the game running is a DS one (its command line): its emulator passes the lid on to the game */
@@ -1896,6 +2009,7 @@ static void handle(const struct input_event *e)
 	if (e->type == EV_KEY) { last_input = now; undim(); }
 	if (e->type == EV_SW && e->code == SW_LID) {
 		lid_closed = e->value;
+		away_update();	/* (#338: the lid shut is no play time) */
 		if (!lid_closed) { if (lid_sleep_at > 0) say("lid opened again before the sleep"); undim(); lid_retry_off = 0; lid_sleep_at = 0; lid_held = 0; }
 		/* a DS game: the panels dark now, the sleep 1.5 s later, so the game sees its lid close first (BananaDS and
 		 * SuperDrastic read the hall sensor too: its sleep mode, its lid sound); opened before that, no sleep */
@@ -2014,12 +2128,16 @@ static void rec_minute(void)
 		read_str(p, s, sizeof s);
 		if (strcmp(s, "Battery")) continue;
 		#define PS(f) (snprintf(p, sizeof p, "/sys/class/power_supply/%s/" f, e->d_name), p)
-		/* (the rk817's gauge has only the averages) */
-		int pct = read_int(PS("capacity"), -1), mv = read_int(PS("voltage_now"), read_int(PS("voltage_avg"), 0)) / 1000;
-		int ma = read_int(PS("current_now"), read_int(PS("current_avg"), 0)) / 1000, t = read_int(PS("temp"), -1000);
+		/* (the rk817's gauge has only the averages. One PS() a statement: they share p, and as one call's two
+		 * arguments, in the order the compiler chose, the average's path could be the one read for "now" too) */
+		int pct = read_int(PS("capacity"), -1), mv = read_int(PS("voltage_avg"), 0), ma = read_int(PS("current_avg"), 0);
+		mv = read_int(PS("voltage_now"), mv) / 1000;
+		ma = read_int(PS("current_now"), ma) / 1000;
+		int t = read_int(PS("temp"), -1000);
 		read_str(PS("status"), st, sizeof st);
 		#undef PS
-		if (t > -1000) rec("battery", "%d%% %s, %d mV, %d mA, %d.%d C", pct, st, mv, ma, t / 10, abs(t % 10));
+		/* (tenths of a degree; the sign by itself: -0.5 C is t / 10 = 0, and was written "0.5 C") */
+		if (t > -1000) rec("battery", "%d%% %s, %d mV, %d mA, %s%d.%d C", pct, st, mv, ma, t < 0 ? "-" : "", abs(t) / 10, abs(t) % 10);
 		else rec("battery", "%d%% %s, %d mV, %d mA", pct, st, mv, ma);
 		break;
 	}
@@ -2050,6 +2168,7 @@ int main(int argc, char **argv)
 	(void)argc; (void)argv;
 	openlog("bananad", LOG_PID, LOG_DAEMON);
 	test_lid = getenv("BANANAD_TEST_LID");
+	test_keys = getenv("BANANAD_TEST_KEYS");
 	load_conf("/etc/banana/bananad.conf");
 	load_conf("/data/banana/bananad.conf");
 	load_timezone();
@@ -2062,10 +2181,14 @@ int main(int argc, char **argv)
 	signal(SIGCHLD, SIG_DFL);
 	signal(SIGPIPE, SIG_IGN);	/* a game's pipe that closed must not take the daemon with it */
 	struct sigaction sa = { 0 };
-	sa.sa_handler = on_hup;		/* no SA_RESTART: poll() returns, and the loop reloads */
+	sa.sa_handler = on_hup;		/* no SA_RESTART: the loop's wait returns, and the loop reloads */
 	sigaction(SIGHUP, &sa, NULL);
 	sa.sa_handler = on_term;
 	sigaction(SIGTERM, &sa, NULL);
+	sigset_t loop_sigs, sigs_before;	/* (the two the loop's wait must not miss, below) */
+	sigemptyset(&loop_sigs);
+	sigaddset(&loop_sigs, SIGHUP);
+	sigaddset(&loop_sigs, SIGTERM);
 	mkdir("/run/banana", 0755);
 	/* a menu Sleep asked for while bananad wasn't running would otherwise come true at the next, unrelated SIGHUP
 	 * (any settings change): dropped */
@@ -2101,6 +2224,7 @@ int main(int argc, char **argv)
 	if (rf) fclose(rf);
 
 	for (;;) {
+		term_to_loop = 1;	/* (again after a sleep or a shutdown_now that came back here) */
 		struct pollfd pf[MAXDEV + 3];
 		int n = 0;
 		for (int i = 0; i < ndev; i++) pf[n++] = (struct pollfd){ devfd[i], POLLIN, 0 };
@@ -2136,9 +2260,15 @@ int main(int argc, char **argv)
 		if (lid_sleep_at > 0) { double d = lid_sleep_at - tnow; if (d < wait) wait = d > 0 ? d : 0; }
 		if (menu_sleep_at > 0) { double d = menu_sleep_at - tnow; if (d < wait) wait = d > 0 ? d : 0; }
 		int timeout = wait <= 0 ? 20 : (int)(wait * 1000) + 20;
-		in_poll = 1;
-		if (!stopping) poll(pf, n, timeout);
-		in_poll = 0;
+		/* SIGHUP and SIGTERM are held back from the look at their flags until the wait itself has begun (ppoll lets
+		 * them in as it starts to wait). A SIGHUP that came while the loop was busy (alsactl storing the volume, the
+		 * volume script, the 0.2 s for a new input device) only set its flag, and poll() then slept on for up to a
+		 * minute, until the next battery look or a button: a setting not taken, the menu's Sleep not slept, which
+		 * then came at the next press. A flag already up: no wait at all. */
+		struct timespec ts = { timeout / 1000, timeout % 1000 * 1000000L };
+		sigprocmask(SIG_BLOCK, &loop_sigs, &sigs_before);
+		if (!stopping && !reload) ppoll(pf, n, &ts, &sigs_before);
+		sigprocmask(SIG_SETMASK, &sigs_before, NULL);
 		double now = mono();
 		sound_poll();
 		if (stopping) {	/* a restart or a turn-off from the menu, an update: banana-ui's last events, then the card's copy */

@@ -1,0 +1,1568 @@
+# BananaOS translation: Brazilian Portuguese (Português do Brasil)
+# Translated by marlupatrocinio.
+# Made by tools/lang-from-docx.py from BananaOS-0.5.0-translation-pt-BR.docx. Columns: part, context, English, translation.
+#: language = Português (Brasil)
+#: language-en = Brazilian Portuguese
+#: translated-by = marlupatrocinio
+menu		Ready	Pronto
+menu		Fav	Fav
+menu		Start	Iniciar
+menu		Resume	Continuar
+menu		Back	Voltar
+menu		No games	Sem jogos
+menu		Starting	Iniciando
+menu		Plays	Partidas
+menu		Last played	Último jogo
+menu		Time	Tempo
+menu		Game	Jogo
+menu		Games	Jogos
+menu		Played	Jogado
+menu		App	App
+menu		{n} game	{n} jogo
+menu		{n} games	{n} jogos
+menu		Last played: {game}	Último jogo: {game}
+menu		Play	Jogar
+menu		No games yet	Nenhum jogo ainda
+menu		{unlocked} / {total} achievements	{unlocked} / {total} conquistas
+menu		Library	Biblioteca
+menu		Open	Abrir
+menu		Favourite	Favoritar
+menu		Unfavourite	Desfavoritar
+menu		Systems	Sistemas
+menu		Never	Nunca
+menu		Sunday	Domingo
+menu		Monday	Segunda-feira
+menu		Tuesday	Terça-feira
+menu		Wednesday	Quarta-feira
+menu		Thursday	Quinta-feira
+menu		Friday	Sexta-feira
+menu		Saturday	Sábado
+menu		Jan	jan
+menu		Feb	fev
+menu		Mar	mar
+menu		Apr	abr
+menu		May	mai
+menu		Jun	jun
+menu		Jul	jul
+menu		Aug	ago
+menu		Sep	set
+menu		Oct	out
+menu		Nov	nov
+menu		Dec	dez
+menu		Today	Hoje
+menu		Yesterday	Ontem
+menu		Last week	Semana passada
+menu		Favorites	Favoritos
+menu		Collection	Coleção
+menu		Not played yet	Ainda não jogado
+menu		Can't read the card's games	Não foi possível ler os jogos do cartão
+menu		Nothing here yet	Nada aqui ainda
+menu		The BANANA partition needs exFAT	A partição BANANA precisa ser exFAT
+menu		Y on a game adds it here	Y em um jogo o adiciona aqui
+menu		Copy {.ext} files to roms/{folder}	Copie arquivos {.ext} para roms/{folder}
+menu		Battery nearly empty: {percent}%	Bateria quase vazia: {percent}%
+menu		Save your game now. At {percent} Banana closes it and shuts down.	Salve seu jogo agora. Em {percent} o Banana fecha o jogo e desliga.
+menu		Battery low: {percent}%	Bateria fraca: {percent}%
+menu		Plug in the charger soon. At {percent} Banana closes the game and shuts down.	Conecte o carregador logo. Em {percent} o Banana fecha o jogo e desliga.
+menu		Time to find the charger.	Hora de procurar o carregador.
+menu		banana-perf {value}	banana-perf {value}
+menu		Brightness	Brilho
+menu		Volume	Volume
+menu		Starting...	Iniciando...
+menu		%ldh %02ldm	%ldh %02ldm
+menu		Recently played	Jogados recentemente
+menu		Search	Buscar
+menu		No games match	Nenhum jogo corresponde
+menu		SELECT searches again	SELECT busca de novo
+menu		Charging	Carregando
+menu		Full	Cheia
+menu		Favorite	Favorito
+menu		Last played: {sys.resumeTitle}  ·  X to resume	Último jogo: {sys.resumeTitle}  ·  X para continuar
+menu		Plays: {either(game.plays, '0')}	Partidas: {either(game.plays, '0')}
+menu		Time: {either(game.time, '0m')}	Tempo: {either(game.time, '0m')}
+menu		Options	Opções
+menu		--assets {shellQuote} --splash {shellQuote} --banana {shellQuote} --systems {shellQuote} --roms {shellQuote}	--assets {shellQuote} --splash {shellQuote} --banana {shellQuote} --systems {shellQuote} --roms {shellQuote}
+menu		Reading the second SD card	Lendo o segundo cartão SD
+menu		Looking for games	Procurando jogos
+menu		Its games join the list in a moment	Os jogos dele entram na lista em instantes
+menu		The game list is updated in a moment	A lista de jogos será atualizada em instantes
+menu		The list is updated on the home screen	A lista é atualizada na tela inicial
+settings		1 package	1 pacote
+settings		{n} packages	{n} pacotes
+settings		UTC	UTC
+settings		London, Dublin, Lisbon	Londres, Dublin, Lisboa
+settings		Lagos, Algiers, Kinshasa	Lagos, Argel, Kinshasa
+settings		Amsterdam, Berlin, Paris, Rome	Amsterdã, Berlim, Paris, Roma
+settings		Johannesburg, Harare	Joanesburgo, Harare
+settings		Athens, Helsinki, Kyiv	Atenas, Helsinque, Kiev
+settings		Cairo	Cairo
+settings		Istanbul, Riyadh, Nairobi	Istambul, Riad, Nairóbi
+settings		Moscow	Moscou
+settings		Dubai, Baku	Dubai, Baku
+settings		Karachi, Tashkent, Almaty	Karachi, Tashkent, Almaty
+settings		India, Sri Lanka	Índia, Sri Lanka
+settings		Bangkok, Jakarta, Hanoi	Bangkok, Jacarta, Hanói
+settings		Beijing, Singapore, Perth	Pequim, Singapura, Perth
+settings		Tokyo, Seoul	Tóquio, Seul
+settings		Adelaide	Adelaide
+settings		Brisbane, Guam	Brisbane, Guam
+settings		Sydney, Melbourne	Sydney, Melbourne
+settings		Auckland	Auckland
+settings		Honolulu	Honolulu
+settings		Anchorage	Anchorage
+settings		Los Angeles, Tijuana	Los Angeles, Tijuana
+settings		Phoenix, Vancouver, Yukon	Phoenix, Vancouver, Yukon
+settings		Denver	Denver
+settings		Mexico City, Calgary	Cidade do México, Calgary
+settings		Chicago	Chicago
+settings		New York, Toronto	Nova York, Toronto
+settings		Halifax	Halifax
+settings		Santiago	Santiago
+settings		Buenos Aires, Sao Paulo	Buenos Aires, São Paulo
+settings		Look & sound	Tela e som
+settings		Theme	Tema
+settings		ROCKNIXDS Pixel's two palettes, dark or light for daylight; Carts (experimental): your games as cartridges on a shelf, in a clean typeface; or a theme of your own: a .json in banana/themes on the card (banana/themes/README.txt says how).	As duas paletas do ROCKNIXDS Pixel, escura ou clara para a luz do dia; Carts (experimental): seus jogos como cartuchos numa prateleira, com uma fonte limpa; ou um tema seu: um .json em banana/themes no cartão (banana/themes/README.txt explica como).
+settings		Dark	Escuro
+settings		Light	Claro
+settings		Carts	Carts
+settings		Accent colour	Cor de destaque
+settings		The colour of the selection, the logo and the boot animation's banana.	A cor da seleção, do logo e da banana da animação de inicialização.
+settings		Yellow	Amarelo
+settings		Blue	Azul
+settings		Red	Vermelho
+settings		Green	Verde
+settings		Purple	Roxo
+settings		Pink	Rosa
+settings		Brightness	Brilho
+settings		The top screen's backlight. F + volume changes both screens anywhere, in games too.	A luz de fundo da tela de cima. F + volume muda as duas telas em qualquer lugar, nos jogos também.
+settings		Motion	Movimento
+settings		The top screen's bob and shine. Off holds it still and saves a little battery.	O balanço e o brilho da tela de cima. Desligado a deixa parada e economiza um pouco de bateria.
+settings		On	Ligado
+settings		Off	Desligado
+settings		Volume	Volume
+settings		The speakers or the headphones, whichever is playing. The volume keys change it anywhere.	Os alto-falantes ou os fones de ouvido, o que estiver tocando. As teclas de volume o mudam em qualquer lugar.
+settings		Menu sounds	Sons do menu
+settings		The menu's clicks, and the cartridge going into the console.	Os cliques do menu e o cartucho entrando no console.
+settings		Battery	Bateria
+settings		The battery on the top screen: its icon, or its icon and how full it is.	A bateria na tela de cima: seu ícone, ou o ícone e quanto ela está cheia.
+settings		Icon	Ícone
+settings		Icon and %	Ícone e %
+settings		Clock	Relógio
+settings		How the time on the top screen is written.	Como a hora aparece na tela de cima.
+settings		Boot animation	Animação de inicialização
+settings		The bananas and the cartridge while Banana starts, and backwards when it shuts down. Off goes straight to the menu once it is ready, and straight to black.	As bananas e o cartucho enquanto o Banana inicia, e ao contrário quando desliga. Desligado vai direto ao menu quando ele estiver pronto, e direto ao preto.
+settings		Sleep & power	Repouso e energia
+settings		Sleep when idle	Repousar quando ocioso
+settings		In the menu, after this long with no button pressed. Never while a game is running.	No menu, após esse tempo sem apertar nenhum botão. Nunca durante um jogo.
+settings		Never	Nunca
+settings		5 minutes	5 minutos
+settings		10 minutes	10 minutos
+settings		15 minutes	15 minutos
+settings		30 minutes	30 minutos
+settings		Dim when idle	Escurecer quando ocioso
+settings		In the menu, the panels go down to a third after this long with no button pressed, and back at the first press. Never while a game is running.	No menu, as telas baixam para um terço após esse tempo sem apertar nenhum botão, e voltam ao primeiro toque. Nunca durante um jogo.
+settings		1 minute	1 minuto
+settings		2 minutes	2 minutos
+settings		Closing the lid	Ao fechar a tampa
+settings		Sleep with the lid: the game pauses, opening the lid carries on where you were.	Repousar com a tampa: o jogo pausa, e abrir a tampa continua de onde você estava.
+settings		Sleeps	Repousa
+settings		Does nothing	Não faz nada
+settings		Waking up	Ao despertar
+settings		Fast: the handheld's parts wake up together. Careful: one after the other, slower but the safest. Banana switches to Careful by itself if a sleep ever fails.	Rápido: as partes do portátil despertam juntas. Cuidadoso: uma depois da outra, mais lento porém o mais seguro. O Banana muda para Cuidadoso sozinho se um repouso falhar.
+settings		Fast	Rápido
+settings		Careful	Cuidadoso
+settings		LEDs	LEDs
+settings		Green, red when the battery is low, blinking red when nearly empty, amber while charging.	Verde, vermelho com bateria fraca, vermelho piscando quando quase vazia, âmbar enquanto carrega.
+settings		Bright	Forte
+settings		Dim	Fraco
+settings		Nintendo DS	Nintendo DS
+settings		Emulator	Emulador
+settings		SuperDrastic: DraStic straight onto both panels, with its own governor. BananaDS: Banana's own emulator (melonDS's core). Both draw 3D with the Gengis Engine at 2x and have their menu on L3; each keeps its own settings below. X on a game in the library picks one for that game alone.	SuperDrastic: o DraStic direto nas duas telas, com seu próprio governor. BananaDS: o emulador do próprio Banana (núcleo do melonDS). Ambos desenham o 3D com o Gengis Engine em 2x e têm seu menu no L3; cada um guarda suas próprias configurações abaixo. X em um jogo da biblioteca escolhe um só para aquele jogo.
+settings		SuperDrastic	SuperDrastic
+settings		BananaDS	BananaDS
+settings		Quick resume	Retomada rápida
+settings		On: quitting keeps where you are, and the game goes on from there next time (a shutdown too). Off: quitting ends the game, which starts from its title next time.	Ligado: sair guarda onde você está, e o jogo continua dali na próxima vez (desligar também). Desligado: sair encerra o jogo, que começa da tela de título na próxima vez.
+settings		None	Nenhum
+settings		Crisp	Nítido
+settings		Crisp + DS colours	Nítido + cores DS
+settings		LCD grid	Grade LCD
+settings		LCD grid + colours	Grade LCD + cores
+settings		FSR	FSR
+settings		LCD (DS colours)	LCD (cores DS)
+settings		LCD 1x	LCD 1x
+settings		LCD 3x	LCD 3x
+settings		Fast LCD	LCD rápido
+settings		DS colours	Cores DS
+settings		Retro	Retrô
+settings		Bevel	Chanfro
+settings		Sharp bilinear	Bilinear nítido
+settings		Sharp + scanlines	Nítido + scanlines
+settings		Fast CRT	CRT rápido
+settings		Sharp pixels (integer)	Pixels nítidos (inteiro)
+settings		Integer fill	Inteiro preenchido
+settings		LCD grid 2x	Grade LCD 2x
+settings		Dot (MiZai)	Dot (MiZai)
+settings		Dot (MiZai, RG DS+)	Dot (MiZai, RG DS+)
+settings		Retro tiles	Blocos retrô
+settings		DraStic LCD	DraStic LCD
+settings		DraStic LCD + colours	DraStic LCD + cores
+settings		DraStic Quilez	DraStic Quilez
+settings		DraStic sharp	DraStic nítido
+settings		DraStic sharp + colours	DraStic nítido + cores
+settings		DraStic fast LCD	DraStic LCD rápido
+settings		DraStic fast LCD + colours	DraStic LCD rápido + cores
+settings		Sharp pixels: every DS pixel an exact square, no blur (4x4 on the RG DS Plus, 2x2 in a frame on the RG DS). Crisp: exact pixel-area scaling. Grid and LCD: the DS's screen grid. Colours: the DS's own, duller colours. CRT: a TV's scanlines. FSR: smooth edges, the heaviest. None: smooth scaling, no GPU work. Your own: .frag files in banana/shaders (letters, digits and . _ + - in the name).	Pixels nítidos: cada pixel do DS um quadrado exato, sem borrão (4x4 no RG DS Plus, 2x2 numa moldura no RG DS). Nítido: escala exata por área de pixel. Grade e LCD: a grade da tela do DS. Cores: as cores do próprio DS, mais apagadas. CRT: as scanlines de uma TV. FSR: bordas suaves, o mais pesado. Nenhum: escala suave, sem trabalho da GPU. Os seus: arquivos .frag em banana/shaders (letras, dígitos e . _ + - no nome).
+settings		Shader	Shader
+settings		3D resolution	Resolução 3D
+settings		2x draws the DS's 3D at twice its size on these panels. 1x is the DS's own, the lightest. 3x and 4x (experimental): three or four times (4x is the RG DS Plus panels' own size), the sharpest and the heaviest: a busy 3D scene can drop below full speed.	2x desenha o 3D do DS no dobro do tamanho nestas telas. 1x é o do próprio DS, o mais leve. 3x e 4x (experimental): três ou quatro vezes (4x é o tamanho nativo das telas do RG DS Plus), o mais nítido e o mais pesado: uma cena 3D movimentada pode cair abaixo da velocidade total.
+settings		Edge marking	Contorno de bordas
+settings		The outlines some games draw round their 3D models (Zelda, Kirby, many Pokémon battles). Off leaves them out.	Os contornos que alguns jogos desenham em volta dos modelos 3D (Zelda, Kirby, muitas batalhas de Pokémon). Desligado os omite.
+settings		Fog	Neblina
+settings		The distance fog some games draw in 3D. Off leaves it out.	A neblina de distância que alguns jogos desenham em 3D. Desligado a omite.
+settings		Frame pacing	Ritmo de quadros
+settings		Panels runs the DS at the panels' 60 Hz, a new frame every refresh (0.3% fast, the sound matched). DS rate keeps the DS's own 59.83 Hz, a frame shown twice every ~6 s.	Telas roda o DS nos 60 Hz das telas, um quadro novo a cada atualização (0,3% mais rápido, com o som ajustado). Taxa do DS mantém os 59,83 Hz do próprio DS, com um quadro mostrado duas vezes a cada ~6 s.
+settings		Panels	Telas
+settings		DS rate	Taxa do DS
+settings		CPU clock	Clock da CPU
+settings		Saves battery finds the lowest clock each game runs at full speed and remembers it. Always full keeps the top clock.	Economizar bateria encontra o menor clock em que cada jogo roda em velocidade total e o memoriza. Sempre no máximo mantém o clock mais alto.
+settings		Saves battery	Economizar bateria
+settings		Always full	Sempre no máximo
+settings		Timing	Sincronia
+settings		Accurate is melonDS's own. Fast lets the two CPUs run longer between meeting (about 10% faster), but it can break a game: Golden Sun: Dark Dawn loses its 3D world.	Preciso é o do próprio melonDS. Rápido deixa as duas CPUs rodarem mais tempo entre os encontros (cerca de 10% mais rápido), mas pode quebrar um jogo: Golden Sun: Dark Dawn perde seu mundo 3D.
+settings		Accurate	Preciso
+settings		Microphone	Microfone
+settings		How loud a word or a blow must be to reach the game. Off: the game hears nothing from the mic, and the in-game menu's Blow still works for a game that wants one.	Quão alto uma palavra ou um sopro deve ser para chegar ao jogo. Desligado: o jogo não ouve nada do microfone, e o Soprar do menu do jogo ainda funciona para um jogo que precise.
+settings		Medium	Médio
+settings		High	Alto
+settings		Low	Baixo
+settings		2x draws the DS's 3D at twice its size on these panels, at full speed with SuperDrastic.	2x desenha o 3D do DS no dobro do tamanho nestas telas, em velocidade total com o SuperDrastic.
+settings		Other systems	Outros sistemas
+settings		Screen	Tela
+settings		Which panel the systems other than the DS use (RetroArch). The other one shows the game panel (Second screen), or is switched off.	Qual tela os sistemas que não são o DS usam (RetroArch). A outra mostra o painel do jogo (Segunda tela), ou fica desligada.
+settings		Top	Cima
+settings		Bottom	Baixo
+settings		Second screen	Segunda tela
+settings		While a game plays on one screen, the other shows its RetroAchievements and tiles to save, load, open RetroArch's menu, fast forward and quit (by touch when they are on the bottom screen). Off: the other screen stays dark.	Enquanto um jogo roda numa tela, a outra mostra suas RetroAchievements e blocos para salvar, carregar, abrir o menu do RetroArch, avançar rápido e sair (por toque quando estão na tela de baixo). Desligado: a outra tela fica apagada.
+settings		Game panel	Painel do jogo
+settings		Network	Rede
+settings		Wi-Fi	Wi-Fi
+settings		The networks around: A on one joins it, with a password typed on the keyboard here (or by touch).	As redes por perto: A em uma delas conecta, com a senha digitada no teclado aqui (ou por toque).
+settings		File sharing	Compartilhamento de arquivos
+settings		System	Sistema
+settings		Time zone	Fuso horário
+settings		The clock's time zone, summer time included, for the menu and the games (a DS game's clock too). The time itself comes from Wi-Fi or the handheld's own clock.	O fuso horário do relógio, horário de verão incluído, para o menu e os jogos (o relógio de um jogo de DS também). A hora em si vem do Wi-Fi ou do relógio do próprio portátil.
+settings		Update	Atualizar
+settings		A new version of Banana, downloaded from GitHub over Wi-Fi or from a package on the card, written to the other slot and run from the next restart; this one stays as it is until then.	Uma nova versão do Banana, baixada do GitHub pelo Wi-Fi ou de um pacote no cartão, gravada no outro slot e usada a partir da próxima reinicialização; esta continua como está até lá.
+settings		Box art	Capas
+settings		Covers, title screens, genres and years for your games, from libretro's free collections (no account, Wi-Fi needed). It keeps going in the background; games that already have art are skipped, so running it again only fetches what is new.	Capas, telas de título, gêneros e anos dos seus jogos, das coleções gratuitas do libretro (sem conta, precisa de Wi-Fi). Continua em segundo plano; jogos que já têm arte são pulados, então rodar de novo só busca o que é novo.
+settings		Previous version	Versão anterior
+settings		Restarts into the other slot: the version that ran before the last update. Press A twice.	Reinicia no outro slot: a versão que rodava antes da última atualização. Aperte A duas vezes.
+settings		SSH	SSH
+settings		First-time setup	Configuração inicial
+settings		The steps from the first boot again: Wi-Fi, the time zone and the RetroAchievements account (ScreenScraper: not available yet).	Os passos da primeira inicialização de novo: Wi-Fi, o fuso horário e a conta RetroAchievements (ScreenScraper: ainda não disponível).
+settings		About	Sobre
+settings		Restart	Reiniciar
+settings		Restarts the handheld. Press A twice.	Reinicia o portátil. Aperte A duas vezes.
+settings		Shut down	Desligar
+settings		Turns the handheld off. Press A twice. (Or hold the power button.)	Desliga o portátil. Aperte A duas vezes. (Ou segure o botão de energia.)
+settings		%.1f GB free of %.1f GB	%.1f GB livres de %.1f GB
+settings		Connected	Conectado
+settings		Not connected	Não conectado
+settings		Connected: {address}	Conectado: {address}
+settings		Banana {version} (slot {slot}) on the {handheld}.	Banana {version} (slot {slot}) no {handheld}.
+settings		handheld	portátil
+settings		dev	dev
+settings		Battery {percent}%.	Bateria {percent}%.
+settings		Card: {free space}.	Cartão: {free space}.
+settings		The other slot holds no system.	O outro slot não tem sistema.
+settings		Settings	Configurações
+settings		%d settings	%d configurações
+settings		Choose a group	Escolha um grupo
+settings		Close	Fechar
+settings		Open	Abrir
+settings		Wi-Fi: {status}. Network, below, joins one; networks can also be written in banana/wifi.conf on a computer (see banana/README.txt).	Wi-Fi: {status}. Rede, abaixo, conecta a uma; redes também podem ser escritas em banana/wifi.conf num computador (veja banana/README.txt).
+settings		For working on Banana itself: ssh root@{address}, with the public keys in banana/ssh/authorized_keys on the card (no passwords). Files: sftp and scp too, or File sharing.	Para trabalhar no próprio Banana: ssh root@{address}, com as chaves públicas em banana/ssh/authorized_keys no cartão (sem senhas). Arquivos: também sftp e scp, ou Compartilhamento de arquivos.
+settings		The card on the network: \\{address}\banana in Windows' File Explorer, smb://{address}/banana on a Mac (Finder, Go, Connect to Server). {sharing}	O cartão na rede: \\{address}\banana no Explorador de Arquivos do Windows, smb://{address}/banana num Mac (Finder, Ir, Conectar ao Servidor). {sharing}
+settings		Fetching covers and title screens. The menu shows them as they come, and it carries on if you leave this screen.	Buscando capas e telas de título. O menu as mostra conforme chegam, e continua se você sair desta tela.
+settings		Press A again	Aperte A de novo
+settings		Choose	Escolher
+settings		Back	Voltar
+settings		Confirm	Confirmar
+settings		Start	Iniciar
+settings		Change	Mudar
+settings		RetroAchievements	RetroAchievements
+settings		RetroAchievements login failed	Falha no login do RetroAchievements
+settings		Connected to {network} ({address}).	Conectado a {network} ({address}).
+settings		Joined {network}, but it gave the handheld no address.	Conectou a {network}, mas ela não deu endereço ao portátil.
+settings		Couldn't join {network}. If the password was wrong, A on it types it again.	Não foi possível conectar a {network}. Se a senha estava errada, A nela digita de novo.
+settings		Joining {network}...	Conectando a {network}...
+settings		Connected to {network}	Conectado a {network}
+settings		Password for {network}	Senha de {network}
+settings		Shift	Shift
+settings		Space	Espaço
+settings		Del	Apagar
+settings		Done	OK
+settings		Wi-Fi networks	Redes Wi-Fi
+settings		Wi-Fi is off	Wi-Fi desligado
+settings		Joining {network}	Conectando a {network}
+settings		Wi-Fi is switched off. X switches it on and searches.	O Wi-Fi está desligado. X liga e procura.
+settings		Networks	Redes
+settings		Searching...	Procurando...
+settings		{n} network	{n} rede
+settings		{n} networks	{n} redes
+settings		Joining	Conectando
+settings		Saved	Salva
+settings		No networks found. X searches again.	Nenhuma rede encontrada. X procura de novo.
+settings		Password	Senha
+settings		Join	Conectar
+settings		{n} character	{n} caractere
+settings		{n} characters	{n} caracteres
+settings		Type here	Digite aqui
+settings		Delete	Apagar
+settings		Writing the update: {status}	Gravando a atualização: {status}
+settings		Written: restart to run it	Gravada: reinicie para usá-la
+settings		Failed	Falhou
+settings		Running {version}	Rodando {version}
+settings		Running {version}, slot {slot}	Rodando {version}, slot {slot}
+settings		The new version is being written to the other slot and checked; this one isn't touched. Don't turn the handheld off. It takes a minute or two.	A nova versão está sendo gravada no outro slot e verificada; esta não é alterada. Não desligue o portátil. Leva um ou dois minutos.
+settings		The new version is in the other slot and will run from the next restart. A restarts now. If it ever fails to start, Previous version brings this one back.	A nova versão está no outro slot e vai rodar a partir da próxima reinicialização. A reinicia agora. Se ela não iniciar, Versão anterior traz esta de volta.
+settings		The update wasn't applied: {reason}. This version is untouched.	A atualização não foi aplicada: {reason}. Esta versão está intacta.
+settings		No update packages found. Put a banana-{board}-<version>.update.tar from a release in banana/updates on the card (File sharing can copy it over Wi-Fi), then come back here.	Nenhum pacote de atualização encontrado. Coloque um banana-{board}-<versão>.update.tar de um lançamento em banana/updates no cartão (Compartilhamento de arquivos pode copiá-lo pelo Wi-Fi) e volte aqui.
+settings		A on a package writes it to the other slot and checks it; the running version stays until the restart. Y deletes the package from the card{on}	A em um pacote o grava no outro slot e o verifica; a versão atual fica até a reinicialização. Y apaga o pacote do cartão{on}
+settings		Update packages	Pacotes de atualização
+settings		{n} package	{n} pacote
+settings		Banana {version}	Banana {version}
+settings		for both handhelds	para os dois portáteis
+settings		for the {handheld}	para o {handheld}
+settings		not for this handheld	não é para este portátil
+settings		Nothing in banana/updates on the card.	Nada em banana/updates no cartão.
+settings		A Wi-Fi password has 8 to 63 characters; this one has {count}.	Uma senha de Wi-Fi tem de 8 a 63 caracteres; esta tem {count}.
+settings		The account's name, as on retroachievements.org.	O nome da conta, como em retroachievements.org.
+settings		RetroAchievements password for {name}	Senha do RetroAchievements de {name}
+settings		The account's name, as on screenscraper.fr.	O nome da conta, como em screenscraper.fr.
+settings		ScreenScraper password for {name}	Senha do ScreenScraper de {name}
+settings		Checking the account {name}...	Verificando a conta {name}...
+settings		No connection: check Wi-Fi, then try again from the setup	Sem conexão: verifique o Wi-Fi e tente de novo pela configuração
+settings		Logged in as {name}	Conectado como {name}
+settings		Logged in as {name} · {score} points	Conectado como {name} · {score} pontos
+settings		Wrong account name or password	Nome da conta ou senha errados
+settings		The server said no ({code})	O servidor recusou ({code})
+settings		Account name	Nome da conta
+settings		Finish	Concluir
+settings		Not signed in	Não conectado
+settings		Your home network: the games' achievements, the clock and the art need it. A picks it from the networks around; the password goes in on the keyboard.	Sua rede de casa: as conquistas dos jogos, o relógio e as capas precisam dela. A a escolhe entre as redes por perto; a senha é digitada no teclado.
+settings		The clock on the top screen, and the games' own clocks. Left and right change it.	O relógio na tela de cima e os relógios dos próprios jogos. Esquerda e direita o mudam.
+settings		Your retroachievements.org account: DraStic and RetroArch unlock achievements with it. A types the name, then the password. Leave it if you have none.	Sua conta de retroachievements.org: o DraStic e o RetroArch desbloqueiam conquistas com ela. A digita o nome, depois a senha. Deixe assim se não tiver uma.
+settings		Covers, title screens, genres and years for the games on the card, from libretro's free collections: no account. A starts it (Wi-Fi first); it keeps going while you finish the setup, and the menu shows the art as it comes. Settings > System > Box art runs it again for new games.	Capas, telas de título, gêneros e anos dos jogos no cartão, das coleções gratuitas do libretro: sem conta. A inicia (Wi-Fi primeiro); continua enquanto você termina a configuração, e o menu mostra as imagens conforme chegam. Configurações > Sistema > Capas roda de novo para jogos novos.
+settings		Everything here is in the settings too (Start in the menu), and this setup is under System > First-time setup. A finishes.	Tudo aqui também está nas configurações (Start no menu), e esta configuração fica em Sistema > Configuração inicial. A conclui.
+settings		Fetching covers and title screens. It carries on while you finish the setup.	Buscando capas e telas de título. Continua enquanto você termina a configuração.
+settings		Welcome to Banana	Bem-vindo ao Banana
+settings		Skip	Pular
+settings		Next zone	Próximo fuso
+settings		Running	Rodando
+settings		Wi-Fi is off: switch it on in Network first.	O Wi-Fi está desligado: ligue-o em Rede primeiro.
+settings		Starting	Iniciando
+settings		{found} of {total} found	{found} de {total} encontradas
+settings		No connection	Sem conexão
+settings		Didn't work	Não funcionou
+settings		Not yet	Ainda não
+settings		Save	Salvar
+settings		Load	Carregar
+settings		Menu	Menu
+settings		Quit	Sair
+settings		F + START	F + START
+settings		Latest achievements	Últimas conquistas
+settings		None unlocked yet. Good luck!	Nenhuma desbloqueada ainda. Boa sorte!
+settings		just now	agora mesmo
+settings		%lld min ago	há %lld min
+settings		today %H:%M	hoje %H:%M
+settings		Waiting for RetroArch...	Aguardando o RetroArch...
+settings		Looking the game up...	Procurando o jogo...
+settings		This game has no achievements.	Este jogo não tem conquistas.
+settings		RetroAchievements is off, or its login failed: check the account in Settings > System > First-time setup.	O RetroAchievements está desligado, ou o login falhou: verifique a conta em Configurações > Sistema > Configuração inicial.
+settings		No connection to RetroAchievements: check Wi-Fi.	Sem conexão com o RetroAchievements: verifique o Wi-Fi.
+settings		Tap a tile, or hold F with the button under it	Toque num bloco, ou segure F com o botão abaixo dele
+settings		Hold F with the button under each tile	Segure F com o botão abaixo de cada bloco
+settings		the boot partition can't be written	a partição de boot não pode ser gravada
+settings		can't write extlinux.conf	não foi possível gravar extlinux.conf
+settings		slot {slot} holds no system	o slot {slot} não tem sistema
+settings		switched {slot}	{slot} trocado
+settings		no such package: {package}	pacote inexistente: {package}
+settings		checking	verificando
+settings		the package can't be unpacked	o pacote não pode ser descompactado
+settings		the package has no {file}	o pacote não tem {file}
+settings		the package has no device tree	o pacote não tem device tree
+settings		that is a package for the {package's handheld}, this is the {this handheld}	esse é um pacote para o {package's handheld}, este é o {this handheld}
+settings		{file} is damaged (its hash is wrong)	{file} está danificado (o hash está errado)
+settings		no partition for slot {slot} ({partition})	nenhuma partição para o slot {slot} ({partition})
+settings		the system ({size} bytes) doesn't fit the slot ({limit} bytes)	o sistema ({size} bytes) não cabe no slot ({limit} bytes)
+settings		writing {percent}%	gravando {percent}%
+settings		writing slot {slot} failed	falha ao gravar o slot {slot}
+settings		verifying	verificando
+settings		slot {slot} reads back wrong	o slot {slot} lê de volta errado
+settings		can't write /boot/{slot}/{file}	não foi possível gravar /boot/{slot}/{file}
+settings		/boot/{slot}/{file} reads back wrong	/boot/{slot}/{file} lê de volta errado
+settings		done {version}	concluído {version}
+settings		With games: on the home row while there is something in it to start. Hidden: never. Always: with nothing in it too (Ports: for PortMaster, which gets ports).	Com jogos: na fileira inicial enquanto tiver algo para iniciar. Oculto: nunca. Sempre: mesmo vazio (Ports: para o PortMaster, que obtém ports).
+settings		With games	Com jogos
+settings		Hidden	Oculto
+settings		Always	Sempre
+settings		Reykjavik, Accra, Dakar	Reykjavik, Acra, Dacar
+settings		Tehran	Teerã
+settings		Kabul	Cabul
+settings		Kathmandu	Katmandu
+settings		Dhaka	Daca
+settings		Yangon	Yangon
+settings		Darwin	Darwin
+settings		Noumea, Solomon Islands	Nouméa, Ilhas Salomão
+settings		Fiji	Fiji
+settings		Tonga, Samoa	Tonga, Samoa
+settings		Pago Pago	Pago Pago
+settings		Bogota, Lima, Panama, Winnipeg	Bogotá, Lima, Panamá, Winnipeg
+settings		Havana	Havana
+settings		Caracas, La Paz, Manaus	Caracas, La Paz, Manaus
+settings		Puerto Rico, Santo Domingo	Porto Rico, Santo Domingo
+settings		St. John's	St. John's
+settings		Fernando de Noronha	Fernando de Noronha
+settings		Azores	Açores
+settings		Cape Verde	Cabo Verde
+settings		Gamma	Gama
+settings		Black	Preto
+settings		Grey steps	Degraus de cinza
+settings		Colour bars	Barras de cor
+settings		White	Branco
+settings		Mid grey	Cinza médio
+settings		None (smooth)	Nenhum (suave)
+settings		FXAA	FXAA
+settings		{n} (card)	{n} (cartão)
+settings		Text on accent	Texto no destaque
+settings		The text on the selection's colour. Auto picks dark or light, whichever reads better on the accent.	O texto sobre a cor da seleção. Auto escolhe escuro ou claro, o que for mais legível sobre o destaque.
+settings		Auto	Auto
+settings		Top brightness	Brilho de cima
+settings		Bottom brightness	Brilho de baixo
+settings		The bottom screen's backlight. F + volume changes both screens anywhere, in games too.	A luz de fundo da tela de baixo. F + volume muda as duas telas em qualquer lugar, nos jogos também.
+settings		Screen colours	Cores da tela
+settings		Shown systems	Sistemas exibidos
+settings		Which systems are on the home row. Each one: with games (when it has something to start), hidden, or always (with nothing in it too: Ports for PortMaster).	Quais sistemas ficam na fileira inicial. Cada um: com jogos (quando tem algo para iniciar), oculto, ou sempre (mesmo vazio: Ports para o PortMaster).
+settings		Power off after sleeping	Desligar após repousar
+settings		Asleep this long (not while charging), the game is saved where you are and the handheld turns itself off, so the battery keeps for weeks. Press power to start it again: it goes straight back into the game.	Depois de repousar esse tempo (não enquanto carrega), o jogo é salvo onde você está e o portátil se desliga, para a bateria durar semanas. Aperte o botão de energia para ligá-lo de novo: ele volta direto ao jogo.
+settings		1 hour	1 hora
+settings		2 hours	2 horas
+settings		DS language	Idioma do DS
+settings		The language the DS itself is set to: a game that has several starts in it. Both emulators.	O idioma configurado no próprio DS: um jogo que tem vários inicia nele. Os dois emuladores.
+settings		English	Inglês
+settings		Japanese	Japonês
+settings		French	Francês
+settings		German	Alemão
+settings		Italian	Italiano
+settings		Spanish	Espanhol
+settings		DS name	Nome do DS
+settings		The name the DS itself is set to, as on a real one: Mario Kart's records, Pictochat, a game's save. 10 characters at most. Both emulators; empty: Dr DraStic in SuperDrastic, Banana in BananaDS.	O nome configurado no próprio DS, como num de verdade: os recordes do Mario Kart, o Pictochat, o save de um jogo. 10 caracteres no máximo. Os dois emuladores; vazio: Dr DraStic no SuperDrastic, Banana no BananaDS.
+settings		Low latency (experimental)	Baixa latência (experimental)
+settings		Experimental. On: no frame queue, each frame ready just before the panels' next refresh: a press shows about two refreshes sooner. Run-ahead also runs 1 or 2 frames ahead and back every frame, so the game answers sooner than its own lag; it needs twice the CPU or more (light 2D games at 1x) and turns itself off where it doesn't fit.	Experimental. Ligado: sem fila de quadros, cada quadro fica pronto logo antes da próxima atualização das telas: um toque aparece cerca de duas atualizações antes. Run-ahead também roda 1 ou 2 quadros à frente e volta a cada quadro, então o jogo responde antes do seu próprio atraso; precisa do dobro de CPU ou mais (jogos 2D leves em 1x) e se desliga sozinho onde não cabe.
+settings		Run-ahead 1 frame	Run-ahead 1 quadro
+settings		Run-ahead 2 frames	Run-ahead 2 quadros
+settings		On: the game hears the real microphone (a blow, a voice; the DS's own games that ask for one). Off: it hears nothing from the mic, and the in-game menu's Blow still works for a game that wants one.	Ligado: o jogo ouve o microfone real (um sopro, uma voz; os jogos do DS que pedem). Desligado: não ouve nada do microfone, e o Soprar do menu do jogo ainda funciona para um jogo que precise.
+settings		Mic sensitivity	Sensibilidade do microfone
+settings		How far above the room's noise a word or a blow must be to reach the game. Gate off lets the game hear everything the microphone picks up, its own sound from the speaker included.	Quanto acima do ruído do ambiente uma palavra ou um sopro precisa estar para chegar ao jogo. Filtro desligado deixa o jogo ouvir tudo o que o microfone capta, inclusive o próprio som do alto-falante.
+settings		Gate off	Filtro desligado
+settings		Reset BananaDS	Redefinir BananaDS
+settings		BananaDS's settings back to Banana's. Saves, save states and each game's clock stay. Press A twice.	As configurações do BananaDS de volta às do Banana. Saves, save states e o relógio de cada jogo ficam. Aperte A duas vezes.
+settings		Threaded 3D	3D em thread
+settings		On draws the DS's 3D beside the game, the faster way. Off draws it in step with the game: for a game whose 3D shows on the wrong screen or a frame late with it on (the Dragon Quest games).	Ligado desenha o 3D do DS paralelamente ao jogo, o modo mais rápido. Desligado o desenha em sincronia com o jogo: para um jogo cujo 3D aparece na tela errada ou um quadro atrasado com ele ligado (os jogos de Dragon Quest).
+settings		Experimental. On: no frame queue: each frame goes to the panels at the next refresh it can make, and DraStic starts each frame as late as that allows, so a press shows about two refreshes sooner (the sound a little sooner too). Uneven frames (2x, heavy scenes) can show as small stutters the queue would hide.	Experimental. Ligado: sem fila de quadros: cada quadro vai para as telas na próxima atualização possível, e o DraStic começa cada quadro o mais tarde que isso permite, então um toque aparece cerca de duas atualizações antes (o som um pouco antes também). Quadros irregulares (2x, cenas pesadas) podem aparecer como pequenos engasgos que a fila esconderia.
+settings		Reset buttons	Redefinir botões
+settings		DraStic's buttons back to Banana's, for a button setup gone wrong in DraStic's menu: the pad as printed, F or L3 the menu, R2 save, L2 load, R3 fast forward. (HOME always opens the menu.) Press A twice.	Os botões do DraStic de volta aos do Banana, para uma configuração de botões que deu errado no menu do DraStic: o controle como impresso, F ou L3 o menu, R2 salvar, L2 carregar, R3 avançar rápido. (HOME sempre abre o menu.) Aperte A duas vezes.
+settings		Reset DraStic	Redefinir DraStic
+settings		All of DraStic's and SuperDrastic's settings back to Banana's, the buttons too. Saves, save states, cheats and the DS's name and birthday stay. Press A twice.	Todas as configurações do DraStic e do SuperDrastic de volta às do Banana, os botões também. Saves, save states, cheats e o nome e aniversário do DS ficam. Aperte A duas vezes.
+settings		Game panel when idle	Painel do jogo ocioso
+settings		With a game on the top screen, what the game panel on the bottom one does when nothing has touched it or pressed a button for a while: stays on, dims, or turns off. A touch or any button lights it again.	Com um jogo na tela de cima, o que o painel do jogo na de baixo faz quando nada o toca nem aperta um botão por um tempo: fica ligado, escurece ou desliga. Um toque ou qualquer botão o acende de novo.
+settings		Dims	Escurece
+settings		Turns off	Desliga
+settings		Stays on	Fica ligado
+settings		Game panel idle time	Tempo ocioso do painel
+settings		How long the game panel waits, with no touch and no button, before it dims or turns off (Game panel when idle).	Quanto tempo o painel do jogo espera, sem toque e sem botão, antes de escurecer ou desligar (Painel do jogo ocioso).
+settings		After 10 s	Após 10 s
+settings		After 30 s	Após 30 s
+settings		After 1 minute	Após 1 minuto
+settings		Pokémon companion	Companheiro Pokémon
+settings		Pokémon Ruby, Sapphire, Emerald, FireRed and LeafGreen (the English releases) on the second screen: the party with levels, HP and moves, and in a battle the foe, its types and how each move does against it. Read from the game as it plays; other games keep the panel as it is. Needs Second screen on. Inspired by PokeDaisy by Lidor Itzhari.	Pokémon Ruby, Sapphire, Emerald, FireRed e LeafGreen (as versões em inglês) na segunda tela: a equipe com níveis, HP e golpes, e numa batalha o oponente, seus tipos e o efeito de cada golpe contra ele. Lido do jogo enquanto ele roda; outros jogos mantêm o painel como está. Precisa da Segunda tela ligada. Inspirado no PokeDaisy de Lidor Itzhari.
+settings		Softcore: achievements unlock with save states, rewind and cheats still there. Hardcore: those are locked for the game, and the unlocks count as hardcore on retroachievements.org. RetroArch's own menu changes the same setting.	Softcore: as conquistas desbloqueiam com save states, rewind e cheats disponíveis. Hardcore: eles ficam bloqueados no jogo, e os desbloqueios contam como hardcore em retroachievements.org. O próprio menu do RetroArch muda a mesma configuração.
+settings		Softcore	Softcore
+settings		Hardcore	Hardcore
+settings		On: quitting keeps where you are, and the game goes on from there next time (RetroArch's automatic save state; not in Hardcore). Off: a game starts from its title.	Ligado: sair guarda onde você está, e o jogo continua dali na próxima vez (o save state automático do RetroArch; não no Hardcore). Desligado: o jogo começa da tela de título.
+settings		A look for the systems RetroArch runs: a handheld's LCD grid, a CRT's scanlines, or sharp pixels at any size. RetroArch's own Shaders menu still picks any of libretro's presets.	Um visual para os sistemas que o RetroArch roda: a grade LCD de um portátil, as scanlines de um CRT, ou pixels nítidos em qualquer tamanho. O próprio menu Shaders do RetroArch ainda escolhe qualquer preset do libretro.
+settings		LCD	LCD
+settings		CRT	CRT
+settings		Sharp pixels	Pixels nítidos
+settings		Audio latency	Latência de áudio
+settings		RetroArch's audio buffer. Low is the quickest to react and can crackle on a busy game; Safe has the most margin (and the most delay).	O buffer de áudio do RetroArch. Baixa é a que reage mais rápido e pode estalar num jogo pesado; Segura tem a maior margem (e o maior atraso).
+settings		Low (32 ms)	Baixa (32 ms)
+settings		Default (64 ms)	Padrão (64 ms)
+settings		Safe (128 ms)	Segura (128 ms)
+settings		On waits for the panel's refresh before drawing the next frame, so nothing tears. Off lets a core run as fast as it can; the panel can show a half-drawn frame.	Ligado espera a atualização da tela antes de desenhar o próximo quadro, para nada rasgar. Desligado deixa um núcleo rodar o mais rápido que puder; a tela pode mostrar um quadro desenhado pela metade.
+settings		The emulator for GBA games. gpSP: the fastest. mGBA: the most accurate, and the one RetroAchievements accepts for hardcore. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.	O emulador para jogos de GBA. gpSP: o mais rápido. mGBA: o mais preciso, e o que o RetroAchievements aceita no hardcore. Núcleos baixados com o Core Downloader do RetroArch (seu Online Updater) também aparecem aqui.
+settings		RetroArch hotkeys	Atalhos do RetroArch
+settings		F + a button in a game: X the menu, Start quits, L and R load and save a state, Y the frame counter, L2 rewind, R2 fast forward. Off: only F + X and F + Start, the two needed to get out, and none bound in RetroArch's own menu either.	F + um botão num jogo: X o menu, Start sai, L e R carregam e salvam um estado, Y o contador de quadros, L2 rewind, R2 avançar rápido. Desligado: só F + X e F + Start, os dois necessários para sair, e nenhum atribuído no próprio menu do RetroArch também.
+settings		Reset RetroArch	Redefinir RetroArch
+settings		RetroArch's settings back to Banana's: for a button bound away in RetroArch's menu (an A that does something else, a hotkey on a face button). Its controls, remaps and overrides go to retroarch/backup-<date> on the card. Saves, states, the RetroAchievements account and these settings stay. Press A twice.	As configurações do RetroArch de volta às do Banana: para um botão reatribuído no menu do RetroArch (um A que faz outra coisa, um atalho num botão de ação). Seus controles, remaps e overrides vão para retroarch/backup-<data> no cartão. Saves, estados, a conta RetroAchievements e estas configurações ficam. Aperte A duas vezes.
+settings		Bluetooth	Bluetooth
+settings		Controllers, headphones and speakers. Off (the default) leaves the radio unpowered, which saves battery; Bluetooth devices, below, pairs them. While Bluetooth headphones are connected the sound plays on them.	Controles, fones e alto-falantes. Desligado (o padrão) deixa o rádio sem energia, o que economiza bateria; Dispositivos Bluetooth, abaixo, os pareia. Enquanto fones Bluetooth estão conectados o som toca neles.
+settings		Bluetooth devices	Dispositivos Bluetooth
+settings		The devices paired and the ones around: A pairs with one in pairing mode, connects a paired one or disconnects it.	Os dispositivos pareados e os por perto: A pareia com um em modo de pareamento, conecta um pareado ou o desconecta.
+settings		Bluetooth audio	Áudio Bluetooth
+settings		Low latency: aptX, or SBC on headphones without it: the sound as close to the picture as Bluetooth gets, for games. Best quality: LDAC, aptX HD or a richer SBC when the headphones have them, a little later (tens of ms) and a little more battery. Headphones connected now reconnect to take the change.	Baixa latência: aptX, ou SBC em fones sem ele: o som o mais próximo da imagem que o Bluetooth permite, para jogos. Melhor qualidade: LDAC, aptX HD ou um SBC mais rico quando os fones têm, um pouco mais tarde (dezenas de ms) e um pouco mais de bateria. Fones conectados agora reconectam para aplicar a mudança.
+settings		Low latency	Baixa latência
+settings		Best quality	Melhor qualidade
+settings		Sharing login	Login do compartilhamento
+settings		Name and password: the card asks for the name and password below (Windows refuses a share with no password). Guest: anyone on the network opens it with none; only on a network you trust.	Nome e senha: o cartão pede o nome e a senha abaixo (o Windows recusa um compartilhamento sem senha). Convidado: qualquer um na rede o abre sem senha; só numa rede de confiança.
+settings		Name and password	Nome e senha
+settings		Guest	Convidado
+settings		Sharing name and password	Nome e senha do compartilhamento
+settings		The language of the menu and the settings. Lines not yet translated stay in English.	O idioma do menu e das configurações. Linhas ainda não traduzidas ficam em inglês.
+settings		{name} ({English name}): translated by {translator}.	{name} ({English name}): traduzido por {translator}.
+settings		Language	Idioma
+settings		Test versions	Versões de teste
+settings		Whether Update's check counts test versions (GitHub pre-releases). Every BananaOS release so far is one, so with them left out the check finds nothing until a stable version comes out.	Se a verificação de Atualizar conta versões de teste (pre-releases do GitHub). Todos os lançamentos do BananaOS até agora são uma, então deixando-as de fora a verificação não encontra nada até sair uma versão estável.
+settings		Included	Incluídas
+settings		Left out	Deixadas de fora
+settings		Update check	Verificar atualizações
+settings		When asked: GitHub is only asked when you choose Check for updates. Daily: also when Wi-Fi connects, at most once a day, so the Update row says when a new version is out. Nothing is downloaded without you.	Quando pedido: o GitHub só é consultado quando você escolhe Verificar atualizações. Diário: também quando o Wi-Fi conecta, no máximo uma vez por dia, para a linha Atualizar avisar quando sair uma versão nova. Nada é baixado sem você.
+settings		When asked	Quando pedido
+settings		Daily	Diário
+settings		Box art from	Capas de
+settings		libretro: libretro's collections. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) for the covers libretro has none of. Twilight first: TwilightBoxart's covers where it has them. TwilightBoxart is asked one game a second.	libretro: as coleções do libretro. libretro + Twilight: TwilightBoxart (boxart.kirovair.com) para as capas que o libretro não tem. Twilight primeiro: as capas do TwilightBoxart onde ele tiver. O TwilightBoxart é consultado um jogo por segundo.
+settings		libretro + Twilight	libretro + Twilight
+settings		Twilight first	Twilight primeiro
+settings		Second SD card	Segundo cartão SD
+settings		Games on the card in the second slot (its roms folder, with the same system folders as this card) show up in the library with the others while it's in. exFAT or FAT32.	Os jogos no cartão do segundo slot (a pasta roms dele, com as mesmas pastas de sistema deste cartão) aparecem na biblioteca com os outros enquanto ele estiver inserido. exFAT ou FAT32.
+settings		Show its games	Mostrar seus jogos
+settings		Reset system settings	Redefinir configurações do sistema
+settings		Puts the menu, display, sound, power and network settings back to their defaults, the time zone too (the language stays). Your games, saves and the emulators' settings are untouched. Press A twice.	Volta as configurações de menu, tela, som, energia e rede ao padrão, o fuso horário também (o idioma fica). Seus jogos, saves e as configurações dos emuladores não são alterados. Aperte A duas vezes.
+settings		Reset emulator settings	Redefinir configurações dos emuladores
+settings		Puts the emulator choices back to their defaults: the DS emulator, Quick resume, each system's emulator (core), and RetroArch's shader, audio latency, VSync and hotkeys. Your menu settings, saves and games stay. Press A twice.	Volta as escolhas de emulador ao padrão: o emulador de DS, a Retomada rápida, o emulador (núcleo) de cada sistema, e o shader, a latência de áudio, o VSync e os atalhos do RetroArch. Suas configurações de menu, saves e jogos ficam. Aperte A duas vezes.
+settings		Hotkeys	Atalhos
+settings		The buttons that do something everywhere, in the menu and in each emulator.	Os botões que fazem algo em todo lugar, no menu e em cada emulador.
+settings		Volume keys	Teclas de volume
+settings		Everywhere, in games too: the speakers, or the headphones while they are in.	Em todo lugar, nos jogos também: os alto-falantes, ou os fones enquanto estiverem conectados.
+settings		F + volume	F + volume
+settings		Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Look & sound.	Em todo lugar, nos jogos também: a luz de fundo das duas telas juntas. A de cada tela: Configurações > Tela e som.
+settings		Power	Energia
+settings		Sleep	Repouso
+settings		Everywhere: a press sleeps (a game is paused where it is), a press wakes. Closing the lid does the same.	Em todo lugar: um toque põe em repouso (um jogo é pausado onde está), um toque desperta. Fechar a tampa faz o mesmo.
+settings		Hold power	Segurar energia
+settings		Everywhere: held for 2 seconds. A game running saves first.	Em todo lugar: segurado por 2 segundos. Um jogo rodando salva antes.
+settings		Menu: START	Menu: START
+settings		In the menu: Settings. Y there: Sleep, Restart and Shut down.	No menu: Configurações. Y lá: Repouso, Reiniciar e Desligar.
+settings		Menu: SELECT	Menu: SELECT
+settings		Search	Buscar
+settings		In the menu: search every system's games by name.	No menu: busca os jogos de todos os sistemas pelo nome.
+settings		Menu: X	Menu: X
+settings		Resume, options	Continuar, opções
+settings		On the home row: the system's last game. On a game: its page (name, box art, emulator, delete).	Na fileira inicial: o último jogo do sistema. Num jogo: sua página (nome, capa, emulador, apagar).
+settings		Menu: L / R	Menu: L / R
+settings		A page	Uma página
+settings		In a game list or a settings list: five at a time. Up and down too.	Numa lista de jogos ou de configurações: cinco de cada vez. Cima e baixo também.
+settings		SuperDrastic: F	SuperDrastic: F
+settings		Its menu	Seu menu
+settings		DS games in SuperDrastic: save, load, quick settings (volume, brightness), quit. L3 opens it too.	Jogos de DS no SuperDrastic: salvar, carregar, configurações rápidas (volume, brilho), sair. L3 também o abre.
+settings		SuperDrastic: F + START	SuperDrastic: F + START
+settings		DS games in SuperDrastic: back to the menu, the spot saved to resume from when Quick resume is on.	Jogos de DS no SuperDrastic: volta ao menu, com o ponto salvo para continuar quando a Retomada rápida está ligada.
+settings		SuperDrastic: R2 / L2	SuperDrastic: R2 / L2
+settings		Save / load state	Salvar / carregar estado
+settings		DS games in SuperDrastic: DraStic's quick save state, and loading it.	Jogos de DS no SuperDrastic: o save state rápido do DraStic, e carregá-lo.
+settings		SuperDrastic: R3	SuperDrastic: R3
+settings		Fast-forward	Avanço rápido
+settings		DS games in SuperDrastic: held, the game runs as fast as it can.	Jogos de DS no SuperDrastic: segurado, o jogo roda o mais rápido que puder.
+settings		BananaDS: F / L3	BananaDS: F / L3
+settings		DS games in BananaDS: save, load, quick settings, achievements, quit.	Jogos de DS no BananaDS: salvar, carregar, configurações rápidas, conquistas, sair.
+settings		BananaDS: F + R	BananaDS: F + R
+settings		Save to slot 1	Salvar no slot 1
+settings		DS games in BananaDS.	Jogos de DS no BananaDS.
+settings		BananaDS: F + L	BananaDS: F + L
+settings		Load slot 1	Carregar slot 1
+settings		BananaDS: F + START	BananaDS: F + START
+settings		DS games in BananaDS: your spot saved, then back to the menu.	Jogos de DS no BananaDS: seu ponto salvo, depois volta ao menu.
+settings		RetroArch: F + X	RetroArch: F + X
+settings		The other systems (RetroArch). Settings > Other systems > RetroArch hotkeys Off leaves this and F + START only.	Os outros sistemas (RetroArch). Configurações > Outros sistemas > Atalhos do RetroArch desligado deixa só este e F + START.
+settings		RetroArch: F + START	RetroArch: F + START
+settings		The other systems (RetroArch): back to the menu.	Os outros sistemas (RetroArch): volta ao menu.
+settings		RetroArch: F + R / F + L	RetroArch: F + R / F + L
+settings		The other systems (RetroArch): the current state slot.	Os outros sistemas (RetroArch): o slot de estado atual.
+settings		RetroArch: F + R2	RetroArch: F + R2
+settings		The other systems (RetroArch): on, and off again.	Os outros sistemas (RetroArch): liga, e desliga de novo.
+settings		RetroArch: F + L2	RetroArch: F + L2
+settings		Rewind	Rewind
+settings		The other systems (RetroArch): held, the game runs backwards.	Os outros sistemas (RetroArch): segurado, o jogo roda para trás.
+settings		RetroArch: F + Y	RetroArch: F + Y
+settings		Frame rate	Taxa de quadros
+settings		The other systems (RetroArch): shown in a corner, or not.	Os outros sistemas (RetroArch): exibida num canto, ou não.
+settings		The handheld sleeps, as with a press of the power button; a game running is paused. Press the power button to wake it.	O portátil entra em repouso, como ao apertar o botão de energia; um jogo rodando é pausado. Aperte o botão de energia para despertá-lo.
+settings		From the theme	Do tema
+settings		This theme sets its own accent colour. Pick Dark, Light or a theme without one to choose it here.	Este tema define sua própria cor de destaque. Escolha Escuro, Claro ou um tema sem cor própria para escolhê-la aqui.
+settings		Name	Nome
+settings		The DS's name	O nome do DS
+settings		10 characters at most	10 caracteres no máximo
+settings		DraStic's buttons are Banana's again.	Os botões do DraStic voltaram a ser os do Banana.
+settings		Back to Banana's settings.	De volta às configurações do Banana.
+settings		Couldn't reset: the card may be read-only.	Não foi possível redefinir: o cartão pode estar somente leitura.
+settings		RetroArch is back to Banana's settings. The old ones are in {out} on the card.	O RetroArch voltou às configurações do Banana. As antigas estão em {out} no cartão.
+settings		RetroArch couldn't be reset.	Não foi possível redefinir o RetroArch.
+settings		Emulator settings reset	Configurações dos emuladores redefinidas
+settings		System settings reset	Configurações do sistema redefinidas
+settings		The core choices and RetroArch's options are back to their defaults.	As escolhas de núcleo e as opções do RetroArch voltaram ao padrão.
+settings		The menu, display, sound and power settings are back to their defaults.	As configurações de menu, tela, som e energia voltaram ao padrão.
+settings		Linux {release}.	Linux {release}.
+settings		The two screens rarely show the same white. This corrects one of them towards the other: the same test pattern on both, and red, green, blue, gamma, brightness and black for the one corrected (the handheld has one colour table, so one screen). Now: {c}	As duas telas raramente mostram o mesmo branco. Isto corrige uma delas em direção à outra: o mesmo padrão de teste nas duas, e vermelho, verde, azul, gama, brilho e preto para a corrigida (o portátil tem uma tabela de cores, então uma tela). Agora: {c}
+settings		no correction.	sem correção.
+settings		the top screen corrected.	a tela de cima corrigida.
+settings		the bottom screen corrected.	a tela de baixo corrigida.
+settings		What a computer asks for when it opens the share, over SMB or SFTP: name {name}, password {password}. A changes them (they are kept in banana/accounts.conf, which the share never shows).	O que um computador pede ao abrir o compartilhamento, por SMB ou SFTP: nome {name}, senha {password}. A os muda (ficam guardados em banana/accounts.conf, que o compartilhamento nunca mostra).
+settings		Anyone on the network can open it with no password (Sharing login): leave it off on networks you don't trust.	Qualquer um na rede pode abri-lo sem senha (Login do compartilhamento): deixe desligado em redes em que você não confia.
+settings		Name {name}, password {password} (Sharing name and password, below). The same login opens sftp://{address} in FileZilla or a phone's file manager.	Nome {name}, senha {password} (Nome e senha do compartilhamento, abaixo). Os mesmos dados abrem sftp://{address} no FileZilla ou no gerenciador de arquivos de um celular.
+settings		Not set	Não definido
+settings		The pictures didn't come: no connection?	As imagens não vieram: sem conexão?
+settings		Not fetched: {error}.	Não buscado: {error}.
+settings		no connection	sem conexão
+settings		No connection: is Wi-Fi connected?	Sem conexão: o Wi-Fi está conectado?
+settings		Nothing in libretro's collection for "{words}". Fewer words, or another spelling (B, then A to type again).	Nada na coleção do libretro para "{words}". Menos palavras, ou outra grafia (B, depois A para digitar de novo).
+settings		Couldn't write banana/wifi.conf on the card.	Não foi possível gravar banana/wifi.conf no cartão.
+settings		{network} signs in a way the menu can't (a company network, or the old WEP): it can be written in banana/wifi.conf on a computer.	{network} usa um login que o menu não suporta (uma rede corporativa, ou o antigo WEP): ela pode ser escrita em banana/wifi.conf num computador.
+settings		Password for	Senha de
+settings		{name} forgotten: its password is gone from banana/wifi.conf.	{name} esquecida: a senha dela foi removida de banana/wifi.conf.
+settings		A joins the network chosen, with its password typed on the keyboard (or by touch). X searches again, Y forgets a saved network. Passwords are kept in banana/wifi.conf on the card.	A conecta à rede escolhida, com a senha digitada no teclado (ou por toque). X procura de novo, Y esquece uma rede salva. As senhas ficam guardadas em banana/wifi.conf no cartão.
+settings		Every system's games	Jogos de todos os sistemas
+settings		No games match	Nenhum jogo corresponde
+settings		{value} game matches	{value} jogo corresponde
+settings		A types the key, B deletes, X capitals, Y a space, START searches: the games found open as a shelf of their own, first on the shelf. Part of a name is enough; an empty search takes the shelf away.	A digita a tecla, B apaga, X maiúsculas, Y espaço, START busca: os jogos encontrados abrem numa prateleira própria, a primeira. Parte de um nome basta; uma busca vazia remove a prateleira.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START joins. Or tap the keys. The password is kept in banana/wifi.conf on the card.	A digita a tecla, B apaga, X maiúsculas, L símbolos, Y espaço, START conecta. Ou toque nas teclas. A senha fica guardada em banana/wifi.conf no cartão.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Kept in both emulators' settings (DraStic's drastic.cfg, BananaDS's bananads.conf).	A digita a tecla, B apaga, X maiúsculas, L símbolos, Y espaço, START quando terminar. Guardado nas configurações dos dois emuladores (drastic.cfg do DraStic, bananads.conf do BananaDS).
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Kept in banana/game-titles.tsv on the card.	A digita a tecla, B apaga, X maiúsculas, L símbolos, Y espaço, START quando terminar. Guardado em banana/game-titles.tsv no cartão.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START looks. A few words of the name are enough: the closest names come first.	A digita a tecla, B apaga, X maiúsculas, L símbolos, Y espaço, START procura. Algumas palavras do nome bastam: os nomes mais próximos vêm primeiro.
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START when it is typed. Or tap the keys. Accounts are kept in banana/accounts.conf on the card.	A digita a tecla, B apaga, X maiúsculas, L símbolos, Y espaço, START quando terminar. Ou toque nas teclas. As contas ficam guardadas em banana/accounts.conf no cartão.
+settings		Downloading {n}%	Baixando {n}%
+settings		The check didn't answer.	A verificação não respondeu.
+settings		failed: the download stopped	falhou: o download parou
+settings		Checking for updates...	Verificando atualizações...
+settings		Checking the download...	Verificando o download...
+settings		{p}% · {done} of {total} MB	{p}% · {done} de {total} MB
+settings		Cancel	Cancelar
+settings		Downloading Banana {version}	Baixando Banana {version}
+settings		Downloaded	Baixado
+settings		Install	Instalar
+settings		Install Banana {version}	Instalar Banana {version}
+settings		Resume: {done} of {total} MB	Continuar: {done} de {total} MB
+settings		{n} MB	{n} MB
+settings		Download	Baixar
+settings		Download Banana {version}	Baixar Banana {version}
+settings		Check	Verificar
+settings		Up to date	Atualizado
+settings		None for this handheld	Nenhuma para este portátil
+settings		Check for updates	Verificar atualizações
+settings		Newest for the {handheld}: {version} (a test version)	Mais recente para o {handheld}: {version} (uma versão de teste)
+settings		Newest for the {handheld}: {version}	Mais recente para o {handheld}: {version}
+settings		Up to date: {version} is the newest for the {handheld}	Atualizado: {version} é a mais recente para o {handheld}
+settings		No release for the {handheld} yet	Ainda não há lançamento para o {handheld}
+settings		The check failed	A verificação falhou
+settings		Asking GitHub which version is the newest for this handheld...	Perguntando ao GitHub qual é a versão mais recente para este portátil...
+settings		Checking the download against the release's SHA-256...	Verificando o download com o SHA-256 do lançamento...
+settings		Downloading to banana/updates on the card. B goes back and the download carries on (this page shows how far it is); A cancels it, and the next Download carries on from where it stopped.	Baixando para banana/updates no cartão. B volta e o download continua (esta página mostra o progresso); A o cancela, e o próximo Baixar continua de onde parou.
+settings		The download failed: {reason}.	O download falhou: {reason}.
+settings		The check failed: {reason}.	A verificação falhou: {reason}.
+settings		Downloaded and checked against the release's SHA-256. A, then A again, writes it to the other slot; this version stays as it is until the restart.	Baixado e verificado com o SHA-256 do lançamento. A, depois A de novo, grava no outro slot; esta versão continua como está até a reinicialização.
+settings		A downloads it ({n} MB) to banana/updates on the card and checks it; nothing is installed until you choose Install. X checks again.	A baixa ({n} MB) para banana/updates no cartão e verifica; nada é instalado até você escolher Instalar. X verifica de novo.
+settings		This handheld has the newest version. A checks again.	Este portátil tem a versão mais recente. A verifica de novo.
+settings		GitHub has no release for this handheld. With Settings > System > Test versions left out, only stable versions count, and there are none yet.	O GitHub não tem lançamento para este portátil. Com Configurações > Sistema > Versões de teste deixadas de fora, só versões estáveis contam, e ainda não há nenhuma.
+settings		A asks GitHub (Wi-Fi needed) whether a newer version is out for this handheld. Nothing is downloaded until you choose Download.	A pergunta ao GitHub (precisa de Wi-Fi) se saiu uma versão mais nova para este portátil. Nada é baixado até você escolher Baixar.
+settings		RetroAchievements password for	Senha do RetroAchievements de
+settings		ScreenScraper password for	Senha do ScreenScraper de
+settings		A name of letters, digits, dots, dashes or underscores, at most 32.	Um nome com letras, dígitos, pontos, hifens ou sublinhados, no máximo 32.
+settings		File sharing password for	Senha do compartilhamento de arquivos de
+settings		The password can't be empty: Sharing login > Guest is for a share with none.	A senha não pode ficar vazia: Login do compartilhamento > Convidado é para um compartilhamento sem senha.
+settings		The DS takes 10 characters at most; this one has {count}.	O DS aceita no máximo 10 caracteres; este tem {count}.
+settings		Looking in libretro's collection...	Procurando na coleção do libretro...
+settings		The time zone is still UTC, so the clock shows {time}. Left and right pick yours; Finish again to keep UTC.	O fuso horário ainda é UTC, então o relógio mostra {time}. Esquerda e direita escolhem o seu; Concluir de novo mantém UTC.
+settings		Your name on the DS, as a real one asks for it the first time: Mario Kart's records, Pictochat, a game's save. A types it (10 characters at most). Leave it and the emulators use their own.	Seu nome no DS, como um de verdade pede na primeira vez: os recordes do Mario Kart, o Pictochat, o save de um jogo. A o digita (10 caracteres no máximo). Deixe vazio e os emuladores usam o deles.
+settings		Tap a tile; F + X opens RetroArch's menu, F + Start quits	Toque num bloco; F + X abre o menu do RetroArch, F + Start sai
+settings		F + X opens RetroArch's menu, F + Start quits	F + X abre o menu do RetroArch, F + Start sai
+settings		{server}'s address couldn't be looked up: is Wi-Fi connected? (Or the network's DNS isn't answering: try again in a minute)	Não foi possível encontrar o endereço de {server}: o Wi-Fi está conectado? (Ou o DNS da rede não está respondendo: tente de novo em um minuto)
+settings		couldn't connect to {server}: is Wi-Fi connected?	não foi possível conectar a {server}: o Wi-Fi está conectado?
+settings		{server} didn't answer in time (a weak Wi-Fi signal?)	{server} não respondeu a tempo (sinal de Wi-Fi fraco?)
+settings		the secure connection to {server} failed: is the clock right? (It says {date})	a conexão segura com {server} falhou: o relógio está certo? (Ele marca {date})
+settings		the connection to {server} broke off	a conexão com {server} caiu
+settings		{server} refused the download (HTTP error)	{server} recusou o download (erro HTTP)
+settings		the card can't be written (full?)	o cartão não pode ser gravado (cheio?)
+settings		the file isn't there	o arquivo não está lá
+settings		{file} is damaged in {file}: download it again. (Its SHA-256 starts {hash}; the release's SHA256SUMS file lists the right one.)	{file} está danificado em {file}: baixe de novo. (O SHA-256 dele começa com {hash}; o arquivo SHA256SUMS do lançamento lista o correto.)
+settings		there is no newer version to download: Check for updates first	não há versão mais nova para baixar: Verificar atualizações primeiro
+settings		that check was for the {board}, this is the {board}	essa verificação era para o {board}, este é o {board}
+settings		the release's package has an odd name ({file})	o pacote do lançamento tem um nome estranho ({file})
+settings		not enough space on the card: the update needs {n} MB free (the download, and its unpacked copy while it installs); there are {n} MB	espaço insuficiente no cartão: a atualização precisa de {n} MB livres (o download, e sua cópia descompactada durante a instalação); há {n} MB
+settings		{error} (fetching SHA256SUMS-{board}.txt)	{error} (buscando SHA256SUMS-{board}.txt)
+settings		the release's SHA256SUMS-{board}.txt doesn't list {file}	o SHA256SUMS-{board}.txt do lançamento não lista {file}
+settings		{error}. What came ({n} MB) is kept: Download again carries on from there	{error}. O que veio ({n} MB) foi mantido: Baixar de novo continua dali
+settings		the download stopped at {n} of {n} MB: Download again carries on from there	o download parou em {n} de {n} MB: Baixar de novo continua dali
+settings		the download is damaged: its SHA-256 doesn't match the release's SHA256SUMS, so it was deleted. Download it again	o download está danificado: o SHA-256 dele não bate com o SHA256SUMS do lançamento, então foi apagado. Baixe de novo
+settings		can't move the download into banana/updates	não foi possível mover o download para banana/updates
+settings		Fetching the cover and the title screen...	Buscando a capa e a tela de título...
+settings		Box art for	Capa de
+settings		{value} (B works once it has answered.)	{value} (B funciona depois que ele responder.)
+settings		libretro's names for the words typed, the closest first. A fetches that game's cover and title screen for this one (over what it had), and every scrape after keeps them. B types other words.	Os nomes do libretro para as palavras digitadas, os mais próximos primeiro. A busca a capa e a tela de título daquele jogo para este (por cima do que havia), e todas as buscas seguintes as mantêm. B digita outras palavras.
+settings		Looking...	Procurando...
+settings		Use	Usar
+settings		{shader} (not on the card)	{shader} (não está no cartão)
+settings		Wi-Fi is off: switch it on in Settings > Network first.	O Wi-Fi está desligado: ligue-o primeiro em Configurações > Rede.
+settings		Box art: the game's name in libretro's collection	Capas: o nome do jogo na coleção do libretro
+settings		The game couldn't be deleted: the card may be read-only.	Não foi possível apagar o jogo: o cartão pode estar somente leitura.
+settings		This game's name	Nome deste jogo
+settings		This game's sort title	Título de ordenação deste jogo
+settings		As in Settings ({setting})	Como nas Configurações ({setting})
+settings		As in Settings: {shader}	Como nas Configurações: {shader}
+settings		As scraped	Como obtido
+settings		By its name	Pelo nome
+settings		Sort title	Título de ordenação
+settings		Delete game...	Apagar jogo...
+settings		A again: the game, saves and art	A de novo: o jogo, saves e imagens
+settings		A again: the game (saves kept)	A de novo: o jogo (saves mantidos)
+settings		With its saves, states and art	Com seus saves, estados e imagens
+settings		Keep its saves and art	Manter seus saves e imagens
+settings		Fetched	Obtido
+settings		Find it by name	Encontrar pelo nome
+settings		This game's emulator	Emulador deste jogo
+settings		This game's shader	Shader deste jogo
+settings		This game's 3D	3D deste jogo
+settings		This game's microphone	Microfone deste jogo
+settings		Delete this game	Apagar este jogo
+settings		This game's box art	Capa deste jogo
+settings		SuperDrastic: DraStic onto both panels, the fastest. BananaDS: Banana's own emulator (melonDS's core), the most accurate. The choice is for this game only; the others follow Settings > Nintendo DS > Emulator.	SuperDrastic: o DraStic nas duas telas, o mais rápido. BananaDS: o emulador do próprio Banana (núcleo do melonDS), o mais preciso. A escolha vale só para este jogo; os outros seguem Configurações > Nintendo DS > Emulador.
+settings		The picture's shader for this game only, in either emulator; the others follow Settings > Nintendo DS > Shader. None scales smoothly and costs no GPU work.{PLUS_SHADER_NOTE}	O shader da imagem só para este jogo, em qualquer emulador; os outros seguem Configurações > Nintendo DS > Shader. Nenhum escala suavemente e não usa a GPU.{PLUS_SHADER_NOTE}
+settings		SuperDrastic (DraStic) only. On draws the DS's 3D beside the game, the faster way; Off draws it in step with the game, for a game whose 3D shows on the wrong screen or a frame late (the Dragon Quest games). The others follow Settings > Nintendo DS > Threaded 3D.	Só SuperDrastic (DraStic). Ligado desenha o 3D do DS paralelamente ao jogo, o modo mais rápido; Desligado o desenha em sincronia com o jogo, para um jogo cujo 3D aparece na tela errada ou um quadro atrasado (os jogos de Dragon Quest). Os outros seguem Configurações > Nintendo DS > 3D em thread.
+settings		How loud a word or a blow must be to reach this game, in either emulator: High hears a quiet voice, Low only a loud one, Off none. For a game that needs the microphone (Nintendogs) or one it bothers.	Quão alto uma palavra ou um sopro deve ser para chegar a este jogo, em qualquer emulador: Alto ouve uma voz baixa, Baixo só uma alta, Desligado nenhuma. Para um jogo que precisa do microfone (Nintendogs) ou um que ele atrapalha.
+settings		The name the menu shows for this game. A types it; an empty one goes back to the scraped name. Kept in banana/game-titles.tsv, which scraping the box art again leaves alone.	O nome que o menu mostra para este jogo. A o digita; um vazio volta ao nome obtido. Guardado em banana/game-titles.tsv, que buscar as capas de novo não altera.
+settings		The library's order goes by this instead of the name: Dragon Quest 04, 05 and 09 keep IV, V and IX in their order. A types it; an empty one sorts by the name again.	A ordem da biblioteca segue isto em vez do nome: Dragon Quest 04, 05 e 09 mantêm IV, V e IX em ordem. A o digita; um vazio volta a ordenar pelo nome.
+settings		Removes this game's file from the card: %s. Left and right choose whether its saves, save states and box art go too, or stay (they come back if you copy the game again). Nothing else is touched: no other game, no BIOS. A asks first; A again deletes.	Remove o arquivo deste jogo do cartão: %s. Esquerda e direita escolhem se os saves, save states e capas vão junto, ou ficam (eles voltam se você copiar o jogo de novo). Nada mais é alterado: nenhum outro jogo, nenhuma BIOS. A pergunta antes; A de novo apaga.
+settings		For a game the box art scrape got wrong or didn't find (a translation, a hack, another name): A types its name as libretro's collection has it, then you pick the right one from what it finds. Wi-Fi needed.	Para um jogo cuja capa a busca errou ou não encontrou (uma tradução, um hack, outro nome): A digita o nome como está na coleção do libretro, e você escolhe o certo entre os encontrados. Precisa de Wi-Fi.
+settings		This game	Este jogo
+settings		Type	Digitar
+settings		Find	Encontrar
+settings		Delete...	Apagar...
+settings		Search games	Buscar jogos
+settings		Type a name	Digite um nome
+settings		Pairing with {name}...	Pareando com {name}...
+settings		Connecting to {name}...	Conectando a {name}...
+settings		Disconnecting {name}...	Desconectando {name}...
+settings		Forgetting {name}...	Esquecendo {name}...
+settings		Bluetooth didn't come on: {reason}.	O Bluetooth não ligou: {reason}.
+settings		Paired with {n}.	Pareado com {n}.
+settings		Couldn't pair with {n}{reason} Put it in pairing mode again (its manual says how), then A.	Não foi possível parear com {n}{reason} Coloque-o em modo de pareamento de novo (o manual dele explica como) e aperte A.
+settings		Couldn't connect to {n}{reason} Is it on and near the handheld?	Não foi possível conectar a {n}{reason} Ele está ligado e perto do portátil?
+settings		{n} disconnected.	{n} desconectado.
+settings		Couldn't disconnect {n}{reason}	Não foi possível desconectar {n}{reason}
+settings		{n} forgotten: pair with it again to use it.	{n} esquecido: pareie de novo para usá-lo.
+settings		Couldn't forget {n}{reason}	Não foi possível esquecer {n}{reason}
+settings		Bluetooth is off	Bluetooth desligado
+settings		Nothing connected	Nada conectado
+settings		Bluetooth is switched off. X switches it on and searches.	O Bluetooth está desligado. X liga e procura.
+settings		A pairs with the device chosen (put it in pairing mode first), connects a paired one, or disconnects it. X searches again, Y forgets a paired device. Headphones play the sound while they are connected; controllers work in the games.	A pareia com o dispositivo escolhido (coloque-o em modo de pareamento antes), conecta um pareado ou o desconecta. X procura de novo, Y esquece um dispositivo pareado. Fones tocam o som enquanto conectados; controles funcionam nos jogos.
+settings		Devices	Dispositivos
+settings		Paired	Pareado
+settings		No devices found. X searches again.	Nenhum dispositivo encontrado. X procura de novo.
+settings		Pair	Parear
+settings		Disconnect	Desconectar
+settings		Connect	Conectar
+settings		Headphones	Fones de ouvido
+settings		Controller	Controle
+settings		Keyboard	Teclado
+settings		Mouse	Mouse
+settings		Back to no correction: A keeps that, B goes back to what was kept.	De volta a sem correção: A mantém isso, B volta ao que estava salvo.
+settings		The display refused it: {error}. Nothing was kept.	A tela recusou: {error}. Nada foi salvo.
+settings		The card can't be written.	O cartão não pode ser gravado.
+settings		No correction	Sem correção
+settings		The top screen corrected	Tela de cima corrigida
+settings		The bottom screen corrected	Tela de baixo corrigida
+settings		Screen colours  ·  {pattern}  ·  L / R: another pattern	Cores da tela  ·  {pattern}  ·  L / R: outro padrão
+settings		Make the screen you correct look like the other one. X: no correction.	Faça a tela que você corrige parecer com a outra. X: sem correção.
+settings		Correct the top	Corrigir a de cima
+settings		Correct the bottom	Corrigir a de baixo
+settings		Keep	Manter
+settings		3x (experimental)	3x (experimental)
+settings		4x (experimental)	4x (experimental)
+settings		Game companion	Companheiro de jogo
+settings		Other Game Boy Advance games on the second screen: seven pages about the game as it plays (status, a closer look, the fight, the map, the bag, collectibles, progress), read from the game where it can be and notes where not. Pokémon games keep the Pokémon companion. Needs Second screen on. Inspired by PokeDaisy by Lidor Itzhari.	Outros jogos de Game Boy Advance na segunda tela: sete páginas sobre o jogo enquanto ele roda (status, um olhar mais de perto, a luta, o mapa, a bolsa, colecionáveis, progresso), lidas do jogo onde é possível e anotações onde não. Jogos de Pokémon mantêm o Companheiro Pokémon. Precisa da Segunda tela ligada. Inspirado no PokeDaisy de Lidor Itzhari.
+settings		Screen border	Borda da tela
+settings		On: the black around a game's picture filled with a quiet border in the menu's colours (the theme's), the picture at a sharp whole-number size where that fits. The DS, the N64 and a picture that already fills the screen have none.	Ligado: o preto em volta da imagem de um jogo é preenchido com uma borda discreta nas cores do menu (as do tema), com a imagem num tamanho inteiro nítido onde couber. O DS, o N64 e uma imagem que já preenche a tela não têm borda.
+settings		The emulator (RetroArch core) for this system's games: the first is BananaOS's own. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.	O emulador (núcleo do RetroArch) para os jogos deste sistema: o primeiro é o do próprio BananaOS. Núcleos baixados com o Core Downloader do RetroArch (seu Online Updater) também aparecem aqui.
+settings		Home server	Servidor doméstico
+settings		Your games, their box art and your saves from a server at home: Romhost (Homeport's ROM library) or RomM. A opens its page: pairing, Sync now, and what syncs.	Seus jogos, suas capas e seus saves de um servidor em casa: Romhost (a biblioteca de ROMs do Homeport) ou RomM. A abre a página dele: pareamento, Sincronizar agora e o que sincroniza.
+settings		Credits	Créditos
+settings		The people who made this version of BananaOS: development, translations, testing and thanks. A opens the list.	As pessoas que fizeram esta versão do BananaOS: desenvolvimento, traduções, testes e agradecimentos. A abre a lista.
+settings		SuperDrastic: F + SELECT	SuperDrastic: F + SELECT
+settings		Swap the screens	Trocar as telas
+settings		DS games in SuperDrastic: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	Jogos de DS no SuperDrastic: a tela de cima do DS no painel de baixo e a de baixo no de cima (o toque acompanha: a tela de toque de cima do RG DS; no RG DS Plus sem toque enquanto trocadas), e de volta. Guardado para cada jogo.
+settings		BananaDS: F + SELECT	BananaDS: F + SELECT
+settings		DS games in BananaDS: the DS's top screen on the bottom panel and its bottom screen on the top one (touch follows it: the RG DS's top touchscreen; on the RG DS Plus no touch while swapped), and back. Kept for each game.	Jogos de DS no BananaDS: a tela de cima do DS no painel de baixo e a de baixo no de cima (o toque acompanha: a tela de toque de cima do RG DS; no RG DS Plus sem toque enquanto trocadas), e de volta. Guardado para cada jogo.
+settings		Server	Servidor
+settings		Sync now	Sincronizar agora
+settings		Copies the server's games (with their covers and names) to the card and syncs the saves both ways. It carries on in the background; the handheld doesn't sleep while games download. Files of your own are never replaced or deleted: only the ones a sync put there.	Copia os jogos do servidor (com capas e nomes) para o cartão e sincroniza os saves nos dois sentidos. Continua em segundo plano; o portátil não entra em repouso enquanto os jogos baixam. Arquivos seus nunca são substituídos nem apagados: só os que uma sincronização colocou lá.
+settings		Download: the server's games for the systems below come to the card (and leave it when they leave the server). Saves only: the games stay as they are and only the saves sync.	Baixar: os jogos do servidor para os sistemas abaixo vêm para o cartão (e saem dele quando saem do servidor). Só saves: os jogos ficam como estão e só os saves sincronizam.
+settings		Saves only	Só saves
+settings		Save states	Save states
+settings		On: save states sync too, not only the games' own saves (RomM; on Romhost its Devices page decides). Quick-resume states never sync.	Ligado: os save states também sincronizam, não só os saves dos jogos (RomM; no Romhost a página Devices decide). Estados de retomada rápida nunca sincronizam.
+settings		Auto sync	Sincronização automática
+settings		Leaving a game: its saves go to the server as you leave it (a few seconds, in the background). And on Wi-Fi: also games and saves whenever Wi-Fi connects. Never while a game runs.	Ao sair de um jogo: os saves vão para o servidor quando você sai (alguns segundos, em segundo plano). E no Wi-Fi: também jogos e saves sempre que o Wi-Fi conecta. Nunca durante um jogo.
+settings		Leaving a game	Ao sair de um jogo
+settings		And on Wi-Fi	E no Wi-Fi
+settings		Which systems sync on this handheld. A skipped system's games stay as they are on the card.	Quais sistemas sincronizam neste portátil. Os jogos de um sistema pulado ficam como estão no cartão.
+settings		Forget this server	Esquecer este servidor
+settings		Unpairs the handheld: nothing syncs until it is paired again. The games and saves stay on the card. Press A twice.	Despareia o portátil: nada sincroniza até ser pareado de novo. Os jogos e saves ficam no cartão. Aperte A duas vezes.
+settings		Home server systems	Sistemas do servidor doméstico
+settings		Sync: its games and saves sync with the home server. Skip: they stay as they are on this handheld.	Sincronizar: os jogos e saves sincronizam com o servidor doméstico. Pular: ficam como estão neste portátil.
+settings		Sync	Sincronizar
+settings		Unpaired. The games and saves stay on the card.	Despareado. Os jogos e saves ficam no cartão.
+settings		OVERFLOW	OVERFLOW
+settings		Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds	Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It) (Rev 1).nds
+settings		Game page > {value}	Página do jogo > {value}
+settings		This game's 3D resolution	Resolução 3D deste jogo
+settings		4x runs hot	4x esquenta
+settings		4x runs the handheld hot and drains the battery much faster. When it gets too hot it slows down to cool off, and games can lag. If that happens, switch back to 2x, then restart and let the handheld cool down.	4x esquenta o portátil e gasta a bateria muito mais rápido. Quando fica quente demais ele desacelera para esfriar, e os jogos podem travar. Se isso acontecer, volte para 2x, depois reinicie e deixe o portátil esfriar.
+settings		Use 4x?	Usar 4x?
+settings		Use 4x	Usar 4x
+settings		Beta channel on: Check for updates now asks bananaos-cfw.dev for test builds.	Canal beta ligado: Verificar atualizações agora busca versões de teste em bananaos-cfw.dev.
+settings		wrong password	senha errada
+settings		Wrong password: bananaos-cfw.dev refused it. The beta channel stays off.	Senha errada: bananaos-cfw.dev a recusou. O canal beta continua desligado.
+settings		The password couldn't be checked: %s.	Não foi possível verificar a senha: %s.
+settings		no answer	sem resposta
+settings		Beta channel password	Senha do canal beta
+settings		Beta channel off: Check for updates asks GitHub again.	Canal beta desligado: Verificar atualizações volta a consultar o GitHub.
+settings		{n} old packages removed from banana/updates.	{n} pacotes antigos removidos de banana/updates.
+settings		Banana {count}'s package deleted from banana/updates.	Pacote do Banana {count} apagado de banana/updates.
+settings		Banana {count}'s package couldn't be deleted.	Não foi possível apagar o pacote do Banana {count}.
+settings		Thank you	Obrigado
+settings		Change the menu's language?	Mudar o idioma do menu?
+settings		No, keep it	Não, manter
+settings		Yes, change it	Sim, mudar
+settings		The menu starts again in the new language.	O menu reinicia no novo idioma.
+settings		Pairing code for	Código de pareamento para
+settings		No Romhost answered. Server address	Nenhum Romhost respondeu. Endereço do servidor
+settings		Romhost or RomM	Romhost ou RomM
+settings		Asking {name} for a pairing code...	Pedindo a {name} um código de pareamento...
+settings		Nothing answers there as a Romhost or RomM server. Check the address (and :port) and that the handheld is on the same network.	Nada responde ali como servidor Romhost ou RomM. Verifique o endereço (e a :porta) e se o portátil está na mesma rede.
+settings		On {hsName}, open {url} (signed in) and enter {code}, then approve this handheld. Waiting...	Em {hsName}, abra {url} (com login) e digite {code}, depois aprove este portátil. Aguardando...
+settings		Paired with {ln}. Sync now, below, gets the games and saves.	Pareado com {ln}. Sincronizar agora, abaixo, traz os jogos e saves.
+settings		Pairing didn't work: {ln}.	O pareamento não funcionou: {ln}.
+settings		None right now.	Nenhum no momento.
+settings		Tap: back	Toque: voltar
+settings		%s %s: the title "%s" is too long for its tab (give "tab")	%s %s: o título "%s" é longo demais para a aba (defina "tab")
+settings		%s %s: a reference page with %zu characters	%s %s: uma página de referência com %zu caracteres
+settings		On the Plus a shader also heats the chip: a heavy 3D game can drop frames after a few minutes. Give such a game None on its own page (X in the library).	No Plus um shader também esquenta o chip: um jogo 3D pesado pode perder quadros depois de alguns minutos. Dê Nenhum a esse jogo na página dele (X na biblioteca).
+settings		VBA Next	VBA Next
+settings		VBA-M	VBA-M
+settings		Meteor	Meteor
+settings		Gambatte	Gambatte
+settings		Gearboy	Gearboy
+settings		TGB Dual	TGB Dual
+settings		NES	NES
+settings		Nestopia UE	Nestopia UE
+settings		Mesen	Mesen
+settings		QuickNES	QuickNES
+settings		Snes9x	Snes9x
+settings		Snes9x 2010	Snes9x 2010
+settings		Snes9x 2005 Plus	Snes9x 2005 Plus
+settings		Snes9x 2005	Snes9x 2005
+settings		Snes9x 2002	Snes9x 2002
+settings		Mesen-S	Mesen-S
+settings		PicoDrive	PicoDrive
+settings		Genesis Plus GX	Genesis Plus GX
+settings		BlastEm	BlastEm
+settings		PCSX ReARMed	PCSX ReARMed
+settings		SwanStation	SwanStation
+settings		Beetle PSX	Beetle PSX
+settings		ParaLLEl N64	ParaLLEl N64
+settings		The picture's shader for this game only, in either emulator; the others follow Settings > Nintendo DS > Shader. None scales smoothly and costs no GPU work.	O shader da imagem só para este jogo, em qualquer emulador; os outros seguem Configurações > Nintendo DS > Shader. Nenhum escala suavemente e não usa a GPU.
+settings		RetroArch {ra}, updated with BananaOS.	RetroArch {ra}, atualizado com o BananaOS.
+settings		Not paired. A looks for Romhost on the network (Homeport > ROMs > Pair a device shows its code); when none answers, type the address of a Romhost or a RomM server (a name or IP, and :port if it isn't the usual one). RomM then shows a code to enter on its Pair device page.	Não pareado. A procura o Romhost na rede (Homeport > ROMs > Pair a device mostra o código); quando nenhum responde, digite o endereço de um servidor Romhost ou RomM (um nome ou IP, e :porta se não for a usual). O RomM então mostra um código para digitar na página Pair device.
+settings		Paired with {n}. A pairs again (another server, or after the handheld was removed there).	Pareado com {n}. A pareia de novo (outro servidor, ou depois que o portátil foi removido lá).
+settings		Last sync: {g} files of games down, {rm} removed; saves {up} up, {dn} down{cf}{er}	Última sincronização: {g} arquivos de jogos baixados, {rm} removidos; saves {up} enviados, {dn} baixados{cf}{er}
+settings		; {cf} in conflict (on Romhost: decide in Homeport; on RomM the newer won and the other is kept on the card as a .bak)	; {cf} em conflito (no Romhost: decida no Homeport; no RomM o mais novo venceu e o outro fica no cartão como .bak)
+settings		. {er} didn't work: {reason}.	. {er} não funcionaram: {reason}.
+settings		The last sync didn't work: {syncLine}.	A última sincronização não funcionou: {syncLine}.
+settings		Syncing with {homeServer}. It carries on if you leave this screen; the library shows the new games when it's done.	Sincronizando com {homeServer}. Continua se você sair desta tela; a biblioteca mostra os jogos novos quando terminar.
+settings		the server	o servidor
+settings		Pairing	Pareamento
+settings		Not paired	Não pareado
+settings		The home server's address: its name or IP, and :port when it isn't the usual (Romhost 8092, RomM 8080 or 80). A types the key, B deletes, L symbols (the dot and colon), START when it is typed.	O endereço do servidor doméstico: nome ou IP, e :porta quando não for a usual (Romhost 8092, RomM 8080 ou 80). A digita a tecla, B apaga, L símbolos (o ponto e os dois-pontos), START quando terminar.
+settings		The beta testers' password for BananaOS's test builds. A types the key, B deletes, X capitals, L symbols, Y a space, START checks it with bananaos-cfw.dev. It is kept on the card for the updater only.	A senha dos beta testers para as versões de teste do BananaOS. A digita a tecla, B apaga, X maiúsculas, L símbolos, Y espaço, START a verifica com bananaos-cfw.dev. Fica guardada no cartão só para o atualizador.
+settings		The code Homeport shows under ROMs > Pair a device (or, for RomM, a client token's pairing code). START when it is typed.	O código que o Homeport mostra em ROMs > Pair a device (ou, no RomM, o código de pareamento de um client token). START quando terminar.
+settings		no reason given	nenhum motivo informado
+settings		Asking the beta server (bananaos-cfw.dev) which test build is the newest for this handheld...	Perguntando ao servidor beta (bananaos-cfw.dev) qual versão de teste é a mais recente para este portátil...
+settings		The beta server has no test build for this handheld.	O servidor beta não tem versão de teste para este portátil.
+settings		A asks the beta server (bananaos-cfw.dev, Wi-Fi needed) whether a newer test build is out for this handheld. Nothing is downloaded until you choose Download.	A pergunta ao servidor beta (bananaos-cfw.dev, precisa de Wi-Fi) se saiu uma versão de teste mais nova para este portátil. Nada é baixado até você escolher Baixar.
+settings		Checking the password with bananaos-cfw.dev...	Verificando a senha com bananaos-cfw.dev...
+settings		On: updates come from the beta testers' builds on bananaos-cfw.dev instead of GitHub's releases. A, then A again, turns it off (the password is forgotten), and GitHub is asked again.	Ligado: as atualizações vêm das versões dos beta testers em bananaos-cfw.dev em vez dos lançamentos do GitHub. A, depois A de novo, desliga (a senha é esquecida), e o GitHub volta a ser consultado.
+settings		For beta testers: updates from the test builds on bananaos-cfw.dev instead of GitHub's releases. A asks for the beta password (once: it is checked with the site, then kept on the card for the updater only).	Para beta testers: atualizações das versões de teste em bananaos-cfw.dev em vez dos lançamentos do GitHub. A pede a senha beta (uma vez: ela é verificada com o site e guardada no cartão só para o atualizador).
+settings		Y again deletes this package from banana/updates on the card (the installed versions aren't touched). Any other button keeps it.	Y de novo apaga este pacote de banana/updates no cartão (as versões instaladas não são alteradas). Qualquer outro botão o mantém.
+settings		X again removes {on} ({ob} MB) not newer than the version running now from banana/updates. Any other button keeps them.	X de novo remove {on} ({ob} MB) não mais novos que a versão atual de banana/updates. Qualquer outro botão os mantém.
+settings		; X removes every package not newer than this version ({on}{ob} MB).	; X remove todo pacote não mais novo que esta versão ({on}{ob} MB).
+settings		1 package, {value}	1 pacote, {value}
+settings		{on} packages,	{on} pacotes,
+settings		Beta channel	Canal beta
+settings		Checking...	Verificando...
+settings		Press Y again: delete	Aperte Y de novo: apagar
+settings		Press X again: remove	Aperte X de novo: remover
+settings		Turn on	Ligar
+settings		Turn off	Desligar
+settings		Delete!	Apagar!
+settings		Written to the other slot	Gravada no outro slot
+settings		The update wasn't installed	A atualização não foi instalada
+settings		Writing the new version	Gravando a nova versão
+settings		Checking what was written	Verificando o que foi gravado
+settings		Unpacking and checking the package	Descompactando e verificando o pacote
+settings		Update ready	Atualização pronta
+settings		Update failed	A atualização falhou
+settings		Installing update	Instalando atualização
+settings		Don't turn the handheld off	Não desligue o portátil
+settings		Don't turn the handheld off. Your games, saves and settings stay; the running version isn't touched until the restart. It takes a minute or two.	Não desligue o portátil. Seus jogos, saves e configurações ficam; a versão atual não é alterada até a reinicialização. Leva um ou dois minutos.
+settings		A restarts into the new version now. If it ever fails to start, Settings > System > Previous version brings this one back.	A reinicia na nova versão agora. Se ela não iniciar, Configurações > Sistema > Versão anterior traz esta de volta.
+settings		Type the beta password, then START.	Digite a senha beta, depois START.
+settings		The password couldn't be passed on ({runDir} can't be written).	Não foi possível repassar a senha ({runDir} não pode ser gravado).
+settings		Looking for a home server on the network...	Procurando um servidor doméstico na rede...
+settings		Not paired yet: Server, above, pairs the handheld.	Ainda não pareado: Servidor, acima, pareia o portátil.
+settings		Syncing	Sincronizando
+settings		Didn't all work	Nem tudo funcionou
+settings		Done, conflicts	Concluído, conflitos
+settings		Pair again	Parear de novo
+settings		the update channel changed since the check: Check for updates again	o canal de atualização mudou desde a verificação: Verificar atualizações de novo
+settings		In use	Em uso
+settings		A uses it	A o usa
+settings		Drawing...	Desenhando...
+settings		No picture	Sem imagem
+settings		Themes	Temas
+settings		BananaDS only. The size the DS's 3D is drawn at for this game: 1x the DS's own, 2x twice, 3x and 4x (experimental) three and four times, the sharpest and the heaviest (a busy 3D scene can drop below full speed). The others follow Settings > Nintendo DS > 3D resolution.	Só BananaDS. O tamanho em que o 3D do DS é desenhado para este jogo: 1x o do próprio DS, 2x o dobro, 3x e 4x (experimental) o triplo e o quádruplo, o mais nítido e o mais pesado (uma cena 3D movimentada pode cair abaixo da velocidade total). Os outros seguem Configurações > Nintendo DS > Resolução 3D.
+settings		SLP	DOR
+settings		PSN	ENV
+settings		BRN	QUE
+settings		FRZ	CON
+settings		PAR	PAR
+settings		Weak to	Fraco contra
+settings		Resists	Resiste
+settings		Immune to	Imune a
+settings		Party	Equipe
+settings		Battle	Batalha
+settings		RetroArch can't read the game's memory with this emulator: %s	O RetroArch não consegue ler a memória do jogo com este emulador: %s
+settings		Waiting for the game...	Aguardando o jogo...
+settings		EGG	OVO
+settings		Lv	Nv
+settings		FNT	DES
+settings		HP	HP
+settings		It's still an egg.	Ainda é um ovo.
+settings		Exp	Exp
+settings		Next	Próx
+settings		PP	PP
+settings		Pwr	Pod
+settings		Waiting for the battle...	Aguardando a batalha...
+settings		You	Você
+settings		Foe	Oponente
+settings		no data	sem dados
+settings	Pokémon types	Normal	Normal
+settings	Pokémon types	Fighting	Lutador
+settings	Pokémon types	Flying	Voador
+settings	Pokémon types	Poison	Venenoso
+settings	Pokémon types	Ground	Terrestre
+settings	Pokémon types	Rock	Pedra
+settings	Pokémon types	Bug	Inseto
+settings	Pokémon types	Ghost	Fantasma
+settings	Pokémon types	Steel	Aço
+settings	Pokémon types	Fire	Fogo
+settings	Pokémon types	Water	Água
+settings	Pokémon types	Grass	Planta
+settings	Pokémon types	Electric	Elétrico
+settings	Pokémon types	Psychic	Psíquico
+settings	Pokémon types	Ice	Gelo
+settings	Pokémon types	Dragon	Dragão
+settings	Pokémon types	Dark	Sombrio
+settings		Map	Mapa
+settings		Bag	Bolsa
+settings		Dex	Dex
+settings		Guide	Guia
+settings		Reading the save...	Lendo o save...
+settings		Somewhere unnamed	Lugar sem nome
+settings		Unknown place	Lugar desconhecido
+settings		Map %d.%d  ·  x %d, y %d	Mapa %d.%d  ·  x %d, y %d
+settings		This game's region map wasn't found in its ROM.	O mapa da região deste jogo não foi encontrado na ROM.
+settings		Tapped: {nm}	Tocado: {nm}
+settings		(no name)	(sem nome)
+settings		Not on the region map here	Fora do mapa da região aqui
+settings		Tap the map: a place's name	Toque no mapa: o nome de um lugar
+settings		Tap a square: its name	Toque num quadrado: o nome dele
+settings		Items	Itens
+settings		Key items	Itens-chave
+settings		Balls	Bolas
+settings		TMs & HMs	MTs e MOs
+settings		Berries	Frutas
+settings		Nothing here. (A CFRU hack may keep its bag elsewhere: what this shows is FireRed's bag.)	Nada aqui. (Um hack CFRU pode guardar a bolsa em outro lugar: o que isto mostra é a bolsa do FireRed.)
+settings		Nothing in this pocket.	Nada neste bolso.
+settings		Money {money}	Dinheiro {money}
+settings		Seen	Vistos
+settings		Caught	Capturados
+settings		All species (this game keeps its own Pokédex)	Todas as espécies (este jogo tem sua própria Pokédex)
+settings		Pokédex	Pokédex
+settings		Nothing seen yet.	Nada visto ainda.
+settings		Tap one for its entry	Toque em um para ver o registro
+settings		No entry in this game.	Sem registro neste jogo.
+settings		%s Pokémon  ·  %d.%d m  ·  %d.%d kg	Pokémon %s  ·  %d.%d m  ·  %d.%d kg
+settings		Seen, not caught yet: the entry opens once one is caught.	Visto, ainda não capturado: o registro abre quando um for capturado.
+settings		Tap to go back	Toque para voltar
+settings		Next: {who}, gym {next} of 8	Próximo: {who}, ginásio {next} de 8
+settings		All eight badges: on to the league.	Todas as oito insígnias: rumo à liga.
+settings		Champion! The story is done; the post-game is yours.	Campeão! A história acabou; o pós-jogo é seu.
+settings		Next: {goals}, {goals} ({lang})	Próximo: {goals}, {goals} ({lang})
+settings		Next: the Pokémon League. First, {who} ({lang})	Próximo: a Liga Pokémon. Primeiro, {who} ({lang})
+settings		Badges	Insígnias
+settings		No goal read from the save.	Nenhum objetivo lido do save.
+settings		Their team	A equipe deles
+settings		Against {lang}	Contra {lang}
+settings		hits {bestQ}	acerta {bestQ}
+settings		Rock Smash	Quebra-Pedra
+settings		Fishing	Pesca
+settings		Wild Pokémon here	Pokémon selvagens aqui
+settings		No wild Pokémon on this map.	Nenhum Pokémon selvagem neste mapa.
+settings		Accent: not caught yet	Destaque: ainda não capturado
+settings		Reference	Referência
+settings		Nothing here right now: this page fills in when the game gets to it.	Nada aqui no momento: esta página é preenchida quando o jogo chega nela.
+settings		Status	Status
+settings		Detail	Detalhe
+settings		Collect	Coleção
+settings		Progress	Progresso
+settings		ROXANNE	ROXANNE
+settings		Rustboro City gym	Ginásio de Rustboro City
+settings		BRAWLY	BRAWLY
+settings		Dewford Town gym	Ginásio de Dewford Town
+settings		WATTSON	WATTSON
+settings		Mauville City gym	Ginásio de Mauville City
+settings		FLANNERY	FLANNERY
+settings		Lavaridge Town gym	Ginásio de Lavaridge Town
+settings		NORMAN	NORMAN
+settings		Petalburg City gym	Ginásio de Petalburg City
+settings		WINONA	WINONA
+settings		Fortree City gym	Ginásio de Fortree City
+settings		Tate & Liza	Tate & Liza
+settings		Mossdeep City gym	Ginásio de Mossdeep City
+settings		WALLACE	WALLACE
+settings		Sootopolis City gym	Ginásio de Sootopolis City
+settings		SIDNEY	SIDNEY
+settings		the Pokémon League	a Liga Pokémon
+settings		PHOEBE	PHOEBE
+settings		GLACIA	GLACIA
+settings		DRAKE	DRAKE
+settings		STEVEN	STEVEN
+settings		Steven, the Champion	Steven, o Campeão
+settings		JUAN	JUAN
+settings		Wallace, the Champion	Wallace, o Campeão
+settings		BROCK	BROCK
+settings		Pewter City gym	Ginásio de Pewter City
+settings		MISTY	MISTY
+settings		Cerulean City gym	Ginásio de Cerulean City
+settings		LT. SURGE	LT. SURGE
+settings		Lt. Surge	Lt. Surge
+settings		Vermilion City gym	Ginásio de Vermilion City
+settings		ERIKA	ERIKA
+settings		Celadon City gym	Ginásio de Celadon City
+settings		KOGA	KOGA
+settings		Fuchsia City gym	Ginásio de Fuchsia City
+settings		SABRINA	SABRINA
+settings		Saffron City gym	Ginásio de Saffron City
+settings		BLAINE	BLAINE
+settings		Cinnabar Island gym	Ginásio de Cinnabar Island
+settings		GIOVANNI	GIOVANNI
+settings		Viridian City gym	Ginásio de Viridian City
+settings		LORELEI	LORELEI
+settings		BRUNO	BRUNO
+settings		AGATHA	AGATHA
+settings		LANCE	LANCE
+settings		SEED	SEED
+settings		Seed	Seed
+settings		UNKNOWN	DESCONHECIDO
+settings		Unknown	Desconhecido
+settings	Pokémon types	Normal	Normal
+settings	Pokémon types	Fighting	Lutador
+settings	Pokémon types	Flying	Voador
+settings	Pokémon types	Poison	Venenoso
+settings	Pokémon types	Ground	Terrestre
+settings	Pokémon types	Rock	Pedra
+settings	Pokémon types	Bug	Inseto
+settings	Pokémon types	Ghost	Fantasma
+settings	Pokémon types	Steel	Aço
+settings	Pokémon types	Fire	Fogo
+settings	Pokémon types	Water	Água
+settings	Pokémon types	Grass	Planta
+settings	Pokémon types	Electric	Elétrico
+settings	Pokémon types	Psychic	Psíquico
+settings	Pokémon types	Ice	Gelo
+settings	Pokémon types	Dragon	Dragão
+settings	Pokémon types	Dark	Sombrio
+settings	Pokémon types	Fairy	Fada
+settings	Pokémon types	Roxanne	Roxanne
+settings	Pokémon types	Brawly	Brawly
+settings	Pokémon types	Wattson	Wattson
+settings	Pokémon types	Flannery	Flannery
+settings	Pokémon types	Norman	Norman
+settings	Pokémon types	Winona	Winona
+settings	Pokémon types	Wallace	Wallace
+settings	Pokémon types	Sidney	Sidney
+settings	Pokémon types	Phoebe	Phoebe
+settings	Pokémon types	Glacia	Glacia
+settings	Pokémon types	Drake	Drake
+settings	Pokémon types	Juan	Juan
+settings	Pokémon types	Brock	Brock
+settings	Pokémon types	Misty	Misty
+settings	Pokémon types	Erika	Erika
+settings	Pokémon types	Koga	Koga
+settings	Pokémon types	Sabrina	Sabrina
+settings	Pokémon types	Blaine	Blaine
+settings	Pokémon types	Giovanni	Giovanni
+settings	Pokémon types	Lorelei	Lorelei
+settings	Pokémon types	Bruno	Bruno
+settings	Pokémon types	Agatha	Agatha
+settings	Pokémon types	Lance	Lance
+bananads		Today %s	Hoje %s
+bananads		Yesterday %s	Ontem %s
+bananads		No picture in this save	Sem imagem neste save
+bananads		Empty slot	Slot vazio
+bananads		Slot %d	Slot %d
+bananads		A: load this save. You can undo it after.	A: carregar este save. Dá para desfazer depois.
+bananads		Nothing saved here yet	Nada salvo aqui ainda
+bananads		A: save here (replaces this save)	A: salvar aqui (substitui este save)
+bananads		A: save here	A: salvar aqui
+bananads		THIS SESSION	ESTA SESSÃO
+bananads		LAST SAVE %s	ÚLTIMO SAVE %s
+bananads		None yet	Nenhum ainda
+bananads		LAST SAVE	ÚLTIMO SAVE
+bananads		this menu	este menu
+bananads		save to slot 1	salvar no slot 1
+bananads		load slot 1	carregar slot 1
+bananads		F + START	F + START
+bananads		save your spot and quit	salvar seu ponto e sair
+bananads		LATEST ACHIEVEMENTS	ÚLTIMAS CONQUISTAS
+bananads		None unlocked yet. Good luck!	Nenhuma desbloqueada ainda. Boa sorte!
+bananads		Resume	Continuar
+bananads		Save	Salvar
+bananads		Load	Carregar
+bananads		Quick settings	Configurações rápidas
+bananads		Restart game	Reiniciar jogo
+bananads		Quit game	Sair do jogo
+bananads		Please wait	Aguarde
+bananads		One moment...	Um momento...
+bananads		Paused	Pausado
+bananads		or press F / L3	ou aperte F / L3
+bananads		%d slots	%d slots
+bananads		last: slot %d	último: slot %d
+bananads		no saves yet	nenhum save ainda
+bananads		volume, shader, effects	volume, shader, efeitos
+bananads		volume, brightness	volume, brilho
+bananads		from the title screen	da tela de título
+bananads		keeps your spot	mantém seu ponto
+bananads		back to the menu	volta ao menu
+bananads		Slot %d of %d	Slot %d de %d
+bananads		Empty	Vazio
+bananads		changes apply at once	as mudanças valem na hora
+bananads		Volume	Volume
+bananads		Brightness	Brilho
+bananads		Microphone	Microfone
+bananads		Test / blow	Testar / soprar
+bananads		Left / right to change, or tap the bar	Esquerda / direita para mudar, ou toque na barra
+bananads		Left / right to change, both screens	Esquerda / direita para mudar, as duas telas
+bananads		A live meter of the mic, and a blow for games that ask for one	Um medidor ao vivo do microfone, e um sopro para jogos que pedem
+bananads		Left / right to change: it applies at once, and stays for the next game	Esquerda / direita para mudar: vale na hora, e fica para o próximo jogo
+bananads		Blow on the mic	Sopre no microfone
+bananads		No microphone found	Nenhum microfone encontrado
+bananads		Heard!	Ouvido!
+bananads		Listening	Ouvindo
+bananads		The game hears a word or a blow past the red line (sensitivity: %s).	O jogo ouve uma palavra ou um sopro acima da linha vermelha (sensibilidade: %s).
+bananads		The microphone's gate is off, so the game hears everything it picks up.	O filtro do microfone está desligado, então o jogo ouve tudo o que ele capta.
+bananads		A: blow for 3 s, for when the real mic isn't picked up	A: soprar por 3 s, para quando o microfone real não capta
+bananads		Back	Voltar
+bananads		Select	Selecionar
+bananads		Open	Abrir
+bananads		OK	OK
+bananads		Blow for 3 s	Soprar por 3 s
+bananads		D-pad or tap	Direcional ou toque
+bananads		Undo last load	Desfazer último carregamento
+bananads		Replace slot %d?	Substituir slot %d?
+bananads		The save from %s will be replaced by this one.	O save de %s será substituído por este.
+bananads		Cancel	Cancelar
+bananads		Replace	Substituir
+bananads		Quit to the menu?	Sair para o menu?
+bananads		Your spot is saved. Next time the game picks up right here.	Seu ponto está salvo. Na próxima vez o jogo continua daqui.
+bananads		Anything since your last save will be lost.	Tudo desde o último save será perdido.
+bananads		Keep playing	Continuar jogando
+bananads		Quit	Sair
+bananads		Restart the game?	Reiniciar o jogo?
+bananads		Back to the title screen. Anything since your last save will be lost.	Volta para a tela de título. Tudo desde o último save será perdido.
+bananads		Restart	Reiniciar
+bananads		Saving to slot %d	Salvando no slot %d
+bananads		Undoing the load	Desfazendo o carregamento
+bananads		Loading	Carregando
+bananads		the undo slot	o slot de desfazer
+bananads		the slot	o slot
+bananads		Saving your spot	Salvando seu ponto
+bananads		Restarting	Reiniciando
+bananads		Achievement unlocked · %u points	Conquista desbloqueada · %u pontos
+bananads		All achievements unlocked!	Todas as conquistas desbloqueadas!
+bananads		Leaderboard submitted	Placar enviado
+bananads		RetroAchievements	RetroAchievements
+bananads		Offline: unlocks will be sent later	Offline: os desbloqueios serão enviados depois
+bananads		Back online, unlocks sent	Online de novo, desbloqueios enviados
+bananads		This game isn't known to RetroAchievements	Este jogo não é conhecido pelo RetroAchievements
+bananads		Couldn't load the game	Não foi possível carregar o jogo
+bananads		%u of %u achievements unlocked	%u de %u conquistas desbloqueadas
+bananads		No achievements for this game yet	Ainda não há conquistas para este jogo
+bananads		Logged in as %s · %u points	Conectado como %s · %u pontos
+bananads		Logged in as %s	Conectado como %s
+bananads		Login expired: enter your password in Settings	Login expirado: digite sua senha nas Configurações
+bananads		RetroAchievements login failed	Falha no login do RetroAchievements
+bananads		Check the account in Settings	Verifique a conta nas Configurações
+bananads		No password: enter it in Settings	Sem senha: digite-a nas Configurações
+bananads		None	Nenhum
+# (#315: the in-game menu's Shader None, named as Settings names it: marlupatrocinio's own Settings line, not a draft)
+bananads		None (smooth)	Nenhum (suave)
+bananads		Crisp	Nítido
+bananads		Crisp + DS colours	Nítido + cores DS
+bananads		LCD grid	Grade LCD
+bananads		LCD grid + colours	Grade LCD + cores
+bananads		LCD grid 2x	Grade LCD 2x
+bananads		FSR	FSR
+bananads		LCD (DS colours)	LCD (cores DS)
+bananads		LCD 1x	LCD 1x
+bananads		LCD 3x	LCD 3x
+bananads		Fast LCD	LCD rápido
+bananads		DS colours	Cores DS
+bananads		Retro	Retrô
+bananads		Bevel	Chanfro
+bananads		Sharp bilinear	Bilinear nítido
+bananads		Sharp + scanlines	Nítido + scanlines
+bananads		Fast CRT	CRT rápido
+bananads		Integer	Inteiro
+bananads		Integer fill	Inteiro preenchido
+bananads		Dot (MiZai)	Dot (MiZai)
+bananads		Dot (MiZai, RG DS+)	Dot (MiZai, RG DS+)
+bananads		Retro tiles	Blocos retrô
+bananads		DraStic LCD	DraStic LCD
+bananads		DraStic LCD + colours	DraStic LCD + cores
+bananads		DraStic Quilez	DraStic Quilez
+bananads		DraStic sharp	DraStic nítido
+bananads		DraStic sharp + colours	DraStic nítido + cores
+bananads		DraStic fast LCD	DraStic LCD rápido
+bananads		DraStic fast LCD + colours	DraStic LCD rápido + cores
+bananads		Shader	Shader
+bananads		On	Ligado
+bananads		Off	Desligado
+bananads		%ldh %02ldm	%ldh %02ldm
+bananads		BUTTONS	BOTÕES
+bananads		LAST	ÚLTIMO
+bananads		Cheats	Cheats
+bananads		%d of %d on	%d de %d ligados
+bananads		None found	Nenhum encontrado
+bananads		Action Replay codes for this game: A to see them	Códigos Action Replay para este jogo: A para vê-los
+bananads		No cheats for this game yet.	Ainda não há cheats para este jogo.
+bananads		In RetroArch: Online Updater > Update Cheats	No RetroArch: Online Updater > Update Cheats
+bananads		(BananaDS finds the game's file there),	(o BananaDS encontra o arquivo do jogo lá),
+bananads		or put a melonDS .mch file in	ou coloque um arquivo .mch do melonDS em
+bananads		Up / down to pick, L / R a page; some games need a restart for a code to work	Cima / baixo para escolher, L / R uma página; alguns jogos precisam reiniciar para um código funcionar
+bananads		Hotkeys	Atalhos
+bananads		while you play	enquanto você joga
+bananads		Starting...	Iniciando...
+bananads		Turn off	Desligar
+bananads		Turn on	Ligar
+bananads		Save and quit	Salvar e sair
+bananads		Quit without saving	Sair sem salvar
+bananads		Quit without saving?	Sair sem salvar?
+bananads		>> Max	>> Máx
+bananads		This menu	Este menu
+bananads		Save state (slot 1)	Salvar estado (slot 1)
+bananads		Load state (slot 1)	Carregar estado (slot 1)
+bananads		Fast-forward (held)	Avanço rápido (segurado)
+bananads		Fast-forward on / off	Avanço rápido liga / desliga
+bananads		Screenshot	Captura de tela
+bananads		Save your spot and quit	Salvar seu ponto e sair
+bananads		3D effects	Efeitos 3D
+bananads		FPS counter	Contador de FPS
+bananads		Fast-forward	Avanço rápido
+bananads		Edge + fog	Bordas + neblina
+bananads		Edge only	Só bordas
+bananads		Fog only	Só neblina
+bananads		Max	Máx
+bananads		FXAA	FXAA
+bananads		Code {n}	Código {n}
+bananads		Screenshot saved	Captura de tela salva
+bananads		Screenshot not saved	Captura de tela não salva
+bananads		the card may be full	o cartão pode estar cheio
+bananads		, and run-ahead: 1 frame	, e run-ahead: 1 quadro
+bananads		, and run-ahead: 2 frames	, e run-ahead: 2 quadros
+bananads		Saved to slot %d	Salvo no slot %d
+bananads		Couldn't save	Não foi possível salvar
+bananads		Loaded slot %d	Slot %d carregado
+bananads		Nothing saved in slot %d	Nada salvo no slot %d
+bananads		Slot %d couldn't be read	Não foi possível ler o slot %d
+bananads		Couldn't load	Não foi possível carregar
+bananads		BananaDS	BananaDS
+bananads		Swap the screens	Trocar as telas
+bananads		the touchscreen	a tela de toque
+bananads		the top panel's touchscreen	a tela de toque do painel de cima
+bananads		Screens swapped	Telas trocadas
+bananads		Screens back	Telas de volta
+bananads		F + SELECT puts them back	F + SELECT as desfaz
+bananads		F + SELECT swaps them again	F + SELECT as troca de novo
+bananads		DSi eMMC CID/CPU	DSi eMMC CID/CPU
+bananads		dsi_nand.bin can't be read	dsi_nand.bin não pode ser lido
+bananads		it needs its nocash footer	ele precisa do rodapé nocash
+bananads		DSi game: needs a BIOS file	Jogo de DSi: precisa de um arquivo de BIOS
+bananads		put bios7.bin in {dir}	coloque bios7.bin em {dir}
+bananads		This .cia is encrypted	Este .cia está criptografado
+bananads		decrypt it on a 3DS (or a PC tool) first	descriptografe-o num 3DS (ou com uma ferramenta de PC) antes
+superdrastic		Today %s	Hoje %s
+superdrastic		Yesterday %s	Ontem %s
+superdrastic		volume %d >/dev/null 2>&1	volume %d >/dev/null 2>&1
+superdrastic		brightness set all %d >/dev/null 2>&1	brightness set all %d >/dev/null 2>&1
+superdrastic		No picture in this save	Sem imagem neste save
+superdrastic		Empty slot	Slot vazio
+superdrastic		Slot %d	Slot %d
+superdrastic		A: load this save. You can undo it after.	A: carregar este save. Dá para desfazer depois.
+superdrastic		Nothing saved here yet	Nada salvo aqui ainda
+superdrastic		A: save here (replaces this save)	A: salvar aqui (substitui este save)
+superdrastic		A: save here	A: salvar aqui
+superdrastic		THIS SESSION	ESTA SESSÃO
+superdrastic		LAST SAVE %s	ÚLTIMO SAVE %s
+superdrastic		None yet	Nenhum ainda
+superdrastic		LAST SAVE	ÚLTIMO SAVE
+superdrastic		LATEST ACHIEVEMENTS	ÚLTIMAS CONQUISTAS
+superdrastic		None unlocked yet. Good luck!	Nenhuma desbloqueada ainda. Boa sorte!
+superdrastic		Resume	Continuar
+superdrastic		Save	Salvar
+superdrastic		Load	Carregar
+superdrastic		Quick settings	Configurações rápidas
+superdrastic		DraStic menu	Menu do DraStic
+superdrastic		Quit game	Sair do jogo
+superdrastic		Please wait	Aguarde
+superdrastic		One moment...	Um momento...
+superdrastic		Paused	Pausado
+superdrastic		or press L3	ou aperte L3
+superdrastic		%d slots	%d slots
+superdrastic		last: slot %d	último: slot %d
+superdrastic		no saves yet	nenhum save ainda
+superdrastic		volume, brightness	volume, brilho
+superdrastic		cheats, controls	cheats, controles
+superdrastic		keeps your spot	mantém seu ponto
+superdrastic		back to the menu	volta ao menu
+superdrastic		Slot %d of %d	Slot %d de %d
+superdrastic		Empty	Vazio
+superdrastic		changes apply at once	as mudanças valem na hora
+superdrastic		Volume	Volume
+superdrastic		Brightness	Brilho
+superdrastic		Microphone	Microfone
+superdrastic		Test / blow	Testar / soprar
+superdrastic		Left / right to change, or tap the bar	Esquerda / direita para mudar, ou toque na barra
+superdrastic		Left / right to change, both screens	Esquerda / direita para mudar, as duas telas
+superdrastic		A live meter of the mic, and a blow for games that ask for one	Um medidor ao vivo do microfone, e um sopro para jogos que pedem
+superdrastic		Blow on the mic	Sopre no microfone
+superdrastic		No microphone found	Nenhum microfone encontrado
+superdrastic		Heard!	Ouvido!
+superdrastic		Listening	Ouvindo
+superdrastic		The game hears a blow past the red line (sensitivity: %s).	O jogo ouve um sopro acima da linha vermelha (sensibilidade: %s).
+superdrastic		Microphone sensitivity is off in ES, so the game only gets the blow below.	A sensibilidade do microfone está desligada no ES, então o jogo só recebe o sopro abaixo.
+superdrastic		A: blow for 3 s, for when the real mic isn't picked up	A: soprar por 3 s, para quando o microfone real não capta
+superdrastic		Back	Voltar
+superdrastic		Select	Selecionar
+superdrastic		Open	Abrir
+superdrastic		OK	OK
+superdrastic		Blow for 3 s	Soprar por 3 s
+superdrastic		D-pad or tap	Direcional ou toque
+superdrastic		Undo last load	Desfazer último carregamento
+superdrastic		Replace slot %d?	Substituir slot %d?
+superdrastic		The save from %s will be replaced by this one.	O save de %s será substituído por este.
+superdrastic		Cancel	Cancelar
+superdrastic		Replace	Substituir
+superdrastic		Quit to the menu?	Sair para o menu?
+superdrastic		Your spot is saved. Next time the game picks up right here.	Seu ponto está salvo. Na próxima vez o jogo continua daqui.
+superdrastic		Anything since your last save will be lost.	Tudo desde o último save será perdido.
+superdrastic		Keep playing	Continuar jogando
+superdrastic		Quit	Sair
+superdrastic		Saved to slot %d	Salvo no slot %d
+superdrastic		Couldn't save	Não foi possível salvar
+superdrastic		DraStic's Save state control has no button	O controle Save state do DraStic não tem botão
+superdrastic		Back to before the load	De volta a antes do carregamento
+superdrastic		Loaded slot %d	Slot %d carregado
+superdrastic		Undoing the load	Desfazendo o carregamento
+superdrastic		Loading	Carregando
+superdrastic		Wrong one? Load, then Y undoes it	Errou? Carregue, e Y desfaz
+superdrastic		Couldn't load	Não foi possível carregar
+superdrastic		DraStic's Load state control has no button	O controle Load state do DraStic não tem botão
+superdrastic		Blowing into the mic...	Soprando no microfone...
+superdrastic		The game hears it for 3 seconds	O jogo ouve por 3 segundos
+superdrastic		Saving your spot	Salvando seu ponto
+superdrastic		Achievement unlocked · %u points	Conquista desbloqueada · %u pontos
+superdrastic		All achievements unlocked!	Todas as conquistas desbloqueadas!
+superdrastic		Leaderboard submitted	Placar enviado
+superdrastic		RetroAchievements	RetroAchievements
+superdrastic		offline: unlocks will be sent later	offline: os desbloqueios serão enviados depois
+superdrastic		back online, unlocks sent	online de novo, desbloqueios enviados
+superdrastic		this ROM isn't recognised	esta ROM não foi reconhecida
+superdrastic		couldn't load the game	não foi possível carregar o jogo
+superdrastic		%u of %u unlocked (softcore)	%u de %u desbloqueadas (softcore)
+superdrastic		no achievements for this game yet	ainda não há conquistas para este jogo
+superdrastic		login expired: re-enter your password in ES	login expirado: digite sua senha de novo no ES
+superdrastic		RetroAchievements login failed	Falha no login do RetroAchievements
+superdrastic		check user/password in ES	verifique usuário/senha no ES
+superdrastic		no password set in ES	nenhuma senha definida no ES
+superdrastic		Resumed where you left off	Continuando de onde você parou
+superdrastic		Quit with the exit hotkey to save your place again	Saia com o atalho de saída para salvar seu ponto de novo
+superdrastic		DraStic didn't write the savestate	O DraStic não gravou o savestate
+superdrastic		DraStic didn't read the savestate	O DraStic não leu o savestate
+superdrastic		, resuming this session	, continuando esta sessão
+superdrastic		, a resume state exists but isn't loaded	, existe um estado de retomada mas ele não foi carregado
+superdrastic		%ldh %02ldm	%ldh %02ldm
+superdrastic		This menu	Este menu
+superdrastic		Save state	Salvar estado
+superdrastic		Load state	Carregar estado
+superdrastic		Fast-forward	Avanço rápido
+superdrastic		Swap screens	Trocar telas
+superdrastic		Save your spot and quit (hold)	Salvar seu ponto e sair (segurar)
+superdrastic		Quit (hold)	Sair (segurar)
+superdrastic		LAST	ÚLTIMO
+superdrastic		Hotkeys	Atalhos
+superdrastic		while you play	enquanto você joga
+superdrastic		Not set	Não definido
+superdrastic		Starting...	Iniciando...
+superdrastic		Microphone sensitivity is off in Settings, so the game only gets the blow below.	A sensibilidade do microfone está desligada nas Configurações, então o jogo só recebe o sopro abaixo.
+superdrastic		Save and quit	Salvar e sair
+superdrastic		Quit without saving	Sair sem salvar
+superdrastic		Quit without saving?	Sair sem salvar?
+superdrastic		Battery %d%%%s	Bateria %d%%%s
+superdrastic		, charging	, carregando
+superdrastic		%sF + SELECT	%sF + SELECT
+superdrastic		Screens swapped	Telas trocadas
+superdrastic		Screens back	Telas de volta
+superdrastic		F + SELECT puts them back	F + SELECT as desfaz
+superdrastic		F + SELECT swaps them again	F + SELECT as troca de novo
+systems		Nintendo DS	Nintendo DS
+systems		Nintendo	Nintendo
+systems		Game Boy Advance	Game Boy Advance
+systems		Game Boy Color	Game Boy Color
+systems		Game Boy	Game Boy
+systems		Nintendo Entertainment System	Nintendo Entertainment System
+systems		Super Nintendo	Super Nintendo
+systems		Mega Drive	Mega Drive
+systems		Sega	Sega
+systems		PlayStation	PlayStation
+systems		Sony	Sony
+systems		Nintendo 64	Nintendo 64
+systems		Döda Kvarter	Döda Kvarter
+systems		ROCKNIXDS	ROCKNIXDS
+systems		Poketool	Poketool
+systems		PICO-8	PICO-8
+systems		Lexaloffle	Lexaloffle
+systems		Ports	Ports
+systems		PortMaster	PortMaster
+systems		Store	Loja
+systems		Apps	Apps
+# (the lines below are a machine-translated draft, not marlupatrocinio's: the first-time setup's slides, Bshare and a few
+# emulator menu rows, which the 0.5.0 document didn't have; for them to check in the next round)
+settings		(Not connected to Wi-Fi now.)	(Sem conexão Wi-Fi agora.)
+bananads		Edge marking	Contorno de bordas
+bananads		Fog	Neblina
+settings		Achievements	Conquistas
+settings		Integer	Inteiro
+settings		the list of covers	a lista de capas
+settings		OK	OK
+settings		Keep %s	Manter %s
+settings		Development	Desenvolvimento
+settings		Translations	Traduções
+settings		Testing	Testes
+settings		Thanks	Agradecimentos
+settings		translated by	traduzido por
+settings		Step {n} of {m}	Passo {n} de {m}
+settings		Welcome to	Bem-vindo ao
+settings		Welcome	Bem-vindo
+settings		All set	Tudo pronto
+settings		Choose a network	Escolha uma rede
+settings		Choose another network	Escolher outra rede
+settings		Skip for now	Pular por enquanto
+settings		Test the connection	Testar a conexão
+settings		Test again	Testar de novo
+settings		Testing the connection	Testando a conexão
+settings		Looking at the connection	Verificando a conexão
+settings		Looking at the connection...	Verificando a conexão...
+settings		Keep it and go on	Manter e continuar
+settings		Change the name	Mudar o nome
+settings		Log in	Entrar
+settings		Log in with another account	Entrar com outra conta
+settings		Check the login	Verificar o login
+settings		Check again	Verificar de novo
+settings		Checking the login	Verificando o login
+settings		Try again	Tentar de novo
+settings		Logged in	Conectado
+settings		Not logged in	Não conectado
+settings		Login failed	O login falhou
+settings		No answer	Sem resposta
+settings		No answer from the site: no connection, or it is down	Sem resposta do site: sem conexão, ou ele está fora do ar
+settings		Asking retroachievements.org...	Consultando retroachievements.org...
+settings		Saved (not checked here)	Salvo (não verificado aqui)
+settings		Skipped	Pulado
+settings		Start fetching box art	Começar a buscar as capas
+settings		Fetch again	Buscar de novo
+settings		Fetch art for new games	Buscar arte para jogos novos
+settings		Not fetched	Não buscado
+settings		Fetching in the background	Buscando em segundo plano
+settings		{have} of {all} games have art	{have} de {all} jogos têm arte
+settings		Connected, address {address}	Conectado, endereço {address}
+settings		No connection: no address from the network	Sem conexão: a rede não deu um endereço
+settings		Internet	Internet
+settings		No internet: the network doesn't reach it	Sem internet: a rede não chega até ela
+settings		{network} (no internet)	{network} (sem internet)
+settings		Clock set from the internet	Relógio acertado pela internet
+settings		The clock couldn't be set (time server)	Não foi possível acertar o relógio (servidor de hora)
+settings		The menu's language, and the settings' and the emulators' menus. The rest of the setup is in the language picked.	O idioma do menu, das configurações e dos menus dos emuladores. O resto da configuração fica no idioma escolhido.
+settings		Your home network: achievements, the clock, box art and updates need it. Pick it from the networks around, type its password, and the connection is tested.	Sua rede de casa: conquistas, o relógio, as capas e as atualizações precisam dela. Escolha-a entre as redes por perto, digite a senha, e a conexão é testada.
+settings		Your name on the DS, as a real one asks for it the first time: Mario Kart's records, Pictochat, a game's save. 10 characters at most. Leave it and the emulators use their own.	Seu nome no DS, como um DS de verdade pede na primeira vez: os recordes do Mario Kart, o Pictochat, o save de um jogo. No máximo 10 caracteres. Deixe assim e os emuladores usam o deles.
+settings		Your retroachievements.org account: DraStic and RetroArch unlock achievements with it. The login is checked with the site. No account? Skip this: it can be added later.	Sua conta do retroachievements.org: o DraStic e o RetroArch desbloqueiam conquistas com ela. O login é verificado com o site. Sem conta? Pule este passo: dá para adicionar depois.
+settings		Fetching covers and title screens. It carries on in the background while you finish the setup; the menu shows the art as it comes.	Buscando capas e telas de título. Continua em segundo plano enquanto você termina a configuração; o menu mostra as imagens conforme chegam.
+settings		Covers, title screens, genres and years for the games on the card, from libretro's free collections: no account needed. Settings > System > Box art runs it again for new games.	Capas, telas de título, gêneros e anos dos jogos no cartão, das coleções gratuitas do libretro: sem precisar de conta. Configurações > Sistema > Capas roda de novo para jogos novos.
+settings		Everything here is in Settings too (START in the menu), and this setup is under System > First-time setup.	Tudo aqui também está nas Configurações (START no menu), e esta configuração fica em Sistema > Configuração inicial.
+settings		The first boot's setup again, a step at a time: Wi-Fi (with a test of the connection), the time zone, the DS's name, the RetroAchievements login and box art. B on its first step comes back here.	A configuração da primeira inicialização de novo, um passo de cada vez: Wi-Fi (com um teste da conexão), o fuso horário, o nome do DS, o login do RetroAchievements e as capas. B no primeiro passo volta para cá.
+settings		Accept	Aceitar
+settings		Decline	Recusar
+settings		Location	Local
+settings		Usual places	Locais usuais
+settings		Receive	Receber
+settings		Quick save	Salvamento rápido
+settings		Send files	Enviar arquivos
+settings		Sending	Enviando
+settings		Received files	Arquivos recebidos
+settings		About Bshare	Sobre o Bshare
+settings		This folder	Esta pasta
+settings		Looking... Open LocalSend on the other device.	Procurando... Abra o LocalSend no outro aparelho.
+settings		An empty folder.	Uma pasta vazia.
+settings		Games go into their system's folder, everything else into banana/received.	Os jogos vão para a pasta do sistema deles, todo o resto para banana/received.
+menu		Open Bshare to accept.	Abra o Bshare para aceitar.
+menu		In banana/received.	Em banana/received.
+menu		Games went into their system's folder.	Os jogos foram para a pasta do sistema deles.
+menu		Nothing was sent.	Nada foi enviado.
+bananads		or press L3	ou aperte L3
+bananads		The game hears a blow past the red line (sensitivity: %s).	O jogo ouve um sopro que passe da linha vermelha (sensibilidade: %s).
+# (the Swap A and B / Swap X and Y rows below (#343) are a machine-translated draft, not marlupatrocinio's: for them to check)
+settings		Swap A and B	Trocar A e B
+settings		Swap X and Y	Trocar X e Y
+settings		Swaps A and B in both DS emulators, for hands used to the other layout.	Troca A e B nos dois emuladores de DS, para mãos acostumadas com o outro layout.
+settings		Swaps X and Y in both DS emulators, for hands used to the other layout.	Troca X e Y nos dois emuladores de DS, para mãos acostumadas com o outro layout.
+settings		A and B as printed.	A e B como impressos.
+settings		A presses B, B presses A.	A aperta B, B aperta A.
+settings		X and Y as printed.	X e Y como impressos.
+settings		X presses Y, Y presses X.	X aperta Y, Y aperta X.
+settings		On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Ligado: A e B trocam de lugar nos jogos deste sistema e no próprio menu do RetroArch enquanto um roda: para mãos acostumadas com o outro layout. F + um botão continua como impresso.
+settings		On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.	Ligado: X e Y trocam de lugar nos jogos deste sistema e no próprio menu do RetroArch enquanto um roda: para mãos acostumadas com o outro layout. F + um botão continua como impresso.
+# (the Apps in play time row below (#348) is a machine-translated draft, not marlupatrocinio's: for them to check)
+settings		Apps in play time	Apps no tempo de jogo
+settings		Whether the time spent in apps (the Store, Activity, Banana Player, PortMaster and the other Store apps) counts as play time, in the menu and in Activity. Games and ports always count.	Se o tempo passado em apps (a Loja, Activity, Banana Player, PortMaster e os outros apps da Loja) conta como tempo de jogo, no menu e no Activity. Jogos e ports sempre contam.
+settings		Counted	Contam
+settings		Not counted	Não contam
+settings		Apps count as play time, as games do.	Os apps contam como tempo de jogo, como os jogos.
+settings		Only games count. Time already counted stays.	Só os jogos contam. O tempo já contado continua.

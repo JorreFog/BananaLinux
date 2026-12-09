@@ -8,6 +8,18 @@ R=/data/retroarch
 C=PCSX-ReARMed
 mkdir -p "$R/config/$C"
 
+# Three swapchain images for PCSX-ReARMed (RetroArch's per-core override, once per card: a value saved from RetroArch's
+# own menu afterwards is kept). With the two images the other systems get (retroarch.cfg, the lowest latency), the KMS
+# context waits for every page flip before the next frame can start, so a frame that misses a vblank takes two instead
+# of one (the N64 core's override is three for the same reason): under vsync the core's frame rate can halve. Three let
+# the next frame render while the last flips, at one frame more latency.
+#   psx_swapchain <core config> <marker>
+psx_swapchain() {
+    [ -f "$2" ] && return 0
+    grep -q '^ *video_max_swapchain_images *=' "$1" 2>/dev/null || echo 'video_max_swapchain_images = "3"' >> "$1"
+    touch "$2"
+}
+
 # Written once: a card from before gets Banana's choices, and a change made in RetroArch's own menu afterwards is kept
 # (as run-retroarch's .banana-defaults-1 does). Delete the marker to have the defaults written again.
 M=$R/.banana-psx-1
@@ -59,6 +71,7 @@ grep -q '^ *input_player1_analog_dpad_mode *=' "$CF" 2>/dev/null || printf 'inpu
 if grep -q -e '^ *video_monitor_index *=' -e '^ *stdin_cmd_enable *=' "$CF" 2>/dev/null; then
     sed -i -e '/^ *video_monitor_index *=/d' -e '/^ *stdin_cmd_enable *=/d' "$CF"
 fi
+psx_swapchain "$CF" "$R/.banana-psx-swapchain-1"
 
 # Settings > Other systems > Picture size (ra_scale, or PlayStation's own ra_scale.psx): this core's override has the
 # last word on the size, so it goes there (run-retroarch's own lines would lose to it). fit: the game's shape as large

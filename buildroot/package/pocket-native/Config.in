@@ -1,0 +1,10 @@
+config BR2_PACKAGE_POCKET_NATIVE
+	bool "pocket-native"
+	depends on BR2_aarch64
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	help
+	  Pocket Native (github.com/whovian64/pocket-native, MIT): the handheld program that plays 3DS games recompiled
+	  ahead of time on a PC by Pocket Native's kit (no games come with it). Prebuilt for BananaOS with
+	  tools/pocket-native/make-runtime.sh (Buildroot's Rust is older than the 1.95 it needs). Installed in
+	  /usr/share/pocket-native; the Store updates it into /data/store/apps/pocketnative; the 3DS shelf runs it
+	  (/usr/libexec/banana/run-3ds).

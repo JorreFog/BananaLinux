@@ -50,6 +50,12 @@ namespace rnds
 								// Settings > Look & sound > Menu look > DS cartridges): before the art above on the shelf
 		std::string rom;		// a DS ROM (.nds, .zip) whose own icon goes on the bottom screen's cartridge instead
 								// of the art above (the host's opt-in setting; the art when the ROM has no icon)
+		std::string topArt;		// the top screen's cover when a source was picked for it (Settings > System > Box art, the
+								// game page): the cartridge theme's large cartridge shows it ("": as the bottom's)
+		std::string bottomBox;	// the bottom screen's cover when it isn't box (a source picked for one screen only)
+		bool bottomPicked = false;	// bottomBox is a source picked for the bottom screen: over the scan, the label
+								// art and the DS icon
+		std::string marquee;	// the game's logo, or a DS game's own icon (a layout theme's "marquee"); "" without one
 		std::string icon;		// what a cartridge with none of the art above shows on a plain label instead of
 								// staying empty: a 32x32 pixel icon, its system's (a tool, an app, a game nobody scraped)
 		int achA = 0, achB = 0;	// unlocked / total
@@ -148,6 +154,7 @@ namespace rnds
 		std::map<std::string, std::string> icons;	// system id -> .png
 		std::map<std::string, std::string> sounds;	// scroll, select, back, fav, ready, insert -> .wav, or "off"
 		bool dither = true;							// the screens' dot pattern
+		bool switches = false;						// Settings: a switch on an off/on row, a slider on Brightness and Volume
 	};
 	extern ThemeFiles themeFiles;
 	bool themeColor(const char* name, Color& c);	// c replaced by the theme's colour of that name: true
