@@ -56,6 +56,16 @@ play() {
     "$1/pocket-native" "$G/game.3ds" > "$G/data/log.txt" 2>&1 &
     P=$!
     trap 'kill -TERM $P 2>/dev/null' TERM INT HUP
+    # a game built for a newer interface than this program reads doesn't stop it: the log says so within the first
+    # seconds and the program goes on interpreting everything, at a few frames a second (#386). Stopped here, so the
+    # kit's own program, the one the game was built with, starts it (below)
+    if [ "$1" != "$K" ] && [ -x "$K/pocket-native" ]; then
+        n=0
+        while [ $n -lt 10 ] && kill -0 $P 2>/dev/null; do
+            grep -q "of the interface" "$G/data/log.txt" 2>/dev/null && { kill -TERM $P 2>/dev/null; break; }
+            sleep 1; n=$((n + 1))
+        done
+    fi
     wait $P; S=$?
     while kill -0 $P 2>/dev/null; do wait $P; S=$?; done
     trap - TERM INT HUP
@@ -67,8 +77,8 @@ while true; do
     play "$R"; S=$?
     # the game's menu Reset asks for a new start (status 3)
     [ $S -eq 3 ] && continue
-    # BananaOS's program didn't take the game (built for a newer interface than it reads, or gone within 10 s of
-    # the start): once more with the program from the kit's own folder, the one the kit built the game with
+    # BananaOS's program didn't take the game (built for a newer interface than it reads, stopped above, or gone
+    # within 10 s of the start): once more with the program from the kit's own folder, the one the kit built the game with
     if [ $S -ne 0 ] && [ "$R" != "$K" ] && [ -x "$K/pocket-native" ] && { grep -q "of the interface" "$G/data/log.txt" 2>/dev/null ||
         [ $(( $(cut -d. -f1 /proc/uptime) - T0 )) -lt 10 ]; }; then
         cp -f "$G/data/log.txt" "$G/data/log-builtin.txt" 2>/dev/null

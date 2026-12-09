@@ -547,7 +547,7 @@ echo "run-3ds: a kit's game starts even when BananaOS's program or the launcher'
 P3=$T/3ds; K3="$P3/roms/Pocket Native"; ID3=0004000000055D00
 mkdir -p "$P3/builtin" "$K3/pocket-native/games/$ID3" "$P3/data/cache"
 : > "$K3/pocket-native/games/$ID3/title.so"
-printf '#!/bin/sh\necho builtin >> "%s/ran"; exit ${BUILTIN_EXIT:-0}\n' "$P3" > "$P3/builtin/pocket-native"
+printf '#!/bin/sh\necho builtin >> "%s/ran"\n[ -n "$BUILTIN_OLD" ] && { echo "could not load title.so, it was built for version 8 of the interface, this is 7, interpreting everything"; exec sleep 30; }\nexit ${BUILTIN_EXIT:-0}\n' "$P3" > "$P3/builtin/pocket-native"
 printf '#!/bin/sh\necho kit >> "%s/ran"; exit 0\n' "$P3" > "$K3/pocket-native/pocket-native"
 chmod +x "$P3/builtin/pocket-native" "$K3/pocket-native/pocket-native"
 sed -e "s|/data/store/apps/pocketnative|$P3/store|g" -e "s|/usr/share/pocket-native|$P3/builtin|g" -e "s|/data/cache/|$P3/data/cache/|g" \
@@ -567,6 +567,10 @@ mv "$P3/builtin" "$P3/builtin.away"
 check "$(r3 "$K3/Game.sh")" "0:kit " "no program in BananaOS (the RG DS before 0.6.0): the kit's own, from a folder with a space in its name"
 mv "$P3/builtin.away" "$P3/builtin"
 check "$(BUILTIN_EXIT=1 r3 "$K3/Game.sh")" "0:builtin kit " "BananaOS's program stops at the start: the kit's own program runs the game"
+T3=$(date +%s)
+check "$(BUILTIN_OLD=1 r3 "$K3/Game.sh")" "0:builtin kit " "BananaOS's program older than the kit's game goes on interpreting (#386): stopped, the kit's own runs it"
+check "$(( $(date +%s) - T3 < 10 ))" "1" "... within the first seconds, not when the game ends"
+check "$(grep -c 'of the interface' "$K3/pocket-native/games/$ID3/data/log-builtin.txt")" "1" "... BananaOS's program's log kept (log-builtin.txt)"
 printf '#!/bin/sh\necho launcher >> "%s/ran"\n' "$P3" > "$K3/Other.sh"
 check "$(r3 "$K3/Other.sh")" "0:launcher " "a launcher run-3ds doesn't read: run as the kit wrote it, as the ports folder does"
 printf '#!/bin/sh\necho launcher >> "%s/ran"\nexec "$(dirname "$0")/pocket-native/run.sh" 0004000000099900\n' "$P3" > "$K3/Gone.sh"
