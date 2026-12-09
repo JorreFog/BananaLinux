@@ -103,6 +103,11 @@ st_check lang "press a: settings result 9"
 grep -q '^language = fi' "$SFX/data/settings.conf" || { echo "FAIL $size: the setup's language wasn't saved"; fail=1; }
 [ "$(cat "$SFX/data/setup-step" 2>/dev/null)" = "wifi boot" ] || { echo "FAIL $size: setup-step after the language: $(cat "$SFX/data/setup-step" 2>/dev/null)"; fail=1; }
 st_run ru "home 0; setupat wifi; shot st-ru-wifi"
+# the time zone's name is translated, the clock after it isn't part of the lookup (#354)
+printf 'language = zh-cn\n' >> "$SFX/data/settings.conf"
+st_run tzcn "home 0; setupat timezone; setupstate"
+st_check tzcn "values=|[^ ]*、"
+st_not tzcn "values=|London, Dublin, Lisbon ("
 sed -i '/^language = /d' "$SFX/data/settings.conf"
 
 # the arrival: its frames drawn (the zoom, the rumble, the burst, the flight, the glow, white, black, the card, dark)

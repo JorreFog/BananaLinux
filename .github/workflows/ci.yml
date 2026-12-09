@@ -13,6 +13,12 @@ on:
 permissions:
   contents: read
 
+# a pull request's or a work branch's newer push ends the run of the one before it; main's pushes each keep their run
+# (which commit broke a check stays readable), and an image build that was asked for is never ended by a push
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main') }}
+
 jobs:
   checks:
     runs-on: ubuntu-24.04
@@ -21,7 +27,20 @@ jobs:
         with:
           fetch-depth: 0  # tools/systems-history.sh --check reads every earlier systems.conf from git
       - name: Packages
-        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev libdrm-dev libasound2-dev zlib1g-dev imagemagick g++-aarch64-linux-gnu libcurl4-openssl-dev libssh2-1-dev libssl-dev cmake
+        run: sudo apt-get update && sudo apt-get install -y libfreetype-dev libdrm-dev libasound2-dev zlib1g-dev imagemagick g++-aarch64-linux-gnu libcurl4-openssl-dev libssh2-1-dev libssl-dev cmake shellcheck python3-jsonschema
+      # ui/tests/scrape-test.sh and ui/tests/run.sh read a picture to raw rgb with ImageMagick 7's `magick`. Ubuntu
+      # 24.04's `imagemagick` package is ImageMagick 6, which has no `magick` binary: the probe raises
+      # FileNotFoundError and `make test` fails before any later step runs (main has been red since 2026-11-24).
+      # Both probes are `magick <picture> [-resize 1x1!] -depth 8 rgb:-`, which IM6's `convert` takes the same way,
+      # so a shim runs the very same probes: no test is skipped, edited or weakened.
+      - name: ImageMagick (the tests' `magick`)
+        run: |
+          if ! command -v magick >/dev/null; then
+            command -v convert >/dev/null || { echo "neither magick nor convert is installed"; exit 1; }
+            printf '%s\n' '#!/bin/sh' 'exec convert "$@"' | sudo tee /usr/local/bin/magick >/dev/null
+            sudo chmod 755 /usr/local/bin/magick
+          fi
+          magick -version
       # banana-fetch's 7z and RAR checks: the official 7zz (Ubuntu's 7zip has no RAR), the version the image builds
       - name: 7-Zip
         run: |
@@ -43,8 +62,15 @@ jobs:
           pkg-config --modversion libsmb2
       - name: banana-ui and its helpers (headless test, both panel sizes; Files' servers; archives, the session, the runner)
         run: make test
+      # the runner's Chrome and Firefox load the page; the wasm engine is the committed one (no Emscripten here):
+      # engine.test.js compares its pictures with banana-ui's and warns when it was built from other sources
+      - name: Theme Studio (expressions, the browser's engine against banana-ui, the preview server, Chrome, Firefox, the schema)
+        run: make theme-studio
       - name: banana-ui with ALSA
-        run: make -C ui clean && make -C ui
+        run: |
+          make -C ui clean && make -C ui
+          make -C ui tests/sound-reload-test
+          timeout 15s ui/tests/sound-reload-test
       - name: bananad (native and aarch64)
         run: |
           make -C system/bananad CFLAGS="-O2 -Werror"
@@ -52,10 +78,37 @@ jobs:
           make -C system/bananad CC=aarch64-linux-gnu-gcc CFLAGS="-O2 -Werror"
       - name: Sleep (bananad against a made-up /sys in its own namespaces)
         run: sudo system/bananad/tests/sleep-test.sh
+      - name: Stick calibration (the runtime axis maths, host C99)
+        run: cc -std=c99 -Wall -Wextra -Werror -O2 buildroot/board/rgds/kernel/stick-cal-test.c -o /tmp/stick-cal-test && /tmp/stick-cal-test
       - name: DS launchers (run-drastic's drastic.cfg changes, nds-saves, against a made-up card)
-        run: sh system/tests/launchers-test.sh
+        # (as root: run-port's mounts for a port on the second card, in a namespace of their own)
+        run: sudo sh system/tests/launchers-test.sh
+      - name: Crash records (ramoops in both device trees, boot-log's copy of pstore against made-up files)
+        run: sh system/tests/pstore-test.sh
       - name: Shell scripts parse
         run: for f in system/rootfs/etc/init.d/* system/rootfs/usr/bin/* system/rootfs/usr/libexec/banana/* system/rootfs/etc/banana/sleep.d/* buildroot/board/rgds/*.sh tools/*.sh; do case "$(head -n 1 "$f")" in '#!'*python*) continue;; esac; sh -n "$f" || exit 1; done
+      # past parsing: what ShellCheck calls a warning or an error in the same scripts, read as dash (the nearest it
+      # has to the image's busybox ash: local and -nt are fine there). Left out, the scripts' own idioms: word
+      # splitting that is meant (SC2046), loop counters and variables for sourced files (SC2034), cd with no
+      # "|| exit" (SC2164), local x=$(...) (SC2155), "G= START=" (SC1007), a literal ~ or ? to compare with
+      # (SC2088, SC2125), MODE=test (SC2209)
+      - name: Shell scripts (ShellCheck's warnings)
+        run: |
+          shellcheck --version
+          for f in system/rootfs/etc/init.d/* system/rootfs/usr/bin/* system/rootfs/usr/libexec/banana/* system/rootfs/etc/banana/sleep.d/* buildroot/board/rgds/*.sh tools/*.sh; do
+            case "$(head -n 1 "$f")" in '#!'*python*) continue;; esac
+            echo "$f"
+          done | xargs shellcheck -s dash -S warning -e SC2046,SC2034,SC2164,SC2155,SC1007,SC2088,SC2125,SC2209
+      # the Store reads the catalogue and the theme editors the schema: neither may stop being JSON (the themes
+      # themselves aren't read this way: they may hold comments)
+      - name: The Store's catalogue and the theme schema are JSON
+        run: |
+          for f in store/catalog.json docs/theme.schema.json; do
+            python3 -c 'import json, sys; json.load(open(sys.argv[1], encoding="utf-8"))' "$f" || { echo "$f isn't valid JSON"; exit 1; }
+          done
+      # docs/COMPANIONS.md asks for this of every new definition; the image's own are held to it here
+      - name: Game companions (every definition the image ships, against its schema)
+        run: python3 -I tools/companions/validate.py -q
       - name: Buildroot defconfigs keep every option
         run: |
           git clone --depth 1 --branch 2026.02.3 https://github.com/buildroot/buildroot /tmp/br

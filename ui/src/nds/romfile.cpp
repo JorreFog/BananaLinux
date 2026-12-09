@@ -16,7 +16,7 @@ namespace banana::nds
 		return s.size() > n && !strcasecmp(s.c_str() + s.size() - n, e);
 	}
 
-	bool romZipped(const std::string& path) { return endsWith(path, ".zip"); }
+	bool romZipped(const std::string& path) { return endsWith(path, ".zip") || endsWith(path, ".7z"); }
 
 	bool romHeader(const std::string& path, uint8_t hdr[0x200])
 	{

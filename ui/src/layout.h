@@ -37,7 +37,7 @@ namespace banana
 		bool press(Button b) override;
 		bool touch(int screen, float x, float y, bool down) override;
 		bool touchMove(int screen, float x, float y) override;
-		void touchCancel() override { mDown = false; }
+		void touchCancel() override;
 		void update(double nowMs) override;
 		void render() override;
 		int nextWake() const override;
@@ -53,6 +53,7 @@ namespace banana
 		struct Node;
 		struct Impl;
 	private:
+		bool endDrag();
 		std::unique_ptr<Impl> d;
 		rnds::Source* src;
 		rnds::Backend* be;

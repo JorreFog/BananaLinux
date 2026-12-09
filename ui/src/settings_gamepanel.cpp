@@ -359,6 +359,9 @@ namespace banana
 	void Settings::gameOpen(const std::string& title, const std::string& system, int screen, bool touch)
 	{
 		gTitle = title; gSystem = system; gScreen = screen; gTouch = touch;
+		// Settings > Other systems > Second screen > Game panel theme > Dark (#75): the panel in the dark palette under a
+		// light theme, for this game; gameClose puts the theme back before the menu is drawn again
+		if (light && getConfValue(data + "/settings.conf", "retroarch_panel_theme", "theme") == "dark") { setVariant("dark"); gPanelDark = true; }
 		gFlash = gDown = -1; gSeen = -1; awardsSeen = 0; wake = false;
 		gKeysOpen = false; gKeyPage = 0; gKeyShift = 0; gKeyTyped.clear();
 		gcView = gcLast = gcomp::P_STATUS; gcScreen = 0; gcScreens = 1; gcList = gcRow = -1; gcBattle = false; gcHits.clear();
@@ -600,6 +603,7 @@ namespace banana
 		gStateName.clear();
 		gBadges.clear();
 		gbaRelease();
+		if (gPanelDark) { gPanelDark = false; setVariant(getConfValue(data + "/settings.conf", "theme", "dark")); }
 	}
 
 	void Settings::gbaAttach(gba::Host* host)
@@ -1542,7 +1546,15 @@ namespace banana
 		if (live && !sn.seen)
 		{
 			box("bubble", false, 18, 76, 604, 336);
-			std::string why = !sn.error.empty() ? "RetroArch can't read the game's memory with this emulator: " + sn.error : "Waiting for the game...";
+			// one sentence with its placeholder, looked up as that (a line joined with the error has no line of its own)
+			std::string why = "Waiting for the game...";
+			if (!sn.error.empty())
+			{
+				why = lang::tr("RetroArch can't read the game's memory with this emulator: %s");
+				size_t at = why.find("%s");
+				if (at != std::string::npos) why.replace(at, 2, sn.error);
+				else why += sn.error;
+			}
 			wrapped(why, 18, 40, 96, 560, 4, p.muted);
 			return;
 		}
