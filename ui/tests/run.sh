@@ -45,6 +45,9 @@ fail=0
 # defaults it uses up to date with git (tools/systems-history.sh)
 sh "$HERE/tests/systems-merge.sh" || fail=1
 sh "$HERE/../tools/systems-history.sh" --check || fail=1
+# the Save Mover puts each save where the card's sync and emulators look (node, when there is one)
+if command -v node >/dev/null; then node "$HERE/tests/save-mover-test.js" > "$OUT/save-mover-test.log" 2>&1 || { echo "FAIL the Save Mover: $(grep FAIL "$OUT/save-mover-test.log" | head -3)"; fail=1; }
+else echo "SKIP the Save Mover's test (no node here)"; fi
 # the Pokémon companion's decoder (on data made from the documented layouts), and the made-up game and replies it
 # leaves in $OUT for the game panel's run below
 make -s -C "$HERE" tests/pokemon-test >/dev/null && "$HERE/tests/pokemon-test" "$OUT" 2> "$OUT/pokemon-test.log" || { echo "FAIL the Pokémon companion's decoder: $(grep FAIL "$OUT/pokemon-test.log" | head -3)"; fail=1; }
@@ -107,6 +110,10 @@ make -s -C "$HERE" tests/lang-test >/dev/null && "$HERE/tests/lang-test" "$HERE/
 make -s -C "$HERE" tests/sd2-race-test >/dev/null && "$HERE/tests/sd2-race-test" "$OUT" 2> "$OUT/sd2-race-test.log" || { echo "FAIL the second card boot race: $(grep FAIL "$OUT/sd2-race-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/pico8-art-test >/dev/null && "$HERE/tests/pico8-art-test" "$OUT" 2> "$OUT/pico8-art-test.log" || { echo "FAIL PICO-8 cart artwork: $(grep FAIL "$OUT/pico8-art-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/portmaster-art-test >/dev/null && "$HERE/tests/portmaster-art-test" 2> "$OUT/portmaster-art-test.log" || { echo "FAIL PortMaster artwork: $(grep FAIL "$OUT/portmaster-art-test.log" | head -3)"; fail=1; }
+# the save sync's blank saves, vault and journal
+make -s -C "$HERE" tests/vault-test >/dev/null && rm -rf "$OUT/vault-card" && "$HERE/tests/vault-test" "$OUT/vault-card" 2> "$OUT/vault-test.log" || { echo "FAIL the save sync's vault: $(grep FAIL "$OUT/vault-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/gamesync-test >/dev/null && "$HERE/tests/gamesync-test" "$OUT/gamesync" 2> "$OUT/gamesync-test.log" || { echo "FAIL the sync around a game: $(grep FAIL "$OUT/gamesync-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/paths-test >/dev/null && rm -rf "$OUT/paths-card" && sh "$HERE/tests/paths-test.sh" "$OUT/paths-card" 2> "$OUT/paths-test.log" || { echo "FAIL the save sync's save paths: $(grep FAIL "$OUT/paths-test.log" | head -3)"; fail=1; }
 # every icon the theme's systems.cfg names is there (Poketool's tile pointed at the old Bank & Trade logo)
 awk '!/^#/ && NF >= 3 && $2 != "-" { print $2 }' "$HERE/assets/rnds/systems.cfg" | while read -r ic; do
     [ -f "$HERE/assets/rnds/icons/$ic" ] || { echo "FAIL systems.cfg: no icons/$ic"; exit 1; }
@@ -1305,6 +1312,7 @@ OUT="$OUT" sh "$HERE/tests/achievements.sh" || fail=1
 # updates over the air (#69): the update script against a stand-in for GitHub, and the Update page
 OUT="$OUT" "$HERE/tests/ota.sh" || fail=1
 OUT="$OUT" bash "$HERE/tests/update-apply.sh" || fail=1
+OUT="$OUT" bash "$HERE/tests/boot-guard.sh" || fail=1
 # home server sync (banana-sync) against a stand-in RomM and, when its source is here, the real Romhost
 OUT="$OUT" "$HERE/tests/sync.sh" || fail=1
 # the flight recorder's part in banana-ui: with /run/banana/recording there, its events go to the recorder's socket
@@ -1421,5 +1429,8 @@ for size in 640x480 1024x768; do
 done
 # systems.conf's pick (main.cpp pickRun) and its integration with gbaRunFor (#322)
 OUT="$OUT" FX="$FX" sh "$HERE/tests/pick-test.sh" || fail=1
+# RomM's slotted saves, which the save sync is built on: the stand-in checked against what a real RomM 5.4.1 does
+OUT="$OUT" "$HERE/tests/sync-slots.sh" || fail=1
+OUT="$OUT" "$HERE/tests/romm-interop.sh" || fail=1
 [ $fail = 0 ] && echo "banana-ui: all checks passed ($OUT)"
 exit $fail

@@ -33,11 +33,15 @@
 # A password the beta server refuses (401 on a check) is forgotten too.
 # (The host test points these elsewhere: BANANA_DATA, BANANA_RUN, BANANA_BOARD, BANANA_VERSION, BANANA_UPDATE_FEED
 # (the releases' JSON: any URL curl reads, file:// too), BANANA_UPDATE_BETA_FEED (the beta channel's), BANANA_UPDATE_CURL
-# (more curl options), BANANA_UPDATE_FREE_KB, BANANA_UPDATE_REUSE (seconds a fetched list is used again).)
+# (more curl options), BANANA_UPDATE_FREE_KB, BANANA_UPDATE_REUSE (seconds a fetched list is used again),
+# BANANA_BOOT (the boot partition, for the test: the host has no /boot to mount).)
 RUN=${BANANA_RUN:-/run/banana}
 DATA=${BANANA_DATA:-/data/banana}
 DISK=$(cat $RUN/disk 2>/dev/null || echo /dev/mmcblk0)
 SLOT=$(cat $RUN/slot 2>/dev/null || echo a)
+BOOT=${BANANA_BOOT:-/boot}
+TEST_BOOT=
+[ -n "${BANANA_BOOT:-}" ] && TEST_BOOT=1
 BOARD=${BANANA_BOARD:-$(cat /etc/banana/board 2>/dev/null)}
 VERSION=${BANANA_VERSION:-$(cat /etc/banana/version 2>/dev/null)}
 STATUS=$RUN/update-status
@@ -55,13 +59,17 @@ DL=$RUN/update-download
 other() { [ "$1" = a ] && echo b || echo a; }
 partition() { [ "$1" = a ] && echo ${DISK}p2 || echo ${DISK}p3; }
 status() { echo "$*" > $STATUS.new && mv -f $STATUS.new $STATUS; }
-fail() { status "failed: $*"; echo "update: $*" >&2; rm -rf "$UPDATES/.unpack"; mount -o remount,ro /boot 2>/dev/null; exit 1; }
+fail() {
+    status "failed: $*"; echo "update: $*" >&2; rm -rf "$UPDATES/.unpack"
+    [ -n "$TEST_BOOT" ] || mount -o remount,ro "$BOOT" 2>/dev/null
+    exit 1
+}
 # what was just written, read back from the card and not from memory (the page cache holds what was written, so a
 # card that dropped the writes would still hash right)
 uncache() { sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null; }
-boot_rw() { mount -o remount,rw /boot || fail "the boot partition can't be written"; }
-boot_ro() { sync; mount -o remount,ro /boot 2>/dev/null; }
-default_slot() { sed -n 's/^DEFAULT *//p' /boot/extlinux/extlinux.conf 2>/dev/null | head -n 1; }
+boot_rw() { [ -n "$TEST_BOOT" ] || mount -o remount,rw "$BOOT" || fail "the boot partition can't be written"; }
+boot_ro() { sync; [ -n "$TEST_BOOT" ] || mount -o remount,ro "$BOOT" 2>/dev/null; }
+default_slot() { sed -n 's/^DEFAULT *//p' "$BOOT/extlinux/extlinux.conf" 2>/dev/null | head -n 1; }
 # extlinux.conf with <slot> the default, on stdout. The kernel options for a faster boot (0.4.2: RCU grace periods
 # expedited, the CPU's top clock until the menu sets its own, the touchscreens probed beside the rest) added to every
 # APPEND line that lacks them: a card made before 0.4.2 never had them, as an update only changed DEFAULT
@@ -76,18 +84,66 @@ extlinux_for() {
 # the new extlinux.conf looks whole: <slot> the default, as many LABEL and APPEND lines as before, each APPEND still with
 # its root= (a short or empty file would leave the handheld unbootable)
 extlinux_ok() {   # extlinux_ok <slot> <new> <old>
-    [ -s "$2" ] && grep -q "^DEFAULT $1\$" "$2" &&
+    [ -s "$2" ] &&
         [ "$(grep -c '^LABEL ' "$2")" = "$(grep -c '^LABEL ' "$3")" ] &&
-        [ "$(grep -c 'APPEND .*root=' "$2")" = "$(grep -c 'APPEND .*root=' "$3")" ]
+        [ "$(grep -c 'APPEND .*root=' "$2")" = "$(grep -c 'APPEND .*root=' "$3")" ] &&
+        # (not "default": gawk 5.4 reserves it, and the card's awk is the build's own)
+        awk -v slot="$1" '
+            $1 == "DEFAULT" { def = ($2 == slot) }
+            $1 == "LABEL" { inlabel = ($2 == slot); label = label || inlabel }
+            inlabel && $1 == "LINUX" { kernel = ($2 == "/" slot "/Image") }
+            inlabel && $1 == "APPEND" {
+                for (i = 2; i <= NF; i++) if ($i == "root=PARTLABEL=banana-root-" slot) root = 1
+            }
+            END { exit !(def && label && kernel && root) }
+        ' "$2" || return 1
+    # a package without the device tree U-Boot loads (or with it under another name) would stop before rcS, where
+    # no guard can choose the other slot: refuse the switch instead (#90)
+    extlinux_fdt_ok "$1" "$2"
+}
+extlinux_fdt_ok() {   # extlinux_fdt_ok <slot> <file>: the device tree U-Boot loads is on the card
+    fdt=$(awk -v slot="$1" '
+        $1 == "LABEL" { inlabel = ($2 == slot) }
+        inlabel && $1 == "FDT" { print $2; exit }
+    ' "$2")
+    if [ -n "$fdt" ]; then
+        [ -f "$BOOT/${fdt#/}" ]
+        return
+    fi
+    dir=$(awk -v slot="$1" '
+        $1 == "LABEL" { inlabel = ($2 == slot) }
+        inlabel && $1 == "FDTDIR" { print $2; exit }
+    ' "$2")
+    [ -n "$dir" ] || return 1
+    dir=$BOOT/${dir#/}
+    [ -d "$dir" ] || return 1
+    # an empty directory stops U-Boot the same way
+    for f in "$dir"/*.dtb; do [ -f "$f" ] && return 0; done
+    return 1
 }
 set_default() {   # set_default <slot>: extlinux.conf rewritten, the small file renamed over the old one
     boot_rw
-    E=/boot/extlinux/extlinux.conf
-    extlinux_for "$1" $E > $E.new && sync && extlinux_ok "$1" $E.new $E || {
+    E=$BOOT/extlinux/extlinux.conf
+    extlinux_for "$1" "$E" > "$E.new" && sync && extlinux_ok "$1" "$E.new" "$E" || {
         # (the options' edit is what could go wrong: DEFAULT alone as before)
-        sed "s/^DEFAULT .*/DEFAULT $1/" $E > $E.new && sync && extlinux_ok "$1" $E.new $E
-    } || { rm -f $E.new; fail "can't write extlinux.conf"; }
-    mv -f $E.new $E || fail "can't write extlinux.conf"
+        sed "s/^DEFAULT .*/DEFAULT $1/" "$E" > "$E.new" && sync && extlinux_ok "$1" "$E.new" "$E"
+    } || { rm -f "$E.new"; fail "can't write extlinux.conf"; }
+    # a slot the build marked as able to confirm its own boot (boot-confirm, #90) starts on trial: the guard waits
+    # for its menu and goes back to this one otherwise. A slot without the mark is what it is, as before. The trial
+    # goes down before the switch, so a cut-off write leaves the trial on the slot that was running, which the guard
+    # clears as another slot's; and no old trial can meet a slot that doesn't confirm.
+    if [ "$1" != "$SLOT" ] && [ -s "$BOOT/$1/Image" ] &&
+        [ "$(cat "$BOOT/$1/boot-confirm" 2>/dev/null)" = 1 ]; then
+        { printf '%s %s 0\n' "$1" "$SLOT" > "$BOOT/trial.new" && sync &&
+            mv -f "$BOOT/trial.new" "$BOOT/trial" &&
+            [ "$(cat "$BOOT/trial" 2>/dev/null)" = "$1 $SLOT 0" ] && sync; } ||
+            { rm -f "$BOOT/trial.new" "$E.new"; fail "can't mark slot $1 for its first boot"; }
+    else
+        { rm -f "$BOOT/trial" && sync; } || { rm -f "$E.new"; fail "can't clear the old trial mark"; }
+    fi
+    mv -f "$E.new" "$E" || fail "can't write extlinux.conf"
+    sync
+    [ "$(default_slot)" = "$1" ] || fail "extlinux.conf reads back wrong"
     boot_ro
 }
 hash_of() { sha256sum "$1" | cut -d' ' -f1; }
@@ -162,13 +218,13 @@ list)
 status)
     echo "running: $SLOT, default: $(default_slot)"
     for s in a b; do
-        if [ -f /boot/$s/Image ]; then echo "slot $s: a system (kernel $(wc -c < /boot/$s/Image) bytes)"; else echo "slot $s: empty"; fi
+        if [ -f "$BOOT/$s/Image" ]; then echo "slot $s: a system (kernel $(wc -c < "$BOOT/$s/Image") bytes)"; else echo "slot $s: empty"; fi
     done
     ;;
 switch)
     install_lock
     to=${2:-$(other $SLOT)}
-    [ -f /boot/$to/Image ] || fail "slot $to holds no system"
+    [ -f "$BOOT/$to/Image" ] || fail "slot $to holds no system"
     set_default $to
     status "switched $to"
     echo "the next boot runs slot $to"
@@ -216,7 +272,13 @@ apply)
     # ...and every file that is installed is one of them: a sums file without one (cut short) passed the check above,
     # and the kernel or a device tree went onto the card unchecked; without the root's line the slot was written whole
     # before "reads back wrong", the other slot's kernel (Previous version) gone by then
-    for f in Image rootfs.squashfs $(cd "$DIR" && ls *.dtb); do
+    PKG_FILES="Image rootfs.squashfs $(cd "$DIR" && ls *.dtb)"
+    [ -f "$DIR/boot-confirm" ] && PKG_FILES="$PKG_FILES boot-confirm"
+    # the root is written to its own partition by the dd loop below, not beside the kernel: the boot partition is
+    # 64 MB and a root is bigger than that, so copying it there filled the partition, the copy failed, and the
+    # update stopped with the slot's kernel and device tree unwritten
+    BOOT_FILES=$(printf '%s\n' $PKG_FILES | grep -v '^rootfs.squashfs$')
+    for f in $PKG_FILES; do
         grep -q "^[0-9a-f]\{64\} [ *]$f\$" "$DIR/sha256sums" || fail "the package's sha256sums doesn't list $f: download it again"
     done
     ROOT_HASH=$(sed -n 's/ \+rootfs.squashfs$//p' "$DIR/sha256sums")
@@ -230,7 +292,7 @@ apply)
     # boot ran half a system, with no menu to pick another) and no kernel (Previous version, update switch, only goes to
     # a slot with one: after a cut-off write it went to the half-written root)
     [ "$(default_slot)" = "$TO" ] && set_default $SLOT
-    boot_rw; rm -f /boot/$TO/Image; boot_ro
+    boot_rw; rm -f "$BOOT/$TO/Image"; boot_ro
     # the root, in 16 MB pieces so the progress can be told
     CHUNK=16
     pieces=$(( (SIZE + CHUNK * 1048576 - 1) / (CHUNK * 1048576) ))
@@ -245,14 +307,17 @@ apply)
     [ "$(head -c "$SIZE" "$PART" | sha256sum | cut -d' ' -f1)" = "$ROOT_HASH" ] || fail "slot $TO reads back wrong"
     # the kernel and device tree beside it, then the switch
     boot_rw
-    mkdir -p /boot/$TO
-    for f in Image $(cd "$DIR" && ls *.dtb); do
-        cp "$DIR/$f" "/boot/$TO/$f.new" && mv -f "/boot/$TO/$f.new" "/boot/$TO/$f" || fail "can't write /boot/$TO/$f"
+    mkdir -p "$BOOT/$TO"
+    for f in $BOOT_FILES; do
+        cp "$DIR/$f" "$BOOT/$TO/$f.new" && mv -f "$BOOT/$TO/$f.new" "$BOOT/$TO/$f" || fail "can't write $BOOT/$TO/$f"
         uncache
-        [ "$(hash_of "/boot/$TO/$f")" = "$(hash_of "$DIR/$f")" ] || fail "/boot/$TO/$f reads back wrong"
+        [ "$(hash_of "$BOOT/$TO/$f")" = "$(hash_of "$DIR/$f")" ] || fail "$BOOT/$TO/$f reads back wrong"
     done
+    # a package from before boot confirmation (no boot-confirm) mustn't inherit the mark: the guard would wait on a
+    # system that can't create boot-ok
+    [ -f "$DIR/boot-confirm" ] || rm -f "$BOOT/$TO/boot-confirm"
     # device trees the package doesn't have would be old ones: they go
-    for f in /boot/$TO/*.dtb; do [ -f "$DIR/$(basename "$f")" ] || rm -f "$f"; done
+    for f in "$BOOT/$TO"/*.dtb; do [ -f "$DIR/$(basename "$f")" ] || rm -f "$f"; done
     boot_ro
     set_default $TO
     rm -f $DATA/panel-tune.txt      # the new device tree is tuned on its first boot
