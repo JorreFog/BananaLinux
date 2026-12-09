@@ -134,9 +134,15 @@ def main(argv):
         die(12, "Nothing to do! (%s)" % archive)
     method = zipfile.ZIP_STORED if level == 0 else zipfile.ZIP_DEFLATED
     folder = os.path.dirname(os.path.abspath(archive))
-    fd, tmp = tempfile.mkstemp(prefix=".zip-", dir=folder)
-    os.close(fd)
+    tmp = None
     try:
+        # A signal between mkstemp creating the file and returning its name cannot clean up that file.
+        oldmask = signal.pthread_sigmask(signal.SIG_BLOCK, {signal.SIGTERM, signal.SIGHUP})
+        try:
+            fd, tmp = tempfile.mkstemp(prefix=".zip-", dir=folder)
+        finally:
+            signal.pthread_sigmask(signal.SIG_SETMASK, oldmask)
+        os.close(fd)
         with zipfile.ZipFile(tmp, "w", allowZip64=True, strict_timestamps=False) as out:
             if os.path.exists(archive):
                 try:
@@ -161,7 +167,7 @@ def main(argv):
         os.chmod(tmp, 0o644)
         os.replace(tmp, archive)
     except BaseException:
-        if os.path.exists(tmp):
+        if tmp is not None and os.path.exists(tmp):
             os.unlink(tmp)
         raise
     return 0
