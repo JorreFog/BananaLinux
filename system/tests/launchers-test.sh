@@ -547,6 +547,29 @@ check "$(un)" "0 4096 Game.nds " "unpacked whole: the game, the one unpacked bef
 check "$(UNZIP_FAIL=1 un)" "2  " "unzip failed (a full card, a damaged zip): no cut-short game kept, 2"
 check "$(UNZIP_NOGAME=1 un)" "1  " "a zip with no game in it: 1"
 check "$(un)" "0 4096 Game.nds " "...and unpacked again once there is room"
+# non-UTF-8 entry name (e.g. CP949 Korean zip from Windows) rejected by exFAT: unzip fails, fallback streams the ROM (#428)
+python3 - "$T/unz/Korean.zip" "$T/unz/NoGame.zip" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    z.writestr("TESTKO.nds", b"K" * 512)
+raw = open(sys.argv[1], "rb").read().replace(b"TESTKO.nds", b"\xc5\xd7\xbd\xba\xc6\xae.nds")
+open(sys.argv[1], "wb").write(raw)
+with zipfile.ZipFile(sys.argv[2], "w") as z:
+    z.writestr("TESTKO.txt", b"readme")
+raw2 = open(sys.argv[2], "rb").read().replace(b"TESTKO.txt", b"\xc5\xd7\xbd\xba\xc6\xae.txt")
+open(sys.argv[2], "wb").write(raw2)
+PY
+unk() { (PATH=$T/bin:$PATH UNZIP_FAIL=1 unpack "$1" "$T/unz/cache" "$T/unz/cache/Korean.nds" 2>/dev/null; echo "$? $(wc -c 2>/dev/null < "$T/unz/cache/Korean.nds" | tr -d ' ') $(ls -A "$T/unz/cache" | tr '\n' ' ')"); }
+check "$(unk "$T/unz/Korean.zip")" "0 512 Korean.nds " "non-UTF-8 zip entry unpacked when unzip fails on exFAT (#428)"
+check "$(unk "$T/unz/NoGame.zip")" "1  " "non-UTF-8 zip with no game returns 1 and leaves nothing (#428)"
+python3 - "$T/unz/Korean.zip" "$T/unz/BadCrc.zip" <<'PY'
+import sys
+b = bytearray(open(sys.argv[1], "rb").read())
+i = b.index(b"KKKKKKKK")
+b[i] ^= 0xff
+open(sys.argv[2], "wb").write(b)
+PY
+check "$(unk "$T/unz/BadCrc.zip")" "2  " "corrupt non-UTF-8 zip fails CRC check with 2 and leaves nothing (#428)"
 
 echo "gba-seed: a GBA save left in saves/ (the Save Mover's, a copy by hand) is the game's when no other system has a game of that name"
 fn "$L/gba-seed" flat_gba_save
