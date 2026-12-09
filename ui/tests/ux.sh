@@ -511,6 +511,37 @@ wait
 ux_check levels "levels: Top brightness 4, Bottom brightness 4, Volume 3"
 ux_check levels "levels: Top brightness 1, Bottom brightness 4, Volume 9"
 [ "$(cat "$VB/volume.level")" = 90 ] || { echo "FAIL $size (levels): Right then Left on Volume left the level at $(cat "$VB/volume.level"), not 90 (a stale row stepped from its old one)"; fail=1; }
+# Plaza: the games in pages side by side (5 x 3 at its start). Right at a row's end goes on to the next page's same
+# row, a swipe turns the page, up stays on the page; R and L zoom (kept per system in zoom.txt); the A-Z button
+# (tapped) goes to the next letter's first game; a tapped X is the host's (the game's page)
+PZFX=$OUT/ux-plaza-fixture-$size
+rm -rf "$PZFX"; "$HERE/tests/fixture.sh" "$PZFX" >/dev/null
+rm -f "$PZFX"/roms/gba/*.gba
+for i in $(seq 10 29); do : > "$PZFX/roms/gba/Apple $i.gba"; done
+for i in $(seq 10 19); do : > "$PZFX/roms/gba/Berry $i.gba"; done
+"$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
+    --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$PZFX/roms" --data "$PZFX/data" \
+    --theme "$HERE/../system/rootfs/usr/share/banana/themes/plaza-light.json" \
+    --script "lib gba 0; wait 1500; shot ux-plaza; press right; press right; press right; press right; press right; press up; swipe 100 240 500 240; swipe 500 240 100 240; press l2; press r2; press r2; press down; press r; press r; press l; touch 1 560 31; touch 1 300 450" \
+    2> "$OUT/$size-plaza.log" || { echo "FAIL $size: banana-ui (plaza) exited $?"; fail=1; }
+ux_check plaza "press right: used, view 1 sys [0-9]* game 4"
+ux_check plaza "press right: used, view 1 sys [0-9]* game 15"          # the next page, the same (first) row
+ux_check plaza "press up: unused, view 1 sys [0-9]* game 15"           # (the page's top row)
+ux_check plaza "swipe 100 240 -> 500 240: used"                         # back a page: 0, the same place
+ux_check plaza "swipe 500 240 -> 100 240: used"                         # on again: 15
+ux_check plaza "press l2: used, view 1 sys [0-9]* game 0"              # L2: back a page, the same place
+ux_check plaza "press r2: used, view 1 sys [0-9]* game 15"             # R2: on a page
+ux_check plaza "press r2: unused"                                      # (the last page already)
+ux_check plaza "press down: used, view 1 sys [0-9]* game 20"
+ux_check plaza "press r: used"
+ux_check plaza "press r: unused"                                       # (the biggest already)
+grep -q "gba 1" "$PZFX/data/zoom.txt" 2>/dev/null || { echo "FAIL $size: Plaza's zoom isn't kept for the system ($(cat "$PZFX/data/zoom.txt" 2>/dev/null))"; fail=1; }
+ux_check plaza "touch 560 31: used"                                    # A-Z: Berry 10, the first B
+ux_check plaza "touch 300 450: used"
+ux_check plaza "touch: key x"
+if grep "theme:" "$OUT/$size-plaza.log"; then echo "FAIL $size: Plaza's theme has errors"; fail=1; fi
+
+
 # with BananaDS chosen, Nintendo DS > Emulator settings opens BananaDS's page (its header isn't SuperDrastic's)
 echo "nds_emulator = bananads" >> "$UXFX/data/settings.conf"
 ux_run emu-bds "home 0; press start; press a; press down; press a; wait 400; shot ux-emu-bds"
