@@ -274,6 +274,10 @@ apply)
     # before "reads back wrong", the other slot's kernel (Previous version) gone by then
     PKG_FILES="Image rootfs.squashfs $(cd "$DIR" && ls *.dtb)"
     [ -f "$DIR/boot-confirm" ] && PKG_FILES="$PKG_FILES boot-confirm"
+    # the root is written to its own partition by the dd loop below, not beside the kernel: the boot partition is
+    # 64 MB and a root is bigger than that, so copying it there filled the partition, the copy failed, and the
+    # update stopped with the slot's kernel and device tree unwritten
+    BOOT_FILES=$(printf '%s\n' $PKG_FILES | grep -v '^rootfs.squashfs$')
     for f in $PKG_FILES; do
         grep -q "^[0-9a-f]\{64\} [ *]$f\$" "$DIR/sha256sums" || fail "the package's sha256sums doesn't list $f: download it again"
     done
@@ -304,7 +308,7 @@ apply)
     # the kernel and device tree beside it, then the switch
     boot_rw
     mkdir -p "$BOOT/$TO"
-    for f in $PKG_FILES; do
+    for f in $BOOT_FILES; do
         cp "$DIR/$f" "$BOOT/$TO/$f.new" && mv -f "$BOOT/$TO/$f.new" "$BOOT/$TO/$f" || fail "can't write $BOOT/$TO/$f"
         uncache
         [ "$(hash_of "$BOOT/$TO/$f")" = "$(hash_of "$DIR/$f")" ] || fail "$BOOT/$TO/$f reads back wrong"

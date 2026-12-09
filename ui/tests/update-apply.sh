@@ -63,6 +63,14 @@ run ok apply "$P" || bad "a good apply failed"
 [ "$(dflt ok)" = b ] || bad "after a good apply the default is $(dflt ok), not b"
 [ "$(cat "$OUT/ok/boot/b/Image")" = kernel-0.5.3 ] || bad "after a good apply slot b's kernel isn't the package's"
 [ "$(cat "$OUT/ok/boot/b/boot-confirm")" = 1 ] || bad "a good apply didn't put the package's boot-confirm in slot b"
+# the root goes to its own partition, never beside the kernel: the boot partition is 64 MB (genimage.cfg.in) and a
+# real root is bigger than that, so a copy there filled the partition and the update stopped half done
+[ -e "$OUT/ok/boot/b/rootfs.squashfs" ] && bad "a good apply copied the root into the boot partition"
+# ...and nothing else: the kernel, the device tree and the boot confirmation, which is all the slot is for
+for f in Image boot-confirm rk3568-anbernic-rg-ds-plus.dtb; do
+    [ -f "$OUT/ok/boot/b/$f" ] || bad "a good apply left no $f in the boot slot"
+done
+[ "$(ls "$OUT/ok/boot/b" | wc -l)" = 3 ] || bad "a good apply left the boot slot holding: $(ls "$OUT/ok/boot/b" | tr '\n' ' ')"
 [ "$(trial ok)" = "b a 0" ] || bad "after a good apply the trial is '$(trial ok)', not 'b a 0'"
 
 # 2. a second apply before the restart (Updates opened again lists the package again), cut off while writing slot b,
@@ -85,6 +93,7 @@ run switch switch && bad "Previous version after a cut-off apply switched to the
 run switch apply "$P" || bad "switch: the apply after the cut-off one failed"
 [ "$(dflt switch)" = b ] || bad "switch: after a good apply the default is $(dflt switch), not b"
 [ "$(cat "$OUT/switch/boot/b/Image")" = kernel-0.5.3 ] || bad "switch: slot b's kernel isn't the package's after the good apply"
+[ -e "$OUT/switch/boot/b/rootfs.squashfs" ] && bad "switch: the good apply copied the root into the boot partition"
 [ "$(trial switch)" = "b a 0" ] || bad "switch: after a good apply the trial is '$(trial switch)', not 'b a 0'"
 echo b > "$OUT/switch/run/slot"    # the restart after the apply: slot b is the running one now
 run switch switch a || bad "switch: back to slot a refused (it holds a system)"
