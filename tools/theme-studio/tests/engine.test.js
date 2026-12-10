@@ -87,6 +87,12 @@ function png(w, h, rgb) {
     if (r.status !== 0 || !fs.existsSync(path.join(UI, "banana-ui"))) { console.log("  (skipped the native comparison: ui/banana-ui doesn't build here)"); }
   }
   const native = fs.existsSync(path.join(UI, "banana-ui"));
+  // banana-ui draws this PC's battery and Wi-Fi (/sys/class/power_supply, /sys/class/net/wlan0) and the wasm engine
+  // draws neither, so on a laptop every theme differed by the battery and the Wi-Fi bars. banana-ui runs in a mount
+  // namespace of its own with both hidden where the kernel allows one (unshare -rm); CI's runner has neither anyway
+  const HIDE = 'for d in /sys/class/power_supply /sys/class/net; do [ ! -d "$d" ] || mount -t tmpfs none "$d" || exit 1; done; exec "$0" "$@"';
+  const isolated = native && spawnSync("unshare", ["-rm", "sh", "-c", HIDE, "true"]).status === 0;
+  if (native && !isolated) console.log("  (banana-ui runs without a namespace of its own: unshare -rm isn't allowed here)");
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "banana-engine-test-"));
   if (native) execFileSync("sh", [path.join(UI, "tests/fixture.sh"), path.join(work, "fx")], { stdio: "ignore" });
 
@@ -152,10 +158,12 @@ function png(w, h, rgb) {
       fs.copyFileSync(file, path.join(nd, "theme.json"));
       if (fs.existsSync(side) && fs.statSync(side).isDirectory()) fs.cpSync(side, path.join(nd, path.basename(side)), { recursive: true });
       execFileSync("sh", [path.join(UI, "tests/fixture.sh"), path.join(work, "fx")], { stdio: "ignore" });
-      spawnSync(path.join(UI, "banana-ui"), ["--headless", path.join(nd, "out-"), "--size", size,
+      const nativeArgs = ["--headless", path.join(nd, "out-"), "--size", size,
         "--assets", path.join(UI, "assets/rnds"), "--banana", path.join(UI, "assets/banana"),
         "--systems", fxSystems, "--roms", fxRoms,
-        "--data", path.join(work, "fx/data"), "--theme", path.join(nd, "theme.json"), "--script", SCRIPT], { encoding: "utf8" });
+        "--data", path.join(work, "fx/data"), "--theme", path.join(nd, "theme.json"), "--script", SCRIPT];
+      if (isolated) spawnSync("unshare", ["-rm", "sh", "-c", HIDE, path.join(UI, "banana-ui"), ...nativeArgs], { encoding: "utf8" });
+      else spawnSync(path.join(UI, "banana-ui"), nativeArgs, { encoding: "utf8" });
       let worst = 0, where = "";
       for (const shot of shots.trim().split("\n")) {
         for (const s of ["top", "bot"]) {
