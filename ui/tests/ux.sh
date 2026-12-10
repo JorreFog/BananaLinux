@@ -417,12 +417,15 @@ ux_check pc "press left: used, view 0 sys 1"                    # (two systems: 
 ux_check pc "press x: parental controls, no game page"
 ux_check pc "press start: settings open (locked: the PIN first)"
 [ "$(wc -l < "$PCFX/parental-games.txt" | tr -d ' ')" -ge 8 ] || { echo "FAIL $size: Select all didn't allow every game: $(cat "$PCFX/parental-games.txt")"; fail=1; }
-# the daily play time used up (30 min, bananad's count for today): no game starts
+# the daily play time used up (30 min, bananad's count for today): no game starts. Today is the fixture's day
+# (settings.conf's time zone, as banana-ui counts it): the PC's own date is another day in the evening west of UTC,
+# and a count for another day is no time used
+pc_today=$(TZ=$(sed -n 's/^timezone = //p' "$PCFX/settings.conf" | tail -n 1) date +%F)
 echo "parental_minutes = 30" >> "$PCFX/settings.conf"
-echo "$(date +%F) 1800" > "$PCFX/playtime.txt"
+echo "$pc_today 1800" > "$PCFX/playtime.txt"
 ux_run pc-up "lib 0 0; press a; wait 3000; shot ux-pc-up; wait 500; shot ux-pc-up-banner"
 ux_check pc-up "launch refused: today's play time is up"
-echo "$(date +%F) 600" > "$PCFX/playtime.txt"
+echo "$pc_today 600" > "$PCFX/playtime.txt"
 ux_run pc-left "lib 0 0; press a; wait 3000; shot ux-pc-left"
 grep -q "launch refused" "$OUT/$size-pc-left.log" && { echo "FAIL $size: a launch refused with 20 minutes left"; fail=1; }
 # the play time left, over every theme's status bar (drawTimeLeft: the middle, or a theme's own "timeLeft"): 20 min
