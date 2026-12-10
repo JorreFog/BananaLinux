@@ -2852,3 +2852,411 @@ menu		%ldm	%ld分
 settings		%d s	%d 秒
 settings		%d min	%d 分鐘
 settings		%d h %d min	%d 小時 %d 分鐘
+menu		1 minute of play left	剩餘 1 分鐘遊玩時間
+menu		{minutes} minutes of play left	剩餘 {minutes} 分鐘遊玩時間
+menu		Then the game is saved and closed until tomorrow.	之後遊戲將自動存檔並關閉，直到明天。
+menu		Play time is up for today	今日遊玩時間已用完
+menu		The game is saved. More tomorrow.	遊戲已存檔，明天再玩吧。
+menu		Address {done}	處理 {done}
+menu		the icon's fields	圖示的欄位
+menu		the icon's tap area is too small	圖示的點擊區域太小
+menu		the picture is mostly black	畫面大部分為黑色
+menu		no dot under the finger	手指下方沒有圓點
+menu		the drag changed the page's title too	拖曳時連頁面標題也一起改變了
+menu		Back to game didn't ask to close	返回遊戲時未詢問是否關閉
+menu		; settings cache %zu entries, %.1f MB of a %.1f MB budget	；設定快取 %zu 項目，已用 %.1f MB（預算 %.1f MB）
+menu		LOAD_STATE_SLOT %d\n	LOAD_STATE_SLOT %d\n
+menu		QUIT\n	QUIT\n
+menu		refused: today's play time is up	已拒絕：今日遊玩時間已用完
+menu		Orange	橙色
+settings		Arcade	街機
+settings		FinalBurn Neo	FinalBurn Neo
+settings		MAME 2003-Plus	MAME 2003-Plus
+settings		MAME 2010	MAME 2010
+settings		FB Alpha 2012	FB Alpha 2012
+settings		Neo Geo	Neo Geo
+settings		Atari	Atari
+settings		Lynx	Lynx
+settings		Bandai	Bandai
+settings		WonderSwan	WonderSwan
+settings		WonderSwan Color	WonderSwan Color
+settings		Capcom	Capcom
+settings		Coleco	Coleco
+settings		ColecoVision	ColecoVision
+settings		GCE	GCE
+settings		Vectrex	Vectrex
+settings		Magnavox	Magnavox
+settings		Odyssey 2	Odyssey 2
+settings		Mattel	Mattel
+settings		Intellivision	Intellivision
+settings		NEC	NEC
+settings		PC Engine	PC Engine
+settings		PC Engine CD	PC Engine CD
+settings		Famicom Disk System	Famicom Disk System
+settings		Pokémon mini	Pokémon mini
+settings		Virtual Boy	Virtual Boy
+settings		Game Gear	Game Gear
+settings		Master System	Master System
+settings		Mega CD	Mega CD
+settings		SNK	SNK
+settings		Neo Geo Pocket	Neo Geo Pocket
+settings		Neo Geo Pocket Color	Neo Geo Pocket Color
+settings		Display appropriate	依機型自動匹配
+settings		Each system as its own screen: an LCD's grid for the handhelds (Game Boy, GBA), a CRT's scanlines for the consoles (NES, Super Nintendo, Mega Drive, PlayStation...).	依各機型原有螢幕效果顯示：掌機（Game Boy、GBA）使用 LCD 像素網格，主機（NES、Super Nintendo、Mega Drive、PlayStation 等）使用 CRT 掃描線。
+settings		Achievements and tiles to save, load, open the menu, fast-forward and quit.	顯示成就以及存檔、讀檔、開啟選單、快進和退出磁磚。
+settings		The look of the screen this system was made for: an LCD's grid for a handheld, a CRT's scanlines for a console.	還原該機型原本的螢幕觀感：掌機為 LCD 像素網格，主機為 CRT 掃描線。
+settings		{btnHelp} Companion: the second screen switches between its menu and the Pokémon or Game companion (F always shows the menu).	{btnHelp} 助手：副螢幕在選單與寶可夢或遊戲助手之間切換（按 F 始終顯示選單）。
+settings		The name and password below, for SMB and SFTP. Windows needs one.	使用下方使用者名稱和密碼存取 SMB 與 SFTP。Windows 系統需要此憑證。
+settings		Anyone on the network, and no SFTP. Only on a network you trust.	允許區域網路內任何人存取，且不啟用 SFTP。僅限在信任的網路中使用。
+settings		Parental controls	家長監護
+settings		Only the games you allow, and Settings locked by a PIN.	僅顯示允許的遊戲，並使用 PIN 碼鎖定設定。
+settings		Shows only the allowed games, and asks for the PIN before Settings open.	僅顯示允許的遊戲，開啟設定前需輸入 PIN 碼。
+settings		Every game shows, and Settings open freely.	顯示所有遊戲，且可自由開啟設定。
+settings		Only the allowed games. Volume and brightness still work.	僅顯示允許的遊戲，音量和亮度調整仍可正常使用。
+settings		The PIN that unlocks Settings while the controls are on. A changes it.	啟用家長監護時用於解鎖設定的 PIN 碼。按 A 鍵修改。
+settings		Allowed games	允許的遊戲
+settings		The games shown while the controls are on. A opens the list.	啟用家長監護時顯示的遊戲。按 A 鍵開啟清單。
+settings		Daily play time	每日遊玩時長
+settings		How long games can be played each day. Warnings come 10 minutes and 1 minute before the end; then the game is saved and closed until tomorrow.	每天可遊玩遊戲的時長。結束前 10 分鐘和 1 分鐘會發出提醒，隨後遊戲將自動存檔並關閉，直到明天。
+settings		No limit	不限制
+settings		30 min	30 分鐘
+settings		45 min	45 分鐘
+settings		Reset options	重設選項
+settings		Settings back to how they came. Games and saves stay.	將設定還原為出廠預設狀態，遊戲和存檔會保留。
+settings		{minutes} min left	剩餘 {minutes} 分鐘
+settings		{minutes} h {mm} left	剩餘 {minutes} 小時 {mm} 分
+settings		{minutes} min	{minutes} 分鐘
+settings		Which systems show, the theme, box art, brightness, volume and sounds.	顯示哪些平台，以及主題、封面圖、亮度、音量和音效。
+settings		When the handheld dims, sleeps and turns off, the lid and the LEDs.	掌機變暗、休眠與關機的時機，以及翻蓋與 LED 指示燈設定。
+settings		The DS emulator, and how DS games look, sound and run.	DS 模擬器，以及 DS 遊戲的畫面、音效和執行方式。
+settings		RetroArch's games: the game panel, achievements, shaders and sound.	RetroArch 遊戲：遊戲面板、成就、著色器和音效。
+settings		Wi-Fi, Bluetooth, file sharing and your home server.	Wi-Fi、藍牙、檔案分享與家庭伺服器。
+settings		Language, time zone, updates, the second card, hotkeys and resets.	語言、時區、更新、第二張記憶卡、快捷鍵與重設。
+settings		Saves sync with {now} from the next sync. Only devices set to the same slot share them.	從下次同步起，存檔將與 {now} 同步。僅設為相同槽位的裝置會共享存檔。
+files		copy, move, rename, delete, unpack, a new folder. B goes up.	複製、移動、重新命名、刪除、解壓縮或新增資料夾。按 B 返回上層。
+settings		cert {gamesync}	憑證 {gamesync}
+settings		{f} to {f}	{f} 至 {f}
+settings		{value} It pairs this handheld again.	{value} 這將重新配對此掌機。
+menu		FBNeo - Arcade Games	FBNeo - 街機遊戲
+menu		Sony PSP	Sony PSP
+menu		Sony PSP Minis	Sony PSP Minis
+menu		SNK Neo Geo MVS	SNK Neo Geo MVS
+menu		SNK Neo Geo AES	SNK Neo Geo AES
+menu		{cursor + 1} of {count}	第 {cursor + 1} / {count} 項
+menu		 · 1 player	 · 1 人
+menu		STARTING	正在啟動
+systems		PSP	PSP
+systems		CPS-1	CPS-1
+systems		CPS-2	CPS-2
+systems		CPS-3	CPS-3
+systems		Randomizer	隨機化
+settings		can't mark slot {value} for its first boot	無法將槽位 {value} 標記為首次開機
+settings		can't clear the old trial mark	無法清除舊的試用標記
+settings		extlinux.conf reads back wrong	extlinux.conf 回讀校驗失敗
+settings		can't write {boot}/{slot}/{file}	無法寫入 {boot}/{slot}/{file}
+settings		{boot}/{slot}/{file} reads back wrong	{boot}/{slot}/{file} 回讀校驗失敗
+settings		ROM file	ROM 檔案
+menu		Flight recorder on	飛行記錄器已開啟
+menu		Hold Select for 2 seconds to mark a moment.	按住 Select 2 秒可標記目前時刻。
+menu		Wi-Fi connected	Wi-Fi 已連線
+menu		Bluetooth headphones connected	藍牙耳機已連線
+menu		The sound plays through them.	聲音將從耳機播放。
+menu		Bluetooth headphones disconnected	藍牙耳機已中斷連線
+menu		The sound is back on the speakers.	聲音已切回喇叭。
+settings		Same as all	與全部相同
+settings		As set for all systems, in brackets.	沿用所有系統的設定（括號內）。
+settings		Which screen this system's games play on.	此系統的遊戲在哪塊螢幕上執行。
+settings		Its games play on the top screen.	遊戲在上螢幕執行。
+settings		Its games play on the bottom screen.	遊戲在下螢幕執行。
+settings		What the other screen shows while this system's games play.	此系統的遊戲執行時另一塊螢幕顯示什麼。
+settings		A look for this system's games.	此系統遊戲的畫面風格。
+settings		What fills the space around this system's picture.	此系統畫面周圍的空白處顯示什麼。
+settings		This system's own settings: its emulator, screen, look and buttons.	此系統自己的設定：模擬器、螢幕、畫面和按鍵。
+settings		Per system configurations	各系統設定
+settings		Each system's own settings: its emulator, screen, look and buttons.	每個系統自己的設定：模擬器、螢幕、畫面和按鍵。
+settings		This system's own settings: its emulator, screen, look and buttons. No games on the card yet.	此系統自己的設定：模擬器、螢幕、畫面和按鍵。記憶卡上還沒有遊戲。
+settings		Picture size	畫面大小
+settings		How big other systems' games are drawn.	其他系統遊戲的畫面大小。
+settings		How big this system's games are drawn.	此系統遊戲的畫面大小。
+settings		Default	預設
+settings		Fit	適應
+settings		Pixel perfect	像素完美
+settings		Full screen	全螢幕
+settings		As RetroArch has it.	依 RetroArch 的設定。
+settings		The game's shape, as large as fits.	保持遊戲比例，盡可能放大。
+settings		Sharp, even pixels at a whole-number size, with a black margin.	整數倍放大，像素清晰均勻，四周留黑邊。
+settings		The whole screen. Some games look stretched.	鋪滿整個螢幕。部分遊戲會被拉伸。
+settings		Colour correction	色彩校正
+settings		Colours as the handheld's own screen showed them.	還原掌機原裝螢幕上的色彩。
+settings		Emulator's own	模擬器預設
+settings		As the emulator has it.	依模擬器的設定。
+settings		Softer colours, as on the real screen the games were made for.	更柔和的色彩，與遊戲原本對應的螢幕一致。
+settings		The colours as the game stores them: brighter and stronger.	遊戲原始色彩：更亮、更濃。
+settings		Game Boy palette	Game Boy 調色盤
+settings		The colours of Game Boy games.	Game Boy 遊戲的色彩。
+settings		Pocket	Pocket
+settings		Super Game Boy	Super Game Boy
+settings		Shades of grey.	灰階。
+settings		The original Game Boy's green.	初代 Game Boy 的綠色。
+settings		The Game Boy Pocket's paler screen.	Game Boy Pocket 較淺的螢幕。
+settings		The colours a Game Boy Color gave the game. Gambatte and mGBA only.	Game Boy Color 為遊戲配的色彩。僅限 Gambatte 和 mGBA。
+settings		The colours a Super Game Boy gave the game. Gambatte and mGBA only.	Super Game Boy 為遊戲配的色彩。僅限 Gambatte 和 mGBA。
+settings		Emulator configurations	模擬器設定
+settings		Each DS emulator's own settings: picture, speed, sound and hotkeys.	每個 DS 模擬器自己的設定：畫面、速度、聲音和快捷鍵。
+settings		DraStic's settings: picture, speed, sound and hotkeys.	DraStic 的設定：畫面、速度、聲音和快捷鍵。
+settings		BananaDS's settings: picture, speed, sound and hotkeys.	BananaDS 的設定：畫面、速度、聲音和快捷鍵。
+settings		DraStic: the fastest. Its own settings are in Emulator configurations.	DraStic：最快。它的設定在「模擬器設定」中。
+settings		Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations.	Banana 自己的模擬器，基於 melonDS：最準確。它的設定在「模擬器設定」中。
+settings		Same as system	與系統相同
+settings		This game's screen	此遊戲的螢幕
+settings		This game's second screen	此遊戲的第二螢幕
+settings		This game's screen border	此遊戲的螢幕邊框
+settings		This game's picture size	此遊戲的畫面大小
+settings		This game's colours	此遊戲的色彩
+settings		This game's palette	此遊戲的調色盤
+settings		The emulator for this game.	此遊戲使用的模擬器。
+settings		Which screen this game plays on.	此遊戲在哪個螢幕上執行。
+settings		What the other screen shows while this game plays.	此遊戲執行時另一塊螢幕顯示的內容。
+settings		A look for this game.	此遊戲的畫面風格。
+settings		What fills the space around this game's picture.	此遊戲畫面周圍的空白用什麼填滿。
+settings		How big this game is drawn.	此遊戲的畫面大小。
+settings		The colours of this Game Boy game.	此 Game Boy 遊戲的色彩。
+settings		Same as system: as on its page in Other systems > Per system configurations.	與系統相同：依「其他系統 > 各系統設定」中該系統頁面的設定。
+menu		Waiting for Wi-Fi...	正在等待 Wi-Fi…
+menu		Syncing this game's save...	正在同步本遊戲的存檔…
+menu		B: play now	B：立即遊玩
+menu		Not synced yet	尚未同步
+menu		It syncs when you quit	離開時會同步
+menu		Save conflict	存檔衝突
+menu		Save conflict: here {here}, server {server}{when}	存檔衝突：此處 {here}，伺服器 {server}{when}
+menu		No save here: the server has one, {server}{when}	此處沒有存檔：伺服器上有一份，{server}{when}
+menu		A: this handheld's  X: the server's  B: later	A：此掌機的  X：伺服器的  B：稍後
+menu		A: take the server's  B: play without	A：取用伺服器的  B：不取用直接遊玩
+menu		Settling the save...	正在處理存檔…
+menu		The save couldn't be settled	無法處理該存檔
+menu		A: play this handheld's  B: back	A：用此掌機的存檔遊玩  B：返回
+menu		The server's newer save didn't arrive	伺服器上較新的存檔未能取回
+menu		A: play this handheld's (older)  B: back	A：用此掌機的存檔遊玩（較舊）  B：返回
+menu		Playing this handheld's save	正在用此掌機的存檔遊玩
+settings		Sync before playing	遊玩前同步
+settings		Saves	存檔
+settings		Reading the card...	正在讀取記憶卡…
+settings		Nothing here: no conflicts, nothing held, and no kept copies.	這裡沒有內容：沒有衝突、沒有暫緩同步的存檔，也沒有保留的副本。
+settings		A opens a game. A conflict stays as it is until you settle it: nothing is lost meanwhile.	按 A 開啟遊戲。衝突會保持原樣，直到你處理它：在此期間不會遺失任何內容。
+settings		A puts a kept copy back, and the save it replaces is kept too. The next sync sends it.	按 A 放回一份保留的副本，被取代的存檔也會保留。下次同步時會將其傳送。
+settings		Conflict	衝突
+settings		Held back	暫緩同步
+settings		This handheld: {here}. The server: {server}{from}{when}. The one not chosen stays in the vault.	此掌機：{here}。伺服器：{server}{from}{when}。未選中的一份會保留在保管庫中。
+settings		, from {device}	，來自 {device}
+settings		Changed here and on the server. The next sync that reaches the server fetches its copy to choose from.	此處與伺服器上都已變更。下次連上伺服器的同步會取回其副本供你選擇。
+settings		Missing or blank here since the last sync. Nothing is put back by itself.	自上次同步以來，此處的存檔已遺失或為空。不會自動放回任何內容。
+settings		DraStic's and BananaDS's saves differ. Starting the game brings them together.	DraStic 與 BananaDS 的存檔不一致。啟動遊戲時會使二者一致。
+settings		DraStic's save here can't be read. The game isn't synced until it can.	此處 DraStic 的存檔無法讀取。在能讀取之前，本遊戲不會同步。
+settings		The server's save is in a format or size this handheld can't use. It stays on the server.	伺服器上的存檔格式或大小無法在此掌機上使用。它會保留在伺服器上。
+settings		Keep this handheld's	保留此掌機的
+settings		Use the server's	使用伺服器的
+settings		Restore {when} ({f})	還原 {when}（{f}）
+settings		Last good	上次完好的版本
+settings		%lld bytes	%lld 位元組
+settings		Working...	處理中…
+settings		Done.	完成。
+settings		Not done.	未完成。
+menu		Syncing the save	正在同步存檔
+menu		Save not synced	存檔未同步
+menu		its saves stay on this handheld	其存檔保留在此掌機上
+menu		{game}: settle it in Settings > Network > Home server > Manage saves.	{game}：請在 設定 > 網路 > 家庭伺服器 > 管理存檔 中處理。
+menu		Save synced	存檔已同步
+menu		Save up to date	存檔已是最新
+settings		Your saves synced, and your games, from your own RomM or Romhost server.	從你自己的 RomM 或 Romhost 伺服器同步存檔，並取得遊戲。
+settings		Syncs the saves both ways, and downloads any games waiting in Get games. It carries on in the background.	雙向同步存檔，並下載「取得遊戲」中等待的遊戲。會在背景繼續進行。
+settings		Get games	取得遊戲
+settings		Downloads the server's games, one at a time. Once on the card a game is yours: nothing updates or removes it.	逐個下載伺服器上的遊戲。遊戲一旦存到卡上就歸你所有：不會被更新或移除。
+settings		Where downloaded games go: this card or the second SD card. With the second card out, its games wait.	下載的遊戲存放的位置：本卡或第二張 SD 卡。第二張卡未插入時，其遊戲會等待。
+settings		Leaving a game: its save goes to the server as you leave it. And on Wi-Fi: every save and waiting game too, whenever Wi-Fi connects. Never while a game runs.	離開遊戲時：其存檔在離開時即上傳到伺服器。連線 Wi-Fi 時：每當 Wi-Fi 連上，所有存檔和等待中的遊戲也會同步。遊戲執行時從不同步。
+settings		On: a game's save is updated from the server before it starts (with Auto sync on). B skips the wait.	開：遊戲啟動前先從伺服器更新其存檔（需開啟「自動同步」）。按 B 略過等待。
+settings		On: save states sync too. One from RomM is kept in Manage saves, never loaded by itself. Quick-resume states never sync.	開：即時存檔也會同步。來自 RomM 的即時存檔保存在「管理存檔」中，不會自動讀取。快速繼續的狀態永不同步。
+settings		Manage saves	管理存檔
+settings		Settle conflicts and held-back saves, or put back an older copy of any save the sync replaced.	處理衝突和暫緩同步的存檔，或放回被同步取代的任一存檔的舊副本。
+settings		Which systems' saves sync. For one game: X on it in the library, then Save sync.	同步哪些系統的存檔。針對單一遊戲：在遊戲庫中對其按 X，然後選擇「存檔同步」。
+settings		Device name	裝置名稱
+settings		This handheld's name in RomM, shown on the saves it sends.	此掌機在 RomM 中的名稱，會顯示在它上傳的存檔上。
+settings		All: every game of those systems. Chosen: only the games ticked in Choose games (one unticked later stays until you delete it).	全部：這些系統的所有遊戲。已選：僅「選擇遊戲」中勾選的遊戲（之後取消勾選的遊戲會保留，直到你刪除它）。
+settings		Tick the games to sync, for Games to sync on Chosen.	勾選要同步的遊戲，用於「要同步的遊戲」設為「已選」時。
+settings		Unpairs this handheld: nothing syncs until it is paired again. Games and saves stay on the card. Press A twice.	取消此掌機的配對：在重新配對前不會同步任何內容。遊戲與存檔保留在卡上。按 A 兩次。
+settings		Sync: its games' saves sync with RomM. Skip: they stay on this handheld.	同步：其遊戲的存檔與 RomM 同步。略過：存檔保留在此掌機上。
+settings		As RomM lists this handheld	與 RomM 中列出的名稱一致
+settings		Unpaired. The games and saves stay on the card. A on Server pairs it again.	未配對。遊戲與存檔保留在卡上。在「伺服器」上按 A 可重新配對。
+settings		Not paired. A pairs this handheld with RomM or Romhost.	未配對。按 A 將此掌機與 RomM 或 Romhost 配對。
+settings		Paired with {n} at {hsPairedUrl}. A opens its address and Check certificate. Connect there pairs again.	已與 {n}（{hsPairedUrl}）配對。按 A 開啟其位址與「檢查憑證」。在那裡選擇「連線」可重新配對。
+settings		Paired with {n} (Romhost) at {hsPairedUrl}. A pairs again.	已與 {n}（Romhost，{hsPairedUrl}）配對。按 A 重新配對。
+settings		{value} in conflict (decide in Homeport)	{value} 個衝突（在 Homeport 中決定）
+settings		{value} in conflict (both are kept and the save is held: choose on Manage saves)	{value} 個衝突（兩份均已保留，存檔暫緩同步：請在「管理存檔」中選擇）
+settings		The last sync couldn't reach the server: {syncLine}. Check Wi-Fi, then Sync now again.	上次同步無法連線伺服器：{syncLine}。請檢查 Wi-Fi，然後再次「立即同步」。
+settings		Renaming	正在重新命名
+settings		{getWaiting} waiting	{getWaiting} 個等待中
+settings		Set up	開始設定
+settings		Not renamed: {out}	未重新命名：{out}
+settings		Romhost's address: its name or IP, and :port when it isn't 8092. A types the key, B deletes, L symbols (the dot and colon), START when it is typed.	Romhost 的位址：其名稱或 IP，非 8092 連接埠時加 :port。按 A 輸入字元，B 刪除，L 符號（點號與冒號），輸入完成後按 START。
+settings		As in a browser: romm.example.com, 192.168.1.20, or a full URL. L: symbols, and keys for https://, .com and the like. START when it is typed.	與瀏覽器中一樣：romm.example.com、192.168.1.20，或完整 URL。L：符號，以及 https://、.com 等按鍵。輸入完成後按 START。
+settings		Only if RomM isn't on the usual port (443 for HTTPS, 80 for HTTP); empty for the usual. START when it is typed.	僅當 RomM 不在預設連接埠時填寫（HTTPS 為 443，HTTP 為 80）；預設連接埠則留空。輸入完成後按 START。
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START renames it in RomM.	按 A 輸入字元，B 刪除，X 大寫，L 符號，Y 空格，START 在 RomM 中重新命名。
+settings		In RomM: Settings > Client API Tokens > Pair device shows a code like ABCD-1234, good for 60 seconds. A client token (rmm_...) works too. START when it is typed.	在 RomM 中：Settings > Client API Tokens > Pair device 會顯示類似 ABCD-1234 的配對碼，60 秒內有效。用戶端權杖（rmm_...）也可以。輸入完成後按 START。
+settings		The code Homeport shows under ROMs > Pair a device. START when it is typed.	Homeport 在 ROMs > Pair a device 下顯示的配對碼。輸入完成後按 START。
+settings		A types the key, B deletes, X capitals, L symbols, Y a space, START searches the server's games: part of a title or a file name is enough. Nothing typed: every game again.	按 A 輸入字元，B 刪除，X 大寫，L 符號，Y 空格，START 搜尋伺服器上的遊戲：輸入部分標題或檔案名稱即可。不輸入任何內容：重新顯示所有遊戲。
+settings		Stopped before it started.	在開始前已停止。
+settings		The server listed no games.	伺服器未列出任何遊戲。
+settings		Couldn't refresh. {reason}	無法重新整理。{reason}
+settings		Home server > Get games: the games to download, taken off as each comes	家庭伺服器 > 取得遊戲：待下載的遊戲，每下載完一個即從中移除
+settings		Home server > Get games: why a game still on the list didn't come last time	家庭伺服器 > 取得遊戲：仍在清單中的遊戲上次未能取回的原因
+settings		{value} game waits	{value} 個遊戲等待
+settings		{value} games wait	{value} 個遊戲等待
+settings		{on} to download: Sync now brings them, and every sync until they're in.	{on}下載：「立即同步」會取回它們，之後每次同步也會繼續，直到全部下載完成。
+settings		On the card already.	已在卡上。
+settings		The download list can't be written: the card may be read-only.	無法寫入下載清單：記憶卡可能為唯讀。
+settings		Search every system	搜尋所有系統
+settings		Search this system	搜尋此系統
+settings		waiting, {value}	等待中，{value}
+settings		chosen, {value}	已選，{value}
+settings		A opens a system. Y searches every system. X gets the server's list again.	按 A 開啟系統。按 Y 搜尋所有系統。按 X 重新取得伺服器的清單。
+settings		A downloads a game, or cancels one waiting. L and R jump a page. B clears the search.	按 A 下載遊戲，或取消等待中的下載。L 和 R 翻頁。按 B 清除搜尋。
+settings		A downloads a game, or cancels one waiting. Y searches this system. L and R jump a page.	按 A 下載遊戲，或取消等待中的下載。按 Y 搜尋此系統。L 和 R 翻頁。
+settings		{value} · didn't come	{value} · 未取回
+settings		{value} · waiting to download	{value} · 等待下載
+settings		{failed}. The next sync tries again.	{failed}。下次同步會再試。
+settings		Every system	所有系統
+settings		Refreshing...	正在重新整理…
+settings		Listed just now	剛剛列出
+settings		Listed {age} min ago	{age} 分鐘前列舉
+settings		Listed {age} h ago	{age} 小時前列舉
+settings		Listed {age} days ago	{age} 天前列舉
+settings		, {in} on card	，{in} 個在卡上
+settings		, {ch} waiting	，{ch} 個等待中
+settings		No games match "{pickQuery}".	沒有與「{pickQuery}」相符的遊戲。
+settings		No games here.	這裡沒有遊戲。
+settings		Waiting	等待中
+settings		Refresh	重新整理
+settings		Refreshing	正在重新整理
+settings		Get	取得
+settings		Home server: the games whose saves stay on this handheld (the game page's Save sync)	家庭伺服器：存檔保留在此掌機上的遊戲（遊戲頁面的「存檔同步」）
+settings		Save sync can't be changed: the card may be read-only.	無法變更存檔同步：記憶卡可能為唯讀。
+settings		On: this game's saves sync with RomM. Off: they stay on this handheld only, for a playthrough of its own here; the server's are left as they are.	開：本遊戲的存檔與 RomM 同步。關：存檔僅保留在此掌機上，用於在此單獨遊玩；伺服器上的存檔保持不變。
+settings		Save sync	存檔同步
+settings		Off: saves stay here	關：存檔保留在此
+settings		This game's saves	本遊戲的存檔
+settings		A port is a number from 1 to 65535, or nothing for the usual one.	連接埠是 1 到 65535 之間的數字，留空則使用預設連接埠。
+settings		The name can't be empty.	名稱不能為空。
+settings		No code typed: the QR code is still the way to pair.	未輸入配對碼：仍可透過 QR 碼配對。
+settings		{value} conflict	{value} 個衝突
+settings		{value} conflicts	{value} 個衝突
+settings		{hsHeld} held	{hsHeld} 個暫緩
+settings		No Romhost answered. Its address	沒有 Romhost 回應。其位址
+settings		Romhost	Romhost
+settings		No Romhost answers there. Check the address (and :port, when it isn't 8092) and that the handheld is on the same network as Homeport. For RomM, choose RomM instead: A on Server.	那裡沒有 Romhost 回應。請檢查位址（非 8092 連接埠時還有 :port），以及掌機是否與 Homeport 在同一網路上。若使用 RomM，請改選 RomM：在「伺服器」上按 A。
+settings		Paired with {ln}. Saves now sync as you leave a game (Auto sync). Sync now, below, gets the games and saves.	已與 {ln} 配對。現在離開遊戲時會同步存檔（自動同步）。下方的「立即同步」會取得遊戲與存檔。
+settings		Type RomM's address first.	請先輸入 RomM 的位址。
+settings		RomM {ver}	RomM {ver}
+settings		RomM {ver}: until it's 5.4 or newer, saves sync after a game, not before one, and there are no save slots.	RomM {ver}：升級到 5.4 或更新版本前，存檔在遊戲結束後同步，遊戲開始前不同步，也沒有存檔插槽。
+settings		banana-sync didn't answer.	banana-sync 沒有回應。
+settings		Asking {hsName} for a code...	正在向 {hsName} 請求配對碼…
+settings		Pairing with the code...	正在用配對碼配對…
+settings		Paired with {srv}. Saves now sync as you leave a game (Auto sync). Get games brings games over.	已與 {srv} 配對。現在離開遊戲時會同步存檔（自動同步）。「取得遊戲」可取得遊戲。
+settings		Paired with {srv}. Get games brings games over.	已與 {srv} 配對。「取得遊戲」可取得遊戲。
+settings		Paired as {dev} with {srv}. Saves now sync as you leave a game (Auto sync). Get games brings games over.	已以 {dev} 的名稱與 {srv} 配對。現在離開遊戲時會同步存檔（自動同步）。「取得遊戲」可取得遊戲。
+settings		Paired with {srv}. Saves now sync before you play and as you leave a game. Get games brings games over.	已與 {srv} 配對。現在開始遊戲前和離開遊戲時都會同步存檔。「取得遊戲」可取得遊戲。
+settings		Paired as {dev} with {srv}. Saves now sync before you play and as you leave a game. Get games brings games over.	已以 {dev} 的名稱與 {srv} 配對。現在開始遊戲前和離開遊戲時都會同步存檔。「取得遊戲」可取得遊戲。
+settings		Paired as {dev} with {srv}. Get games brings games over.	已以 {dev} 的名稱與 {srv} 配對。「取得遊戲」可取得遊戲。
+settings		Refused in RomM. A asks for a new code.	已在 RomM 中被拒絕。按 A 請求新的配對碼。
+settings		The code ran out before it was approved. A asks for a new one.	配對碼在核准前已過期。按 A 請求新的配對碼。
+settings		Can't find {host}. Check the address, and that this Wi-Fi reaches the network RomM is on.	找不到 {host}。請檢查位址，以及此 Wi-Fi 能否存取 RomM 所在的網路。
+settings		{host} refused the connection. Check the port, and HTTPS or HTTP.	{host} 拒絕了連線。請檢查連接埠，以及 HTTPS 或 HTTP。
+settings		{host} didn't answer in time. Is it reachable from this Wi-Fi? Check the port, and HTTPS or HTTP.	{host} 未及時回應。能否從此 Wi-Fi 存取它？請檢查連接埠，以及 HTTPS 或 HTTP。
+settings		The certificate can't be checked yet: the clock isn't set from the internet. Wait a minute on Wi-Fi and try again.	暫時無法檢查憑證：時鐘尚未透過網際網路校準。請連線 Wi-Fi 等待一分鐘後重試。
+settings		homesync_ca names a file that can't be read: check it in banana/settings.conf.	homesync_ca 指定的檔案無法讀取：請在 banana/settings.conf 中檢查。
+settings		{host} answers with another page, not RomM: a login in front of it, most likely. The handheld can't log in there: let RomM's API (/api) through without one. Your phone still logs in, for the page that approves the handheld.	{host} 回傳的是另一個頁面，而不是 RomM：很可能是它前面的登入頁。掌機無法在那裡登入：請讓 RomM 的 API（/api）無需登入即可通過。你的手機仍需登入，以開啟核准掌機的頁面。
+settings		The server sends this address to {hsMoved}. Y uses that address.	伺服器將此位址轉到 {hsMoved}。按 Y 使用該位址。
+settings		The server sends this address elsewhere, not to RomM: {detail}	伺服器將此位址轉到別處，而不是 RomM：{detail}
+settings		{host} refused access ({detail}). Something in front of RomM may be blocking the handheld (a firewall, bot protection, a login page): let /api through.	{host} 拒絕存取（{detail}）。RomM 前面的某些東西可能在阻擋掌機（防火牆、機器人防護、登入頁面）：請放行 /api。
+settings		{host} answered {detail} where RomM's API should be. Check the host, and the path if RomM is served under one (https://example.com/romm).	{host} 在 RomM 的 API 應在的位置回傳了 {detail}。請檢查主機，以及 RomM 部署在子路徑下時的路徑（https://example.com/romm）。
+settings		Something answers at {url}, but not RomM's API. Check the host, and the path if RomM is served under one (https://example.com/romm).	{url} 有回應，但不是 RomM 的 API。請檢查主機，以及 RomM 部署在子路徑下時的路徑（https://example.com/romm）。
+settings		No answer from {host}.	{host} 沒有回應。
+settings		No answer from {host} ({detail}).	{host} 沒有回應（{detail}）。
+settings		RomM	RomM
+settings		Port (443 if empty)	連接埠（留空為 443）
+settings		Port (80 if empty)	連接埠（留空為 80）
+settings		Pairing code	配對碼
+settings		Use it	使用
+settings		Use a code	使用配對碼
+settings		Home server > RomM	家庭伺服器 > RomM
+settings		Pair with a server	與伺服器配對
+settings		RomM, on this network or the internet. You approve this handheld by scanning a QR code with your phone.	RomM，在此網路或網際網路上。用手機掃描 QR 碼即可核准此掌機。
+settings		Romhost (Homeport), on this network: found by itself, then paired with the code Homeport shows.	Romhost（Homeport），在此網路上：自動探索，然後用 Homeport 顯示的配對碼配對。
+settings		This replaces the pairing with {homeServer}.	這將取代與 {homeServer} 的配對。
+settings		RomM's address	RomM 的位址
+settings		HTTPS for a server on the internet or with a certificate. HTTP for a plain one on this network.	HTTPS 用於網際網路上或有憑證的伺服器。HTTP 用於此網路上的普通伺服器。
+settings		As in a browser: romm.example.com, 192.168.1.20, or a full URL such as https://example.com:8443/romm.	與瀏覽器中一樣：romm.example.com、192.168.1.20，或完整 URL，例如 https://example.com:8443/romm。
+settings		Only if RomM isn't on the usual port (443 for HTTPS, 80 for HTTP).	僅當 RomM 不在預設連接埠時填寫（HTTPS 為 443，HTTP 為 80）。
+settings		On: the server's certificate is checked, as a browser does. Off: for a self-signed certificate. Keep it On on networks you don't trust. A change holds at once.	開：像瀏覽器一樣檢查伺服器的憑證。關：用於自簽憑證。在不信任的網路上請保持開啟。變更立即生效。
+settings		Asks {hsBase} for RomM, then shows a QR code to approve this handheld from your phone.	向 {hsBase} 請求 RomM，然後顯示 QR 碼，用手機核准此掌機。
+settings		the address	該位址
+settings		Scan the QR code below with your phone, or open:	用手機掃描下方的 QR 碼，或開啟：
+settings		Waiting for approval in RomM...	正在等待 RomM 中的核准…
+settings		Scan with your phone	用手機掃描
+settings		Asking RomM	正在請求 RomM
+settings		A: Sync now syncs the saves. B: back to Home server.	A：「立即同步」同步存檔。B：返回家庭伺服器。
+settings		A moment...	請稍候…
+settings		A asks RomM for a new code. X pairs with a code from RomM instead. B goes back to the address.	按 A 向 RomM 請求新的配對碼。按 X 改用 RomM 的配對碼配對。按 B 返回位址。
+settings		Which server?	哪種伺服器？
+settings		Romhost (Homeport)	Romhost（Homeport）
+settings		Address and QR code	位址與 QR 碼
+settings		On this network	在此網路上
+settings		HTTPS	HTTPS
+settings		HTTP	HTTP
+settings		Usual (443)	預設（443）
+settings		Usual (80)	預設（80）
+settings		Last sync, Get games' downloads: {g} files of games down. The saves weren't synced: Sync now syncs them{er}	上次同步（取得遊戲的下載）：遊戲檔案下載 {g}。存檔未同步：「立即同步」會同步它們{er}
+settings		Save slot	存檔插槽
+settings		The RomM slot this handheld's saves sync with. Grout and RomM's own page use Autosave.	此掌機的存檔與之同步的 RomM 插槽。Grout 和 RomM 自己的頁面使用 Autosave。
+settings		Empty for Autosave	留空為 Autosave
+settings		A slot of your own naming: letters, digits, spaces, - and _. Only devices set to the same slot share a game's save; Grout and RomM's page use Autosave. Empty for Autosave. START when it is typed.	你自己命名的插槽：字母、數字、空格、- 和 _。只有設為同一插槽的裝置才共享遊戲存檔；Grout 和 RomM 的頁面使用 Autosave。留空為 Autosave。輸入後按 START。
+settings		Autosave	Autosave
+settings		A slot's name is letters, digits, spaces, - and _, up to 64.	插槽名稱由字母、數字、空格、- 和 _ 組成，最多 64 個。
+settings		Saves sync with Autosave from the next sync, as Grout's and RomM's page's do.	從下次同步起，存檔與 Autosave 同步，與 Grout 和 RomM 頁面相同。
+settings		Saves sync with {slot} from the next sync. Only devices set to the same slot share them.	從下次同步起，存檔與 {slot} 同步。只有設為同一插槽的裝置共享它們。
+settings		The server's certificate isn't trusted. For a certificate of your own making, Y shows it, to trust that one certificate (or put your CA's certificate on the card as homesync_ca).	伺服器的憑證不受信任。若為自己製作的憑證，按 Y 可檢視該憑證，並只信任這一張憑證（或將你的 CA 憑證以 homesync_ca 放到卡上）。
+settings		Certificate	憑證
+settings		Trust this certificate?	信任此憑證？
+settings		Trust it	信任
+settings		Issued to	核發對象
+settings		Issued by	核發者
+settings		Valid	有效期限
+settings		No authority vouches for it. Trust it only if it is your own server's: from then on this certificate, and no other, is accepted for this server.	沒有任何機構為它擔保。只有確認它是你自己伺服器的憑證時才信任：此後該伺服器只接受這一張憑證，不接受其他憑證。
+settings		Reading the server's certificate...	正在讀取伺服器的憑證...
+settings		The server's certificate couldn't be read. Check the address and try Connect again.	無法讀取伺服器的憑證。請檢查位址，然後再選擇「連線」。
+settings		The certificate couldn't be kept on the card. Is the card full?	無法將憑證儲存到卡上。卡是否已滿？
+settings		On, its own trusted	開，已信任其憑證
+settings		Still finishing the last search. Try Connect again in a moment.	上一次搜尋尚未結束。請稍後再選擇「連線」。
+settings		The pairing stopped by itself. A tries again.	配對自行停止了。按 A 重試。
+settings		The last name is still being set. Try again in a moment.	上一個名稱仍在設定中。請稍後再試。
+settings		Couldn't unpair: the card didn't take the change. Try again.	無法取消配對：卡未能寫入變更。請重試。
+settings		Paired with {n} at {hsPairedUrl}. A opens its address and Check certificate. Connect there pairs again. Its certificate isn't checked (Check certificate is off).	已與 {n}（{hsPairedUrl}）配對。按 A 開啟其位址與「檢查憑證」。在那裡選擇「連線」可重新配對。其憑證未經檢查（「檢查憑證」已關閉）。
+settings		Paired with {n} at {hsPairedUrl}. A opens its address and Check certificate. Connect there pairs again. Its certificate is one you trusted on this handheld.	已與 {n}（{hsPairedUrl}）配對。按 A 開啟其位址與「檢查憑證」。在那裡選擇「連線」可重新配對。其憑證是你在此掌機上信任的那一張。
+settings		Paired with {n} (Romhost) at {hsPairedUrl}. A pairs again. Its certificate isn't checked (Check certificate is off).	已與 {n}（Romhost，{hsPairedUrl}）配對。按 A 重新配對。其憑證未經檢查（「檢查憑證」已關閉）。
+settings		Paired with {n} (Romhost) at {hsPairedUrl}. A pairs again. Its certificate is one you trusted on this handheld.	已與 {n}（Romhost，{hsPairedUrl}）配對。按 A 重新配對。其憑證是你在此掌機上信任的那一張。
+settings		Syncs saves both ways and downloads the games waiting in Get games.	雙向同步存檔，並下載「取得遊戲」中等待的遊戲。
+settings		Where Get games puts a game.	「取得遊戲」把遊戲放在哪裡。
+settings		The second card's roms folder. With the card out, a game waits for the next sync.	第二張卡的 roms 資料夾。卡未插入時，遊戲會等到下次同步。
+settings		After you leave a game, and before one with Sync before playing on (B skips the wait).	離開遊戲後；開啟「遊玩前同步」時，在遊戲開始前也會同步（按 B 略過等待）。
+settings		Also every save and the waiting games when Wi-Fi connects. Never while a game runs.	Wi-Fi 連線時還會同步所有存檔和等待中的遊戲。遊戲執行時絕不同步。
+settings		Whether a game's save is brought up to date before it starts.	遊戲開始前是否先把它的存檔更新到最新。
+settings		The game starts at once.	遊戲立即開始。
+settings		With Auto sync on. B plays at once.	需開啟「自動同步」。按 B 立即開始遊戲。
+settings		Save states too. One from RomM is kept in Manage saves, never loaded by itself. Quick-resume states never sync.	也同步即時存檔。來自 RomM 的會保存在「管理存檔」中，絕不會自行載入。快速恢復的狀態從不同步。
+settings		Which of the server's games come to the card. Saves sync for every game on the card.	伺服器上的哪些遊戲會下載到卡上。卡上每個遊戲的存檔都會同步。
+settings		Every game of the systems above: on a large server, maybe more than the card holds.	上述系統的所有遊戲：在大型伺服器上，可能超出卡的容量。
+settings		Only the games ticked in Choose games. One unticked later stays until you delete it.	僅「選擇遊戲」中勾選的遊戲。之後取消勾選的遊戲會保留，直到你刪除它。
+settings		After a game, and when Wi-Fi connects. Never while a game runs.	遊戲結束後，以及 Wi-Fi 連線時。遊戲執行時絕不同步。
+settings		On: an https server's certificate is checked, as a browser does. Off: for a self-signed certificate. Keep it On on networks you don't trust.	開：像瀏覽器一樣檢查 https 伺服器的憑證。關：用於自簽憑證。在不信任的網路上請保持開啟。
+settings		Forgetting the server...	正在忘記伺服器...
+settings		The server's certificate isn't trusted. For a certificate of your own making, turn off Check certificate below (or put your CA's certificate on the card as homesync_ca), then pair again.	伺服器的憑證不受信任。若是你自己製作的憑證，請關閉下方的「檢查憑證」（或把你的 CA 憑證作為 homesync_ca 放到卡上），然後重新配對。
+settings		Stopping the last pairing...	正在停止上一次配對...
+settings		A sync is running. Wait for it to end, or stop it on Sync now, then pair.	正在同步。請等它結束，或在「立即同步」處停止它，然後再配對。
