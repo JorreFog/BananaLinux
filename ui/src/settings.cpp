@@ -468,6 +468,7 @@ namespace banana
 		{ "cps1", "CPS-1", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps2", "CPS-2", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps3", "CPS-3", { { "fbneo", "FinalBurn Neo" }, { "fbalpha2012", "FB Alpha 2012" } } },
+		{ "dos", "DOS", { { "dosbox_pure", "DOSBox Pure" }, { "dosbox_core", "DOSBox-core" }, { "dosbox_svn", "DOSBox SVN" } } },
 	};
 	// Per system configurations' rows: "Manufacturer - System", listed by manufacturer then system (arcade boards with no
 	// one maker: the name alone)
@@ -491,6 +492,7 @@ namespace banana
 			{ "megacd", { "Sega", "Mega CD" } }, { "megadrive", { "Sega", "Mega Drive" } }, { "sg-1000", { "Sega", "SG-1000" } },
 			{ "neogeo", { "SNK", "Neo Geo" } }, { "ngp", { "SNK", "Neo Geo Pocket" } }, { "ngpc", { "SNK", "Neo Geo Pocket Color" } },
 			{ "psx", { "Sony", "PlayStation" } },
+			{ "dos", { "PC", "DOS" } },
 		};
 		auto it = MAKER.find(id);
 		if (it == MAKER.end()) return "";

@@ -98,6 +98,13 @@ config BR2_PACKAGE_LIBRETRO_MUPEN64PLUS_NEXT
 	help
 	  Nintendo 64, with GLES3 and its ARM64 dynamic recompiler.
 
+config BR2_PACKAGE_LIBRETRO_DOSBOX_PURE
+	bool "libretro-dosbox-pure"
+	default y
+	help
+	  DOS games, run from their zip with DOSBox Pure: its own start
+	  menu, on-screen keyboard (L3) and ARM64 recompiler.
+
 config BR2_PACKAGE_LIBRETRO_FAKE08
 	bool "libretro-fake08"
 	default y
