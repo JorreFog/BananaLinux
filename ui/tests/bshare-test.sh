@@ -338,6 +338,17 @@ echo 9999 > "$T/pin"
 "$B" send mac-fp "$T/send/shot.png" 2>>"$T/send.log" && bad "a changed PIN but exit 0" || ok "the device's PIN changed: exit 1"
 grep -q "^pin	My Mac" "$T/run/bshare-send" && ! grep -q "^mac-fp	" "$T/data/banana/bshare/pins" &&
     ok "the old PIN forgotten, asked for again (pin)" || bad "after a changed PIN: $(cat "$T/run/bshare-send"); pins: $(cat "$T/data/banana/bshare/pins")"
+echo "bshare 6b. a full card when a PIN is kept: the remembered PINs as they were, not cut"
+# (a limit on the size of files written stands in for a full card: a write past it fails as with no room left;
+# SIGXFSZ ignored, so the write fails instead of the helper being ended)
+for i in $(seq 300); do printf 'other-fp-%03d\t%04d\n' "$i" "$i"; done > "$T/data/banana/bshare/pins"
+cp "$T/data/banana/bshare/pins" "$T/pins.before"
+echo 5151 > "$T/pin"
+rm -f "$T/out/shot.png"
+(trap '' XFSZ; ulimit -f 4; "$B" send --pin 5151 mac-fp "$T/send/shot.png") 2>>"$T/send.log"
+cmp -s "$T/send/shot.png" "$T/out/shot.png" && ok "sent all the same" || bad "shot.png not sent with a full card"
+cmp -s "$T/data/banana/bshare/pins" "$T/pins.before" && [ ! -e "$T/data/banana/bshare/pins.new" ] &&
+    ok "the PINs file kept whole, no .new left" || bad "pins: $(wc -c < "$T/data/banana/bshare/pins") bytes, $(wc -c < "$T/pins.before") before"
 rm -f "$T/pin"
 [ -s "$T/data/banana/bshare/cert.pem" ] && [ -s "$T/data/banana/bshare/key.pem" ] && ok "its certificate made, kept on the card (LocalSend asks for it)" || bad "no certificate: $(ls "$T/data/banana" 2>&1)"
 touch "$T/decline"
