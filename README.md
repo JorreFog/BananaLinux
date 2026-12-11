@@ -302,6 +302,7 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | Mega Drive | PicoDrive |
 | Atari 800, XL, XE and 5200 | Atari800 |
 | PICO-8 | fake-08 |
+| Arduboy | Ardens |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |
 | Amstrad CPC | Caprice32 |

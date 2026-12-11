@@ -30,6 +30,9 @@ Banana's own code (ui/src, system/, buildroot/package, tools/) is under the MIT 
 | RK3568 TF-A (BL31) | buildroot/board/rgds/rkbin | [rockchip-linux/rkbin](https://github.com/rockchip-linux/rkbin) | Rockchip's binary license (rkbin/LICENSE) |
 | Nintendo DS cheat files (Action Replay codes, for BananaDS) | buildroot/package/libretro-cheats-nds (tarball) | [libretro/libretro-database](https://github.com/libretro/libretro-database) cht/Nintendo - Nintendo DS at 12c21cf | CC BY-SA 4.0 |
 
+Ardens, the Arduboy core by Peter Brown (`buildroot/package/libretro-ardens`, MIT, with miniz: MIT), is downloaded at
+build time.
+
 Randomizer's baked glyphs (`store/apps/randomizer/randomizer-font.h`) are Pixelify Sans (SIL OFL 1.1), generated from `ui/assets/rnds/fonts` by Activity's `tools/make-font.py`; its `stb_image.h` is a copy of `ui/third_party/stb_image.h`. The die shelf icon is Banana's own drawing (`store/apps/randomizer/tools/make-icon.py`).
 
 Atari800, the Atari 8-bit and 5200 core (`buildroot/package/libretro-atari800`), is downloaded at build time: GPL-2.0,
