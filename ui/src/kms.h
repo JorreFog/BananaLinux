@@ -60,14 +60,20 @@ namespace banana
 		long stormCheck();
 		// the interrupts so far, for a cheap look every few seconds (-1: unknown)
 		static long long vopIrqCount();
-		// the screen colours' table (colors.h): on c.screen's CRTC (GAMMA_LUT), and none on the other (the display
-		// controller has one table); neutral values: none on either. "" when it took, else what the kernel said
+		// the screen colours (colors.h): the one table (GAMMA_LUT) on c.tableScreen()'s CRTC and none on the other; a
+		// second screen corrected is corrected in present() instead. Neutral values: none on either. Kept, so a lease
+		// takes the table to the game's screen. "" when it took, else what the kernel said
 		std::string setColors(const ScreenColors& c);
 
 	private:
 		struct Buf { uint32_t handle = 0, fb = 0, pitch = 0; uint64_t size = 0; uint8_t* map = nullptr; };
 		struct Panel { uint32_t conn = 0, crtc = 0; std::string connName; uint8_t mode[68]; Buf buf[2]; int front = 0; Damage missed[2]; int setFails = 0; };
 		int fd = -1, W = 0, H = 0, pending = 0, leased = -1;
+		// the screen colours asked for, and the screen whose frames present() corrects (the second one corrected: #74)
+		ScreenColors colors;
+		int softScreen = -1;
+		ColorTable softTable;
+		std::string applyColors(int prefer);
 		int lightWaiting = 0;	// lightBoth's flips still to come (a member: an event late past its wait lands here)
 		Panel p[2];
 		bool makeBuf(Buf& b);

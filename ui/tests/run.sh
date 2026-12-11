@@ -100,6 +100,7 @@ make -s -C "$HERE" tests/eq-test >/dev/null && "$HERE/tests/eq-test" > "$OUT/eq-
 make -s -C "$HERE" tests/wav-test >/dev/null && "$HERE/tests/wav-test" "$OUT" 2> "$OUT/wav-test.log" || { echo "FAIL the menu's WAV reader: $(grep FAIL "$OUT/wav-test.log" | head -3)"; fail=1; }
 # a failed atomic commit is logged and retried once with ALLOW_MODESET (kms.cpp's light-up)
 make -s -C "$HERE" tests/kms-retry-test >/dev/null && "$HERE/tests/kms-retry-test" 2> "$OUT/kms-retry-test.log" || { echo "FAIL the display's commit retry: $(grep FAIL "$OUT/kms-retry-test.log" | head -3)"; fail=1; }
+make -s -C "$HERE" tests/colors-test >/dev/null && "$HERE/tests/colors-test" "$OUT" 2> "$OUT/colors-test.log" || { echo "FAIL the screen colours' file: $(grep FAIL "$OUT/colors-test.log" | head -3)"; fail=1; }
 # settings.conf made whole at the start: Swap A/B and X/Y, two rows now (#343), as a card from before had it
 make -s -C "$HERE" tests/settings-test >/dev/null && "$HERE/tests/settings-test" 2> "$OUT/settings-test.log" || { echo "FAIL settings.conf at the start: $(grep FAIL "$OUT/settings-test.log" | head -3)"; fail=1; }
 # the entries Settings > System > Apps in play time leaves out (#348): apps, not games or ports
@@ -396,31 +397,51 @@ EOF
     grep -q "resume after power-off: /run/sd2/roms/gba/Later.gba is on the second SD card, waiting" "$rlog" || { echo "FAIL $size: second card game: $(tail -n 3 "$rlog")"; fail=1; }
     [ -e "$FX/data/resume-boot" ] && { echo "FAIL $size: resume-boot (second card) not consumed"; fail=1; }
     rm -f "$FX/data/resume-boot"
-    # Screen colours (N3): Look & sound > Screen colours, Red down 10 steps, A: the bottom screen corrected, red 0.90
-    # in screen-colors.conf; then X (no correction) and A: "none"
-    clog=$OUT/$size-colors.log; CF="$FX/data/screen-colors.conf"; rm -f "$CF"
+    # Screen colours (N3, #74): Look & sound > Screen colours. Each screen keeps its own values; the Screen row picks
+    # what the values change (Top, Bottom, Both) and moves neither screen's values. A new process for each run, so what
+    # is read back is what a reboot reads.
+    clog=$OUT/$size-colors.log; CF="$FX/data/screen-colors.conf"; rm -f "$CF"; : > "$clog"
     L10="press left; press left; press left; press left; press left; press left; press left; press left; press left; press left;"
-    "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
-        --roms "$FX/roms" --data "$FX/data" --script "home 0; press start; row Look & sound colors; press a; press down; $L10 shot colors; press a" 2> "$clog" \
-        || { echo "FAIL $size: banana-ui (screen colours) exited $?"; fail=1; }
-    grep -qx 'screen = bottom' "$CF" && grep -qx 'red = 0.90' "$CF" || { echo "FAIL $size: screen-colors.conf: $(tr '\n' ' ' < "$CF" 2>/dev/null)"; fail=1; }
-    # X is no correction on the Screen row too: from the bottom kept, X then Right is None -> the bottom again (it
-    # stayed "Correct the bottom" and Right went to the top); Red one step (0.99) and A keep that
-    "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
-        --roms "$FX/roms" --data "$FX/data" --script "home 0; press start; row Look & sound colors; press a; press x; press right; press down; press left; press a" 2>> "$clog" \
-        || { echo "FAIL $size: banana-ui (screen colours X) exited $?"; fail=1; }
-    grep -qx 'screen = bottom' "$CF" && grep -qx 'red = 0.99' "$CF" || { echo "FAIL $size: X didn't set the Screen row to None: $(grep -v '^#' "$CF" | tr '\n' ' ')"; fail=1; }
-    "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
-        --roms "$FX/roms" --data "$FX/data" --script "home 0; press start; row Look & sound colors; press a; press x; press a" 2>> "$clog" \
-        || { echo "FAIL $size: banana-ui (screen colours 2) exited $?"; fail=1; }
-    grep -qx 'screen = none' "$CF" && grep -qx 'red = 1.00' "$CF" || { echo "FAIL $size: X then A didn't take the correction away: $(tr '\n' ' ' < "$CF")"; fail=1; }
-    # a file edited by hand (review M1/L1): a capital, an empty value, a letter O for a zero, an indented key: the page
-    # opens on them read as meant (empty and wrong: the default, not the bottom of the range), and A keeps that
+    colrun() { "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
+        --roms "$FX/roms" --data "$FX/data" --script "home 0; press start; row Look & sound colors; press a; $1" 2>> "$clog" \
+        || { echo "FAIL $size: banana-ui (screen colours: $2) exited $?"; fail=1; }; }
+    colhas() { for l in "$@"; do grep -qx "$l" "$CF" || return 1; done; }
+    colfile() { grep -v '^#' "$CF" 2>/dev/null | tr '\n' ' '; }
+    # no file: the page on the bottom; Red down 10 steps and A: the bottom's red 0.90, the top untouched
+    colrun "press down; $L10 shot colors; press a" "the bottom"
+    colhas 'target = bottom' 'bottom.red = 0.90' 'top.red = 1.00' 'screen = bottom' 'red = 0.90' \
+        || { echo "FAIL $size: screen-colors.conf (the bottom): $(colfile)"; fail=1; }
+    # Left to the top, Red down 5 and A: the top's own 0.95, and the bottom's 0.90 kept (before #74 the top took the
+    # bottom's values and the bottom lost them); both corrected, the table on the top for an older BananaOS
+    colrun "press left; press down; press left; press left; press left; press left; press left; press a" "the top"
+    colhas 'target = top' 'top.red = 0.95' 'bottom.red = 0.90' 'screen = top' 'red = 0.95' \
+        || { echo "FAIL $size: switching to the top reset a screen: $(colfile)"; fail=1; }
+    # the Screen row round all three and A: neither screen's values moved
+    colrun "press right; press right; press right; press a" "targets only"
+    colhas 'target = top' 'top.red = 0.95' 'bottom.red = 0.90' || { echo "FAIL $size: switching targets changed the values: $(colfile)"; fail=1; }
+    # Both: Red down 3 moves each screen's own value (0.95 -> 0.92, 0.90 -> 0.87), seen on both screens at once
+    colrun "press left; press down; press left; press left; press left; shot colors-both; press a" "both"
+    colhas 'target = both' 'top.red = 0.92' 'bottom.red = 0.87' || { echo "FAIL $size: Both didn't move both screens' own values: $(colfile)"; fail=1; }
+    # B after a change: what was kept stays, the file unchanged
+    before=$(cat "$CF")
+    colrun "press down; press left; press b" "cancel"
+    [ "$(cat "$CF")" = "$before" ] || { echo "FAIL $size: B changed the file: $(colfile)"; fail=1; }
+    # X on the bottom: the bottom uncorrected, the top's 0.92 kept
+    colrun "press left; press x; press a" "X on the bottom"
+    colhas 'target = bottom' 'bottom.red = 1.00' 'top.red = 0.92' 'screen = top' || { echo "FAIL $size: X on the bottom touched the top: $(colfile)"; fail=1; }
+    # Both at the end of the range: the top's red at 100% and the bottom's at 90%: Right moves neither (the difference
+    # kept), Left moves both
+    printf 'target = both\ntop.red = 1.00\nbottom.red = 0.90\n' > "$CF"
+    colrun "press down; press right; press a" "both at the end"
+    colhas 'top.red = 1.00' 'bottom.red = 0.90' || { echo "FAIL $size: Both past the end changed one screen: $(colfile)"; fail=1; }
+    colrun "press down; press left; press a" "both from the end"
+    colhas 'top.red = 0.99' 'bottom.red = 0.89' || { echo "FAIL $size: Both from the end: $(colfile)"; fail=1; }
+    # a file edited by hand, from before #74 (review M1/L1): a capital, an empty value, a letter O for a zero, an
+    # indented key: read as the bottom's (empty and wrong: the default, not the bottom of the range), and A keeps that
     printf 'screen = Bottom\nred =\ngreen = O.9\n  blue = 0.8\n' > "$CF"
-    "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --systems "$HERE/../system/rootfs/etc/banana/systems.conf" \
-        --roms "$FX/roms" --data "$FX/data" --script "home 0; press start; row Look & sound colors; press a; press a" 2>> "$clog" \
-        || { echo "FAIL $size: banana-ui (screen colours 3) exited $?"; fail=1; }
-    [ "$(grep -E '^(screen|red|green|blue) ' "$CF" | tr '\n' ' ')" = "screen = bottom red = 1.00 green = 1.00 blue = 0.80 " ] || { echo "FAIL $size: a hand-edited file: $(grep -v '^#' "$CF" | tr '\n' ' ')"; fail=1; }
+    colrun "press a" "an older file"
+    colhas 'target = bottom' 'bottom.red = 1.00' 'bottom.green = 1.00' 'bottom.blue = 0.80' 'top.blue = 1.00' \
+        || { echo "FAIL $size: a hand-edited older file: $(colfile)"; fail=1; }
     rm -f "$CF"
     # Speaker EQ: Look & sound > Speaker EQ (its last row). The page writes what the speakers' ALSA plugin plays
     # (BANANA_SPEAKER_EQ stands in for /run/banana/speaker-eq): the RG DS Plus's tuned profile from the start; 8 kHz

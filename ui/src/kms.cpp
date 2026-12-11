@@ -426,8 +426,22 @@ namespace banana
 
 	std::string Display::setColors(const ScreenColors& c)
 	{
+		colors = c;
+		return applyColors(leased >= 0 ? leased : 0);
+	}
+
+	std::string Display::applyColors(int prefer)
+	{
+		const ScreenColors& c = colors;
+		int target = c.tableScreen(prefer);
+		// the other screen corrected, when both are: what the menu draws there, corrected as it is copied out (#74).
+		// The buffers drawn before the change are copied again in full on the next frames.
+		int soft = target >= 0 && c.corrected(1 - target) ? 1 - target : -1;
+		if (soft >= 0) softTable.build(c.cal[soft]);
+		if (soft != softScreen || soft >= 0)
+			for (auto& pn : p) pn.missed[0] = pn.missed[1] = Damage{ 0, 0, W, H };
+		softScreen = soft;
 		if (fd < 0) return "no display";
-		int target = c.neutral() ? -1 : c.screen;
 		// the other screen's table off first: the kernel refuses a second one
 		for (int s = 0; s < 2; s++)
 		{
@@ -446,9 +460,9 @@ namespace banana
 		for (uint64_t i = 0; i < size; i++)
 		{
 			float in = (float)i / (float)(size - 1);
-			lut[i].red = (uint16_t)std::lround(c.apply(0, in) * 65535);
-			lut[i].green = (uint16_t)std::lround(c.apply(1, in) * 65535);
-			lut[i].blue = (uint16_t)std::lround(c.apply(2, in) * 65535);
+			lut[i].red = (uint16_t)std::lround(c.cal[target].apply(0, in) * 65535);
+			lut[i].green = (uint16_t)std::lround(c.cal[target].apply(1, in) * 65535);
+			lut[i].blue = (uint16_t)std::lround(c.cal[target].apply(2, in) * 65535);
 			lut[i].reserved = 0;
 		}
 		// the same table already there: left alone (setting one switches the table off for a frame: a flash on every
@@ -499,9 +513,22 @@ namespace banana
 			Buf& bf = pn.buf[back];
 			// only the columns that changed: the scanout buffer is uncached, every byte written costs
 			size_t n = (size_t)(d.x1 - d.x0) * 4;
-			for (int y = d.y0; y < d.y1; y++)
-				memcpy(bf.map + (size_t)y * bf.pitch + (size_t)d.x0 * 4, screens[s] + (size_t)y * W + d.x0, n);
-			pn.missed[pn.front] = dmg[s];	// the buffer going hidden misses this frame
+			if (s == softScreen)
+			{
+				// (the screen without the colour table, corrected here: a row at a time into cached memory, then copied out
+				// as before, the scanout buffer being uncached)
+				static thread_local std::vector<uint32_t> row;
+				row.resize((size_t)W);
+				for (int y = d.y0; y < d.y1; y++)
+				{
+					softTable.row(row.data(), screens[s] + (size_t)y * W + d.x0, d.x1 - d.x0);
+					memcpy(bf.map + (size_t)y * bf.pitch + (size_t)d.x0 * 4, row.data(), n);
+				}
+			}
+			else
+				for (int y = d.y0; y < d.y1; y++)
+					memcpy(bf.map + (size_t)y * bf.pitch + (size_t)d.x0 * 4, screens[s] + (size_t)y * W + d.x0, n);
+			pn.missed[pn.front].add(dmg[s]);	// the buffer going hidden misses this frame (and a repaint asked for: colours)
 			if (drmModePageFlip(fd, pn.crtc, bf.fb, DRM_MODE_PAGE_FLIP_EVENT, &pending) == 0)
 			{
 				pending++;
@@ -578,12 +605,21 @@ namespace banana
 		if (fd < 0 || s < 0 || s > 1) return -1;
 		uint32_t plane = primaryPlane(fd, p[s].crtc);
 		if (!plane) return -1;
+		// both screens corrected: the colour table to the game's screen before it is leased (the game draws there
+		// itself; the menu's panel beside it is corrected in present()) (#74)
+		const bool moved = colors.tableScreen(s) != colors.tableScreen(0);
+		if (moved)
+		{
+			std::string e = applyColors(s);
+			if (!e.empty()) displayLog("screen colours for the game's screen: %s", e.c_str());
+		}
 		// (and an overlay plane when there is a free one: BananaFront's pop-ups over the game; RetroArch ignores it)
 		const uint32_t over = overlayPlane(fd, p[s].crtc);
 		uint32_t objs[4] = { p[s].conn, p[s].crtc, plane, over }, lessee = 0;
 		int l = drmModeCreateLease(fd, objs, over ? 4 : 3, 0, &lessee);	// (no CLOEXEC: the game's process inherits it)
 		if (l < 0 && over) l = drmModeCreateLease(fd, objs, 3, 0, &lessee);
 		if (l >= 0) leased = s;
+		else if (moved) applyColors(0);	// (no game there after all: the table back where the menu has it)
 		return l;
 	}
 }
