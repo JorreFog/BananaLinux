@@ -32,6 +32,11 @@ Banana's own code (ui/src, system/, buildroot/package, tools/) is under the MIT 
 
 Randomizer's baked glyphs (`store/apps/randomizer/randomizer-font.h`) are Pixelify Sans (SIL OFL 1.1), generated from `ui/assets/rnds/fonts` by Activity's `tools/make-font.py`; its `stb_image.h` is a copy of `ui/third_party/stb_image.h`. The die shelf icon is Banana's own drawing (`store/apps/randomizer/tools/make-icon.py`).
 
+Atari800, the Atari 8-bit and 5200 core (`buildroot/package/libretro-atari800`), is downloaded at build time: GPL-2.0,
+but for three helper files of its libretro port under libretro's non-commercial licence, as Snes9x's and PicoDrive's
+are. It carries Avery Lee's AltirraOS and Altirra BASIC, replacements for the Atari's ROMs that anyone may copy
+(their notice is in the core's atari800/src/roms), so no Atari ROM is in the image.
+
 Bshare (`ui/src/bshare.cpp`, `ui/src/settings_bshare.cpp`) is Banana's own code: it speaks the open protocol of
 [LocalSend](https://localsend.org), the free and open-source app by Tien Do Nam and its contributors, as documented in
 [localsend/protocol](https://github.com/localsend/protocol), so that LocalSend's apps and the handheld can send each
