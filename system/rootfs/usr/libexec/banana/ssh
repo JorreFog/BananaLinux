@@ -20,7 +20,13 @@ A=/run/banana/sftp
 PID=/run/banana/dropbear.pid
 MODE=/run/banana/dropbear.mode
 
-running() { [ -f $PID ] && kill -0 "$(cat $PID)" 2>/dev/null; }
+# the pid file's dropbear still running: a pid file left by one that died (killed, crashed) can name another program by
+# now, which was taken for the server (SSH not started again) and killed at the next change
+running() {
+    _p=$(cat $PID 2>/dev/null)
+    case $_p in ''|*[!0-9]*) return 1 ;; esac
+    [ "$(cat /proc/$_p/comm 2>/dev/null)" = dropbear ]
+}
 key_dir() {
     [ ! -L /data/banana ] || return 1
     [ -d /data/banana ] || { [ ! -e /data/banana ] && mkdir /data/banana; } || return 1
