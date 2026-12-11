@@ -229,5 +229,19 @@ grep -q "rcS: started 0.42 s" "$OUT/progress/data/banana/logs/boot-progress.txt"
 [ "$(cat "$OUT/progress/data/banana/logs/boot-progress.1.txt" 2>/dev/null)" = "the boot before" ] ||
     bad "progress: the boot before wasn't kept in boot-progress.1.txt"
 
+# 13b. a boot that hangs before the menu (no boot-ok yet): the breadcrumbs are on the card while it hangs, and say the
+# menu is up once it is
+card hang
+echo "rcS: started 0.42 s" > "$OUT/hang/run/banana/boot-times"
+run hang progress & HANG=$!
+wait_line "$OUT/hang/data/banana/logs/boot-progress.txt" "rcS: started 0.42 s" ||
+    bad "hang: no breadcrumbs on the card while the boot hangs"
+grep -q "boot complete" "$OUT/hang/data/banana/logs/boot-progress.txt" 2>/dev/null &&
+    bad "hang: the breadcrumbs say the menu is up before it is"
+touch "$OUT/hang/run/banana/boot-ok"
+wait_line "$OUT/hang/data/banana/logs/boot-progress.txt" "boot complete: the menu is up" ||
+    bad "hang: the breadcrumbs don't say the menu is up once it is"
+kill "$HANG" 2>/dev/null; wait "$HANG" 2>/dev/null
+
 [ $fails = 0 ] && echo "boot-guard: all passed"
 exit $((fails > 0))

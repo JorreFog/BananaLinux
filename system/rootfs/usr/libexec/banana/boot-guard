@@ -200,7 +200,9 @@ progress)
             echo "# $(date '+%Y-%m-%d %H:%M:%S'), slot $slot: this boot's milestones so far (seconds since the kernel)"
             [ -n "$pstore" ] && echo "the last reset's pstore:${pstore}"
             cat "$RUN/boot-times" 2>/dev/null
-            [ -n "$up" ] && echo "boot complete: the menu is up"
+            # (an if, not [ ] && echo: the group's status is its last command's, false until the menu is up, and
+            # the && after the group would skip the rename, so no breadcrumbs while a boot hangs)
+            if [ -n "$up" ]; then echo "boot complete: the menu is up"; fi
         } > "$P.new" 2>/dev/null && { mv -f "$P.new" "$P" 2>/dev/null || rm -f "$P.new"; }
         sync
         [ -n "$up" ] && exit 0
