@@ -854,6 +854,31 @@ printf '%s\n' "$OTHER" > "$PM/gamecontrollerdb.txt"
 check "$(pm)" "rgds|1|$ONE" "no line for the pad in the database: the mod's own one-stick line"
 check "$(cat "$PM/gamecontrollerdb.txt")" "$OTHER" "the database itself is left alone"
 
+echo "ssh: dropbear's pid file is believed only while it names a dropbear"
+SS=$T/ssh; mkdir -p "$SS/run" "$SS/bin"
+R0=$R D0=$D A0=$A    # (R is this tree elsewhere in this file)
+D=$SS/data R=$SS/run/ssh A=$SS/run/sftp PID=$SS/run/dropbear.pid MODE=$SS/run/dropbear.mode
+fn "$L/ssh" running
+# a dropbear that died, its pid now another program's (here a sleep)
+sleep 30 & other=$!
+echo "$other" > "$PID"
+check "$(running && echo running || echo gone)" "gone" "a pid file naming another program: no server running"
+# ...which a change (SSH switched off, the share's SFTP off) used to kill as the old server
+echo r > "$MODE"
+( fn "$L/ssh" sync; sync )
+check "$(kill -0 "$other" 2>/dev/null && echo alive)" "alive" "...and that program is left alone"
+kill "$other" 2>/dev/null
+# a dropbear (a program by that name) in the pid file: running
+cp "$(command -v sleep)" "$SS/bin/dropbear"
+"$SS/bin/dropbear" 30 & db=$!
+for i in 1 2 3 4 5 6 7 8 9 10; do [ "$(cat /proc/$db/comm 2>/dev/null)" = dropbear ] && break; sleep 0.1; done
+echo "$db" > "$PID"
+check "$(running && echo running || echo gone)" "running" "the pid file's dropbear: running"
+kill "$db" 2>/dev/null
+: > "$PID"
+check "$(running && echo running || echo gone)" "gone" "an empty pid file: none"
+R=$R0 D=$D0 A=$A0; unset PID MODE
+
 echo "run-3ds: a kit's game starts even when BananaOS's program or the launcher's form doesn't fit (0.6.0)"
 # run-3ds with its program folders on a made-up card; the programs are stand-ins that say who ran and how it ended
 P3=$T/3ds; K3="$P3/roms/Pocket Native"; ID3=0004000000055D00
