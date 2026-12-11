@@ -1,3 +1,4 @@
+#include "settings_storage.h"
 #include <ctime>
 #include "settings.h"
 #include "boxart_pick.h"
@@ -1414,7 +1415,7 @@ namespace banana
 				: m >= 60 ? std::to_string(m / 60) + " h " + std::to_string(m % 60) + " min" : std::to_string(m) + " min";
 		}
 		const std::string kernel = uname(&un) == 0 ? un.release : "", mac = readLine("/sys/class/net/wlan0/address");
-		const std::string card = spaceOf("/data"), sd2 = access("/run/banana/sd2/slot", F_OK) == 0 ? spaceOf("/run/sd2") : "";
+		const std::string card = spaceOf("/data"), sd2 = banana::storage::mounted("/run/sd2") ? spaceOf("/run/sd2") : "";
 		const std::string ssid = wstat.connected ? wstat.ssid : "";
 		aboutFacts = {
 			// the model as the box names it ("RG DS Plus": the device tree says "Anbernic RG DS Plus")

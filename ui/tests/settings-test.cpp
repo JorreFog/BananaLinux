@@ -1,6 +1,7 @@
 // settings.conf made whole at the start (settings_defaults.cpp's normalizeSettings), on a made-up card in a temporary
 // folder: Swap A/B and X/Y became two settings (#343), and a card from before keeps both its buttons as they were
 #include "settings_defaults.h"
+#include "settings_storage.h"
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -29,6 +30,21 @@ int main()
 	if (!mkdtemp(tmpl)) { perror("mkdtemp"); return 1; }
 	const std::string d = tmpl;
 
+	// The Plus slot marker exists with or without a card; only a mount at the card path counts.
+	const std::string mounts = d + "/mounts";
+	{
+		std::ofstream f(mounts);
+		f << "rootfs / ext4 rw 0 0\n"
+		  << "tmpfs /run tmpfs rw 0 0\n";
+	}
+	expect(banana::storage::mounted("/run/sd2", mounts) ? "yes" : "no", "no", "empty second-card slot is not mounted");
+	expect(banana::storage::mounted("/run", mounts) ? "yes" : "no", "yes", "original /run filesystem is mounted");
+	{
+		std::ofstream f(mounts, std::ios::app);
+		f << "/dev/mmcblk1p1 /run/sd2 vfat rw 0 0\n";
+	}
+	expect(banana::storage::mounted("/run/sd2", mounts) ? "yes" : "no", "yes", "inserted second card is mounted");
+	unlink(mounts.c_str());
 	// a card from before #343: one row swapped A/B and X/Y together; both stay swapped
 	card(d, "nds_swap_ab = on\nra_swap_ab.snes = on\nra_swap_ab.gba = off\n");
 	normalizeSettings(d);
