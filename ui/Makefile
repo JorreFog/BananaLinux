@@ -140,6 +140,10 @@ tests/eq-test: tests/eq-test.c src/eq/eq.h
 tests/textfile-test: tests/textfile-test.cpp src/textfile.cpp src/textfile.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/textfile-test.cpp src/textfile.cpp
 
+# the JSON reader's strings: \u escapes, surrogate pairs, a bad or cut-off escape refused (tests/run.sh runs it)
+tests/json-test: tests/json-test.cpp src/json.cpp src/json.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/json-test.cpp src/json.cpp
+
 # the menu's WAV reader on theme sounds (tests/run.sh runs it)
 tests/wav-test: tests/wav-test.cpp src/sound.cpp src/sound.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/wav-test.cpp -lpthread
