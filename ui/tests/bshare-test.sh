@@ -1,6 +1,6 @@
 #!/bin/sh
 # banana-bshare against a made-up LocalSend app (Python): seen and registered, files received (Quick save, Ask
-# accepted and declined, off, a wrong token, unsafe names, a chunked upload), games into their system's folder and the
+# accepted and declined, off, a wrong token, unsafe names, a chunked upload, memory), games into their system's folder and the
 # rest into banana/received; then files sent to the made-up app (accepted, declined). No multicast here: the made-up
 # app registers over HTTP, as LocalSend's apps answer an announcement.
 cd "$(dirname "$0")/.." || exit 1
@@ -236,6 +236,41 @@ for what, head, body in (
     check(alive and "odd-length-fp" not in open(T + "/run/bshare-peers").read(), "%s: its body not taken, the receiver still answers" % what)
 s, b = post("register", info)
 check(s == 200, "...and a proper register after them: 200")
+print("bshare 4d. memory: a file sent as one big chunk isn't held in memory, a size line that is no size, connections capped")
+pid = int(open(T + "/run/bshare.pid").read())
+def status(k):
+    for l in open("/proc/%d/status" % pid):
+        if l.startswith(k + ":"): return int(l.split()[1])
+setting("auto")
+n = 64 << 20
+s, b = post("prepare-upload", {"files": {"m1": {"id": "m1", "fileName": "big.blob", "size": n, "fileType": "application/octet-stream"}}, "info": info})
+j = json.loads(b) if s == 200 else {"sessionId": "", "files": {"m1": ""}}
+hwm = status("VmHWM")
+sk = socket.create_connection(("127.0.0.1", 53391), timeout=30)
+sk.sendall(("POST /api/localsend/v2/upload?sessionId=%s&fileId=m1&token=%s HTTP/1.1\r\nHost: x\r\nTransfer-Encoding: chunked\r\n\r\n%x\r\n"
+            % (j["sessionId"], j["files"]["m1"], n)).encode())
+for i in range(64): sk.sendall(b"\x01" * (1 << 20))
+sk.sendall(b"\r\n0\r\n\r\n")
+reply = sk.recv(1000).decode(errors="replace"); sk.close()
+grew = status("VmHWM") - hwm
+big = T + "/data/banana/received/big.blob"
+check(reply.startswith("HTTP/1.1 200") and os.path.getsize(big) == n and grew < 32768,
+      "a 64 MB file as one chunk: received whole, the helper's memory grew %d kB (not the file's size)" % grew)
+if os.path.exists(big): os.remove(big)
+reg = json.dumps(dict(info, fingerprint="cut-body-fp")).encode()
+rawreq("POST /api/localsend/v2/register HTTP/1.1\r\nHost: x\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n",
+       b"%x\r\n" % len(reg) + reg + b"\r\nzz\r\n")
+time.sleep(0.2)
+check("cut-body-fp" not in open(T + "/run/bshare-peers").read(), "a chunk size line that is no size ('zz'): the body refused, not taken as ended")
+socks = [socket.create_connection(("127.0.0.1", 53391), timeout=5) for _ in range(100)]
+time.sleep(0.5)
+threads = status("Threads")
+for x in socks: x.close()
+time.sleep(0.5)
+try:
+    with urllib.request.urlopen(base + "info", timeout=5) as r: alive = r.status == 200
+except Exception: alive = False
+check(threads <= 40 and alive, "100 connections that send nothing: %d threads (at most 32 served), and the receiver answers once they close" % threads)
 print("bshare (receiving): %d passed, %d failed" % (passed, failed))
 sys.exit(1 if failed else 0)
 EOF

@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <arpa/inet.h>
 #include <atomic>
+#include <cctype>
 #include <cerrno>
 #include <chrono>
 #include <csignal>
@@ -472,9 +473,12 @@ namespace
 		std::string b;
 		char c[4096];
 		size_t end;
+		// (half a minute for the whole head, not for each piece of it: a device that sent a byte every 29 seconds
+		// kept its connection, and its thread, for days)
+		double start = now();
 		while ((end = b.find("\r\n\r\n")) == std::string::npos)
 		{
-			if (b.size() > 16384) return false;
+			if (b.size() > 16384 || now() - start > 30) return false;
 			ssize_t n = recv(fd, c, sizeof c, 0);
 			if (n < 0 && errno == EINTR) continue;
 			if (n <= 0) return false;
@@ -524,17 +528,32 @@ namespace
 				size_t e;
 				// (a size line is a few hex digits: one that doesn't end was read into memory for as long as it came)
 				while ((e = b.find("\r\n")) == std::string::npos) if (b.size() > 64 || !more(b)) return -1;
-				long long n = strtoll(b.substr(0, e).c_str(), nullptr, 16);
+				// (hex digits, then perhaps ";" and an extension: a line that isn't one, "zz" or "", read as 0, the
+				// body's end, and a cut body was taken as whole)
+				char* q = nullptr;
+				errno = 0;
+				long long n = isxdigit((unsigned char)b[0]) ? strtoll(b.c_str(), &q, 16) : -1;
+				if (n >= 0 && (errno == ERANGE || (q != b.data() + e && *q != ';' && *q != ' ' && *q != '\t'))) n = -1;
 				b.erase(0, e + 2);
 				if (n == 0) return got;
 				// (a size below nothing, or past what is left of the limit, before any of the chunk is taken in: a
 				// negative one became a length of nearly 2^64 for the sink, and the limit was only looked at once the
 				// whole chunk was in memory)
 				if (n < 0 || n > limit - got) return -1;
-				while ((long long)b.size() < n + 2) if (!more(b)) return -1;
-				if (!sink(b.data(), (size_t)n)) return -1;
-				got += n;
-				b.erase(0, (size_t)n + 2);
+				// (the chunk handed on as it comes, what one read brings at a time: it was all read into memory first,
+				// and a phone that sent a 4 GB game as one chunk had the helper take 4 GB of memory, or more)
+				for (long long left = n; left > 0;)
+				{
+					if (b.empty() && !more(b)) return -1;
+					size_t take = (size_t)std::min<long long>(left, (long long)b.size());
+					if (!sink(b.data(), take)) return -1;
+					b.erase(0, take);
+					left -= (long long)take;
+					got += (long long)take;
+				}
+				while (b.size() < 2) if (!more(b)) return -1;
+				if (b.compare(0, 2, "\r\n") != 0) return -1;
+				b.erase(0, 2);
 			}
 		}
 		long long want = r.head.count("content-length") ? atoll(r.head["content-length"].c_str()) : 0;
@@ -852,6 +871,7 @@ namespace
 
 	volatile sig_atomic_t stopping = 0;
 	void onStop(int) { stopping = 1; }
+	std::atomic<int> connections{0};	// (being served now: their threads)
 
 	int serve()
 	{
@@ -920,7 +940,18 @@ namespace
 				{
 					char ip[INET_ADDRSTRLEN] = "";
 					inet_ntop(AF_INET, &from.sin_addr, ip, sizeof ip);
-					std::thread(serveOne, c, std::string(ip), m).detach();
+					// (a thread a connection, as many as came: a device that opened thousands and sent nothing had as
+					// many threads waiting, then the process out of files and accept failing on every turn of this loop)
+					if (connections >= 32)
+					{
+						answer(c, 429, "{\"message\":\"Too many connections\"}");
+						close(c);
+					}
+					else
+					{
+						connections++;
+						std::thread([c, ip = std::string(ip), m]() { serveOne(c, ip, m); connections--; }).detach();
+					}
 				}
 			}
 			if (pf[1].revents & POLLIN)
