@@ -440,6 +440,8 @@ namespace
 			(!s.where.empty() ? s.where : s.games && s.other ? "both" : s.games ? "games" : "received") + "\n");
 	}
 
+	void testHold(const char* point);	// (below)
+
 	void endSession(const char* what)	// (sessMu held)
 	{
 		if (!session) return;
@@ -447,6 +449,7 @@ namespace
 		// (logged first: a reader that sees the state's end finds the log line too)
 		logLine(std::string("received ") + std::to_string(s.done) + " of " + std::to_string(s.files.size()) + " files (" +
 			std::to_string(s.got) + " bytes) from " + s.from + " (" + s.ip + "): " + what);
+		testHold("end");	// (tests only: just before the state is written, to show no answer is sent before it)
 		receiveState(s, what);
 		session.reset();
 	}

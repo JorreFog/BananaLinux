@@ -196,6 +196,25 @@ check(r.startswith("HTTP/1.1 200") and got == new, "the new session's: 200, its 
 check(not glob.glob(T + "/data/banana/received/.again.blob*.part"), "no .part left behind")
 check(not os.path.exists(T + "/data/banana/received/again (2).blob"), "one file, not two")
 
+print("bshare 3e. the last file's answer comes after the session's state, not before it")
+# (held where the state is about to be written: an answer sent first would reach the sender while the state is still
+# 'receiving'; this was a race that the timing hid)
+last = b"l" * 500
+s, b = post("prepare-upload", files(("e1", "last.blob", last)))
+je = json.loads(b)
+arm("end")
+res = {}
+def upE(): res["e"] = post("upload?sessionId=%s&fileId=e1&token=%s" % (je["sessionId"], je["files"]["e1"]), raw=last)
+th = threading.Thread(target=upE); th.start()
+check(held("end"), "the last file's upload reached the end of its session")
+th.join(1.0)
+check(th.is_alive(), "no answer while the state isn't written yet")
+arm("end", False)
+release("end")
+th.join(15)
+check(not th.is_alive() and res.get("e", (0,))[0] == 200, "the answer once it is written (%s)" % (res.get("e", ("none",))[0],))
+check(open(T + "/run/bshare-receive").read().startswith("done\t"), "the state is done when the answer is in hand")
+
 print("bshare 4. Ask: the menu accepts, then declines; off refuses")
 setting("ask")
 res = {}
