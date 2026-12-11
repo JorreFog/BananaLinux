@@ -439,6 +439,7 @@ namespace banana
 		{ "zxspectrum", "ZX Spectrum", { { "fuse", "Fuse" } } },
 		{ "psx", "PlayStation", { { "pcsx_rearmed", "PCSX ReARMed" }, { "swanstation", "SwanStation" }, { "mednafen_psx", "Beetle PSX" } } },
 		{ "n64", "Nintendo 64", { { "mupen64plus_next", "Mupen64Plus-Next" }, { "parallel_n64", "ParaLLEl N64" } } },
+		{ "amstradcpc", "Amstrad CPC", { { "cap32", "Caprice32" }, { "crocods", "CrocoDS" } } },
 		{ "arcade", "Arcade", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "mame2010", "MAME 2010" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "neogeo", "Neo Geo", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps1", "CPS-1", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
@@ -450,6 +451,7 @@ namespace banana
 	static std::string systemRowLabel(const std::string& id)
 	{
 		static const std::map<std::string, std::pair<const char*, const char*>> MAKER = {
+			{ "amstradcpc", { "Amstrad", "CPC" } },
 			{ "atari2600", { "Atari", "2600" } }, { "atari7800", { "Atari", "7800" } }, { "atarilynx", { "Atari", "Lynx" } },
 			{ "wonderswan", { "Bandai", "WonderSwan" } }, { "wonderswancolor", { "Bandai", "WonderSwan Color" } },
 			{ "cps1", { "Capcom", "CPS-1" } }, { "cps2", { "Capcom", "CPS-2" } }, { "cps3", { "Capcom", "CPS-3" } },

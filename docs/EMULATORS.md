@@ -345,6 +345,23 @@ fallback, as for the rest):
   B closes). The panel's keyboard needs the panel to be the bottom screen (the one with the touchscreen: on the RG DS
   Plus the top screen has none, so put the game on the top — Settings > Other systems > Screen > Top).
 
+## Amstrad CPC
+
+`[amstradcpc]` in `systems.conf` runs in RetroArch with **Caprice32** (`cap32`, package
+`buildroot/package/libretro-cap32`): the CPC 464, 664 and 6128, and the 6128 Plus with its cartridges. It takes `.dsk`
+disks, `.cdt`, `.tap` and `.voc` tapes, `.sna` snapshots, `.cpr` cartridges, `.m3u` lists for games on several disks
+and zip archives, from `roms/amstradcpc` (or `cpc`, `amstrad`).
+
+- **No BIOS files:** the CPC's firmware (its BASIC and AMSDOS) is in the core, under Amstrad's permission for
+  emulators to include it, as Fuse's Spectrum ROMs are.
+- **Starting a game:** Caprice32 types the disk's `RUN"` itself (its Autorun option, on by default). L3 opens its
+  on-screen keyboard for a game that asks for keys. With SELECT held (its Combo key), START opens that keyboard too,
+  B types `CAT`, A `RUN"DISK`, Y `|CPM`, X the tape loader, and L / R change disk in an `.m3u` list. A USB or
+  Bluetooth keyboard is the CPC's keyboard.
+- **50 Hz:** the CPC is a PAL machine, paced by RetroArch on the 60 Hz panel as the C64 and Spectrum are.
+- **Saves:** a game writes its own disk; Caprice32 keeps the changed disk in `/data/saves`. States are RetroArch's,
+  in `/data/states/Caprice32/`.
+
 ## BananaNES
 
 BananaNES is the NES / Famicom core: a fork of libretro-fceumm (github.com/libretro/libretro-fceumm, by CaH4e3 and the

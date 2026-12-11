@@ -38,6 +38,11 @@ Bshare (`ui/src/bshare.cpp`, `ui/src/settings_bshare.cpp`) is Banana's own code:
 other files. No LocalSend code, name or logo is included; Bshare's icon is Banana's own pixel drawing of the common
 share symbol.
 
+Caprice32, the Amstrad CPC's core (`buildroot/package/libretro-cap32`), is downloaded at build time: the emulator is
+GPL-2.0, its libretro port a non-commercial licence (in its source files' headers), as Snes9x's and PicoDrive's are.
+The CPC's firmware is built into it, under Amstrad's long-standing permission for emulators to include the CPC's ROMs
+as long as their copyright messages stay (the CPC's start-up screen shows them). No CPC software is in the image.
+
 RetroArch's joypad map for the RG DS (`buildroot/package/retroarch/retrogame_joypad.cfg`) is ROCKNIX's (GPL-2.0).
 
 BananaNES (the NES core: a fork of libretro-fceumm by CaH4e3 and the FCEUmm / libretro developers, GPL-2.0, with BananaOS' optimisations; its repo keeps the upstream history, licence and Authors file) is built from its own repo (buildroot/package/libretro-banananes).

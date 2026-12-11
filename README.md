@@ -303,6 +303,7 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | PICO-8 | fake-08 |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |
+| Amstrad CPC | Caprice32 |
 | PlayStation | PCSX ReARMed |
 | N64 | Mupen64Plus-Next |
 | Nintendo 3DS (RG DS Plus) | [Pocket Native](https://github.com/whovian64/pocket-native): games rebuilt on a PC with its kit from your own dumps, copied as its "Pocket Native" folder into roms/3ds |

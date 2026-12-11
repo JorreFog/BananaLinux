@@ -71,6 +71,14 @@ config BR2_PACKAGE_LIBRETRO_FUSE
 	help
 	  ZX Spectrum, with its own on-screen keyboard (SELECT).
 
+config BR2_PACKAGE_LIBRETRO_CAP32
+	bool "libretro-cap32"
+	default y
+	help
+	  Amstrad CPC 464, 664, 6128 and 6128 Plus: Caprice32, with its
+	  own on-screen keyboard (L3, or SELECT + START) and the CPC's
+	  firmware built in.
+
 config BR2_PACKAGE_LIBRETRO_PCSX_REARMED
 	bool "libretro-pcsx-rearmed"
 	default y
