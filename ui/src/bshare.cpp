@@ -390,7 +390,7 @@ namespace
 	}
 
 	// ---- receiving -------------------------------------------------------------------------------------------------
-	struct RFile { std::string name, token, dest; long long size = -1; bool done = false; };
+	struct RFile { std::string name, token, dest; long long size = -1; bool done = false, busy = false, failed = false; };
 	struct Session
 	{
 		std::string id, ip, from;
@@ -573,6 +573,8 @@ namespace
 		if (statvfs(dir.c_str(), &v) != 0) return -1;
 		return (long long)v.f_bavail * (long long)v.f_frsize;
 	}
+	// what a transfer leaves free on the card it writes to, for the saves and the system
+	const long long RESERVE = 64LL << 20;
 
 	// a device asks to send: refused, asked (the menu), or taken at once; its files' places chosen now
 	void prepareUpload(Req& r, const Me& m)
@@ -615,18 +617,23 @@ namespace
 			if (!f.second || !f.second->isObj()) continue;
 			RFile rf;
 			rf.name = safeRel(f.second->str("fileName", f.first));
-			rf.size = (long long)f.second->num("size", -1);
+			// (a size is LocalSend's own, and a file without one, or with one below nothing, is refused: such a
+			// file was taken with no limit but a terabyte, and was in no sum of what fits on the card; a size past
+			// what a long long holds, 1e19, was a cast with no defined result)
+			double sz = f.second->num("size", -1);
+			if (!(sz >= 0 && sz <= (double)(1LL << 50))) { answer(r.fd, 400, "{\"message\":\"Invalid file size\"}"); return; }
+			rf.size = (long long)sz;
 			rf.token = randomHex(24);
 			std::string ext = lowerExt(rf.name);
 			auto g = rf.name.find('/') == std::string::npos ? games.find(ext) : games.end();
 			if (g != games.end()) { rf.dest = data + "/roms/" + g->second + "/" + rf.name; s->games = true; }
 			else { rf.dest = data + "/banana/received/" + rf.name; s->other = true; }
-			if (rf.size > 0) s->total += rf.size;
+			s->total = std::min(s->total + rf.size, 1LL << 52);	// (two files of 2^62 bytes came round below nothing, and fitted)
 			s->files[f.first] = rf;
 		}
 		if (s->files.empty()) { answer(r.fd, 204); return; }
 		long long space = freeBytes(data);
-		if (space >= 0 && s->total + (64LL << 20) > space)
+		if (space >= 0 && s->total + RESERVE > space)
 		{
 			answer(r.fd, 403, "{\"message\":\"Not enough space\"}");
 			logLine("refused " + from + ": " + std::to_string(s->total) + " bytes, the card has " + std::to_string(space) + " free");
@@ -647,6 +654,7 @@ namespace
 			writeFile(run + "/bshare-request", "id\t" + id + "\nfrom\t" + from + "\nmodel\t" + (info ? info->str("deviceModel") : "") +
 				"\nfiles\t" + std::to_string(s->files.size()) + "\nbytes\t" + std::to_string(s->total) + "\nfirst\t" + first + "\n");
 			std::string got, where;
+			long long full = -1;	// (the folder chosen hasn't the room: what it has)
 			for (int i = 0; i < 600 && got.empty(); i++)
 			{
 				std::string a = readFile(ans);
@@ -680,11 +688,21 @@ namespace
 						if (inOwnFolder(f.second.dest)) f.second.dest = data + "/banana/received/" + f.second.name;
 					}
 					s->where = w;
+					// (the room looked at above is the card's: a folder chosen on the other card was never measured)
+					long long room = freeBytes(w);
+					if (room >= 0 && s->total + RESERVE > room) full = room;
 				}
 			}
 			unlink((run + "/bshare-request").c_str());
 			unlink(ans.c_str());
 			{ std::lock_guard<std::mutex> l(sessMu); asking = false; }
+			if (full >= 0)
+			{
+				answer(r.fd, 403, "{\"message\":\"Not enough space\"}");
+				logLine("refused " + from + ": " + std::to_string(s->total) + " bytes, " + s->where + " has " + std::to_string(full) + " free");
+				writeFile(run + "/bshare-receive", "nospace\t" + from + "\t0\t" + std::to_string(s->files.size()) + "\t0\t" + std::to_string(s->total) + "\treceived\n");
+				return;
+			}
 			if (got != "accept")
 			{
 				answer(r.fd, 403, "{\"message\":\"Rejected\"}");
@@ -706,47 +724,130 @@ namespace
 		answer(r.fd, 200, out);
 	}
 
+	// (tests only: BSHARE_TEST_HOLD names a folder; a point that a test armed there (<point>.arm) writes
+	// <point>.reached and waits, ten seconds at most, for <point>.go, so the test can act at that moment; unset on the
+	// handheld, it does nothing)
+	void testHold(const char* point)
+	{
+		static const char* dir = getenv("BSHARE_TEST_HOLD");
+		if (!dir || !*dir) return;
+		std::string base = std::string(dir) + "/" + point;
+		if (access((base + ".arm").c_str(), F_OK) != 0) return;
+		writeFile(base + ".reached", "1");
+		for (int i = 0; i < 100 && access((base + ".go").c_str(), F_OK) != 0; i++) usleep(100000);
+		unlink((base + ".go").c_str());
+		unlink((base + ".reached").c_str());
+	}
+
+	// A file's .part, its session's and that file's own: <folder>/.<name>.<12 of the session's id>-<the file's
+	// place in it>.part. One named after the file alone was shared: a session cancelled while its upload was still
+	// finishing, and a new one sending the same file, wrote into one .part, and the old one's cleanup unlinked the
+	// new one's (or wrote into it before it noticed the cancel)
+	std::string partName(const std::string& dir, const std::string& base, const std::string& tag)
+	{
+		return dir + "." + base + "." + tag + ".part";
+	}
+	// Other sessions' .part of this file (one cancelled while it finished, one cut off by a power loss) and the one
+	// named after the file alone (before 0.8.0) are taken away: those uploads can only fail now, and remove nothing
+	// but their own
+	void dropOtherParts(const std::string& dir, const std::string& base, const std::string& sidTag)
+	{
+		DIR* d = opendir(dir.empty() ? "." : dir.c_str());
+		if (!d) return;
+		std::string pre = "." + base + ".";
+		while (dirent* e = readdir(d))
+		{
+			std::string n = e->d_name;
+			if (n == "." + base + ".part") { unlink((dir + n).c_str()); continue; }
+			if (n.size() <= pre.size() + 5 || n.compare(0, pre.size(), pre) != 0 || n.compare(n.size() - 5, 5, ".part") != 0) continue;
+			std::string mid = n.substr(pre.size(), n.size() - pre.size() - 5);	// <12 hex>-<digits>
+			if (mid.size() < 14 || mid[12] != '-') continue;
+			if (mid.find_first_not_of("0123456789abcdef") != 12 || mid.find_first_not_of("0123456789", 13) != std::string::npos) continue;
+			if (mid.compare(0, 12, sidTag) != 0) unlink((dir + n).c_str());
+		}
+		closedir(d);
+	}
+
 	void upload(Req& r)
 	{
 		std::string sid = r.param("sessionId"), fid = r.param("fileId"), token = r.param("token");
-		std::string tmp, dest, from;
+		std::string tmp, dest, from, tag;
 		long long size;
 		{
 			std::lock_guard<std::mutex> l(sessMu);
 			if (!session || session->id != sid) { answer(r.fd, 403, "{\"message\":\"Invalid session\"}"); return; }
 			auto f = session->files.find(fid);
 			if (f == session->files.end() || f->second.token != token || f->second.done || r.ip != session->ip) { answer(r.fd, 403, "{\"message\":\"Invalid token or IP address\"}"); return; }
+			// (one upload of a file at a time: a second one of the same file wrote into the same .part meanwhile, and
+			// both were counted)
+			if (f->second.busy) { answer(r.fd, 409, "{\"message\":\"Blocked by another upload\"}"); return; }
+			f->second.busy = true;
 			dest = f->second.dest; size = f->second.size; from = session->from;
+			tag = session->id.substr(0, 12) + "-" + std::to_string(std::distance(session->files.begin(), f));
 			session->last = now();
 		}
 		size_t slash = dest.rfind('/');
 		mkdirs(dest.substr(0, slash));
-		tmp = dest.substr(0, slash + 1) + "." + dest.substr(slash + 1) + ".part";
+		dropOtherParts(dest.substr(0, slash + 1), dest.substr(slash + 1), tag.substr(0, 12));
+		tmp = partName(dest.substr(0, slash + 1), dest.substr(slash + 1), tag);
+		auto notBusy = [&]()
+		{
+			std::lock_guard<std::mutex> l(sessMu);
+			if (!session || session->id != sid) return;
+			auto f = session->files.find(fid);
+			if (f != session->files.end()) f->second.busy = false;
+		};
 		FILE* out = fopen(tmp.c_str(), "wb");
-		if (!out) { answer(r.fd, 500, "{\"message\":\"Can't write on the card\"}"); return; }
+		if (!out) { notBusy(); answer(r.fd, 500, "{\"message\":\"Can't write on the card\"}"); return; }
+		long long written = 0;
 		long long n = readBody(r, [&](const char* p, size_t len)
 		{
 			if (fwrite(p, 1, len, out) != len) return false;
+			// (the room is looked at again every 8 MB: something else writing on the card meanwhile, a download, a
+			// game's saves, isn't in the sum made at the start, and the card was filled to its last byte)
+			if ((written += (long long)len) >= (8LL << 20))
+			{
+				written = 0;
+				long long room = freeBytes(dest.substr(0, slash));
+				if (room >= 0 && room < RESERVE / 2) return false;
+			}
 			std::lock_guard<std::mutex> l(sessMu);
 			if (!session || session->id != sid) return false;	// (cancelled meanwhile)
 			session->got += (long long)len;
 			session->last = now();
 			if (now() - stateAt > 0.5) { stateAt = now(); receiveState(*session, "receiving"); }
 			return true;
-		}, size >= 0 ? size : (1LL << 40));
-		bool ok = fclose(out) == 0 && n >= 0 && (size < 0 || n == size);
+		}, size);
+		bool ok = fclose(out) == 0 && n >= 0 && n == size;
+		testHold(ok ? "finish" : "cleanup");
+		// (the file stays busy until its .part is gone: freed first, a retry opened the same .part meanwhile, this
+		// unlinked it under the retry, and the retry's rename found nothing yet answered 200)
 		std::lock_guard<std::mutex> l(sessMu);
-		if (!ok || !session || session->id != sid)
+		auto failed = [&](const char* why)
 		{
 			unlink(tmp.c_str());
-			if (session && session->id == sid) { session->failed++; session->got -= std::max(0LL, n); }
-			answer(r.fd, 500, "{\"message\":\"The file didn't arrive whole\"}");
+			if (session && session->id == sid)
+			{
+				session->got -= std::max(0LL, n);
+				auto f = session->files.find(fid);
+				// (counted once: a file that fails twice is one file that didn't arrive)
+				if (f != session->files.end()) { f->second.busy = false; if (!f->second.failed) { f->second.failed = true; session->failed++; } }
+			}
+			answer(r.fd, 500, why);
+		};
+		if (!ok || !session || session->id != sid) { failed("{\"message\":\"The file didn't arrive whole\"}"); return; }
+		std::string final = freeName(dest);
+		// (a .part gone meanwhile, or a card gone read-only: the file isn't there, so it isn't done)
+		if (rename(tmp.c_str(), final.c_str()) != 0)
+		{
+			logLine("couldn't keep " + final + ": " + strerror(errno));
+			failed("{\"message\":\"Can't write on the card\"}");
 			return;
 		}
-		std::string final = freeName(dest);
-		rename(tmp.c_str(), final.c_str());
 		auto f = session->files.find(fid);
-		if (f != session->files.end()) f->second.done = true;
+		// (a retry that arrived whole isn't a failed file any more: counted as both, a session ended as "partly"
+		// with its files all there, or before its last ones came)
+		if (f != session->files.end()) { f->second.done = true; if (f->second.failed) { f->second.failed = false; session->failed--; } }
 		session->done++;
 		answer(r.fd, 200);
 		if (session->done + session->failed >= (int)session->files.size()) endSession(session->failed ? "partly" : "done");

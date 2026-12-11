@@ -8,15 +8,15 @@ B=$PWD/banana-bshare
 [ -x "$B" ] || { echo "bshare-test: no banana-bshare (make banana-bshare)"; exit 1; }
 T=$(mktemp -d)
 trap 'kill $SP $FP 2>/dev/null; rm -rf "$T"' EXIT
-mkdir -p "$T/run" "$T/data/banana" "$T/data/roms"
+mkdir -p "$T/run" "$T/data/banana" "$T/data/roms" "$T/hold"
 cp ../system/rootfs/etc/banana/systems.conf "$T/data/banana/systems.conf"
 echo "bshare_receive = auto" > "$T/data/banana/settings.conf"
-export BSHARE_RUN=$T/run BSHARE_DATA=$T/data BSHARE_PORT=53391
+export BSHARE_RUN=$T/run BSHARE_DATA=$T/data BSHARE_PORT=53391 BSHARE_TEST_HOLD=$T/hold
 "$B" serve 2>"$T/serve.log" & SP=$!
 for i in $(seq 50); do [ -f "$T/run/bshare.pid" ] && break; sleep 0.1; done
 
 python3 -I - "$T" <<'EOF'
-import json, os, socket, sys, threading, time, urllib.request, urllib.error
+import glob, json, os, socket, sys, threading, time, urllib.request, urllib.error
 T = sys.argv[1]; base = "http://127.0.0.1:53391/api/localsend/v2/"
 passed = failed = 0
 def check(ok, what):
@@ -81,6 +81,120 @@ check(os.path.isfile(T + "/data/banana/received/etc/passwd") and not os.path.exi
 check(os.path.isfile(T + "/data/banana/received/Saves/Pokemon_Emerald.sav"), "a folder kept, ':' made _")
 check(open(T + "/data/banana/received/beach (2).jpg", "rb").read() == evil and open(T + "/data/banana/received/beach.jpg", "rb").read() == photo,
       "the same name again: beach (2).jpg, the first one kept")
+
+print("bshare 3b. room on the card: a file's size must be one, and fit; one upload of a file at a time")
+def sized(size):
+    return {"files": {"z1": {"id": "z1", "fileName": "z.blob", "size": size, "fileType": "application/octet-stream"}}, "info": info}
+for what, body in (("no size", {"files": {"z1": {"id": "z1", "fileName": "z.blob"}}, "info": info}), ("a size of -1", sized(-1)),
+                   ("a size of 1e19", sized(1e19)), ("two files of 2^62 bytes (a sum past 2^63)",
+                   {"files": {"z1": {"id": "z1", "fileName": "z.blob", "size": 2**62}, "z2": {"id": "z2", "fileName": "y.blob", "size": 2**62}}, "info": info})):
+    s, b = post("prepare-upload", body)
+    check(s in (400, 403), "%s: refused (%d %s)" % (what, s, b[:40]))
+    if s == 200: post("cancel")
+s, b = post("prepare-upload", sized(2**48))
+check(s == 403 and "Not enough space" in b, "256 TB: not enough space (%d)" % s)
+data = b"y" * 1000
+s, b = post("prepare-upload", files(("d1", "twice.blob", data)))
+j = json.loads(b)
+up = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=d1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %%d\r\n\r\n" % (j["sessionId"], j["files"]["d1"]))
+s2, _ = post("upload?sessionId=%s&fileId=d1&token=%s" % (j["sessionId"], j["files"]["d1"]), raw=data + b"more")
+check(s2 != 200 and not os.path.exists(T + "/data/banana/received/twice.blob"), "a body longer than the file's size: refused (%d), nothing kept" % s2)
+a = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+a.sendall((up % len(data)).encode() + data[:10])
+time.sleep(0.3)
+s3, _ = post("upload?sessionId=%s&fileId=d1&token=%s" % (j["sessionId"], j["files"]["d1"]), raw=data)
+a.sendall(data[10:])
+r1 = a.recv(1000).decode(errors="replace"); a.close()
+check(s3 == 409 and r1.startswith("HTTP/1.1 200") and open(T + "/data/banana/received/twice.blob", "rb").read() == data
+      and not os.path.exists(T + "/data/banana/received/twice (2).blob"), "the same file twice at once: the second 409 (%d), the first whole" % s3)
+
+print("bshare 3c. a failed upload's .part: still busy while it is cleaned up; a .part gone before the rename isn't kept")
+def held(point, t=10):
+    for _ in range(t * 20):
+        if os.path.exists(T + "/hold/" + point + ".reached"): return True
+        time.sleep(0.05)
+    return False
+def arm(point, on=True):
+    if on: open(T + "/hold/" + point + ".arm", "w").close()
+    elif os.path.exists(T + "/hold/" + point + ".arm"): os.unlink(T + "/hold/" + point + ".arm")
+def release(point):
+    open(T + "/hold/" + point + ".go", "w").close()
+    for _ in range(200):
+        if not os.path.exists(T + "/hold/" + point + ".reached"): return
+        time.sleep(0.05)
+arm("cleanup")
+data = b"r" * 1000
+s, b = post("prepare-upload", files(("r1", "retry.blob", data)))
+j = json.loads(b)
+up = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=r1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" % (j["sessionId"], j["files"]["r1"], len(data)))
+a = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+a.sendall(up.encode() + data[:10]); a.shutdown(socket.SHUT_WR)	# (cut short: this upload fails)
+check(held("cleanup"), "the cut-short upload reached its cleanup")
+b2 = socket.create_connection(("127.0.0.1", 53391), timeout=3)
+b2.sendall(up.encode() + data[:10])	# (a retry while the first is still cleaning up)
+try: r2 = b2.recv(1000).decode(errors="replace")
+except socket.timeout: r2 = ""
+release("cleanup")
+if not r2:
+    b2.settimeout(10)
+    try: b2.sendall(data[10:]); r2 = b2.recv(1000).decode(errors="replace")
+    except OSError: pass
+b2.close(); a.close()
+kept = os.path.exists(T + "/data/banana/received/retry.blob")
+check(r2.startswith("HTTP/1.1 409"), "a retry during that cleanup: 409, the file still busy (%s)" % r2[:15])
+check(not (r2.startswith("HTTP/1.1 200") and not kept), "no 200 for a file that isn't on the card")
+s4, _ = post("upload?sessionId=%s&fileId=r1&token=%s" % (j["sessionId"], j["files"]["r1"]), raw=data)
+check(s4 == 200 and open(T + "/data/banana/received/retry.blob", "rb").read() == data, "the retry after it: 200, the file whole (%d)" % s4)
+st = open(T + "/run/bshare-receive").read()
+check(st.startswith("done\t"), "a failed file that arrived on its retry: the session done, not partly (%s)" % st.split("\t")[0])
+arm("cleanup", False)
+s, b = post("prepare-upload", files(("g1", "gone.blob", data)))
+j = json.loads(b)
+up = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=g1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" % (j["sessionId"], j["files"]["g1"], len(data)))
+c = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+c.sendall(up.encode() + data[:10])
+part = None
+for _ in range(100):
+    found = glob.glob(T + "/data/banana/received/.gone.blob.*.part")
+    if found: part = found[0]; break
+    time.sleep(0.05)
+check(part is not None, "the upload's .part is its session's own (.gone.blob.<session>-<file>.part)")
+if part: os.unlink(part)
+c.sendall(data[10:])
+r3 = c.recv(1000).decode(errors="replace"); c.close()
+check(not r3.startswith("HTTP/1.1 200") and not os.path.exists(T + "/data/banana/received/gone.blob"), "a .part gone before the rename: not 200 (%s)" % r3[:15])
+s5, _ = post("upload?sessionId=%s&fileId=g1&token=%s" % (j["sessionId"], j["files"]["g1"]), raw=data)
+check(s5 == 200 and open(T + "/data/banana/received/gone.blob", "rb").read() == data, "and a retry of it: 200, whole (%d)" % s5)
+
+print("bshare 3d. a session cancelled while its upload finishes, and a new one sending the same file")
+old = b"o" * 2000; new = b"n" * 3000
+s, b = post("prepare-upload", files(("c1", "again.blob", old)))
+ja = json.loads(b)
+arm("finish")
+res = {}
+def upA(): res["a"] = post("upload?sessionId=%s&fileId=c1&token=%s" % (ja["sessionId"], ja["files"]["c1"]), raw=old)
+th = threading.Thread(target=upA); th.start()
+check(held("finish"), "the first session's upload reached its end")
+arm("finish", False)
+post("cancel?sessionId=" + ja["sessionId"])
+s, b = post("prepare-upload", files(("c1", "again.blob", new)))
+jb = json.loads(b)
+check(s == 200 and jb["sessionId"] != ja["sessionId"], "a new session for the same file (%d)" % s)
+upb = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=c1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" % (jb["sessionId"], jb["files"]["c1"], len(new)))
+c = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+c.sendall(upb.encode() + new[:100])
+for _ in range(100):
+    if glob.glob(T + "/data/banana/received/.again.blob.%s-*.part" % jb["sessionId"][:12]): break
+    time.sleep(0.05)
+release("finish")	# (the cancelled one cleans up now, while the new one is still arriving)
+th.join()
+c.sendall(new[100:])
+r = c.recv(1000).decode(errors="replace"); c.close()
+check(res["a"][0] == 500, "the cancelled session's upload: not kept (%d)" % res["a"][0])
+got = open(T + "/data/banana/received/again.blob", "rb").read() if os.path.exists(T + "/data/banana/received/again.blob") else b""
+check(r.startswith("HTTP/1.1 200") and got == new, "the new session's: 200, its own file whole (%s, %d bytes)" % (r[:15], len(got)))
+check(not glob.glob(T + "/data/banana/received/.again.blob*.part"), "no .part left behind")
+check(not os.path.exists(T + "/data/banana/received/again (2).blob"), "one file, not two")
 
 print("bshare 4. Ask: the menu accepts, then declines; off refuses")
 setting("ask")
