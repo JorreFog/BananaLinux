@@ -250,6 +250,18 @@ ONCE=0
 [ -f /run/banana/resume-once ] && [ "$(cat /run/banana/resume-once 2>/dev/null)" = "${BANANA_ROM:-$2}" ] && { ONCE=1; rm -f /run/banana/resume-once; echo "run-retroarch: resuming after Power off after sleeping" >&2; }
 # (the slot as it was before the game: bananad's save leaves -1, the automatic one, and RetroArch writes it on exit)
 SLOT=$(sed -n '/^state_slot = "\(-*[0-9]*\)"/{s//\1/;h};${x;p}' $CFG); SLOT=${SLOT:-0}
+# A game cut short after that save (the shutdown's wait up, the power gone) left -1 there: the next game took it for
+# the slot before, so it stayed, and F + R saved into the automatic slot from then on, the one Quick resume writes
+# over. A whole run never leaves -1 (it is put back below), so -1 at the start is a run cut short's: the slot of the
+# last game that had one (SKEEP, written when it changes) is put back, 0 on a card that has none kept yet.
+SKEEP=/data/retroarch/.banana-state-slot
+if [ "$SLOT" = -1 ]; then
+    SLOT=$(cat $SKEEP 2>/dev/null); case $SLOT in ""|*[!0-9]*) SLOT=0 ;; esac
+    set_cfg state_slot "$SLOT"
+    echo "run-retroarch: state slot $SLOT put back (-1 left by a game cut short)" >&2
+elif [ "$(cat $SKEEP 2>/dev/null)" != "$SLOT" ]; then
+    echo "$SLOT" > $SKEEP.new && mv -f $SKEEP.new $SKEEP && sync
+fi
 # the RetroAchievements account from the setup (banana/accounts.conf) for RetroArch: its name in retroarch.cfg, but its
 # password, and the token RetroArch gets with it, only in a config appended from /run, never in retroarch.cfg, which
 # file sharing shows (it hides accounts.conf). What RetroArch saves of them on exit (a login in its own menu too) goes

@@ -843,6 +843,20 @@ RA_CUT=1 rr gba gpsp Zelda.gba >/dev/null
 check "$(rr snes snes9x Mario.sfc | cut -d' ' -f1)" "/data/mine" "a save folder of the user's own is the one put back"
 sed -i '/^savefile_directory = /d' "$RR/data/retroarch/retroarch.cfg"; echo "savefile_directory = \"$RR/data/saves/gba\"" >> "$RR/data/retroarch/retroarch.cfg"
 check "$(rr snes snes9x Mario.sfc | cut -d' ' -f1)" "/data/saves" "a card cut short before this (saves/gba, nothing kept): saves/ back"
+# Power off after sleeping: bananad turns RetroArch's slot down to -1 (its automatic one) to save the resume state
+sed -i '/^state_slot = /d' "$RR/data/retroarch/retroarch.cfg"; echo 'state_slot = "3"' >> "$RR/data/retroarch/retroarch.cfg"
+rr snes snes9x Mario.sfc >/dev/null
+RA_SET='state_slot = "-1"' rr snes snes9x Mario.sfc >/dev/null
+check "$(rcfg state_slot)" "3" "the automatic slot of bananad's save: the slot 3 from before back after a whole run"
+RA_SET='state_slot = "-1"' RA_CUT=1 rr snes snes9x Mario.sfc >/dev/null
+check "$(rcfg state_slot)" "-1" "(a run cut short after that save leaves -1 in retroarch.cfg)"
+check "$(rr snes snes9x Mario.sfc | cut -d' ' -f2) $(rcfg state_slot)" "3 3" "the next game runs with slot 3 again, and keeps it"
+RA_SET='state_slot = "5"' rr snes snes9x Mario.sfc >/dev/null
+rr snes snes9x Mario.sfc >/dev/null
+RA_SET='state_slot = "-1"' RA_CUT=1 rr snes snes9x Mario.sfc >/dev/null
+check "$(rr snes snes9x Mario.sfc | cut -d' ' -f2)" "5" "a slot picked in RetroArch since is the one put back"
+rm -f "$RR/data/retroarch/.banana-state-slot"; sed -i 's/^state_slot = .*/state_slot = "-1"/' "$RR/data/retroarch/retroarch.cfg"
+check "$(rr snes snes9x Mario.sfc | cut -d' ' -f2)" "0" "a card left at -1 before this (no slot kept): 0, RetroArch's first"
 echo "run-ps1: three swapchain images for PCSX-ReARMed (R111); the two the other systems get stay"
 # run-ps1 with its paths in a made-up root; run-retroarch is a stand-in that says it was handed over to
 P1="$T/ps1"; mkdir -p "$P1/lib" "$P1/bin" "$P1/root/config/PCSX-ReARMed" "$P1/root/config/Snes9x"
