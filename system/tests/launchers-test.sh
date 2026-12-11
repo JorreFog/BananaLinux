@@ -901,6 +901,31 @@ check "$(sa 'exit 0')" "|panfrost " "an app that leaves Panfrost alone: nothing 
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'")" "rmmod mali_kbase modprobe panfrost |panfrost " "an app gone with Mali's driver loaded: Panfrost back"
 check "$(sa "rmdir '$SA/mod/panfrost'; mkdir '$SA/mod/mali_kbase'; rmdir '$SA/mod/mali_kbase'; mkdir '$SA/mod/panfrost'")" "|panfrost " "an app that swapped back itself: nothing done"
 
+echo "run-pokedaisy: both panels for a PokeDaisy with a second screen, the top one alone for one without (#370)"
+# run-pokedaisy itself on a made-up card (its /data/ there, a one-panel that says what it was asked), with a stand-in
+# pokedaisy-linux that writes down what SDL and PokeDaisy would get
+PD=$T/pd; mkdir -p "$PD/data" "$PD/app"
+printf 'one_panel_dark() { echo "dark $1" >> "%s/log"; }\none_panel_restore() { echo restore >> "%s/log"; }\n' \
+    "$PD" "$PD" > "$PD/one-panel"
+sed -e "s|/usr/libexec/banana/one-panel|$PD/one-panel|" -e "s|/data/|$PD/data/|g" "$L/run-pokedaisy" > "$PD/run-pokedaisy"
+check "$(grep -c "$PD" "$PD/run-pokedaisy")" "$(grep -c '/data/\|one-panel$' "$L/run-pokedaisy")" \
+    "(the test's copy of run-pokedaisy has the made-up card's paths)"
+# pd <a line in the release's pokedaisy-linux>: what the stand-in got (video driver, panels, second screen) and what
+# the panels were asked, the launcher's exit first; the stand-in reads the second screen's name without spelling it
+pd() { rm -f "$PD/log"
+    { echo '#!/bin/sh'; echo "# $1"
+      echo 'S=$(env | sed -n "s/^POCKET_SEC[A-Z_]*=//p")'
+      echo "echo \"\${SDL_VIDEODRIVER:-kmsdrm} \${SDL_BANANA_PANELS:--} \${S:--}\" >> '$PD/log'"; } > "$PD/app/pokedaisy-linux"
+    chmod +x "$PD/app/pokedaisy-linux"
+    (unset SDL_VIDEODRIVER SDL_BANANA_PANELS POCKET_SECOND_SCREEN; sh "$PD/run-pokedaisy" "$PD/app")
+    echo "$?:$(tr '\n' ',' < "$PD/log")"; }
+check "$(pd 'PokeDaisy 1.7.0')" "0:dark top,kmsdrm - -,restore," \
+    "a release without a second screen (the Store's 1.7.0): the top panel, the bottom dark, as before"
+check "$(pd 'POCKET_SECOND_SCREEN=below|right')" "0:offscreen stack below,restore," \
+    "a release with it: one window over both panels, stacked, the companion below, no panel dark"
+eval "$(grep '^two_screens() {' "$L/run-pokedaisy")"
+check "$(two_screens "$T/none" && echo yes || echo no)" "no" "no pokedaisy-linux at all: not two screens"
+
 echo "shader-look: Shader's look per system, Display appropriate by the system's display in systems.conf (#273)"
 SL=$T/sl; mkdir -p "$SL/data/banana" "$SL/run"
 # look <ra_shader> <system> [merged list]: the look shader-look gives, against the image's own systems.conf and
