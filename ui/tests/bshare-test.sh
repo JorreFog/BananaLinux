@@ -11,8 +11,10 @@ trap 'kill $SP $FP 2>/dev/null; rm -rf "$T"' EXIT
 mkdir -p "$T/run" "$T/data/banana" "$T/data/roms"
 cp ../system/rootfs/etc/banana/systems.conf "$T/data/banana/systems.conf"
 echo "bshare_receive = auto" > "$T/data/banana/settings.conf"
+mkdir -p "$T/fault"
+cc -shared -fPIC -o "$T/bshare-faults.so" tests/bshare-faults.c -ldl
 export BSHARE_RUN=$T/run BSHARE_DATA=$T/data BSHARE_PORT=53391
-"$B" serve 2>"$T/serve.log" & SP=$!
+env BSHARE_FAULT_DIR=$T/fault LD_PRELOAD=$T/bshare-faults.so "$B" serve 2>"$T/serve.log" & SP=$!
 for i in $(seq 50); do [ -f "$T/run/bshare.pid" ] && break; sleep 0.1; done
 
 python3 -I - "$T" <<'EOF'
@@ -108,17 +110,37 @@ r1 = a.recv(1000).decode(errors="replace"); a.close()
 check(s3 == 409 and r1.startswith("HTTP/1.1 200") and open(T + "/data/banana/received/twice.blob", "rb").read() == data
       and not os.path.exists(T + "/data/banana/received/twice (2).blob"), "the same file twice at once: the second 409 (%d), the first whole" % s3)
 print("bshare 3c. a failed upload is cleaned before its file can be retried")
-s, b = post("prepare-upload", files(("r1", "retry.blob", data), ("r2", "other.blob", data)))
+s, b = post("prepare-upload", files(("r1", "race.blob", data), ("r2", "other.blob", data)))
 j = json.loads(b)
+open(T + "/fault/block", "w").close()
 sock = socket.create_connection(("127.0.0.1", 53391), timeout=10)
 sock.sendall(("POST /api/localsend/v2/upload?sessionId=%s&fileId=r1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" %
               (j["sessionId"], j["files"]["r1"], len(data))).encode() + data[:10])
 sock.shutdown(socket.SHUT_WR)
+for _ in range(100):
+    if os.path.exists(T + "/fault/entered"): break
+    time.sleep(0.01)
+check(os.path.exists(T + "/fault/entered"), "incomplete upload reached the gated cleanup")
+retry = {}
+def retry_upload():
+    retry["result"] = post("upload?sessionId=%s&fileId=r1&token=%s" % (j["sessionId"], j["files"]["r1"]), raw=data)
+th = threading.Thread(target=retry_upload); th.start()
+th.join(0.3)
+blocked = th.is_alive()
+open(T + "/fault/release", "w").close()
 r = sock.recv(1000).decode(errors="replace"); sock.close()
-check(r.startswith("HTTP/1.1 500"), "a short upload: 500 (%s)" % r.splitlines()[0])
-s, _ = post("upload?sessionId=%s&fileId=r1&token=%s" % (j["sessionId"], j["files"]["r1"]), raw=data)
-check(s == 200 and open(T + "/data/banana/received/retry.blob", "rb").read() == data,
-      "the same file retried after failure: whole file kept (%d)" % s)
+th.join(10)
+check(blocked, "concurrent retry waits while the failed .part is being removed")
+check(r.startswith("HTTP/1.1 500"), "the incomplete upload: 500 (%s)" % r.splitlines()[0])
+s = retry.get("result", (0, ""))[0]
+check(s == 200 and open(T + "/data/banana/received/race.blob", "rb").read() == data,
+      "retry after cleanup keeps the whole file (%d)" % s)
+print("bshare 3d. rename failure is reported and does not publish a file")
+s, b = post("prepare-upload", files(("m1", "rename-fail.blob", data)))
+j = json.loads(b)
+s, body = post("upload?sessionId=%s&fileId=m1&token=%s" % (j["sessionId"], j["files"]["m1"]), raw=data)
+check(s == 500 and "Input/output error" in body and not os.path.exists(T + "/data/banana/received/rename-fail.blob"),
+      "rename failure: HTTP 500, no delivered file (%d %s)" % (s, body[:80]))
 
 print("bshare 4. Ask: the menu accepts, then declines; off refuses")
 setting("ask")
