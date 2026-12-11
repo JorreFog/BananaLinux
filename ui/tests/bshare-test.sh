@@ -107,6 +107,18 @@ a.sendall(data[10:])
 r1 = a.recv(1000).decode(errors="replace"); a.close()
 check(s3 == 409 and r1.startswith("HTTP/1.1 200") and open(T + "/data/banana/received/twice.blob", "rb").read() == data
       and not os.path.exists(T + "/data/banana/received/twice (2).blob"), "the same file twice at once: the second 409 (%d), the first whole" % s3)
+print("bshare 3c. a failed upload is cleaned before its file can be retried")
+s, b = post("prepare-upload", files(("r1", "retry.blob", data), ("r2", "other.blob", data)))
+j = json.loads(b)
+sock = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+sock.sendall(("POST /api/localsend/v2/upload?sessionId=%s&fileId=r1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" %
+              (j["sessionId"], j["files"]["r1"], len(data))).encode() + data[:10])
+sock.shutdown(socket.SHUT_WR)
+r = sock.recv(1000).decode(errors="replace"); sock.close()
+check(r.startswith("HTTP/1.1 500"), "a short upload: 500 (%s)" % r.splitlines()[0])
+s, _ = post("upload?sessionId=%s&fileId=r1&token=%s" % (j["sessionId"], j["files"]["r1"]), raw=data)
+check(s == 200 and open(T + "/data/banana/received/retry.blob", "rb").read() == data,
+      "the same file retried after failure: whole file kept (%d)" % s)
 
 print("bshare 4. Ask: the menu accepts, then declines; off refuses")
 setting("ask")

@@ -744,7 +744,7 @@ namespace
 		size_t slash = dest.rfind('/');
 		mkdirs(dest.substr(0, slash));
 		tmp = dest.substr(0, slash + 1) + "." + dest.substr(slash + 1) + ".part";
-		auto notBusy = [&]()
+		auto release = [&]()
 		{
 			std::lock_guard<std::mutex> l(sessMu);
 			if (!session || session->id != sid) return;
@@ -752,7 +752,7 @@ namespace
 			if (f != session->files.end()) f->second.busy = false;
 		};
 		FILE* out = fopen(tmp.c_str(), "wb");
-		if (!out) { notBusy(); answer(r.fd, 500, "{\"message\":\"Can't write on the card\"}"); return; }
+		if (!out) { release(); answer(r.fd, 500, "{\"message\":\"Can't write on the card\"}"); return; }
 		long long written = 0;
 		long long n = readBody(r, [&](const char* p, size_t len)
 		{
@@ -773,18 +773,34 @@ namespace
 			return true;
 		}, size);
 		bool ok = fclose(out) == 0 && n >= 0 && n == size;
-		if (!ok) notBusy();
 		std::lock_guard<std::mutex> l(sessMu);
+		auto f = session && session->id == sid ? session->files.find(fid) : std::map<std::string, RFile>::iterator{};
 		if (!ok || !session || session->id != sid)
 		{
+			// Keep the file busy until its temporary file is gone: a retry uses the same path.
 			unlink(tmp.c_str());
-			if (session && session->id == sid) { session->failed++; session->got -= std::max(0LL, n); }
+			if (session && session->id == sid)
+			{
+				if (f != session->files.end()) f->second.busy = false;
+				session->failed++;
+				session->got -= std::max(0LL, n);
+			}
 			answer(r.fd, 500, "{\"message\":\"The file didn't arrive whole\"}");
 			return;
 		}
 		std::string final = freeName(dest);
-		rename(tmp.c_str(), final.c_str());
-		auto f = session->files.find(fid);
+		if (rename(tmp.c_str(), final.c_str()) != 0)
+		{
+			int e = errno;
+			unlink(tmp.c_str());
+			if (f != session->files.end()) f->second.busy = false;
+			session->failed++;
+			session->got -= std::max(0LL, n);
+			answer(r.fd, 500, "{\"message\":\"Can't save the file: " + std::string(strerror(e)) + "\"}");
+			if (session->done + session->failed >= (int)session->files.size()) endSession("partly");
+			else receiveState(*session, "receiving");
+			return;
+		}
 		if (f != session->files.end()) f->second.done = true;
 		session->done++;
 		answer(r.fd, 200);
