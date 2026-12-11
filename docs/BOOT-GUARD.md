@@ -6,9 +6,11 @@ switches slots. This page is what happens, what it cannot do, and how to get a c
 
 ## What happens
 
-1. `update apply` writes the new root, kernel, device tree and `boot-confirm` to the other slot. It refuses a
-   package whose device tree isn't the one `extlinux.conf` names: a missing one stops U-Boot before `rcS`, where no
-   guard runs. It then writes `/boot/trial` (`<new slot> <slot it came from> 0`) and only after that changes
+1. `update apply` writes the new root, kernel, device tree and `boot-confirm` to the other slot. Before it writes
+   anything it refuses a package whose device tree isn't the one that slot's label in `extlinux.conf` names (a
+   missing one stops U-Boot before `rcS`, where no guard runs), a label whose kernel, root or device tree isn't the
+   slot's own, and a partition whose name isn't the slot's (`banana-root-<slot>`); a refused package leaves both
+   slots as they were. It then writes `/boot/trial` (`<new slot> <slot it came from> 0`) and only after that changes
    `extlinux.conf`'s `DEFAULT`. A slot built without `boot-confirm` is not put on trial: builds from before this
    feature have no menu code to confirm their own boot. The first update made by an updater from before this
    feature copies no `boot-confirm` either, so that one new system starts without a trial; updates from a system
