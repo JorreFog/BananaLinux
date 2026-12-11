@@ -544,6 +544,36 @@ check "$(grep -cE '^[0-9a-f]{32}$' "$T/mid/card") $(cmp -s "$T/mid/card" "$T/mid
 printf '%s' "$id1" > "$T/mid/card"; rm -f "$T/mid/run"; machine_id "$T/mid/card" "$T/mid/run"
 check "$(cat "$T/mid/card") $(cat "$T/mid/run" 2>/dev/null)" "$id1 $id1" "an id without its line end is that id still"
 
+echo "ra-secrets: RetroAchievements' login leaves retroarch.cfg only once accounts.conf has it on the card"
+RS=$T/ras; mkdir -p "$RS/retroarch" "$RS/banana" "$RS/bin"
+sed -e "s|/data/retroarch/|$RS/retroarch/|g" -e "s|/data/banana/|$RS/banana/|g" "$L/ra-secrets" > "$RS/ra-secrets"
+# a sync that says what was on the card when accounts.conf was flushed (its fsync: sync with the file), and fails
+# that flush when asked to (a card that can't take the write)
+cat > "$RS/bin/sync" <<'EOF2'
+#!/bin/sh
+[ -n "$1" ] || exit 0
+[ -z "$RS_FSYNC_FAILS" ] || exit 1
+echo "$(grep -c '^ra_retroarch_token=tok1$' "$1") $(grep -c '^cheevos_token = ' "$RS_CFG")" > "$RS_MARK"
+EOF2
+chmod +x "$RS/bin/sync"
+ras_cfg() { printf 'cheevos_username = "alice"\ncheevos_password = "pw1"\ncheevos_token = "tok1"\nvideo_driver = "gl"\n' > "$RS/retroarch/retroarch.cfg"; }
+ras() { PATH="$RS/bin:$PATH" RS_CFG="$RS/retroarch/retroarch.cfg" RS_MARK="$RS/flushed" sh "$RS/ra-secrets" scrub 2>/dev/null; }
+ras_cfg; printf 'smb_password=secret\nra_user=bob\nra_password=old\n' > "$RS/banana/accounts.conf"; rm -f "$RS/flushed"
+ras; rc=$?
+check "$rc $(grep -c '^cheevos_\(password\|token\) = ' "$RS/retroarch/retroarch.cfg") $(tr '\n' ' ' < "$RS/banana/accounts.conf")" \
+    "0 0 smb_password=secret ra_user=alice ra_password=pw1 ra_retroarch_token=tok1 " "RetroArch's login into accounts.conf, the other accounts kept, out of retroarch.cfg"
+check "$(cat "$RS/flushed" 2>/dev/null)" "1 1" "accounts.conf flushed with the token while retroarch.cfg still had it"
+check "$(ls "$RS/banana")" "accounts.conf" "no accounts.conf.new left"
+# the card can't take it: the login stays in retroarch.cfg (it used to be taken out and lost), accounts.conf as it was
+ras_cfg; printf 'smb_password=secret\n' > "$RS/banana/accounts.conf"
+RS_FSYNC_FAILS=1 ras; rc=$?
+check "$rc $(grep -c '^cheevos_\(password\|token\) = ' "$RS/retroarch/retroarch.cfg") $(tr '\n' ' ' < "$RS/banana/accounts.conf")$(ls "$RS/banana" | grep -c new)" \
+    "1 2 smb_password=secret 0" "a flush that fails: the login left in retroarch.cfg, accounts.conf untouched, exit 1"
+ras_cfg; rm -rf "$RS/banana"
+ras; rc=$?
+check "$rc $(grep -c '^cheevos_\(password\|token\) = ' "$RS/retroarch/retroarch.cfg")" "1 2" "no banana folder to write in: the login left in retroarch.cfg"
+mkdir -p "$RS/banana"
+
 echo "run-bananads: a zipped game is only kept when it unpacked whole"
 fn "$L/nds-unpack" unpack
 # a stand-in for unzip: writes the game (cut short and failing with UNZIP_FAIL set, as on a full card)
