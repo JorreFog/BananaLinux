@@ -234,5 +234,29 @@ env BOOTGUARD_ROOT="$OUT/exfail" BOOTGUARD_WAIT=1 sh "$GUARD" early >/dev/null 2
     bad "exfail: the guard failed on the leftover trial"
 [ -e "$OUT/exfail/boot/trial" ] && bad "exfail: the guard left another slot's trial on the card"
 
+# 11. a second Banana card in the handheld (the RG DS Plus's second slot, mmcblk2): the kernel's root=PARTLABEL can
+# have taken its root, so the card the update writes may not be the one U-Boot starts. Apply and switch are refused,
+# nothing on either card written; this card's own partitions with their names (mmcblk0p2/3) don't count as another
+card twocards; P=$(pkg twocards 0.5.3 x)
+for p in 2 3; do mkdir -p "$OUT/twocards/sys/class/block/mmcblk0p$p"; done
+echo PARTNAME=banana-root-a > "$OUT/twocards/sys/class/block/mmcblk0p2/uevent"
+echo PARTNAME=banana-root-b > "$OUT/twocards/sys/class/block/mmcblk0p3/uevent"
+run twocards apply "$P" || bad "twocards: an apply with only this card's own named partitions was refused"
+[ "$(dflt twocards)" = b ] || bad "twocards: the apply with one card didn't switch to b"
+echo b > "$OUT/twocards/run/slot"
+for p in 2 3; do mkdir -p "$OUT/twocards/sys/class/block/mmcblk2p$p"; done
+echo PARTNAME=banana-root-a > "$OUT/twocards/sys/class/block/mmcblk2p2/uevent"
+echo PARTNAME=banana-root-b > "$OUT/twocards/sys/class/block/mmcblk2p3/uevent"
+before=$(sha256sum < "$OUT/twocards/dev/mmcblk0p2")
+P2=$(pkg twocards 0.5.4 y)
+run twocards apply "$P2" && bad "twocards: an apply with a second Banana card in the handheld went ahead"
+grep -q "another BananaOS card is in the handheld (/dev/mmcblk2)" "$OUT/twocards/run/update-status" ||
+    bad "twocards: the status doesn't say why: $(cat "$OUT/twocards/run/update-status" 2>/dev/null)"
+[ "$(sha256sum < "$OUT/twocards/dev/mmcblk0p2")" = "$before" ] || bad "twocards: slot a's root was written with two cards in"
+[ "$(cat "$OUT/twocards/boot/a/Image")" = kernel-a-old ] || bad "twocards: slot a's kernel was written with two cards in"
+[ "$(dflt twocards)" = b ] || bad "twocards: the default moved to $(dflt twocards) with two cards in"
+run twocards switch && bad "twocards: Previous version switched slots with a second Banana card in the handheld"
+[ "$(dflt twocards)" = b ] || bad "twocards: the refused switch moved the default to $(dflt twocards)"
+
 [ $fails = 0 ] && echo "update-apply: all passed ($SH)"
 exit $((fails > 0))
