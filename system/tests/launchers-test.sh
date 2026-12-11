@@ -481,15 +481,54 @@ check "$rc $(cmp -s "$D/drastic/backup/Game.dsv" "$D/saves/nds/Game.sav" && echo
 # File sharing keeps the Home server's pairing off the network: romsync.json holds the server's token, and the copy
 # written beside it while it is replaced (romsync.json.new) holds it too
 check "$(grep -c '^[[:space:]]*veto files = .*/\*romsync\.json\*/' "$L/share")" "1" "the share vetoes romsync.json and the copy beside it"
+# ...and root's SSH keys: a share login that wrote banana/ssh/authorized_keys and turned SSH on would get root
+check "$(grep -c '^[[:space:]]*veto files = .*/\*authorized_keys\*/' "$L/share")" "1" "the share vetoes root's SSH keys"
+# ...and every other secret on the card, as ksmbd matches the veto list (its match_pattern: * and ? over the whole
+# path from the share's top when a file or folder is opened, created or renamed to, over the bare name when a folder
+# is listed; letters in either case): Bshare's identity key and the PINs it keeps, the Bluetooth pairings, the
+# parental controls' PIN, the Home server's trusted certificate, PPSSPP's RetroAchievements token. Also by the
+# spellings the card's exFAT takes for them: their letters in another case, dots after a name (dropped at lookup)
+vetoes=$(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' ' ')
+vetoed() {
+    _n=$(printf '%s' "$1" | tr 'A-Z' 'a-z')
+    # (noglob: the entries are patterns for case, never this folder's files)
+    set -f
+    for _p in $vetoes; do
+        _p=$(printf '%s' "$_p" | tr 'A-Z' 'a-z')
+        case $_n in $_p) set +f; return 0 ;; esac
+    done
+    set +f
+    return 1
+}
+open=
+for f in banana/bshare banana/bshare/key.pem banana/bshare/pins banana/bshare/pins.new banana/bluetooth.tar \
+        banana/bluetooth.tar.new banana/parental.conf banana/parental.conf.new banana/homesync-server.pem \
+        saves/ppsspp/PSP/SYSTEM/ppsspp_retroachievements.dat banana/ssh/authorized_keys banana/accounts.conf \
+        banana/romsync.json.new BANANA/RA.TOKEN banana/Bshare/Key.pem Banana/SSH/Authorized_Keys \
+        banana/accounts.conf. banana/wifi.conf.. banana/ra.token. banana/nas.key. banana/ssh/host_key_ed25519. \
+        banana/ssh/authorized_keys. banana/bshare./key.pem banana./bshare../pins. banana/romsync.json. banana/zz/key.pem \
+        bshare bluetooth.tar parental.conf homesync-server.pem ppsspp_retroachievements.dat authorized_keys; do
+    vetoed "$f" || open="$open $f"
+done
+check "${open:-none}" "none" "the share neither opens nor lists a secret on the card"
+shown=
+for f in themes/mine/icons/bshare.png banana/logs/bshare.log banana/bshare.id banana/parental-games.txt \
+        banana/settings.conf roms/nds/Game.nds saves/ppsspp/PSP/SAVEDATA/GAME/DATA.BIN bshare.png; do
+    vetoed "$f" && shown="$shown $f"
+done
+check "${shown:-none}" "none" "...and hides none of the files around them (a theme's Bshare icon, its log)"
 # ...and so does the share's SFTP (sftp-session masks them by name): romsync.json was shown there (the token, which
 # may write saves on the server) while SMB hid it. Each secret the share vetoes is masked there too (the SSH host key
-# with the whole ssh folder; ksmbd.subauth is ksmbd's own, never on the card)
+# and root's authorized_keys with the whole ssh folder, Bshare's two files with its; ksmbd.subauth is ksmbd's own,
+# never on the card)
 missing=
 for f in $(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' '\n' | sed 's/^\*//; s/\*$//'); do
-    case $f in ''|host_key_ed25519|ksmbd.subauth) continue ;; esac
-    grep -q "banana/${f}[[:space:];]" "$L/sftp-session" || missing="$missing $f"
+    case $f in ''|host_key_ed25519|authorized_keys|bshare|key.pem|bshare*pins|ksmbd.subauth) continue ;; esac
+    grep -q "/${f}[[:space:];]" "$L/sftp-session" || missing="$missing $f"
 done
 check "${missing:-none}" "none" "the share's SFTP masks each secret the share vetoes"
+check "$(grep -c '^B=$V/banana/banana/bshare$' "$L/sftp-session") $(grep -c '^mount -o remount,bind,ro $B ' "$L/sftp-session")" "1 1" \
+    "...Bshare's whole folder, read-only, as the ssh folder"
 check "$(grep -c 'banana/romsync\.json\.new' "$L/sftp-session")" "1" "...the copy beside romsync.json too"
 # gw-meta on a full card (as above): the Game & Watch folder's gamelist.xml, with the scraper's entries, stays whole
 echo "a full card: gw-meta leaves gamelist.xml whole"

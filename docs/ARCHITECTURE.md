@@ -249,9 +249,10 @@ adds the name to copies of `/etc/passwd`, `shadow` (a SHA-512 hash, by busybox's
 locked) and `shells`, bound over the read-only originals until `sftp-off` (the share down, or Guest: no SFTP with no
 password). The name is uid 0 with `sftp-session` as its shell, which runs the SFTP server whatever the client asks
 for: in a mount namespace of the session's own, a tmpfs root holding `banana` (the card) and `sd2` (the second card),
-the share's veto files and root's `authorized_keys` covered by an empty read-only file, then gesftpserver chroots
-there and becomes nobody (built with `--enable-daemon` for that, external.mk; its names always UTF-8, a patch, as
-the handheld has no locales). A name the system already has (root, nobody) never gets the share's password.
+the share's veto files covered by an empty read-only file and root's ssh folder and Bshare's by an empty read-only
+folder, then gesftpserver chroots there and becomes nobody (built with `--enable-daemon` for that, external.mk; its
+names always UTF-8, a patch, as the handheld has no locales). A name the system already has (root, nobody) never
+gets the share's password.
 
 **Low battery**: at 20% (the LED turns red), 10% and 5% (it blinks) on the battery, a notice in the bubble style
 over the bottom of the top panel for 8 s, the status bar's battery three times its size; any button hides it.
