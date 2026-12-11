@@ -107,6 +107,20 @@ set_cfg() {
     printf '%s = "%s"\n' "$1" "$2" >> $CFG
     sync    # (a power cut must not leave the card's config half written)
 }
+# joypad_dir <board> <system>: the udev autoconfig folder for this run. The original RG DS's pad has a real right
+# stick (the profile binds ABS_RX/RY); the Plus's empty right axes are left unbound by the copy without input_r_*
+# lines. N64 gets that copy on both boards: its C buttons are R2 + A/B/X/Y, and mupen64plus-next would read a right
+# stick as the C buttons. An unknown board keeps the right stick, the safe failure for the model that has one.
+joypad_dir() {
+    case $2 in
+        n64) echo /usr/share/libretro/autoconfig-one-stick ;;
+        *)
+            case $1 in
+                rgds-plus) echo /usr/share/libretro/autoconfig-one-stick ;;
+                *) echo /usr/share/libretro/autoconfig ;;
+            esac ;;
+    esac
+}
 # the saves in the one folder the Home server syncs (saves-flat: a card's core folders migrated once per boot)
 [ -x /usr/libexec/banana/saves-flat ] && /usr/libexec/banana/saves-flat
 set_cfg sort_savefiles_enable false   # (always: BananaFront reads the same flat folder, whether or not the move finished)
@@ -285,7 +299,10 @@ if [ -f $KEEP ]; then
     sed -i -E "/$HKKEYS/d" $CFG && cat $KEEP >> $CFG && rm -f $KEEP && sync
     echo "run-retroarch: the hotkey lines of a run cut short put back" >&2
 fi
-grep -q '^joypad_autoconfig_dir = "/run/' $CFG && set_cfg joypad_autoconfig_dir /usr/share/libretro/autoconfig
+# the board's profile (a card moved between models switches here; run-retroarch owns this setting).
+# board(1) reads the device tree's model, so a universal card knows which model it booted; N64 uses
+# the one-stick profile on both.
+set_cfg joypad_autoconfig_dir "$(joypad_dir "$(/usr/libexec/banana/board)" "$BANANA_SYSTEM")"
 # Other systems > Buttons > the system > Swap A and B, Swap X and Y (ra_swap_ab.<system>, ra_swap_xy.<system>; one row
 # for both before #343, so no ra_swap_xy line: ra_swap_ab's): the RetroPad's A on the pad's B and so on (the profile's
 # A 1, B 0, X 2, Y 3), in the game and in RetroArch's menu. Prints the binds for the system

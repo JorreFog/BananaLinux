@@ -1,0 +1,28 @@
+#!/bin/sh
+# The model this image booted: rgds or rgds-plus, nothing when neither can be told.
+#
+# The boards share one joypad identity, so the controller database cannot tell them apart; callers that must know
+# which sticks are fitted ask here. A one-board image says so in /etc/banana/board. A universal image says
+# "universal" there and boots the right device tree, whose model names the board; its U-Boot also puts
+# banana.board= on the kernel command line. BANANA_BOARD overrides all of it (the tests, and update(1)).
+#
+#   board [board file] [device-tree model] [kernel command line]    (the tests give made-up files)
+[ "${BANANA_BOARD+x}" = x ] && { printf '%s' "$BANANA_BOARD"; exit 0; }
+BOARD=${1-/etc/banana/board}
+MODEL=${2-/proc/device-tree/model}
+CMDLINE=${3-/proc/cmdline}
+b=$(cat "$BOARD" 2>/dev/null)
+case $b in
+rgds|rgds-plus) printf '%s' "$b"; exit 0 ;;
+esac
+for f in "$MODEL" /sys/firmware/devicetree/base/model; do
+    [ -r "$f" ] || continue
+    if grep -qi plus "$f" 2>/dev/null; then echo rgds-plus; exit 0; fi
+    if grep -qi 'rg ds' "$f" 2>/dev/null; then echo rgds; exit 0; fi
+done
+for w in $(cat "$CMDLINE" 2>/dev/null); do
+    case $w in
+    banana.board=rgds-plus) echo rgds-plus; exit 0 ;;
+    banana.board=rgds) echo rgds; exit 0 ;;
+    esac
+done
