@@ -87,6 +87,15 @@ PATH="$T/fullbin:$PATH" BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-full
 check "$(cat "$P/console-ramoops-0" 2>/dev/null)" "console: the card is full" "a copy that fails half-way keeps the pstore record"
 check "$(ls -A "$L/pstore-boot-full" 2>/dev/null | wc -l | tr -d ' ')" 0 "and leaves no half-copied file behind"
 rm -rf "$T/fullbin" "$P/console-ramoops-0" "$L/pstore-boot-full"
+# the copy written but the card doesn't take it (its flush fails): the record stays, for the next boot to copy again
+mkdir -p "$T/flushbin"
+printf '#!/bin/sh\n[ -z "$1" ] || exit 1\n' > "$T/flushbin/sync"
+chmod +x "$T/flushbin/sync"
+printf 'console: the flush fails\n' > "$P/console-ramoops-0"
+PATH="$T/flushbin:$PATH" BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-flush /bin/sh $X/pstore-copy
+check "$(cat "$P/console-ramoops-0" 2>/dev/null)" "console: the flush fails" "a copy whose flush fails keeps the pstore record"
+check "$(ls -A "$L/pstore-boot-flush" 2>/dev/null | grep -c new)" 0 "and leaves no half-copied file behind"
+rm -rf "$T/flushbin" "$P/console-ramoops-0" "$L/pstore-boot-flush"
 # a same-named file already there: the newer record beside it, the older kept
 printf 'console: later in the same boot\n' > "$P/console-ramoops-0"
 BANANA_PSTORE=$P BANANA_LOGS=$L BANANA_BOOT_ID=boot-1 sh $X/pstore-copy
