@@ -301,6 +301,7 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | SNES | Snes9x, BananaSNES or Snes9x 2010 |
 | Mega Drive | PicoDrive or Genesis Plus GX |
 | Atari 800, XL, XE and 5200 | Atari800 |
+| TIC-80 | TIC-80 (Lua carts) |
 | PICO-8 | fake-08 |
 | Arduboy | Ardens |
 | Commodore 64 | VICE |

@@ -457,6 +457,7 @@ namespace banana
 		{ "intellivision", "Intellivision", { { "freeintv", "FreeIntv" } } },
 		{ "vectrex", "Vectrex", { { "vecx", "vecx" } } },
 		{ "odyssey2", "Odyssey 2", { { "o2em", "O2EM" } } },
+		{ "tic-80", "TIC-80", { { "tic80", "TIC-80" } } },
 		{ "c64", "Commodore 64", { { "vice_x64sc", "VICE x64sc" }, { "vice_x64", "VICE x64" } } },
 		{ "zxspectrum", "ZX Spectrum", { { "fuse", "Fuse" } } },
 		{ "atari800", "Atari 800", { { "atari800", "Atari800" } } },

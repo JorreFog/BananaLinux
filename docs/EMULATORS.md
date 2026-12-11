@@ -514,3 +514,13 @@ Y pad), and Display appropriate gives the handhelds the LCD look and the console
 none). The same change adds more cores for the systems main already had (Gearboy, VBA-M, Nestopia UE, Mesen,
 Snes9x 2010, Genesis Plus GX, SwanStation, Beetle PSX, ParaLLEl N64, MAME 2003-Plus and FB Alpha 2012) and the
 gw core, which no shelf uses yet: Game & Watch runs in MAME (above).
+
+## TIC-80
+
+`[tic-80]` in `systems.conf` runs in RetroArch with the **TIC-80** core (`tic80`, package
+`buildroot/package/libretro-tic80`), built with Lua only: most carts are written in Lua, and the other script
+engines (JavaScript, Ruby, Wren, Fennel, Python and the rest) would add their libraries and build time for a few carts.
+A cart in another language is handed to Lua, which stops with an error. Carts are `.tic` files, or `.png` cart
+pictures, in `roms/tic-80`; they are free downloads from tic.computer and there is no BIOS. The pad's A, B, X and Y are TIC-80's;
+the core uses R2 and L2 as the mouse's buttons and L as its slow-pointer key, so R2 doesn't fast-forward here.
+A cart's saved data (its `pmem`) is RetroArch's save file in `/data/saves`.
