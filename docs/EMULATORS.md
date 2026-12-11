@@ -405,6 +405,13 @@ same files as libretro-fceumm's: switching cores loses nothing.
 - **Tests and tools** (in the BananaNES repo, `banana/tools`): `check-all.sh` (every exactness check), `devcheck.sh` (the same on a
   handheld), `nesrun` (a headless libretro host), the stress ROM and its drivers (`tools/stress-roms/nes`).
 
+## Arduboy
+
+`[arduboy]` in `systems.conf` runs in RetroArch with **Ardens** (`ardens`, package `buildroot/package/libretro-ardens`),
+which emulates the Arduboy's ATmega32U4 and its 128x64 screen. It takes `.hex` games as they are built and `.arduboy`
+packages (a zip with the `.hex` and its details) from `roms/arduboy`. The Arduboy's games are free homebrew, most of
+them on the community's game list; there is no BIOS. The pad's A and B are the Arduboy's A and B; R2 fast-forwards.
+
 ## BananaSNES
 
 BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/Bananalinux/BananaSNES) is Snes9x (the libretro port, the core
