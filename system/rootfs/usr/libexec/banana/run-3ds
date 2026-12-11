@@ -55,7 +55,7 @@ play() {
     cd "$G" || return 1
     "$1/pocket-native" "$G/game.3ds" > "$G/data/log.txt" 2>&1 &
     P=$!
-    trap 'kill -TERM $P 2>/dev/null' TERM INT HUP
+    trap 'Q=1; kill -TERM $P 2>/dev/null' TERM INT HUP
     # a game built for a newer interface than this program reads doesn't stop it: the log says so within the first
     # seconds and the program goes on interpreting everything, at a few frames a second (#386). Stopped here, so the
     # kit's own program, the one the game was built with, starts it (below)
@@ -72,9 +72,15 @@ play() {
     return $S
 }
 echo "run-3ds: $ID with $R/pocket-native" >&2
+Q=
 while true; do
     T0=$(cut -d. -f1 /proc/uptime)
     play "$R"; S=$?
+    # a quit from outside (TERM to this launcher: a shutdown, Power off after sleeping, Parental controls' time up)
+    # ends it, however soon after the start and whatever the program's status: within the first 10 s it was taken
+    # for BananaOS's program not taking the game, and the kit's own started the game again, which the shutdown's
+    # TERM had already gone past: it kept running while the card was unmounted
+    [ -n "$Q" ] && break
     # the game's menu Reset asks for a new start (status 3)
     [ $S -eq 3 ] && continue
     # BananaOS's program didn't take the game (built for a newer interface than it reads, stopped above, or gone
