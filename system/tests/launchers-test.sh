@@ -585,12 +585,13 @@ check "$(cat "$T/mid/card") $(cat "$T/mid/run" 2>/dev/null)" "$id1 $id1" "an id 
 
 echo "ra-secrets: RetroAchievements' login leaves retroarch.cfg only once accounts.conf has it on the card"
 RS=$T/ras; mkdir -p "$RS/retroarch" "$RS/banana" "$RS/bin"
-sed -e "s|/data/retroarch/|$RS/retroarch/|g" -e "s|/data/banana/|$RS/banana/|g" -e "s|/usr/libexec/banana/|$RS/libexec/|g" "$L/ra-secrets" > "$RS/ra-secrets"
-# file sharing as ra-secrets sees it: running while RS_SHARE_UP names a file that is there; share down logged and
-# that file gone
-mkdir -p "$RS/libexec"
+sed -e "s|/data/retroarch/|$RS/retroarch/|g" -e "s|/data/banana/|$RS/banana/|g" -e "s|/usr/libexec/banana/|$RS/libexec/|g" \
+    -e "s|/run/banana/|$RS/run/|g" "$L/ra-secrets" > "$RS/ra-secrets"
+# file sharing as ra-secrets sees it: SMB running while RS_SHARE_UP names a file that is there, SFTP while
+# run/sftp/user is there; share down logged and both gone
+mkdir -p "$RS/libexec" "$RS/run/sftp"
 printf '#!/bin/sh\n[ "$1" = ksmbd.mountd ] && [ -n "$RS_SHARE_UP" ] && [ -e "$RS_SHARE_UP" ]\n' > "$RS/bin/pidof"
-printf '#!/bin/sh\necho "share $1" >> "%s"\n[ "$1" = down ] && rm -f "$RS_SHARE_UP"\nexit 0\n' "$RS/share.log" > "$RS/libexec/share"
+printf '#!/bin/sh\necho "share $1" >> "%s"\n[ "$1" = down ] && rm -f "$RS_SHARE_UP" "%s"\nexit 0\n' "$RS/share.log" "$RS/run/sftp/user" > "$RS/libexec/share"
 chmod +x "$RS/bin/pidof" "$RS/libexec/share"
 # a sync that says what was on the card when accounts.conf was flushed (its fsync: sync with the file), and fails
 # that flush when asked to (a card that can't take the write)
@@ -630,6 +631,13 @@ ras_cfg; : > "$RS/up"; rm -f "$RS/share.log"
 RS_SHARE_UP=$RS/up ras; rc=$?
 check "$rc $(cat "$RS/share.log" 2>/dev/null)$( [ -e "$RS/up" ] && echo ' running')" "0  running" "a scrub that worked: the share left running"
 rm -f "$RS/up"
+# SFTP still on without the SMB server (a ksmbd that died): stopped too
+ras_cfg; printf 'smb_password=secret\n' > "$RS/banana/accounts.conf"; echo banana > "$RS/run/sftp/user"; rm -f "$RS/share.log"
+RS_FSYNC_FAILS=1 ras; rc=$?
+check "$rc $(cat "$RS/share.log" 2>/dev/null)$( [ -e "$RS/run/sftp/user" ] || echo ' stopped')" "1 share down stopped" "a flush that fails with only SFTP on: the share stopped, exit 1"
+ras_cfg; printf 'smb_password=secret\n' > "$RS/banana/accounts.conf"; rm -f "$RS/share.log" "$RS/run/sftp/user"
+RS_FSYNC_FAILS=1 ras; rc=$?
+check "$rc $(cat "$RS/share.log" 2>/dev/null)" "1 " "a flush that fails with no share on: nothing to stop"
 
 echo "share up: fails closed while RetroAchievements' login can't leave retroarch.cfg"
 SU=$T/shareup; mkdir -p "$SU/run" "$SU/data" "$SU/libexec" "$SU/bin"
@@ -648,7 +656,7 @@ share_up() {
     echo "$? $(tr '\n' ',' < "$SU/log" 2>/dev/null)$( [ -e "$SU/run/mountd.up" ] && echo ' running')"
 }
 check "$(share_up 0)" "0 ksmbd.mountd,ssh sftp-on, running" "the scrub worked: SMB and SFTP up"
-check "$(share_up 1)" "1 " "the scrub failed: nothing started, exit 1"
+check "$(share_up 1)" "1 ssh sftp-off,ksmbd.control -s," "the scrub failed: nothing started (and whatever was left stopped), exit 1"
 check "$(grep -c "file sharing stays off" "$SU/err")" "1" "...and said"
 check "$(share_up 1 running)" "1 ssh sftp-off,ksmbd.control -s," "the scrub failed with the share already running: SFTP and SMB stopped, exit 1"
 check "$(share_up 0 running)" "0  running" "the scrub worked with the share already running: left as it is"
