@@ -941,7 +941,7 @@ menu		Options	Optionen
 menu		--assets {shellQuote} --splash {shellQuote2} --banana {shellQuote3} --systems {shellQuote4} --roms {shellQuote5}	--assets {shellQuote} --splash {shellQuote2} --banana {shellQuote3} --systems {shellQuote4} --roms {shellQuote5}
 menu		Reading the second SD card	Lese die zweite SD-Karte
 menu		Looking for games	Suche nach Spielen
-menu		Its games join the list in a moment	Ihre Spiele erscheinen gleich in der Liste
+menu		Its games join the list in a moment	Die Spiele der Karte erscheinen gleich in der Liste
 menu		The game list is updated in a moment	Die Spieleliste wird gleich aktualisiert
 menu		The list is updated on the home screen	Die Liste wird auf dem Startbildschirm aktualisiert
 settings		Lagos, Algiers, Kinshasa	Lagos, Algier, Kinshasa
@@ -1063,7 +1063,7 @@ settings		libretro + Twilight	libretro + Twilight
 settings		Twilight first	Twilight zuerst
 settings		Second SD card	Zweite SD-Karte
 settings		Games on the card in the second slot (its roms folder, with the same system folders as this card) show up in the library with the others while it's in. exFAT or FAT32.	Spiele auf der Karte im zweiten Slot (ihr roms-Ordner, mit denselben Systemordnern wie diese Karte) erscheinen mit den anderen in der Bibliothek, solange sie eingesteckt ist. exFAT oder FAT32.
-settings		Show its games	Ihre Spiele anzeigen
+settings		Show its games	Spiele der Karte anzeigen
 settings		Reset system settings	Systemeinstellungen zurücksetzen
 settings		Puts the menu, display, sound, power and network settings back to their defaults, the time zone too (the language stays). Your games, saves and the emulators' settings are untouched. Press A twice.	Setzt Menü, Bild, Ton, Energie und Netzwerk auf die Standardwerte zurück, auch die Zeitzone (die Sprache bleibt). Deine Spiele, Spielstände und die Emulator-Einstellungen bleiben unberührt. Zweimal A drücken.
 settings		Reset emulator settings	Emulator-Einstellungen zurücksetzen

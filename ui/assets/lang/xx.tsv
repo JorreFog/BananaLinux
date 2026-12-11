@@ -1,0 +1,7 @@
+#: language = Test
+menu		Slot %d	Paikka %d
+menu		%d games	%d peliä
+menu		%ldh %02ldm	%ldt %02ldmin
+menu		%.1f MB	%.1f Mt
+menu		Keep %s	Säilytä %s
+menu		Hello {name}	Hei {name}
