@@ -71,7 +71,7 @@ one_panel_dark $SCREEN
 P=$!
 trap 'kill -TERM $P 2>/dev/null' TERM INT HUP
 wait $P; R=$?
-while kill -0 $P 2>/dev/null; do wait $P; R=$?; done
+while kill -0 $P 2>/dev/null; do wait $P; W=$?; [ $W = 127 ] && break; R=$W; done
 one_panel_restore
 # the token back out of the memory stick: a new one (a login in PPSSPP's own menu) kept in accounts.conf; none left
 # (PPSSPP drops an expired one) forgets PPSSPP's
