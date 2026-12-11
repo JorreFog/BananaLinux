@@ -297,6 +297,7 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 |---|---|
 | GBA | gpSP, mGBA or BananaGBA |
 | Game Boy, Game Boy Color | Gambatte |
+| TIC-80 | TIC-80 (Lua carts) |
 | NES | BananaNES (a FCEUmm fork) or FCEUmm |
 | SNES | Snes9x or BananaSNES |
 | Mega Drive | PicoDrive |

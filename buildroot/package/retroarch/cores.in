@@ -89,6 +89,13 @@ config BR2_PACKAGE_LIBRETRO_FAKE08
 	help
 	  PICO-8 carts (.p8 and .p8.png), when the official PICO-8 isn't on the card.
 
+config BR2_PACKAGE_LIBRETRO_TIC80
+	bool "libretro-tic80"
+	default y
+	help
+	  TIC-80, the free fantasy console: its .tic carts (and .png
+	  cart pictures), the Lua ones, which are most of them.
+
 config BR2_PACKAGE_LIBRETRO_FBNEO
 	bool "libretro-fbneo"
 	default y
