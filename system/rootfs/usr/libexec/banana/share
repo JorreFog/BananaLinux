@@ -49,9 +49,16 @@ up)
 	; the SSH host key, the RetroAchievements account and tokens, the Wi-Fi networks' passwords, Files' servers' (nas.conf,
 	; its key nas.key), the server domain SID, and the Home server pairing (romsync.json, which holds its token);
 	; and root's SSH keys (banana/ssh/authorized_keys): a share login that could write them, then turn SSH on in
-	; settings.conf, would log in as root at the next boot (SFTP hides the whole ssh folder for the same reason)
-	; (a leading * because ksmbd matches an open against the whole path, a listing against the bare name)
-	veto files = /*host_key_ed25519/*accounts.conf/*ra.token/*wifi.conf/*nas.conf/*nas.key/*ksmbd.subauth/*romsync.json*/*authorized_keys/
+	; settings.conf, would log in as root at the next boot (SFTP hides the whole ssh folder for the same reason);
+	; Bshare's folder (banana/bshare: key.pem, the private key of the handheld's identity to phones and computers,
+	; and pins, the PINs other devices asked for), the Bluetooth pairings' keys (bluetooth.tar), the parental
+	; controls' PIN (parental.conf, a salted hash of a few digits), the Home server's trusted certificate
+	; (homesync-server.pem: one put in its place lets another server pass for it) and PPSSPP's RetroAchievements
+	; token (ppsspp_retroachievements.dat, left on the memory stick by a game cut short)
+	; (a leading * because ksmbd matches an open against the whole path, a listing against the bare name: *bshare
+	; hides the folder and refuses opening it, renaming it with it, and *bshare*key.pem* *bshare*pins* refuse its two
+	; files opened by their whole path; a trailing * for the .new file written beside one)
+	veto files = /*host_key_ed25519/*accounts.conf/*ra.token/*wifi.conf/*nas.conf/*nas.key/*ksmbd.subauth/*romsync.json*/*authorized_keys/*bshare/*bshare*key.pem*/*bshare*pins*/*bluetooth.tar*/*parental.conf*/*homesync-server.pem*/*ppsspp_retroachievements.dat*/
 CONF
     # the second SD card while it's in (the RG DS Plus: sd2 restarts the share when it goes in or out), as \\<address>\sd2
     if grep -q ' /run/sd2 ' /proc/mounts; then
