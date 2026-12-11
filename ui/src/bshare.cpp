@@ -724,6 +724,19 @@ namespace
 		answer(r.fd, 200, out);
 	}
 
+	// (tests only: BSHARE_TEST_HOLD names a folder; a point writes <point>.reached there and waits, ten seconds at
+	// most, for <point>.go, so a test can act at that moment; unset on the handheld, it does nothing)
+	void testHold(const char* point)
+	{
+		static const char* dir = getenv("BSHARE_TEST_HOLD");
+		if (!dir || !*dir) return;
+		std::string base = std::string(dir) + "/" + point;
+		writeFile(base + ".reached", "1");
+		for (int i = 0; i < 100 && access((base + ".go").c_str(), F_OK) != 0; i++) usleep(100000);
+		unlink((base + ".go").c_str());
+		unlink((base + ".reached").c_str());
+	}
+
 	void upload(Req& r)
 	{
 		std::string sid = r.param("sessionId"), fid = r.param("fileId"), token = r.param("token");
@@ -773,17 +786,30 @@ namespace
 			return true;
 		}, size);
 		bool ok = fclose(out) == 0 && n >= 0 && n == size;
-		if (!ok) notBusy();
+		if (!ok) testHold("cleanup");
+		// (the file stays busy until its .part is gone: freed first, a retry opened the same .part meanwhile, this
+		// unlinked it under the retry, and the retry's rename found nothing yet answered 200)
 		std::lock_guard<std::mutex> l(sessMu);
-		if (!ok || !session || session->id != sid)
+		auto failed = [&](const char* why)
 		{
 			unlink(tmp.c_str());
-			if (session && session->id == sid) { session->failed++; session->got -= std::max(0LL, n); }
-			answer(r.fd, 500, "{\"message\":\"The file didn't arrive whole\"}");
+			if (session && session->id == sid)
+			{
+				session->failed++; session->got -= std::max(0LL, n);
+				auto f = session->files.find(fid);
+				if (f != session->files.end()) f->second.busy = false;
+			}
+			answer(r.fd, 500, why);
+		};
+		if (!ok || !session || session->id != sid) { failed("{\"message\":\"The file didn't arrive whole\"}"); return; }
+		std::string final = freeName(dest);
+		// (a .part gone meanwhile, or a card gone read-only: the file isn't there, so it isn't done)
+		if (rename(tmp.c_str(), final.c_str()) != 0)
+		{
+			logLine("couldn't keep " + final + ": " + strerror(errno));
+			failed("{\"message\":\"Can't write on the card\"}");
 			return;
 		}
-		std::string final = freeName(dest);
-		rename(tmp.c_str(), final.c_str());
 		auto f = session->files.find(fid);
 		if (f != session->files.end()) f->second.done = true;
 		session->done++;
