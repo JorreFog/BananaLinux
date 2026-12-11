@@ -772,7 +772,7 @@ gets that much less preamp, so nothing clips that didn't before. Headphones and 
 | `ui` | schedutil, at most ~1.1 GHz | powersave | the menu |
 | `powersave` | schedutil, at most ~1.4 GHz | on demand | 8-bit and 16-bit systems |
 | `balanced` | schedutil, full range | on demand | GBA, apps |
-| `steady` | schedutil, full range above a 1.1 GHz floor (between page flips plain schedutil dropped to 408-600 MHz and the next frame started late) | on demand | PlayStation |
+| `steady` | schedutil, full range above a 1.1 GHz floor (between page flips plain schedutil dropped to 408-600 MHz and the next frame started late) | on demand | PlayStation, the FinalBurn Neo systems (arcade, Neo Geo, CPS-1, CPS-2) |
 | `performance` | performance | performance | SNES, N64, ports |
 | `superdrastic` | performance (SuperDrastic's own governor takes over: the lowest clock with no dropped frames, per game) | on demand | Nintendo DS |
 
