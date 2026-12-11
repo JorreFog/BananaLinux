@@ -482,11 +482,12 @@ check "$rc $(cmp -s "$D/drastic/backup/Game.dsv" "$D/saves/nds/Game.sav" && echo
 # written beside it while it is replaced (romsync.json.new) holds it too
 check "$(grep -c '^[[:space:]]*veto files = .*/\*romsync\.json\*/' "$L/share")" "1" "the share vetoes romsync.json and the copy beside it"
 # ...and root's SSH keys: a share login that wrote banana/ssh/authorized_keys and turned SSH on would get root
-check "$(grep -c '^[[:space:]]*veto files = .*/\*authorized_keys/' "$L/share")" "1" "the share vetoes root's SSH keys"
+check "$(grep -c '^[[:space:]]*veto files = .*/\*authorized_keys\*/' "$L/share")" "1" "the share vetoes root's SSH keys"
 # ...and every other secret on the card, as ksmbd matches the veto list (its match_pattern: * and ? over the whole
 # path from the share's top when a file or folder is opened, created or renamed to, over the bare name when a folder
 # is listed; letters in either case): Bshare's identity key and the PINs it keeps, the Bluetooth pairings, the
-# parental controls' PIN, the Home server's trusted certificate, PPSSPP's RetroAchievements token
+# parental controls' PIN, the Home server's trusted certificate, PPSSPP's RetroAchievements token. Also by the
+# spellings the card's exFAT takes for them: their letters in another case, dots after a name (dropped at lookup)
 vetoes=$(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' ' ')
 vetoed() {
     _n=$(printf '%s' "$1" | tr 'A-Z' 'a-z')
@@ -504,6 +505,8 @@ for f in banana/bshare banana/bshare/key.pem banana/bshare/pins banana/bshare/pi
         banana/bluetooth.tar.new banana/parental.conf banana/parental.conf.new banana/homesync-server.pem \
         saves/ppsspp/PSP/SYSTEM/ppsspp_retroachievements.dat banana/ssh/authorized_keys banana/accounts.conf \
         banana/romsync.json.new BANANA/RA.TOKEN banana/Bshare/Key.pem Banana/SSH/Authorized_Keys \
+        banana/accounts.conf. banana/wifi.conf.. banana/ra.token. banana/nas.key. banana/ssh/host_key_ed25519. \
+        banana/ssh/authorized_keys. banana/bshare./key.pem banana./bshare../pins. banana/romsync.json. banana/zz/key.pem \
         bshare bluetooth.tar parental.conf homesync-server.pem ppsspp_retroachievements.dat authorized_keys; do
     vetoed "$f" || open="$open $f"
 done
@@ -520,7 +523,7 @@ check "${shown:-none}" "none" "...and hides none of the files around them (a the
 # never on the card)
 missing=
 for f in $(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' '\n' | sed 's/^\*//; s/\*$//'); do
-    case $f in ''|host_key_ed25519|authorized_keys|bshare|bshare*key.pem|bshare*pins|ksmbd.subauth) continue ;; esac
+    case $f in ''|host_key_ed25519|authorized_keys|bshare|key.pem|bshare*pins|ksmbd.subauth) continue ;; esac
     grep -q "/${f}[[:space:];]" "$L/sftp-session" || missing="$missing $f"
 done
 check "${missing:-none}" "none" "the share's SFTP masks each secret the share vetoes"

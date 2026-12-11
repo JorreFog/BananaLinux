@@ -56,9 +56,12 @@ up)
 	; (homesync-server.pem: one put in its place lets another server pass for it) and PPSSPP's RetroAchievements
 	; token (ppsspp_retroachievements.dat, left on the memory stick by a game cut short)
 	; (a leading * because ksmbd matches an open against the whole path, a listing against the bare name: *bshare
-	; hides the folder and refuses opening it, renaming it with it, and *bshare*key.pem* *bshare*pins* refuse its two
-	; files opened by their whole path; a trailing * for the .new file written beside one)
-	veto files = /*host_key_ed25519/*accounts.conf/*ra.token/*wifi.conf/*nas.conf/*nas.key/*ksmbd.subauth/*romsync.json*/*authorized_keys/*bshare/*bshare*key.pem*/*bshare*pins*/*bluetooth.tar*/*parental.conf*/*homesync-server.pem*/*ppsspp_retroachievements.dat*/
+	; hides the folder and refuses opening it, renaming it with it, *key.pem* refuses the key in any folder (the
+	; folder renamed by a spelling below leaves it its name) and *bshare*pins* the PINs by their whole path; a
+	; trailing * for the .new file written beside one, and for the name with dots after it: exFAT drops a name's last
+	; dots when it looks one up, as Windows does, so "accounts.conf." opened the file while ksmbd's match, letter for
+	; letter, found no veto. Its letters in another case are vetoed: ksmbd matches them as one)
+	veto files = /*host_key_ed25519*/*accounts.conf*/*ra.token*/*wifi.conf*/*nas.conf*/*nas.key*/*ksmbd.subauth*/*romsync.json*/*authorized_keys*/*bshare/*key.pem*/*bshare*pins*/*bluetooth.tar*/*parental.conf*/*homesync-server.pem*/*ppsspp_retroachievements.dat*/
 CONF
     # the second SD card while it's in (the RG DS Plus: sd2 restarts the share when it goes in or out), as \\<address>\sd2
     if grep -q ' /run/sd2 ' /proc/mounts; then
