@@ -26,6 +26,12 @@ config BR2_PACKAGE_LIBRETRO_GAMBATTE
 	help
 	  Game Boy and Game Boy Color.
 
+config BR2_PACKAGE_LIBRETRO_ARDENS
+	bool "libretro-ardens"
+	default y
+	help
+	  Arduboy: Ardens, which runs its .hex and .arduboy games.
+
 config BR2_PACKAGE_LIBRETRO_FCEUMM
 	bool "libretro-fceumm"
 	default y
@@ -82,12 +88,6 @@ config BR2_PACKAGE_LIBRETRO_MUPEN64PLUS_NEXT
 	default y
 	help
 	  Nintendo 64, with GLES3 and its ARM64 dynamic recompiler.
-
-config BR2_PACKAGE_LIBRETRO_ARDENS
-	bool "libretro-ardens"
-	default y
-	help
-	  Arduboy: Ardens, which runs its .hex and .arduboy games.
 
 config BR2_PACKAGE_LIBRETRO_FAKE08
 	bool "libretro-fake08"
