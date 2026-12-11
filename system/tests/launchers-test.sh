@@ -1190,6 +1190,14 @@ check "$(rk stuck)" "-TERM banana-sync;-KILL ;" "a game ignoring SIGTERM is kill
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "31" "...after the 3 s of waiting (30 tenths), and a last 0.2 s for the card to be let go"
 check "$(rk polite)" "-TERM banana-sync;" "a game that goes on SIGTERM is not killed"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "0" "...and nothing is waited for once it is gone"
+# a game outside those names (a port, PPSSPP, BananaDS) is only known by its process group, G, from game.pid: still
+# there (kill -0 says yes) with no program by those names left, it gets the KILL to the group; gone, it gets nothing
+rm -f "$RK/calls" "$RK/ticks" "$RK/alive"
+RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 0; }; . "$RK/step.sh"'
+check "$(grep -c '^kill -KILL -4242$' "$RK/calls")" "1" "a game known by its process group only, still running, is killed through the group"
+rm -f "$RK/calls" "$RK/ticks" "$RK/alive"
+RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 1; }; . "$RK/step.sh"'
+check "$(grep -c 'KILL' "$RK/calls")" "0" "...and one that has already gone is left alone"
 
 echo "launchers: the wait after a trap ends when wait says the game is not a child (bash 5.3's kill -0 spin)"
 # each launcher's loop on its own, with kill and wait as functions: kill -0 answers yes for the first 1000 asks (a pid
