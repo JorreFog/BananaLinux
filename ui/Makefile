@@ -157,7 +157,7 @@ tests/lang-test: tests/lang-test.cpp src/lang.cpp src/lang.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/lang-test.cpp src/lang.cpp -lpthread
 
 # settings.conf made whole at the start: a card from before keeps its choices (tests/run.sh runs it)
-tests/settings-test: tests/settings-test.cpp src/settings_defaults.cpp src/settings_defaults.h
+tests/settings-test: tests/settings-test.cpp src/settings_defaults.cpp src/settings_defaults.h src/settings_storage.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/settings-test.cpp src/settings_defaults.cpp
 
 # which entries are apps for Settings > System > Apps in play time (tests/run.sh runs it)
