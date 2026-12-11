@@ -28,10 +28,14 @@ onb() {    # onb <case>: the trial slot b is the one running now, as after an up
     echo b > "$OUT/$1/run/banana/slot"
     sed -i 's/^DEFAULT .*/DEFAULT b/' "$OUT/$1/boot/extlinux/extlinux.conf"
 }
-run() {    # run <case> early|progress: the guard in that tree, its restart recorded in <case>/rebooted
+run_exec() {    # run_exec <case> early|progress: the guard in that tree, in place of the shell that runs this
     F=$OUT/$1; shift
-    env PATH="$F/bin:$PATH" BOOTGUARD_ROOT="$F" BOOTGUARD_WAIT="${WAIT:-2}" BOOTGUARD_REBOOT="$F/reboot" \
+    exec env PATH="$F/bin:$PATH" BOOTGUARD_ROOT="$F" BOOTGUARD_WAIT="${WAIT:-2}" BOOTGUARD_REBOOT="$F/reboot" \
         sh "$GUARD" "$@" >/dev/null 2>&1
+}
+run() {    # run <case> early|progress: the guard in that tree, its restart recorded in <case>/rebooted
+    F=$OUT/$1
+    ( run_exec "$@" )
 }
 trial() { cat "$OUT/$1/boot/trial" 2>/dev/null; }
 dflt() { sed -n 's/^DEFAULT *//p' "$OUT/$1/boot/extlinux/extlinux.conf" | head -n 1; }
@@ -233,7 +237,7 @@ grep -q "rcS: started 0.42 s" "$OUT/progress/data/banana/logs/boot-progress.txt"
 # menu is up once it is
 card hang
 echo "rcS: started 0.42 s" > "$OUT/hang/run/banana/boot-times"
-run hang progress & HANG=$!
+run_exec hang progress & HANG=$!    # (the guard itself is $!, so the kill below ends it)
 wait_line "$OUT/hang/data/banana/logs/boot-progress.txt" "rcS: started 0.42 s" ||
     bad "hang: no breadcrumbs on the card while the boot hangs"
 grep -q "boot complete" "$OUT/hang/data/banana/logs/boot-progress.txt" 2>/dev/null &&
