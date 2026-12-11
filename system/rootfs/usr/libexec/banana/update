@@ -121,6 +121,29 @@ extlinux_fdt_ok() {   # extlinux_fdt_ok <slot> <file>: the device tree U-Boot lo
     for f in "$dir"/*.dtb; do [ -f "$f" ] && return 0; done
     return 1
 }
+# label_fits <slot> <package dir>: the slot's label in extlinux.conf boots what the package brings: its own kernel
+# (LINUX /<slot>/Image), its own root (root=PARTLABEL=banana-root-<slot>) and a device tree from its own folder that
+# the package has (FDT /<slot>/<name>.dtb, or FDTDIR /<slot>/). Asked before anything is written: extlinux_ok asked it
+# only at the switch, after the slot's root, kernel and device trees were already overwritten, so a package whose
+# device tree had another name was refused with Previous version (that slot's system) gone
+label_fits() {
+    _fdt=$(awk -v slot="$1" '
+        $1 == "LABEL" { inlabel = ($2 == slot); label = label || inlabel }
+        inlabel && $1 == "LINUX" { kernel = ($2 == "/" slot "/Image") }
+        inlabel && $1 == "APPEND" {
+            for (i = 2; i <= NF; i++) if ($i == "root=PARTLABEL=banana-root-" slot) root = 1
+        }
+        inlabel && $1 == "FDT" { fdt = $2 }
+        inlabel && $1 == "FDTDIR" { fdtdir = $2 }
+        END {
+            if (!(label && kernel && root)) exit 1
+            if (fdt != "") { n = fdt; sub(/.*\//, "", n); if (fdt != "/" slot "/" n) exit 1; print n; exit 0 }
+            if (fdtdir == "/" slot || fdtdir == "/" slot "/") exit 0
+            exit 1
+        }
+    ' "$BOOT/extlinux/extlinux.conf") || return 1
+    [ -z "$_fdt" ] || [ -f "$2/$_fdt" ] || return 2
+}
 set_default() {   # set_default <slot>: extlinux.conf rewritten, the small file renamed over the old one
     boot_rw
     E=$BOOT/extlinux/extlinux.conf
@@ -287,6 +310,15 @@ apply)
     SIZE=$(wc -c < "$DIR/rootfs.squashfs")
     LIMIT=$(( $(cat /sys/class/block/${PART##*/}/size) * 512 ))
     [ "$SIZE" -le "$LIMIT" ] || fail "the system ($SIZE bytes) doesn't fit the slot ($LIMIT bytes)"
+    # what the slot boots checked before it is written (a refused package leaves Previous version as it was): the
+    # label's kernel, root and device tree, and the partition written is the one its root= names
+    label_fits $TO "$DIR"; case $? in
+    0) ;;
+    2) fail "the package has no $_fdt, the device tree slot $TO starts with: nothing was written" ;;
+    *) fail "slot $TO's entry in extlinux.conf doesn't name its own kernel, root and device tree: nothing was written" ;;
+    esac
+    PN=$(sed -n 's/^PARTNAME=//p' /sys/class/block/${PART##*/}/uevent 2>/dev/null)
+    [ -z "$PN" ] || [ "$PN" = banana-root-$TO ] || fail "$PART is named $PN, not banana-root-$TO: nothing was written"
     # the slot about to be written isn't a system until its root, kernel and device tree are whole again: not the
     # default (a second apply before the restart writes the slot the first one made the default: cut off, the next
     # boot ran half a system, with no menu to pick another) and no kernel (Previous version, update switch, only goes to
