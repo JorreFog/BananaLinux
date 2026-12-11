@@ -506,7 +506,7 @@ for f in banana/bshare banana/bshare/key.pem banana/bshare/pins banana/bshare/pi
         saves/ppsspp/PSP/SYSTEM/ppsspp_retroachievements.dat banana/ssh/authorized_keys banana/accounts.conf \
         banana/romsync.json.new BANANA/RA.TOKEN banana/Bshare/Key.pem Banana/SSH/Authorized_Keys \
         banana/accounts.conf. banana/wifi.conf.. banana/ra.token. banana/nas.key. banana/ssh/host_key_ed25519. \
-        banana/ssh/authorized_keys. banana/bshare./key.pem banana./bshare../pins. banana/romsync.json. banana/zz/key.pem \
+        banana/ssh/authorized_keys. banana/bshare./key.pem banana./bshare../pins. banana/bshare. banana/BSHARE.. banana/bshare./pins banana/romsync.json. banana/zz/key.pem \
         bshare bluetooth.tar parental.conf homesync-server.pem ppsspp_retroachievements.dat authorized_keys; do
     vetoed "$f" || open="$open $f"
 done
@@ -520,10 +520,10 @@ check "${shown:-none}" "none" "...and hides none of the files around them (a the
 # ...and so does the share's SFTP (sftp-session masks them by name): romsync.json was shown there (the token, which
 # may write saves on the server) while SMB hid it. Each secret the share vetoes is masked there too (the SSH host key
 # and root's authorized_keys with the whole ssh folder, Bshare's two files with its; ksmbd.subauth is ksmbd's own,
-# never on the card)
+# never on the card); the dotted spellings of its folder reach the same mounted folder
 missing=
 for f in $(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' '\n' | sed 's/^\*//; s/\*$//'); do
-    case $f in ''|host_key_ed25519|authorized_keys|bshare|key.pem|bshare*pins|ksmbd.subauth) continue ;; esac
+    case $f in ''|host_key_ed25519|authorized_keys|bshare|bshare.|bshare..|key.pem|bshare*pins|ksmbd.subauth) continue ;; esac
     grep -q "/${f}[[:space:];]" "$L/sftp-session" || missing="$missing $f"
 done
 check "${missing:-none}" "none" "the share's SFTP masks each secret the share vetoes"
