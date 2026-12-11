@@ -2506,7 +2506,7 @@ static void welcomeToMenu(Display& disp, SoftBackend& be, Menu& ui, Settings& sv
 }
 
 // The shutdown: the menu (whatever is on the panels) closes through the iris, opens on the boot animation's last
-// frame, and the animation plays backwards to black (Splash::drawOutro). ~1.9 s: rcK gives the menu 3 s to go.
+// frame, and the animation plays backwards to black (Splash::drawOutro). ~1.9 s: rcK gives the menu up to 6 s to go.
 static void playOutro(Display& disp, SoftBackend& be, const Options& o, const std::string& variant, Sound& sound)
 {
 	Splash sp;
@@ -4422,7 +4422,7 @@ int main(int argc, char** argv)
 		settingsView.closeServers();	// (banana-fetch's session first: its answers wake the loop through the worker's eventfd)
 	}
 	worker.finish();
-	// not straight after a game: a shutdown from it (the power button held) gives rcK's 3 s to its saves instead
+	// not straight after a game: a shutdown from it (the power button held) gives rcK's 6 s to its saves instead
 	if (shuttingDown && disp.isOpen() && settings["splash"] != "off" && nowMs() - gameEnded > 2000)
 	{
 		logf("shutdown animation");
