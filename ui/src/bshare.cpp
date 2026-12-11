@@ -74,15 +74,29 @@ namespace
 		return s.str();
 	}
 
-	// written whole (a temporary file renamed over it): the menu never reads half of it
-	void writeFile(const std::string& p, const std::string& s)
+	// written whole (a temporary file renamed over it): the menu never reads half of it. Put in place only once all
+	// of it is written and on the card: a full card (fwrite or fclose failing) had the old file replaced by a cut one,
+	// banana/bshare/pins, every device's remembered PIN, among them
+	bool writeFile(const std::string& p, const std::string& s, mode_t mode = 0644)
 	{
 		std::string t = p + ".new";
-		FILE* f = fopen(t.c_str(), "w");
-		if (!f) return;
-		fwrite(s.data(), 1, s.size(), f);
-		fclose(f);
-		rename(t.c_str(), p.c_str());
+		int fd = open(t.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, mode);
+		if (fd < 0) return false;
+		bool ok = fchmod(fd, mode) == 0;	// (a .new left from before keeps its own mode otherwise)
+		for (size_t o = 0; ok && o < s.size();)
+		{
+			ssize_t n = write(fd, s.data() + o, s.size() - o);
+			if (n < 0 && errno == EINTR) continue;
+			ok = n > 0;
+			if (ok) o += (size_t)n;
+		}
+		// (on the card: on it before it replaces the old one; /run is in memory, and its files go at power-off anyway)
+		bool inRun = p.compare(0, run.size() + 1, run + "/") == 0;
+		ok = ok && (inRun || fsync(fd) == 0);
+		ok = close(fd) == 0 && ok;
+		if (ok && rename(t.c_str(), p.c_str()) == 0) return true;
+		unlink(t.c_str());
+		return false;
 	}
 
 	std::string conf(const std::string& path, const std::string& key, const std::string& def)
@@ -200,11 +214,23 @@ namespace
 		}
 		if (ok)
 		{
-			FILE* k = fopen(kp.c_str(), "w");
-			FILE* c = fopen(cp.c_str(), "w");
-			ok = k && c && PEM_write_PrivateKey(k, key, nullptr, nullptr, 0, nullptr, nullptr) && PEM_write_X509(c, x);
-			if (k) { fclose(k); chmod(kp.c_str(), 0600); }
-			if (c) fclose(c);
+			// (written whole and checked before either is put in place: they were written straight over the old
+			// ones, with fclose's failure not looked at, so a full card left a key cut short beside a certificate,
+			// and a fingerprint announced that the next start didn't have. The old certificate goes first: stopped
+			// between the two, the next start finds none and makes both again, never a key that isn't its own)
+			auto pem = [](const std::function<int(BIO*)>& w)
+			{
+				std::string t;
+				BIO* b = BIO_new(BIO_s_mem());
+				char* d = nullptr;
+				long n = b && w(b) > 0 ? BIO_get_mem_data(b, &d) : 0;
+				if (n > 0 && d) t.assign(d, (size_t)n);
+				BIO_free(b);
+				return t;
+			};
+			std::string kpem = pem([&](BIO* b) { return PEM_write_bio_PrivateKey(b, key, nullptr, nullptr, 0, nullptr, nullptr); });
+			std::string cpem = pem([&](BIO* b) { return PEM_write_bio_X509(b, x); });
+			ok = !kpem.empty() && !cpem.empty() && (unlink(cp.c_str()) == 0 || errno == ENOENT) && writeFile(kp, kpem, 0600) && writeFile(cp, cpem);
 			if (ok) { fp = derFingerprint(x); certPath = cp; keyPath = kp; }
 		}
 		X509_free(x);
