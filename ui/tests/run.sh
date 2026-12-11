@@ -91,6 +91,8 @@ make -s -C "$HERE" tests/pbp-test >/dev/null && "$HERE/tests/pbp-test" "$OUT" 2>
 make -s -C "$HERE" tests/input-test >/dev/null && "$HERE/tests/input-test" 2> "$OUT/input-test.log" || { echo "FAIL the stick: $(grep FAIL "$OUT/input-test.log" | head -3)"; fail=1; }
 # the reader's text: encodings, line ends, a file that isn't text, the wrap
 make -s -C "$HERE" tests/textfile-test >/dev/null && "$HERE/tests/textfile-test" 2> "$OUT/textfile-test.log" || { echo "FAIL the reader's text: $(grep FAIL "$OUT/textfile-test.log" | head -3)"; fail=1; }
+# the JSON reader's strings: a \u escape that isn't four hex digits refused, a surrogate alone read as U+FFFD
+make -s -C "$HERE" tests/json-test >/dev/null && "$HERE/tests/json-test" 2> "$OUT/json-test.log" || { echo "FAIL the JSON reader's strings: $(grep FAIL "$OUT/json-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/gbarun-test >/dev/null && "$HERE/tests/gbarun-test" 2> "$OUT/gbarun-test.log" || { echo "FAIL the Game Boy Advance line beside GBA DS: $(grep FAIL "$OUT/gbarun-test.log" | head -3)"; fail=1; }
 # the translations: a line's %d takes a number only, not a game's or a file's name
 make -s -C "$HERE" tests/lang-raw-test >/dev/null && "$HERE/tests/lang-raw-test" "$OUT" 2> "$OUT/lang-raw-test.log" || { echo "FAIL the translations: $(grep FAIL "$OUT/lang-raw-test.log" | head -3)"; fail=1; }
