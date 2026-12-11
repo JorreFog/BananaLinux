@@ -11,7 +11,7 @@ Nothing is uploaded anywhere. `serve.py` is optional: it adds your themes folder
 plain editor's: Layers, Add, Files and Components on the left, both screens in the middle, the selected element and
 the theme's settings on the right, in light or dark (the system's, or the switch up top).
 
-**Online:** <https://jorrefog.github.io/BananaLinux/theme-studio/> (published from `main` by
+**Online:** <https://bananalinux.github.io/BananaLinux/theme-studio/> (published from `main` by
 `.github/workflows/pages.yml`, next to the Save Mover).
 
 ## Quick start
@@ -49,7 +49,7 @@ script). The engine's complaints are under **Problems**, in the status bar.
 
 Install a finished theme by putting `my-theme.json` (and its folder of pictures, kept beside it) into
 `banana/themes/` on the card, over file sharing or with the card in a computer, then pick it in
-**Settings > Display & sound > Theme**.
+**Settings > Look & sound > Theme**.
 
 ## Where your themes live
 

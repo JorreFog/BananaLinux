@@ -1,0 +1,282 @@
+From 889c4f90b293290b70a2e0df1fe27ffb29551dd8 Mon Sep 17 00:00:00 2001
+From: JorreFog <JorreFog@users.noreply.github.com>
+Date: Thu, 3 Dec 2026 10:50:59 +0100
+Subject: [PATCH] store: apps laid out their own way (root ".", their own
+ installer)
+
+The Store took a package with one folder, moved into dest. BananaOS's
+community apps are released as their authors made them:
+
+- a ports-style zip with a script and its folder side by side (Banana
+  Kana: "Banana Kana.sh" finds BananaKana/ beside itself): root "." (or
+  "") installs the whole package. Before, root "." failed with
+  "Invalid argument" (shutil.move of "x/.").
+- a .tar.gz with no folder, put in place by the app's own installer
+  (EasyCast / EasyPSP: runtime/<v>/<id>_update.py --setup <package>,
+  which checks the GPU module against the kernel, writes current,
+  userdata and its tile): "setup" (a command line with {package},
+  {dest}, {version}) and "setup_env" run it on the unpacked package
+  instead of the move; it must exit 0 and leave dest with check and
+  that version ("Its installer failed (n)" / "Wrong version inside"
+  otherwise), and the tile is the one it wrote unless launch or the
+  package has one.
+- "keep" inside a folder (BananaKana/progress-backup.txt): a remove
+  now keeps that file alone, not the whole folder it is in. Top-level
+  keeps are removed as before.
+
+An older Store reading a catalog with these refuses such an app
+("Package incomplete" / "Invalid argument") and changes nothing; the
+catalog entries also say requires.bananaos 0.6.0.
+---
+ store/README.md              |   3 +-
+ store/device/rocknixds-store | 145 ++++++++++++++++++++++++++---------
+ 2 files changed, 112 insertions(+), 36 deletions(-)
+
+diff --git a/store/README.md b/store/README.md
+index 64b64d2..987a017 100644
+--- a/store/README.md
++++ b/store/README.md
+@@ -160,7 +160,7 @@ The fields:
+ 
+ | Package (`app.json`, or `package` / `menu` in the catalog for a package without one) | Default |
+ |---|---|
+-| `root` | the package's one folder | the id |
++| `root` | the package's one folder (`.`: the whole package, for one with no folder of its own, as a ports-style zip with a script beside its folder) | the id |
+ | `dest` | where it's installed (under `/storage`) | `/storage/.config/rocknixds/<id>` |
+ | `check` | the file that says it's installed | `VERSION` |
+ | `version_file`, `version_match` | the app's own file that holds its version, and a regex whose first group is it (for an app that updates itself) | the folder's `VERSION` |
+@@ -172,6 +172,7 @@ The fields:
+ | `icon` | 32x32 PNG for its tile (else the catalog's) | none |
+ | `system`, `folder` | its ES system and the tile's folder | the id; `/storage/.config/rocknixds/apps/<id>` |
+ | `post_install`, `pre_remove` | scripts run after an install, before a remove | none |
++| `setup`, `setup_env` | the app's own installer, for an app that installs itself: a command line (and environment) with `{package}` (the unpacked package's folder), `{dest}` and `{version}`, run instead of the Store moving the package into `dest`. It must exit 0 and leave `dest` with `check` and that version; `entry` is the tile it writes itself, unless `launch` or the package has one | none |
+ | `ports` | without tiles (before 1.6), a line in Ports | true |
+ | `unit` | the systemd unit it runs in (as `dodakvarter-game`): no install or remove while it's up | none |
+ 
+diff --git a/store/device/rocknixds-store b/store/device/rocknixds-store
+index 8f342aa..13ed0d7 100755
+--- a/store/device/rocknixds-store
++++ b/store/device/rocknixds-store
+@@ -18,9 +18,11 @@ fails leaves the app as it was. refresh ends with OK or OFFLINE.
+ 
+ The catalog (store/catalog.json in the ROCKNIXDS repository; RNDS_STORE_CATALOG names another, a URL or a file) lists
+ every app: what it is, where its releases are (GitHub releases, a tag prefix and the package's file name, or a pinned
+-URL and sha256), and how its package is laid out. A package is a .tar.gz or a .zip with one folder; an app.json in that
+-folder can say the same things about its layout as the catalog does, and wins. A GitHub release's download is checked
+-against the sha256 GitHub lists for it, else the .sha256 file beside it. store/README.md has the whole format.
++URL and sha256), and how its package is laid out. A package is a .tar.gz or a .zip with one folder (or, root ".", the
++whole of it); an app.json in that folder can say the same things about its layout as the catalog does, and wins. An
++app with an installer of its own ("setup") is installed by that, run on the unpacked package. A GitHub release's
++download is checked against the sha256 GitHub lists for it, else the .sha256 file beside it. store/README.md has the
++whole format.
+ 
+ An app is installed when its folder (/storage/.config/rocknixds/<id> unless it says otherwise) holds the package's
+ check file; its version is the folder's VERSION (or what the app's own version file says, for an app that updates
+@@ -331,7 +333,9 @@ def layout(app, pkg=None):
+         "version_match": "",                                # itself): the regex's first group, else the file's text
+         "launch": "",                                       # a script in it the Store writes the tile's entry for
+         "banana_run": "",                                   # BananaOS: its launcher in the system (run-<app> <dest>)
+-    }
++        "setup": [],                                        # the app's own installer, run on the unpacked package
++        "setup_env": {},                                    # (a command line, {package} {dest} {version}) instead of
++    }                                                       # the Store moving it into dest
+     for src in (app.get("package"), app.get("menu"), pkg):
+         if isinstance(src, dict):
+             for k, v in src.items():
+@@ -345,6 +349,31 @@ def layout(app, pkg=None):
+     return lay
+ 
+ 
++def package_dir(x, lay):
++    """the package's folder in what was unpacked: its root, or the whole of it ("." or "": a package with no one folder
++    of its own, as a ports-style zip with its script and its folder side by side)"""
++    root = str(lay["root"] or ".")
++    return os.path.normpath(x if root == "." else os.path.join(x, safe_rel(root)))
++
++
++def setup_argv(lay, values):
++    """the app's own installer's command line ("setup") and its environment ("setup_env"), with {package}, {dest} and
++    {version} filled in, or None"""
++    argv, env = lay["setup"], lay["setup_env"] or {}
++    if not argv:
++        return None
++    if not (isinstance(argv, list) and all(isinstance(a, str) and a for a in argv) and isinstance(env, dict)
++            and all(isinstance(k, str) and re.match(r"^[A-Z_][A-Z0-9_]*$", k) and isinstance(v, str)
++                    for k, v in env.items())):
++        raise Fail("bad setup in the package's layout")
++
++    def fill(a):
++        for k, v in values.items():
++            a = a.replace("{%s}" % k, v)
++        return a
++    return [fill(a) for a in argv], {k: fill(v) for k, v in env.items()}
++
++
+ def safe_rel(p):
+     p = str(p)
+     if not p or p.startswith("/") or ".." in p.split("/"):
+@@ -832,10 +861,16 @@ def list_in_menu(app, lay):
+             f.write((LAUNCHER_BANANA if BANANA else LAUNCHER) % {
+                 "name": re.sub(r"[\r\n]", " ", app.get("name", app["id"])),
+                 "script": shq(os.path.join(P(lay["dest"]) if BANANA else lay["dest"], safe_rel(lay["launch"])))})
++    elif lay["setup"] and not os.path.exists(os.path.join(dest, safe_rel(entry))):
++        # an app whose own installer ("setup") put its entry in the tile's folder: that one, as it made it
++        if not os.path.isfile(os.path.join(folder, entry)):
++            raise Fail("Its installer made no tile")
++        tmp = None
+     else:
+         shutil.copyfile(os.path.join(dest, safe_rel(entry)), tmp)
+-    os.chmod(tmp, 0o755)
+-    os.replace(tmp, os.path.join(folder, entry))
++    if tmp:
++        os.chmod(tmp, 0o755)
++        os.replace(tmp, os.path.join(folder, entry))
+     fields = [("name", app.get("name", app["id"])), ("desc", app.get("description") or app.get("summary", ""))]
+     for k in MEDIA_KINDS:
+         m = (lay["media"] or {}).get(k)
+@@ -1091,19 +1126,24 @@ def install(app_id, version=None):
+         except (tarfile.TarError, zipfile.BadZipFile, OSError, EOFError):
+             raise Fail("Package damaged")
+         lay = layout(app)
+-        src = os.path.join(x, safe_rel(lay["root"]))
++        src = package_dir(x, lay)
+         man = load_json(os.path.join(src, "app.json"), None)
+         if man is not None:
+             if man.get("id", app_id) != app_id:
+                 raise Fail("Wrong app inside")
+             lay = layout(app, man)
++            src = package_dir(x, lay)
+         if not os.path.isdir(src):
+             raise Fail("Package incomplete")
+-        check = os.path.join(src, safe_rel(lay["check"])) if lay["check"] else ""
++        # an app with its own installer ("setup") puts itself in dest: its check and version are looked for there after
++        setup = setup_argv(lay, {"package": src, "dest": P(lay["dest"]), "version": v})
++        check = os.path.join(src, safe_rel(lay["check"])) if lay["check"] and not setup else ""
+         if check and not os.path.exists(check):
+             raise Fail("Package incomplete")
+         vf = os.path.join(src, "VERSION")
+-        if lay["version_file"]:
++        if setup:
++            pass
++        elif lay["version_file"]:
+             if own_version(src, lay) != v:
+                 raise Fail("Wrong version inside")
+         elif os.path.exists(vf):
+@@ -1134,21 +1174,10 @@ def install(app_id, version=None):
+                     unlist(PORTS, old_lay)
+             dest = P(lay["dest"])
+             os.makedirs(os.path.dirname(dest), exist_ok=True)
+-            new, old = dest + ".new", dest + ".old"
+-            shutil.rmtree(new, ignore_errors=True)
+-            shutil.rmtree(old, ignore_errors=True)
+-            shutil.move(src, new)
+-            # what an update leaves: the app's saves and settings, moved over from the copy there now
+-            if os.path.isdir(dest):
+-                for k in lay["keep"]:
+-                    k = safe_rel(k)
+-                    if os.path.lexists(os.path.join(dest, k)):
+-                        shutil.rmtree(os.path.join(new, k), ignore_errors=True)
+-                        os.makedirs(os.path.dirname(os.path.join(new, k)), exist_ok=True)
+-                        os.replace(os.path.join(dest, k), os.path.join(new, k))
+-                os.replace(dest, old)
+-            os.replace(new, dest)
+-            shutil.rmtree(old, ignore_errors=True)
++            if setup:
++                install_by_setup(app, lay, setup, v)
++            else:
++                move_in(src, dest, lay)
+             if lay["post_install"]:
+                 step("Setting it up")
+                 r = subprocess.run([os.path.join(dest, safe_rel(lay["post_install"]))], cwd=dest,
+@@ -1166,6 +1195,44 @@ def install(app_id, version=None):
+     out("DONE " + v)
+ 
+ 
++def install_by_setup(app, lay, setup, v):
++    """the app's own installer ("setup") run on the unpacked package: it puts the app in dest (its tile too, if it
++    makes one), as it does when the user runs it; then dest must hold that version"""
++    argv, extra = setup
++    dest = P(lay["dest"])
++    step("Running its installer")
++    r = subprocess.run(argv, cwd=os.path.dirname(dest), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
++                       stderr=subprocess.STDOUT, env=dict(os.environ, RNDS_STORE_APP=app["id"], RNDS_STORE_VERSION=v,
++                                                          RNDS_STORE_DEST=dest, **extra))
++    tail = [l for l in r.stdout.decode("utf-8", "replace").splitlines() if l.strip()][-3:]
++    for l in tail:                                  # (its own "STEP" lines, as the Store's)
++        out("STEP " + re.sub(r"^STEP\s+", "", l.strip())[:200])
++    if r.returncode != 0:
++        raise Fail("Its installer failed (%d)" % r.returncode)
++    have = installed_version(app)
++    if have != v:
++        raise Fail("Wrong version inside" if have else "Its installer installed nothing")
++
++
++def move_in(src, dest, lay):
++    """the package's folder made the app's (dest), with what an update keeps moved over from the copy there now"""
++    new, old = dest + ".new", dest + ".old"
++    shutil.rmtree(new, ignore_errors=True)
++    shutil.rmtree(old, ignore_errors=True)
++    shutil.move(src, new)
++    # what an update leaves: the app's saves and settings, moved over from the copy there now
++    if os.path.isdir(dest):
++        for k in lay["keep"]:
++            k = safe_rel(k)
++            if os.path.lexists(os.path.join(dest, k)):
++                shutil.rmtree(os.path.join(new, k), ignore_errors=True)
++                os.makedirs(os.path.dirname(os.path.join(new, k)), exist_ok=True)
++                os.replace(os.path.join(dest, k), os.path.join(new, k))
++        os.replace(dest, old)
++    os.replace(new, dest)
++    shutil.rmtree(old, ignore_errors=True)
++
++
+ def resolve_version(app, version, cache):
+     rel = app.get("release") or {}
+     if rel.get("url"):
+@@ -1202,17 +1269,7 @@ def remove(app_id):
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+         unlist(lay["folder"], lay)
+         unlist(PORTS, lay)
+-        keep = set(safe_rel(k).split("/")[0] for k in lay["keep"])
+-        for f in os.listdir(dest):
+-            if f in keep:
+-                continue
+-            p = os.path.join(dest, f)
+-            if os.path.isdir(p) and not os.path.islink(p):
+-                shutil.rmtree(p)
+-            else:
+-                os.remove(p)
+-        if not os.listdir(dest):
+-            os.rmdir(dest)
++        remove_but(dest, [safe_rel(k).strip("/").split("/") for k in lay["keep"]])
+         # the tile's folder, once nothing but the list and its empty pictures folder are left
+         folder = P(lay["folder"])
+         imgs = os.path.join(folder, "images")
+@@ -1225,6 +1282,24 @@ def remove(app_id):
+     out("DONE")
+ 
+ 
++def remove_but(d, keep):
++    """everything in d but what keep names (paths as lists of names; a path in a folder keeps that and the folders on
++    its way, not the rest of them), then d itself once it's empty"""
++    for f in os.listdir(d):
++        if [f] in keep:
++            continue
++        p = os.path.join(d, f)
++        inner = [k[1:] for k in keep if len(k) > 1 and k[0] == f]
++        if inner and os.path.isdir(p) and not os.path.islink(p):
++            remove_but(p, inner)
++        elif os.path.isdir(p) and not os.path.islink(p):
++            shutil.rmtree(p)
++        else:
++            os.remove(p)
++    if not os.listdir(d):
++        os.rmdir(d)
++
++
+ # ---- refresh, list, status ----------------------------------------------------------------------------------------
+ def packaged_catalog():
+     """the catalog that came with the Store (beside it; the repository's in a checkout), with where it is"""
+-- 
+2.56.1
+

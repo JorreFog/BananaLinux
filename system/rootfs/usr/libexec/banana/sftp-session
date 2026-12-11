@@ -1,0 +1,26 @@
+#!/bin/sh
+# File sharing's SFTP: the login shell of the share's name (ssh sftp-on puts it in /etc/passwd), which runs the SFTP
+# server and nothing else, whatever the client asked for (a shell or a command gets the server all the same, which
+# only an SFTP client understands). The server sees the cards as /banana (the card) and /sd2 (the second card), with
+# the files the share hides (Wi-Fi's, the accounts', Files' servers' passwords, the Home server's pairing and its
+# token, the SSH host key) empty and read-only.
+# The entire SSH key directory is hidden read-only too, so a share login cannot replace root's authorized_keys. All
+# that in a mount namespace of the session's own; then the server chroots there and becomes nobody (the card's exFAT
+# lets anyone write: uid=0,fmask=0000).
+exec unshare -m /bin/sh -c '
+V=/run/banana/sftp-view
+mount --make-rprivate / &&
+mount -t tmpfs -o mode=0755,size=64k sftp $V &&
+mkdir $V/banana && mount --bind /data $V/banana || exit 1
+if grep -q " /run/sd2 " /proc/mounts; then mkdir $V/sd2 && mount --bind /run/sd2 $V/sd2; fi
+# Hide the whole directory, not just files that exist at session start: otherwise SFTP could create a future root key.
+mkdir $V/empty-ssh &&
+mount --bind $V/empty-ssh $V/banana/banana/ssh &&
+mount -o remount,bind,ro $V/banana/banana/ssh || exit 1
+for f in banana/accounts.conf banana/wifi.conf banana/nas.conf banana/nas.key banana/ra.token \
+        banana/romsync.json banana/romsync.json.new; do
+    [ -f $V/banana/$f ] && { mount --bind /run/banana/sftp/empty $V/banana/$f || exit 1; }
+done
+mount -o remount,ro $V || exit 1
+exec /usr/libexec/gesftpserver --chroot $V --user nobody
+'

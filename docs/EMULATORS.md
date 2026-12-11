@@ -11,6 +11,21 @@ id. The commands are the launchers in `/usr/libexec/banana/`: one per emulator (
 `run-retroarch`), and `run-nds`, which picks the DS emulator chosen in Settings > Nintendo DS > Emulator
 (`nds_emulator` in `banana/settings.conf`) or whichever is installed.
 
+A system can also have a `pick` command, for a program that plays only some of its games: banana-ui runs it just
+before the game starts, with `%ROM%` and `%SYSTEM%` filled in as for `run` (and `BANANA_ROM`, `BANANA_SYSTEM` set).
+If it exits 0 having printed a line, that line is this game's run command, and everything decided from the run
+command (the game panel beside a RetroArch game, the recorder's launcher name) goes by it. Otherwise (nothing
+printed, another exit code, or no answer in 3 seconds, when it is stopped) the system's own `run` is used, as if
+there were no `pick`. A line naming one of the menu's own pages (`banana:...`) isn't taken. So an app can take the
+games it supports and leave the rest exactly as they were, with one key in the card's `banana/systems.conf`:
+
+```
+[gba]
+pick = bash '/data/store/apps/gbads/banana-play.sh' --pick %ROM%
+```
+
+The pick should answer quickly (it runs while the menu waits) and print nothing for a game it doesn't take.
+
 Before the launcher runs, banana-ui has:
 
 - closed its display (it is no longer DRM master; both panels are free), closed the input devices and the sound
@@ -59,7 +74,7 @@ The launcher runs in its own session (`setsid`), with signals at their defaults 
 |---|---|
 | Games | `/data/roms/<system>` (`folder` in `systems.conf`); `.zip` ROMs are the emulator's to read |
 | BIOS files | `/data/bios` (DS: `bios7.bin`, `bios9.bin`, `firmware.bin` if the emulator wants them) |
-| Saves and states | `/data/saves/<system>`, `/data/states/<system>` (DraStic keeps its own in `/data/drastic`) |
+| Saves and states | Saves: `/data/saves/nds` (BananaDS), `/data/saves/gba` (every GBA core), `/data/saves/gameandwatch`, and the one flat `/data/saves` for RetroArch's and BananaFront's other systems (below), with PICO-8's cart data in `/data/saves/cdata`. States: `/data/states/nds`, `/data/states/gameandwatch`, and `/data/states/<core>`, the core's own name, for RetroArch and BananaFront, which keep the same files (the GBA cores too). DraStic keeps both in `/data/drastic` (`backup/`, `savestates/`) |
 | The emulator's own files | `/data/<emulator>` (settings it writes, per-game memory) |
 | Logs | `/data/banana/logs/<emulator>/` (readable on a computer; keep them small) |
 | Screenshots | `/data/screenshots` |
@@ -67,22 +82,72 @@ The launcher runs in its own session (`setsid`), with signals at their defaults 
 Everything under `/usr` is read-only: an emulator that writes next to itself (DraStic) is copied to `/data`
 first by its launcher.
 
-RetroArch and BananaFront keep every system's saves in one folder, `/data/saves/<game>.srm` (0.5.3 on: before, a
-folder per core, `/data/saves/gpSP`, `/data/saves/mGBA`...; `saves-flat` moves those once, the old files kept in
-`banana/saves-legacy`), except for the Game Boy Advance: every GBA core uses `/data/saves/gba/<game>.srm`
-(run-retroarch, run-bananafront), so a game can switch between gpSP and mGBA (Settings > Other systems) with the
-same save. A GBA game with no save there yet gets a copy of its newest non-blank one from a core's folder, or of
-`/data/saves/<game>.srm` when no other system has a game of that name (a save copied there by hand, or by the Save
-Mover before it knew); those files stay as they were. States stay per core (their formats differ).
+RetroArch and BananaFront keep every system's saves in the one flat `/data/saves` since 0.5.3: run-retroarch turns
+RetroArch's sorting by core off at every start, and `saves-flat` moves what a core's folder from before then still
+holds, once a boot (the launchers run it at each start, and the home server's sync before it decides anything, until a
+run has moved everything). The file it moves is kept in `banana/saves-legacy/<core>/`, and a flat one it replaces in
+`banana/saves-legacy/replaced/`. Two saves of one name that it can't give to one game stay where they are.
 
-The two DS emulators share their in-game saves: `nds-saves`, run by both launchers before a game, writes the
-newer of DraStic's `drastic/backup/<game>.dsv` and BananaDS's `saves/nds/<game>.sav` over the other in its own
-form. DraStic's `.dsv` is the raw save; a `.dsv` from DeSmuME (a card scraped under another firmware) carries
-DeSmuME's footer, which `nds-saves` reads (`padded_size`, 36 bytes from the end) and leaves off for BananaDS.
-The size is kept exactly — melonDS picks the save memory from the ROM, and a file of another size is what makes a
-game report its save data as corrupted — and the file replaced is kept as `.bak`. A newer file under 512 bytes is
-no save (the smallest, a 4 Kbit EEPROM's, is 512): it never goes over one with something in it, which goes over it
-instead (#96). The emulators' own save states (`.dss`, `.mst`) are not shared.
+The Game Boy Advance is the exception: every GBA core uses `/data/saves/gba/<game>.srm` in either frontend, so a game can
+switch between gpSP, mGBA and BananaGBA (Settings > Other systems) with the same save. Those three write it as 128 KB,
+0xFF past the game's data: gpSP always did, and BananaOS's mGBA and BananaGBA, mGBA's fork, are patched to
+(`buildroot/package/libretro-mgba`, `buildroot/package/libretro-bananagba`), because upstream's writes the size the game
+reached in that session, which cut a 128 KB Flash save to 64 KB when the game stayed in its first bank, and an 8 KB
+EEPROM save to 512 bytes when it stayed in its first 512, the rest gone from the file. The other GBA cores (VBA Next,
+VBA-M, Meteor) write what their upstream does. `saves-flat` moves the GBA cores' old folders there as it does the rest;
+while that move hasn't gone through, a game with no save there yet gets a copy of its newest non-blank one from a core's
+folder (`gba-seed`, which both frontends' launchers run), or of `/data/saves/<game>.srm` when no other system has a
+game of that name on either card (a save copied there by hand, or by the Save Mover before it knew); that file stays as
+it was. States stay per core (their formats differ).
+
+RetroArch's automatic slot (`<game>.state.auto`, Quick resume) belongs with the save it was made from: when the home
+server's sync puts another save in place, the game's automatic states are removed, in each GBA core's folder for a GBA
+save, since loading one over the new save would put the old save's memory back and RetroArch would write that over the
+new save at the game's end. A save in the flat `/data/saves` doesn't say which core it is, so the automatic state of
+that name goes from every core's folder under `/data/states` but the DS's: another system's game of the same file name
+(a NES and a Game Boy Pac-Man, which share the one flat save too) loses its Quick resume spot with it, a resume spot at
+most, never a save.
+
+The two DS emulators share their in-game saves: `nds-saves`, run by both launchers before a game (and by the home
+server's sync, before it looks at a DS save and after it puts one in place), writes whichever of DraStic's
+`drastic/backup/<game>.dsv` and BananaDS's `saves/nds/<game>.sav` changed since the two last agreed over the other, in
+its own form. Which one changed is told by content, never by the files' times (the handheld's clock is lost with its
+battery, and a file dated in the future would win every comparison): the MD5 of the raw save the two last held is kept
+in `banana/nds-saves/<game>.md5`. Two that differ with no record yet (a card from before the record) go by the files'
+times, this once, at whichever run meets them first, a game's start or a sync; a record there but unreadable (a power
+cut while it was written) holds two saves that differ like both changed, until they agree or a start settles them, which
+writes it again.
+
+None of this needs a home server: the launchers run it on every card. The file replaced is kept first, in
+`banana/save-vault/saves/nds/<game>/` (the vault the sync uses, there without one too), the same bytes once, never
+removed by BananaOS; the quick-resume state of the emulator whose save is replaced is removed before the save changes,
+since it would put the old save's memory back. A save that can't be read is never taken for one that isn't there:
+neither is touched, nor are they when the vault can't keep the one to be replaced, and the emulator starts regardless.
+Both changed since they last agreed (one played in each with a copy that failed between, a save edited by hand): the
+emulator starting plays its own and gives the other its bytes, the other's kept in the vault, said in the launcher's
+log. Each file is written beside its name under a name of `nds-saves`' own (ending `.tmp`, which nothing counts as a
+save, a cut run's cleared by the next), the card synced, then renamed over, so the power going at any point leaves the
+kept copy whole before the save it was kept for changes. What a paired sync adds, holding a pair that both changed
+until the game's next start and leaving out of that sync a game whose two couldn't be brought together, is in
+[ARCHITECTURE.md](ARCHITECTURE.md) ("Saves and a home server").
+
+A `.dsv` is in DeSmuME's format, whether DraStic, DeSmuME or a card scraped under another firmware wrote it: the raw
+save followed by DeSmuME's 122-byte footer (40 bytes from an older DraStic, without its text line), known by its last 16
+bytes, `|-DESMUME SAVE-|`; a file without them is the raw save as it is. `nds-saves` leaves the footer off for BananaDS
+when its fields add up: version 0, 20 bytes from the end, and `padded_size`, 36 bytes from the end, the file less the
+footer. A `.dsv` of 512 bytes or more whose footer doesn't add up, or whose raw save has a size no DS save has (512
+bytes to 8 MiB, a power of two), is left as it is, said, and the sync holds the game, saying why on Manage saves, with
+nothing to choose until its owner has looked at the file. DraStic also reads a raw save with no footer, which is what it
+gets back, and what the vault keeps of a `.dsv` it replaces. The home server's sync takes a `.dsv` the same way: another
+device's DraStic save comes in as the raw save. The raw size is kept as it is: melonDS sizes the save memory from its
+game list, not from the file, and quietly cuts short or pads with `0xFF` a file of another size. A save under 512 bytes
+is no save (the smallest, a 4 Kbit EEPROM's, is 512): it never goes over one with something in it, and the other's goes
+over it (#96). The emulators' own save states (`.dss`, `.mst`) are not shared.
+
+With RomM, states sync only when `homesync_states` is on, and DraStic's (`drastic/savestates`) don't sync at all. A
+state from the server is never put in place by itself: it goes to the vault (`banana/save-vault/states`), because
+loading one puts the game's memory back over a newer battery save. Settings > Network > Home server > Manage saves can
+put one back, as a choice. Romhost's Homeport decides for itself which states move, and places them.
 
 ## Settings
 
@@ -108,9 +173,39 @@ microphone, the menu, a DS button: controls_a, then controls_b), the screens' sw
 `DSFLIP_SWAP_BUTTONS`. DraStic's save and load state controls always have a button, joystick buttons 30 and 31 (no pad
 has them) when none of the four is set to them: SuperDrastic presses them for F + R and F + L, its menu's Save and
 Load and Quick resume (`buildroot/patches/superdrastic/0001-*`). Those lines of `drastic.cfg` are Banana's, set again
-at every start; the rest of DraStic's buttons stay its own menu's.
+at every start; the rest of DraStic's buttons stay its own menu's. **Swap A and B** and **Swap X and Y** (`nds_swap_ab`,
+`nds_swap_xy`; one row for both pairs before #343, so a card from then gets `nds_swap_xy` from `nds_swap_ab` at the
+menu's start, and the launchers read a missing `nds_swap_xy` as `nds_swap_ab`) swap each pair in both emulators.
 
-The other systems have a **Buttons** page too (Settings > Other systems > Buttons; one page for each system, `ra_btn_l2.<system>` ... `ra_btn_r3.<system>` and `ra_swap_ab.<system>`): L2,
+Settings > Other systems starts with what every system's games share (Frontend, Screen, Second screen, Picture &
+sound, Quick resume, RetroAchievements), then **Per system configurations**: every system as "Manufacturer - System"
+(Commodore - 64 ... Sony - PlayStation, by manufacturer then system), each opening its own page. A system's page has its **Emulator** (`core.<system>`), then its own **Screen**, **Second screen**,
+**Shader** and **Screen border** (`ra_screen.<system>`, `retroarch_panel.<system>`, `ra_shader.<system>`,
+`ra_border.<system>` in `banana/settings.conf`; Quick resume stays one setting for all), each **Same as all** at
+first: no line, and the general value is used (the choice shows it in brackets). `run-retroarch` and `run-bananafront`
+read a system's own value first (`own`); banana-ui does for the screen it lends the game and the game panel. A
+system's own screen goes into RetroArch's appended config for that game only, and `retroarch.cfg` keeps the
+general one.
+
+**Picture size** (`ra_scale`, Picture & sound, and `ra_scale.<system>`): Default (as RetroArch has it), Fit (the
+game's shape, as large as fits), Pixel perfect (the largest whole-number size) or Full screen (both panels are 4:3).
+RetroArch gets it as appended lines for that game (put back after it, as the screen border's keys are), BananaFront
+as `--scale`, and PlayStation in PCSX-ReARMed's own override (which has the last word there). A screen border has its
+own size and wins. **Colour correction** (Game Boy Advance, Game Boy Color: `ra_colour.<system>`) and **Game Boy
+palette** (Game Boy: `ra_gb_palette.gb`: grey, green, pocket, gbc, sgb) are the emulators' own options:
+`ra-coreopts` writes them into the core's options file (`retroarch/config/<core>/<core>.opt`, which BananaFront reads
+too) for gpSP, mGBA and BananaGBA, Gambatte, Gearboy and VBA-M. "Emulator's own" takes Banana's line out again, unless
+it was changed in RetroArch's menu since (`banana/.ra-coreopts` remembers what Banana wrote).
+
+**Per game configurations**: X on another system's game (its game page) has its system page's rows for that game only
+(Emulator, Screen, Second screen, Shader, Screen border, Picture size, and Colour correction or Game Boy palette where
+its system has them), each **Same as system** at first, showing what the system has now. A game's choice is a line in
+`banana/ra-per-game-<row>.conf` (`core`, `screen`, `panel`, `shader`, `border`, `scale`, `colour`, `gb_palette`):
+`<system>/<ROM file name> = <value>`, as the DS games' `nds-per-game*.conf`. The launchers' `own` (and `pg`),
+`ra-coreopts`, `run-ps1` and banana-ui's game start look for the game's line first, then the system's, then the
+general one. The buttons stay per system.
+
+The other systems have their buttons too, on each system's page (Settings > Other systems > Per system configurations > the system; `ra_btn_l2.<system>` ... `ra_btn_r3.<system>`, `ra_swap_ab.<system>` and `ra_swap_xy.<system>`, the A/B and X/Y swaps apart since #343 as on the DS page): L2,
 R2, L3 or R3 pressed alone does a job of RetroArch's instead of the game's button (fast-forward on and off, save or
 load a state, the menu, pause, a screenshot, nothing; R2 fast-forwards by default). RetroArch's own hotkeys only work
 with F held, so `run-retroarch` lists the jobs in `/run/banana/ra-buttons` and moves those buttons' RetroPad binds to
@@ -126,7 +221,7 @@ run only); a PlayStation game with the core's DualShock pad keeps its analog sti
 ## BananaDS
 
 BananaDS (melonDS's core with SuperDrastic's display path, governor and sound; `bananads/` in
-github.com/JorreFog/SuperDrastic) is in both images. Settings > Nintendo DS > Emulator switches the DS shelf to it
+github.com/Bananalinux/SuperDrastic) is in both images. Settings > Nintendo DS > Emulator switches the DS shelf to it
 (`nds_emulator = bananads` in `banana/settings.conf`); DraStic stays the default until BananaDS has run on the
 handhelds themselves.
 
@@ -161,7 +256,7 @@ every `BANANADS_<KEY>` as the setting `<key>`, over `/data/bananads/bananads.con
 BANANADS_TOP      the top panel's connector            BANANADS_TOUCH       the bottom touchscreen's sysfs name
 BANANADS_DATA     /data/bananads                        BANANADS_LOGDIR      /data/banana/logs/bananads
 BANANADS_SAVES    /data/saves/nds                       BANANADS_STATES      /data/states/nds
-BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds or .zip)
+BANANADS_BIOS     /data/bios                            argument 1           the ROM (.nds, .zip or .7z)
 BANANADS_FRONTEND kms                                   BANANADS_LOG_FILE    logs/bananads/bananads.log (.1: the last)
 BANANADS_SAVE_DIR /data/saves/nds                       BANANADS_STATE_DIR   /data/states/nds
 BANANADS_RENDER_RENDERER gengis (always)                DSFLIP_SHADER_DIR    SuperDrastic's shaders
@@ -195,7 +290,8 @@ nothing more, in the same files, so a game goes on in either:
   always stay on RetroArch.
 - **Picture:** the game panel by banana-ui's DRM lease (+ a free overlay plane for pop-ups), else DRM master on the
   panel RetroArch's `video_monitor_index` names. The display plane scales the core's own picture (no GPU); with
-  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder).
+  `ra_shader` the GPU draws libretro's zfast-lcd / zfast-crt / sharp-bilinear (SuperDrastic's shader folder);
+  `auto` (Display appropriate) takes each system's look from its `display` in systems.conf, by `shader-look`.
 - **Sound:** ALSA `default` at 48 kHz, `ra_audio_latency`'s buffer, dynamic rate control against the panel's refresh.
 - **Files:** RetroArch's names and formats: saves `/data/saves/<game>.srm` (`/data/saves/gba` for every GBA
   core), states `/data/states/<core>/<game>.state[N]` (RASTATE in RZIP) + `.png` thumbnails, `.state.auto` for Quick
@@ -230,8 +326,8 @@ fallback, as for the rest):
   `[c64]` in `systems.conf` takes `.d64`, `.d71`, `.d81` disks, `.tap` and `.t64` tapes, `.prg` programs, `.crt`
   cartridges, and zip/7z archives. VICE wants keys for most things (autostart, `LOAD"*",8,1`, a trainer's menu):
   BananaFront gives it the handheld's on-screen keyboard (F + B, below) or a USB/Bluetooth one. Saves are
-  `/data/saves/<game>.srm` (VICE's own save format) and states `/data/states/VICE x64sc/`, where
-  RetroArch's VICE core keeps them too.
+  `/data/saves/<game>.srm` (VICE's own save format) and states `/data/states/VICE x64sc/`, where RetroArch's VICE
+  core keeps its own too.
 - **ZX Spectrum** (`fuse`, package `buildroot/package/libretro-fuse`): Fuse. `[zxspectrum]` takes `.tap` and `.tzx`
   tapes, `.z80`, `.sna` and `.szx` snapshots, `.dsk` and `.trd` disks, and zip/7z archives. Fuse has libretro's
   on-screen keyboard (SELECT opens it); BananaFront's F + B keyboard works there too, and either is what keyword
@@ -273,11 +369,11 @@ same files as libretro-fceumm's: switching cores loses nothing.
 
 ## BananaSNES
 
-BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/JorreFog/BananaSNES) is Snes9x (the libretro port, the core
+BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/Bananalinux/BananaSNES) is Snes9x (the libretro port, the core
 0.5.0 ships) tuned for the two handhelds and run by BananaFront. Snes9x's licence allows free distribution only, so BananaSNES is free
 too; the credit for the emulation is the Snes9x authors' (`LICENSE` in the repo).
 
-- **Chosen** per system in Settings > Other systems > Super Nintendo > core (BananaSNES next to Snes9x); the default stays Snes9x in RetroArch until
+- **Chosen** per system in Settings > Other systems > Per system configurations > Nintendo - Super Nintendo > Emulator (BananaSNES next to Snes9x); the default stays Snes9x in RetroArch until
   it is switched after the tests on both handhelds. Chosen, BananaSNES runs in BananaFront even with Frontend on Auto (`run-retroarch`).
 - **What differs from Snes9x**: only changes that measured faster on the handhelds' stress ROM and left the picture and sound bit-identical
   (checked on 70 example ROMs and the stress ROM's three variants, and EarthBound's first minute on the Plus): a lazily advanced SPC700 timer set,

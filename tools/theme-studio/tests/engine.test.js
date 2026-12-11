@@ -39,6 +39,9 @@ const now = execFileSync("sh", [path.join(STUDIO, "wasm", "sources.sh")]).toStri
 if (!build || build[1] !== now) {
   console.log("  NOTE banana-engine.js was built from other sources (" + (build ? build[1] : "?") + ", now " + now +
     "): rebuild it with sh tools/theme-studio/wasm/build.sh (the pictures below say whether it matters yet)");
+  // (on GitHub, a warning on the run's page too: the hash takes in every header in ui/src, so most changes there
+  // make it stale without changing a picture, and a failure on each would make CI red for no fault)
+  if (process.env.GITHUB_ACTIONS) console.log("::warning file=tools/theme-studio/wasm/banana-engine.js::built from other sources than these: rebuild it with wasm/build.sh");
 } else console.log("  banana-engine.js is current with the engine's sources (" + now + ")");
 
 // a PNG (8-bit RGB or RGBA, not interlaced) -> RGB bytes
@@ -84,6 +87,12 @@ function png(w, h, rgb) {
     if (r.status !== 0 || !fs.existsSync(path.join(UI, "banana-ui"))) { console.log("  (skipped the native comparison: ui/banana-ui doesn't build here)"); }
   }
   const native = fs.existsSync(path.join(UI, "banana-ui"));
+  // banana-ui draws this PC's battery and Wi-Fi (/sys/class/power_supply, /sys/class/net/wlan0) and the wasm engine
+  // draws neither, so on a laptop every theme differed by the battery and the Wi-Fi bars. banana-ui runs in a mount
+  // namespace of its own with both hidden where the kernel allows one (unshare -rm); CI's runner has neither anyway
+  const HIDE = 'for d in /sys/class/power_supply /sys/class/net; do [ ! -d "$d" ] || mount -t tmpfs none "$d" || exit 1; done; exec "$0" "$@"';
+  const isolated = native && spawnSync("unshare", ["-rm", "sh", "-c", HIDE, "true"]).status === 0;
+  if (native && !isolated) console.log("  (banana-ui runs without a namespace of its own: unshare -rm isn't allowed here)");
   const work = fs.mkdtempSync(path.join(os.tmpdir(), "banana-engine-test-"));
   if (native) execFileSync("sh", [path.join(UI, "tests/fixture.sh"), path.join(work, "fx")], { stdio: "ignore" });
 
@@ -97,6 +106,26 @@ function png(w, h, rgb) {
     touch: B.cwrap("bt_touch", "number", ["number", "number", "number", "number"]), view: B.cwrap("bt_view", "number", []),
     system: B.cwrap("bt_system", "number", []), pixels: B.cwrap("bt_pixels", "number", ["number"]),
   };
+
+  // the native build reads the library the wasm build carries (its /fx: the games, the box art, systems.conf), not
+  // one fixture.sh draws here: fixture.sh drew the box art's titles with ImageMagick's default font, so on another
+  // computer the covers were other pictures, and comic-panel, coral-reef, felt-table, vinyl-lounge, hillside and
+  // turntable (the themes that show a cover's title big enough) differed by 90 to 1283 pixels with nothing wrong in
+  // either engine. It names Inter now, but the engine's covers are the ones drawn when it was built, and ImageMagick's
+  // and FreeType's versions still draw text a little apart. fixture.sh still gives the native run its fresh data
+  // (play stats, the favourite) each time
+  const fxRoms = path.join(work, "fx-roms"), fxSystems = path.join(work, "fx-systems.conf");
+  if (native) {
+    (function copy(from, to) {
+      fs.mkdirSync(to, { recursive: true });
+      for (const n of B.FS.readdir(from)) {
+        if (n === "." || n === "..") continue;
+        const f = from + "/" + n;
+        if (B.FS.isDir(B.FS.stat(f).mode)) copy(f, path.join(to, n)); else fs.writeFileSync(path.join(to, n), B.FS.readFile(f));
+      }
+    })("/fx/roms", fxRoms);
+    fs.writeFileSync(fxSystems, B.FS.readFile("/fx/systems.conf"));
+  }
 
   for (const size of ["640x480", "1024x768"]) {
     const [W, H] = size.split("x").map(Number);
@@ -129,10 +158,12 @@ function png(w, h, rgb) {
       fs.copyFileSync(file, path.join(nd, "theme.json"));
       if (fs.existsSync(side) && fs.statSync(side).isDirectory()) fs.cpSync(side, path.join(nd, path.basename(side)), { recursive: true });
       execFileSync("sh", [path.join(UI, "tests/fixture.sh"), path.join(work, "fx")], { stdio: "ignore" });
-      spawnSync(path.join(UI, "banana-ui"), ["--headless", path.join(nd, "out-"), "--size", size,
+      const nativeArgs = ["--headless", path.join(nd, "out-"), "--size", size,
         "--assets", path.join(UI, "assets/rnds"), "--banana", path.join(UI, "assets/banana"),
-        "--systems", path.join(ROOT, "system/rootfs/etc/banana/systems.conf"), "--roms", path.join(work, "fx/roms"),
-        "--data", path.join(work, "fx/data"), "--theme", path.join(nd, "theme.json"), "--script", SCRIPT], { encoding: "utf8" });
+        "--systems", fxSystems, "--roms", fxRoms,
+        "--data", path.join(work, "fx/data"), "--theme", path.join(nd, "theme.json"), "--script", SCRIPT];
+      if (isolated) spawnSync("unshare", ["-rm", "sh", "-c", HIDE, path.join(UI, "banana-ui"), ...nativeArgs], { encoding: "utf8" });
+      else spawnSync(path.join(UI, "banana-ui"), nativeArgs, { encoding: "utf8" });
       let worst = 0, where = "";
       for (const shot of shots.trim().split("\n")) {
         for (const s of ["top", "bot"]) {

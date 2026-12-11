@@ -8,6 +8,10 @@ SDL2_CONF_OPTS += --enable-video-dummy
 # (patches/sdl2) puts each frame on the panels (SDL_BANANA_PANELS)
 SDL2_CONF_OPTS += --enable-video-offscreen
 
+# gesftpserver's --chroot and --user (File sharing's SFTP sessions: usr/libexec/banana/sftp-session), which only its
+# daemon mode builds
+GESFTPSERVER_CONF_OPTS += --enable-daemon
+
 # The RG DS's drivers that mainline doesn't have, built into the kernel (no module loading before the menu): the
 # generic DSI panel driver both panels use, and the ADC joypad driver for the sticks and buttons. Plus the two
 # handhelds' device trees, from ROCKNIX (tools/sync-rocknix-hw.sh), with Banana's changes to them (dts-patches: the
@@ -26,7 +30,7 @@ define BANANA_LINUX_RGDS_DRIVERS
 	cp $(BANANA_RGDS)/kernel/panel-generic-dsi.c $(LINUX_DIR)/drivers/gpu/drm/panel/
 	grep -q panel-generic-dsi.o $(LINUX_DIR)/drivers/gpu/drm/panel/Makefile || \
 		echo 'obj-$$(CONFIG_DRM_MIPI_DSI) += panel-generic-dsi.o' >> $(LINUX_DIR)/drivers/gpu/drm/panel/Makefile
-	cp $(BANANA_RGDS)/kernel/rocknix-singleadc-joypad.c $(BANANA_RGDS)/kernel/rocknix-joypad.h $(LINUX_DIR)/drivers/input/joystick/
+	cp $(BANANA_RGDS)/kernel/rocknix-singleadc-joypad.c $(BANANA_RGDS)/kernel/rocknix-joypad.h $(BANANA_RGDS)/kernel/rocknix-joypad-cal.h $(LINUX_DIR)/drivers/input/joystick/
 	grep -q rocknix-singleadc-joypad.o $(LINUX_DIR)/drivers/input/joystick/Makefile || \
 		echo 'obj-$$(CONFIG_INPUT_JOYSTICK) += rocknix-singleadc-joypad.o' >> $(LINUX_DIR)/drivers/input/joystick/Makefile
 	cp $(BANANA_RGDS)/dts/*.dts $(LINUX_DIR)/arch/arm64/boot/dts/rockchip/

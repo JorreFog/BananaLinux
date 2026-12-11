@@ -40,8 +40,10 @@ found to write the card incorrectly, and the handheld then fails to boot.
 
 A build's `banana-<handheld>-<version>.update.tar` goes in `banana/updates/` on the card (from a computer, or over
 Wi-Fi with Settings > File sharing on); Settings > System > Updates > Update lists it, A twice writes it to the card's other
-system slot and checks it, A restarts into it. The version before stays on the card: Settings > System >
-Previous version restarts into it. Nothing on the data partition (games, saves, settings) is touched by either.
+system slot and checks it, A restarts into it. The version before stays on the card: if the new one doesn't reach
+the menu in two minutes, Banana restarts into the version before by itself, and Settings > System >
+Previous version switches back by hand. Nothing on the data partition (games, saves, settings) is touched by
+either. [BOOT-GUARD.md](BOOT-GUARD.md) has what the guard can and cannot save.
 
 ## When something is wrong
 
@@ -50,18 +52,24 @@ Everything Banana knows about a boot is in `banana/logs/` on the card (put it in
 | File | What |
 |---|---|
 | `boot.txt` | the milestones, in seconds since the kernel started: init, rcS, the data partition, the panels, the menu |
+| `boot-progress.txt` | the same milestones, copied to the card every 2 s for up to 3 minutes, or until the menu is up; `.1.txt` is the boot before, so a boot that hangs says where |
 | `dmesg.txt` | the kernel's log (`dmesg.1.txt`: the boot before) |
 | `banana-ui.log` | the menu's log (`.1`: the run before) |
 | `sleep.log` | one line per sleep: how long it took to fall asleep, how long it slept, why it woke, how long the way back took |
 | `sleep-devices.log` | with `sleep_debug = yes` in `banana/bananad.conf`: every device's suspend and resume time, slowest first |
 | `superdrastic/` | SuperDrastic's logs |
 
-`banana/panel-tune.txt` says what the panel tuner did to the refresh rate on the first boot.
+`banana/panel-tune.txt` says what the panel tuner did to the refresh rate on the first boot. `BANANA-BOOT/rolled-back`
+or `rollback-failed` on the boot partition says why Banana did or didn't go back to the version before by itself
+([BOOT-GUARD.md](BOOT-GUARD.md)).
 
 Send those files back and say what you saw. Some cases:
 
 - **Black screens, and no `BANANA` drive on the computer afterwards**: the kernel or init never got far enough to
   make the data partition. Only a serial console tells more (the RG DS's UART at 1500000 baud, `ttyS2`).
+  Before that, try another microSD card, written again: in several reports (#183, #267, #311) the same image
+  started from one card and not from another on the same handheld (the card that came with the handheld among the
+  ones that didn't), or only after the card was taken out and put back. Why isn't known yet.
 - **Black screens, but the `BANANA` drive is there**: `banana/logs/banana-ui.log` and `dmesg.txt` say why the menu
   couldn't open the panels.
 - **The menu, but "Can't read the card's games"**: the `BANANA` partition couldn't be mounted (formatted as

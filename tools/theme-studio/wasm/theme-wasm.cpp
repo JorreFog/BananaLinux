@@ -124,6 +124,21 @@ extern "C"
 
 	EMSCRIPTEN_KEEPALIVE const char* bt_errors();
 
+	// the accent name the handheld applies: the card's settings.conf, "yellow" without one (settings_defaults.cpp)
+	static std::string cardAccent()
+	{
+		auto trim = [](const std::string& s) { size_t a = s.find_first_not_of(" \t\r\n"); if (a == std::string::npos) return std::string(); size_t b = s.find_last_not_of(" \t\r\n"); return s.substr(a, b - a + 1); };
+		std::string ln, r = "yellow";
+		std::ifstream f(DATA + "/settings.conf");
+		while (std::getline(f, ln))
+		{
+			if (ln.empty() || ln[0] == '#') continue;
+			size_t eq = ln.find('=');
+			if (eq != std::string::npos && trim(ln.substr(0, eq)) == "accent") r = trim(ln.substr(eq + 1));	// (the last line wins, as getConfValue)
+		}
+		return r;
+	}
+
 	// (re)load the theme at path (its files beside it), keeping the view and the selection when keep is set.
 	// Returns the theme's problems, one a line ("" when there are none)
 	EMSCRIPTEN_KEEPALIVE const char* bt_load(const char* path, int keep)
@@ -133,8 +148,10 @@ extern "C"
 		int view = ui ? (int)ui->view() : 0, sys = ui ? ui->systemIndex() : 0, game = ui ? ui->gameIndex() : 0;
 		ui.reset();
 		std::string why;
-		// the theme's colours and accent (Settings' palette, the accent hooks), as banana-ui sets them
-		applyTheme("file:" + themeFile, "", &why);
+		// the theme's colours and accent (Settings' palette, the accent hooks), as banana-ui sets them: the accent
+		// picked in Settings, in the theme's own shade of it. Passing no name left the theme's own "accent" colour,
+		// which the handheld replaces with "accents.<name>" (Plaza drew cyan in the Studio and yellow on the card)
+		applyTheme("file:" + themeFile, cardAccent(), &why);
 		lastLog.clear();
 		if (!why.empty()) lastLog += "theme: " + why + "\n";
 		if (!isLayoutTheme(themeFile))

@@ -7,6 +7,10 @@
 @~running .*\|.*
 @~done \{.*
 @~error .*
+@~probe --romm .*
+@~pair --romm .*
+refused in RomM
+the code ran out
 @~(?s)READ_CORE_MEMORY.*
 RIFF
 WAVE
@@ -14,7 +18,7 @@ WAVE
 Content-Type: %s
 X-Twilight-Key: {key}
 X-Twilight-Client: BananaOS/banana-scrape
-BananaOS banana-scrape (+https://github.com/JorreFog/BananaLinux)
+BananaOS banana-scrape (+https://github.com/Bananalinux/BananaLinux)
 BananaDS/%s (BananaOS) %s
 COMPLETED
 OK
@@ -73,7 +77,31 @@ QWERTYUIOP
 @~\{value\} On the RG DS Plus a shader also heats the chip.*
 running: {slot}, default: {value}
 @~banana-perf .*
+# the reader's line in the log (settings_text.cpp)
+, the first {CAP} of {value} bytes
+, not UTF-8
+, from its line {value} (drawn line {top})
 {value} (Not connected to Wi-Fi now.)
 # handheld names put into other lines
 RG DS Plus
 RG DS
+# banana-sync's log of the sync before a game: say() is left out, but this one is built first (say(std::string(...) + how))
+# and reaches the extractor as a line of its own
+@~sync before the game: .*
+# banana-sync's commands the Saves page runs, and their arguments
+@~resolve \{f\} .*
+restore {f}
+drop {gamesync}
+--rom {f}
+rename {gamesync}
+probe {gamesync}
+@~\{syncTool\} --root .*
+# the status line the menu writes for its own Sync now, as banana-sync's are (running ...|...)
+@~(?s)\{runDir\}running .*
+@~(?s)\{runDir\}error .*
+
+# the save sync's sizes: pieces of a longer line, never on screen alone
+{folder} KB
+%lld KB
+# the URL keyboard's L chip: pieces of an address, typed the same in every language
+.com, https://

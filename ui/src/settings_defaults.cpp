@@ -31,20 +31,27 @@ namespace banana
 		const char* const ALL_CHOSEN[] = { "all", "chosen", nullptr };
 		const char* const BSHARE_RECEIVE[] = { "off", "ask", "auto", nullptr };
 		const char* const ACCENT_TEXT[] = { "auto", "dark", "light", nullptr };
-		const char* const ACCENTS[] = { "yellow", "blue", "red", "green", "purple", "pink", nullptr };
-		const char* const SHADERS[] = { "off", "lcd", "crt", "sharp", nullptr };
+		const char* const ACCENTS[] = { "yellow", "orange", "blue", "red", "green", "purple", "pink", nullptr };
+		const char* const SHADERS[] = { "off", "lcd", "crt", "sharp", "auto", nullptr };
+		const char* const SCALE[] = { "default", "fit", "integer", "full", nullptr };
+		const char* const GB_PALETTE[] = { "grey", "green", "pocket", "gbc", "sgb", nullptr };
 		const char* const FRONTEND[] = { "auto", "bananafront", "retroarch", nullptr };
 		const char* const NDS[] = { "superdrastic", "bananads", nullptr };
 		const char* const PANEL[] = { "panel", "off", nullptr };
+		const char* const PANEL_THEME[] = { "theme", "dark", nullptr };
+		const char* const TOP_BOTTOM[] = { "top", "bottom", nullptr };
 		const char* const IDLE[] = { "dim", "off", "on", nullptr };
-		const char* const BOXART[] = { "libretro", "both", "twilight", nullptr };
+		const char* const BOXART[] = { "libretro", "both", "twilight", "igdb", nullptr };
+		// a screen's box art (boxart_pick.h): the scrape's pick or one source's; a system's own also "all" (as all games')
+		const char* const BOXART_SCREEN[] = { "auto", "libretro", "twilight", "igdb", "all", nullptr };
 		const char* const HOMESYNC_AUTO[] = { "off", "quit", "both", nullptr };
 		const char* const CARD_SD2[] = { "card", "sd2", nullptr };
+		const char* const SAVE_SLOT[] = { "autosave", "custom", nullptr };
 		const char* const LATENCY[] = { "32", "64", "128", nullptr };
 		const char* const LOGIN[] = { "password", "guest", nullptr };
 		const char* const BT_AUDIO[] = { "latency", "quality", nullptr };
 		// Nintendo DS > Buttons: L2, R2, L3 and R3's job in both DS emulators (nds-buttons)
-		// Other systems > Buttons > a system: L2, R2, L3 and R3 in its RetroArch games (run-retroarch, bananad)
+		// Other systems > Per system configurations > a system: L2, R2, L3 and R3 in its RetroArch games (run-retroarch, bananad)
 		const char* const RA_BTN[] = { "game", "ff", "save", "load", "menu", "pause", "screenshot", "companion", "none", nullptr };
 		const char* const RA_BTN_BACK[] = { "companion", "none", nullptr };
 		const char* const NDS_BTN[] = { "a", "b", "x", "y", "l", "r", "start", "select", "swap", "save", "load", "ff", "blow", "menu", "none", nullptr };
@@ -77,11 +84,21 @@ namespace banana
 			{ "bt_audio", "latency", ENUM, BT_AUDIO, 0, 0 },
 			{ "quick_resume", "off", ENUM, ON_OFF, 0, 0, true },
 			{ "sd2_roms", "on", ENUM, ON_OFF, 0, 0 },
+			{ "parental", "off", ENUM, ON_OFF, 0, 0 },
+			{ "parental_minutes", "0", INTEGER, nullptr, 0, 1440 },
 			{ "ra_frontend", "auto", ENUM, FRONTEND, 0, 0, true },
 			{ "bananafront_cpugov", "off", ENUM, ON_OFF, 0, 0, true },
 			{ "bananafront_lowlat", "on", ENUM, ON_OFF, 0, 0, true },
-			{ "ra_shader", "off", ENUM, SHADERS, 0, 0, true },
-			{ "ra_border", "off", ENUM, ON_OFF, 0, 0, true },
+			// (these two for each system too, Other systems > the system: ra_shader.gba... No line: the general value)
+			{ "ra_shader", "off", ENUM, SHADERS, 0, 0, true, true },
+			{ "ra_border", "off", ENUM, ON_OFF, 0, 0, true, true },
+			{ "ra_scale", "default", ENUM, SCALE, 0, 0, true, true },
+			// only a system's own, no general line (the emulator's own option when there's none: ra-coreopts)
+			{ "ra_colour", "", ENUM, ON_OFF, 0, 0, true, true },
+			{ "ra_gb_palette", "", ENUM, GB_PALETTE, 0, 0, true, true },
+			// only a system's own, no general line (the general one is RetroArch's video_monitor_index):
+			// ra_screen.<system> top or bottom
+			{ "ra_screen", "", ENUM, TOP_BOTTOM, 0, 0, true, true },
 			{ "ra_audio_latency", "64", ENUM, LATENCY, 0, 0, true },
 			{ "ra_vsync", "on", ENUM, ON_OFF, 0, 0, true },
 			// (only as <key>.<system>, a system's own: these are their values; the template has R2's fast-forward)
@@ -90,27 +107,38 @@ namespace banana
 			{ "ra_btn_l3", "game", ENUM, RA_BTN, 0, 0, true, true },
 			{ "ra_btn_r3", "game", ENUM, RA_BTN, 0, 0, true, true },
 			{ "ra_btn_back", "companion", ENUM, RA_BTN_BACK, 0, 0, true, true },	// (the Game Boy Advance's row alone: banana-ui's)
+			// Swap A and B, Swap X and Y: one row for both before #343 (ra_swap_ab), two now; a card from before has
+			// ra_swap_xy.<system> made from its ra_swap_ab.<system> at the start (normalizeSettings)
 			{ "ra_swap_ab", "off", ENUM, ON_OFF, 0, 0, true, true },
+			{ "ra_swap_xy", "off", ENUM, ON_OFF, 0, 0, true, true },
 			{ "nds_emulator", "superdrastic", ENUM, NDS, 0, 0, true },
 			{ "nds_btn_l2", "swap", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_btn_r2", "ff", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_btn_l3", "blow", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_btn_r3", "none", ENUM, NDS_BTN, 0, 0, true },
 			{ "nds_swap_ab", "off", ENUM, ON_OFF, 0, 0, true },
+			{ "nds_swap_xy", "off", ENUM, ON_OFF, 0, 0, true },	// (#343: a card from before, nds_swap_ab's)
 			{ "share", "off", ENUM, ON_OFF, 0, 0 },
 			{ "share_login", "password", ENUM, LOGIN, 0, 0 },
 			{ "ssh", "off", ENUM, ON_OFF, 0, 0 },
 			{ "timezone", "UTC0", TIMEZONE, nullptr, 0, 0 },
-			{ "retroarch_panel", "panel", ENUM, PANEL, 0, 0 },
+			{ "retroarch_panel", "panel", ENUM, PANEL, 0, 0, false, true },
+			{ "retroarch_panel_theme", "theme", ENUM, PANEL_THEME, 0, 0 },
 			{ "pokemon_companion", "off", ENUM, ON_OFF, 0, 0, true },
 			{ "game_companion", "off", ENUM, ON_OFF, 0, 0, true },
 			{ "boxart_source", "libretro", ENUM, BOXART, 0, 0 },
+			{ "boxart_top", "auto", ENUM, BOXART_SCREEN, 0, 0, false, true },
+			{ "boxart_bottom", "auto", ENUM, BOXART_SCREEN, 0, 0, false, true },
+			{ "playtime_apps", "on", ENUM, ON_OFF, 0, 0 },	// (#348: off, the apps' time left out of playstats.tsv)
 			{ "update_prerelease", "on", ENUM, ON_OFF, 0, 0 },
 			{ "update_daily", "off", ENUM, ON_OFF, 0, 0 },
 			{ "homesync_roms", "on", ENUM, ON_OFF, 0, 0 },
 			{ "homesync_roms_to", "card", ENUM, CARD_SD2, 0, 0 },
 			{ "homesync_states", "off", ENUM, ON_OFF, 0, 0 },
+			{ "homesync_slot", "autosave", ENUM, SAVE_SLOT, 0, 0 },
+			{ "homesync_slot_name", "", TEXT, nullptr, 0, 0 },
 			{ "homesync_auto", "off", ENUM, HOMESYNC_AUTO, 0, 0 },
+			{ "homesync_launch", "off", ENUM, ON_OFF, 0, 0 },
 			{ "homesync_tls", "on", ENUM, ON_OFF, 0, 0 },
 			{ "boxart_twilight_url", "https://boxart.kirovair.com", TEXT, nullptr, 0, 0 },
 			{ "boxart_twilight_key", "tb2_9f4c1d7a3e8b5062", TEXT, nullptr, 0, 0 },
@@ -128,7 +156,7 @@ namespace banana
 			return nullptr;
 		}
 
-		// <key>.<system> for a perSystem key (Other systems > Buttons > a system's page: ra_btn_l2.gba, ra_swap_ab.snes...;
+		// <key>.<system> for a perSystem key (Other systems > a system's page: ra_btn_l2.gba, ra_shader.snes, ra_screen.gba, ra_swap_ab.snes...;
 		// run-retroarch): the key's own values. No default here: a card without the line has the template's, else the
 		// row's first (the game's own, off)
 		const KeyDef* findSystem(const std::string& key)
@@ -348,6 +376,19 @@ namespace banana
 			if (v.empty()) continue;								// no default to put in its place: dropped
 			out += l.key + " = " + v + "\n";
 			seen[l.key] = true;
+		}
+		// Swap A/B and X/Y was one row before #343 (nds_swap_ab, ra_swap_ab.<system>: both pairs); a card from then
+		// gets its X/Y row from it, so the buttons stay as they were after the update
+		std::map<std::string, std::string> kept;
+		for (const auto& l : lines)
+			if (l.known && seen[l.key]) kept[l.key] = validKey(l.key, l.value) ? l.value : fallback(l.key);
+		for (const auto& kv : kept)
+		{
+			const std::string& k = kv.first;
+			std::string xy = k == "nds_swap_ab" ? "nds_swap_xy" : k.rfind("ra_swap_ab.", 0) == 0 ? "ra_swap_xy" + k.substr(10) : "";
+			if (xy.empty() || seen[xy] || kv.second.empty()) continue;
+			out += xy + " = " + kv.second + "\n";
+			seen[xy] = true;
 		}
 		for (const auto& d : defs)
 		{

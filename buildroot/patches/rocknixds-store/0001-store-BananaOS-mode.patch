@@ -43,8 +43,8 @@ index 437df21..a2a14be 100755
  CATALOG_ENV = os.environ.get("RNDS_STORE_CATALOG")
  CATALOG_URL = CATALOG_ENV or os.environ.get(       # (RNDS_STORE_MAIN_CATALOG: tests)
 -    "RNDS_STORE_MAIN_CATALOG", "https://raw.githubusercontent.com/JorreFog/ROCKNIXDS/main/store/catalog.json")
-+    "RNDS_STORE_MAIN_CATALOG", "https://raw.githubusercontent.com/JorreFog/BananaLinux/main/store/catalog.json" if BANANA
-+    else "https://raw.githubusercontent.com/JorreFog/ROCKNIXDS/main/store/catalog.json")
++    "RNDS_STORE_MAIN_CATALOG", "https://raw.githubusercontent.com/Bananalinux/BananaLinux/main/store/catalog.json" if BANANA
++    else "https://raw.githubusercontent.com/Bananalinux/ROCKNIXDS/main/store/catalog.json")
  RAW = os.environ.get("RNDS_STORE_RAW", "https://raw.githubusercontent.com/JorreFog/ROCKNIXDS")   # a ref's files
  NOTIFY = os.environ.get("RNDS_STORE_NOTIFY", "http://localhost:1234/notify")   # the menu's API
  API = os.environ.get("RNDS_STORE_API", "https://api.github.com/repos/{repo}/releases?per_page=100")

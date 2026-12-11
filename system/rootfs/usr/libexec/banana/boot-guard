@@ -1,0 +1,230 @@
+#!/bin/sh
+# A new system on trial, and the boot's breadcrumbs. (#90, #91)
+#   boot-guard early      rcS, once /boot is mounted and before /data: after an update (or a switch of slots)
+#                         /boot/trial says which slot is on trial and which one to go back to. update writes it
+#                         only for a slot built with /boot/<slot>/boot-confirm; an older slot isn't put on trial.
+#                         The first start records itself and waits in the background for the menu
+#                         (/run/banana/boot-ok, from banana-ui): the menu up, the trial is over and the new system
+#                         stays; no menu in BOOTGUARD_WAIT seconds (120), back to the previous slot and a restart.
+#                         A start count already at MISSES (two starts that never reached the menu) rolls back at
+#                         once, so a slot that keeps failing cannot boot forever. One missed start is allowed, so
+#                         cutting the power once can't roll a system back.
+#   boot-guard wait       early starts this in the background with the slot on trial and the one to go back to: it
+#                         waits for boot-ok and keeps the slot, or rolls back after BOOTGUARD_WAIT and restarts. Its
+#                         own process, so it outlives rcS (which may be what hangs).
+#   boot-guard charged-off  rcS, when a start for charging (bananad --charge) ends with the handheld off: that start
+#                         is taken back from the trial's count (it never meant to reach the menu). While it charges,
+#                         rcS holds /run/banana/charging and the wait doesn't count (CHARGE_MAX seconds at most, so a
+#                         charge mode that hangs still rolls back)
+#   boot-guard progress   rcS, once /data is mounted: the boot's milestones (/run/banana/boot-times: rcS's, bananad's,
+#                         banana-ui's) copied to banana/logs/boot-progress.txt every 2 s for up to 3 minutes, or
+#                         until the menu is up, so a boot that stops somewhere leaves where on the card (the boot
+#                         before: boot-progress.1.txt);
+#                         the last reset's pstore records are named at the top.
+# /boot/trial: "<slot on trial> <slot to go back to> <starts so far>". A rollback is noted in /boot/rolled-back, and
+# in banana/logs/updates.log when /data is up. U-Boot boots extlinux.conf's DEFAULT; a kernel that dies before rcS
+# runs, or a broken extlinux.conf, can't be helped from here (docs/BOOT-GUARD.md).
+# BOOTGUARD_ROOT puts another tree in front of /boot, /run and /data, BOOTGUARD_REBOOT replaces the restart (the test).
+R=${BOOTGUARD_ROOT:-}
+BOOT=$R/boot
+RUN=$R/run/banana
+LOGS=$R/data/banana/logs
+TRIAL=$BOOT/trial
+CONF=$BOOT/extlinux/extlinux.conf
+WAIT=${BOOTGUARD_WAIT:-120}
+CHARGE_MAX=${BOOTGUARD_CHARGE_MAX:-21600}
+MISSES=2
+
+slot=$(cat "$RUN/slot" 2>/dev/null)
+say() {
+    echo "boot-guard: $*" >> "$RUN/boot-times"
+    grep -qs 'banana\.console=1' "$R/proc/cmdline" && echo "boot-guard: $*" > "$R/dev/console"
+    return 0
+}
+boot_rw() {
+    [ -n "$R" ] && return 0
+    mount -o remount,rw /boot 2>/dev/null
+}
+boot_ro() { sync; [ -n "$R" ] || mount -o remount,ro /boot 2>/dev/null; return 0; }
+put() {   # put <file> <text>: written whole, and the rename synced (a FAT rename over the old one)
+    printf '%s\n' "$2" > "$1.new" || return 1
+    sync
+    mv -f "$1.new" "$1" || return 1
+    sync
+}
+extlinux_ok() {   # extlinux_ok <slot> <file>: DEFAULT and that slot's label are whole, and its kernel and root are its own
+    # (not "default": gawk 5.4 reserves it, and the card's awk is the build's own)
+    awk -v slot="$1" '
+        $1 == "DEFAULT" { def = ($2 == slot) }
+        $1 == "LABEL" { inlabel = ($2 == slot); label = label || inlabel }
+        inlabel && $1 == "LINUX" { kernel = ($2 == "/" slot "/Image") }
+        inlabel && $1 == "APPEND" {
+            for (i = 2; i <= NF; i++) if ($i == "root=PARTLABEL=banana-root-" slot) root = 1
+        }
+        END { exit !(def && label && kernel && root) }
+    ' "$2" || return 1
+    extlinux_fdt_ok "$1" "$2"
+}
+extlinux_fdt_ok() {   # extlinux_fdt_ok <slot> <file>: the device tree U-Boot loads is on the card
+    # a missing one stops U-Boot before rcS, where this guard would be able to go back (#90)
+    fdt=$(awk -v slot="$1" '
+        $1 == "LABEL" { inlabel = ($2 == slot) }
+        inlabel && $1 == "FDT" { print $2; exit }
+    ' "$2")
+    if [ -n "$fdt" ]; then
+        [ -f "$BOOT/${fdt#/}" ]
+        return
+    fi
+    dir=$(awk -v slot="$1" '
+        $1 == "LABEL" { inlabel = ($2 == slot) }
+        inlabel && $1 == "FDTDIR" { print $2; exit }
+    ' "$2")
+    [ -n "$dir" ] || return 1
+    dir=$BOOT/${dir#/}
+    [ -d "$dir" ] || return 1
+    # an empty directory stops U-Boot the same way
+    for f in "$dir"/*.dtb; do [ -f "$f" ] && return 0; done
+    return 1
+}
+
+# the restart: early (rcS still running) at once, as init only takes a reboot once rcS is done, and rcS may be what
+# hangs (only /boot was written, and synced); after the wait, a clean one first, forced if it hasn't come in 20 s
+restart() {   # restart now|clean
+    if [ -n "${BOOTGUARD_REBOOT:-}" ]; then "$BOOTGUARD_REBOOT" "$1"; return 0; fi
+    sync
+    [ "$1" = clean ] && { reboot; sleep 20; sync; }
+    reboot -f
+}
+
+rollback_failed() {   # rollback_failed <why>
+    say "not rolling back: $1"
+    put "$BOOT/rollback-failed" "$(date '+%Y-%m-%d %H:%M:%S') slot $new didn't start ($why); rollback not done: $1"
+    boot_ro
+    return 1
+}
+
+rollback() {   # rollback <now|clean> <why>; exits once the rollback is written
+    how=$1; why=$2
+    say "slot $new didn't start ($why): back to slot $prev"
+    boot_rw || { rollback_failed "the boot partition can't be made writable"; return 1; }
+    # never touch the running slot: only the other slot's kernel and the label it already had are used
+    [ -s "$BOOT/$prev/Image" ] || { rollback_failed "slot $prev has no kernel"; return 1; }
+    grep -qx "LABEL $prev" "$CONF" 2>/dev/null || { rollback_failed "slot $prev has no extlinux label"; return 1; }
+    extlinux_fdt_ok "$prev" "$CONF" || { rollback_failed "slot $prev has no device tree"; return 1; }
+    sed "s/^DEFAULT .*/DEFAULT $prev/" "$CONF" > "$CONF.new" || {
+        rm -f "$CONF.new"; rollback_failed "the new extlinux.conf can't be written"; return 1; }
+    extlinux_ok "$prev" "$CONF.new" || {
+        rm -f "$CONF.new"; rollback_failed "the new extlinux.conf is not right"; return 1; }
+    sync
+    mv -f "$CONF.new" "$CONF" || {
+        rm -f "$CONF.new"; rollback_failed "the new extlinux.conf can't replace the old one"; return 1; }
+    sync
+    rm -f "$TRIAL"; sync
+    put "$BOOT/rolled-back" "$(date '+%Y-%m-%d %H:%M:%S') slot $new didn't start ($why); back to slot $prev" ||
+        say "slot $new didn't start: back to slot $prev (the rollback note can't be written)"
+    [ -d "$LOGS" ] &&
+        echo "$(date '+%Y-%m-%d %H:%M:%S') slot $new didn't start ($why): back to slot $prev" >> "$LOGS/updates.log" 2>/dev/null
+    sync
+    restart "$how"
+    exit 0
+}
+
+case $1 in
+early)
+    [ -f "$TRIAL" ] || exit 0
+    read -r new prev starts < "$TRIAL" || :
+    case "$starts" in ''|*[!0-9]*) starts=0 ;; esac
+    case "$new" in a|b) ;; *) new= ;; esac
+    case "$prev" in a|b) ;; *) prev= ;; esac
+    if [ -z "$new" ] || [ -z "$prev" ] || [ "$new" = "$prev" ]; then
+        say "ignoring a trial file that doesn't name two slots"
+        boot_rw && rm -f "$TRIAL"
+        boot_ro
+        exit 0
+    fi
+    if [ "$new" != "$slot" ]; then
+        # the other slot running (DEFAULT changed by hand, or the trial's own rollback): nothing on trial here
+        boot_rw && rm -f "$TRIAL"
+        boot_ro
+        exit 0
+    fi
+    if [ "$starts" -ge "$MISSES" ]; then
+        rollback now "its last start didn't reach the menu" || :
+        exit 0
+    fi
+    if boot_rw; then
+        put "$TRIAL" "$new $prev $((starts + 1))" || say "can't record the start of slot $new"
+    else
+        say "the boot partition can't be made writable: the start of slot $new isn't recorded"
+    fi
+    boot_ro
+    say "slot $new on trial: back to slot $prev if the menu isn't up in $WAIT s"
+    # its own process, not a subshell of this one: rcS runs on and may be what hangs, and the wait has to outlive it
+    "$0" wait "$new" "$prev" &
+    ;;
+wait)
+    new=$2; prev=$3
+    i=0; c=0
+    while [ $i -lt "$WAIT" ]; do
+        # charging while off (rcS's bananad --charge): not counted, up to CHARGE_MAX
+        if [ -e "$RUN/charging" ] && [ $c -lt "$CHARGE_MAX" ]; then sleep 1; c=$((c + 1)); continue; fi
+        if [ -e "$RUN/boot-ok" ]; then
+            # (only this trial's: a switch of slots made since names another, and stays)
+            read -r now rest < "$TRIAL" 2>/dev/null || :
+            if [ "$now" = "$new" ]; then
+                boot_rw && rm -f "$TRIAL"
+                boot_ro
+                say "slot $new started: kept"
+            else
+                say "slot $new started: kept (the trial mark changed)"
+            fi
+            exit 0
+        fi
+        sleep 1; i=$((i + 1))
+    done
+    # the trial may have been cleared or replaced while this wait ran (a switch, another rollback): never
+    # roll back a slot this wait was not started for, and look for the menu once more before giving up
+    read -r now rest < "$TRIAL" 2>/dev/null || :
+    [ "$now" = "$new" ] && [ ! -e "$RUN/boot-ok" ] || exit 0
+    rollback clean "no menu after $WAIT s" || :
+    ;;
+charged-off)
+    [ -f "$TRIAL" ] || exit 0
+    read -r new prev starts < "$TRIAL" || :
+    case "$starts" in ''|*[!0-9]*) exit 0 ;; esac
+    [ "$new" = "$slot" ] && [ "$starts" -gt 0 ] || exit 0
+    if boot_rw; then
+        put "$TRIAL" "$new $prev $((starts - 1))" && say "a start for charging, ended off: not counted for slot $new"
+    fi
+    boot_ro
+    ;;
+progress)
+    mkdir -p "$LOGS" 2>/dev/null || exit 0
+    P=$LOGS/boot-progress.txt
+    [ -f "$P" ] && mv -f "$P" "$LOGS/boot-progress.1.txt" 2>/dev/null
+    pstore=
+    for f in "$R"/sys/fs/pstore/*; do
+        [ -e "$f" ] && pstore="$pstore ${f##*/}"
+    done
+    # rcS starts this in the background: the loop stays in this process (one that outlives the shell rcS forks, not a
+    # subshell of it), so the breadcrumbs keep being written while the boot hangs
+    i=0
+    while [ $i -lt 90 ]; do
+        # the menu's state read once a pass, so the last copy is the one that says it's up (read twice, the menu
+        # could come up between the copy and the test, and the loop end without the line)
+        up=; [ -e "$RUN/boot-ok" ] && up=1
+        {
+            echo "# $(date '+%Y-%m-%d %H:%M:%S'), slot $slot: this boot's milestones so far (seconds since the kernel)"
+            [ -n "$pstore" ] && echo "the last reset's pstore:${pstore}"
+            cat "$RUN/boot-times" 2>/dev/null
+            [ -n "$up" ] && echo "boot complete: the menu is up"
+        } > "$P.new" 2>/dev/null && { mv -f "$P.new" "$P" 2>/dev/null || rm -f "$P.new"; }
+        sync
+        [ -n "$up" ] && exit 0
+        sleep 2; i=$((i + 1))
+    done
+    ;;
+*)
+    echo "usage: boot-guard early|wait <slot> <back-to>|progress" >&2; exit 2 ;;
+esac
+exit 0

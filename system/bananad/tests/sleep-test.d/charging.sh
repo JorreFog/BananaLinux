@@ -9,7 +9,7 @@ mkdir -p $CH; echo USB > $CH/type; echo 0 > $CH/online
 echo 1 > /sys/class/backlight/backlight0/bl_power; echo 0 > /sys/class/backlight/backlight0/bl_power
 # charge_mode's sleep: its write of "mem" to the FIFO /sys/power/state blocking (as the main bananad's, asleep())
 cb_asleep() { for i in $(seq 40); do [ "$(cat /proc/$CB/wchan 2>/dev/null)" = wait_for_partner ] && return 0; sleep 0.1; done; return 1; }
-charge() { r=0; BANANAD_TEST_LID=/run/test/lid "$W/bananad" --charge || r=$?; }
+charge() { r=0; BANANAD_TEST_LID=/run/test/lid "$W/bananad-test" --charge || r=$?; }
 # the background one's end, up to 6 s (then stopped: a FAIL, not a hung test), its exit status in r
 # the background one's end, up to 15 s (the charger out: off 10 s later, as Android's charger mode), its exit status in r
 finish() { for i in $(seq 150); do kill -0 $CB 2>/dev/null || break; sleep 0.1; done; kill $CB 2>/dev/null || true; r=0; wait $CB || r=$?; }
@@ -31,7 +31,7 @@ echo 1 > $CH/online
 
 echo "charging 2b. the charger seen late (the RK817 reads it offline for the boot's first seconds): charging all the same"
 echo 0 > $CH/online; : > /data/banana/.charge-next
-"$W/bananad" --charge & CB=$!
+"$W/bananad-test" --charge & CB=$!
 sleep 2; echo 1 > $CH/online
 cb_asleep && ok "charging (asleep) once the charger showed, 2 s in" || bad "not charging"
 grep -q "the charger seen [0-9.]* s into charging while off" /data/banana/logs/charging.log && ok "logged how late" || bad "not logged"
@@ -41,7 +41,7 @@ ev $EV_KEY $KEY_POWER 1; wake; sleep 1.4; finish; ev $EV_KEY $KEY_POWER 0
 echo "charging 3. turned off with the charger in: the panels dark, amber, asleep; a short press sleeps on, held starts it"
 : > /data/banana/.charge-next
 ev $EV_KEY $KEY_POWER 1; ev $EV_KEY $KEY_POWER 0      # an old press, waiting: not for the charging
-"$W/bananad" --charge & CB=$!
+"$W/bananad-test" --charge & CB=$!
 cb_asleep && ok "asleep while charging (an old press didn't start it)" || bad "not asleep"
 [ -e /run/banana/charging ] && ok "/run/banana/charging while it charges" || bad "no /run/banana/charging"
 [ "$(cat $L/amber:charging/brightness)" = 255 ] && [ "$(cat $L/green:power/brightness)" = 0 ] && ok "amber on at full (lit asleep), green off" ||
@@ -67,7 +67,7 @@ grep -q "charging while off (turned off with the charger in): battery [0-9]*%, t
 
 echo "charging 4. full: green instead of amber at the next look; the charger pulled out turns it off"
 : > /data/banana/.charge-next
-"$W/bananad" --charge & CB=$!
+"$W/bananad-test" --charge & CB=$!
 cb_asleep && ok "asleep" || bad "not asleep"
 echo 100 > /sys/class/power_supply/battery/capacity
 : > /sys/class/rtc/rtc0/wakealarm; wake                               # the look: full meanwhile
@@ -104,7 +104,7 @@ rm -f /data/banana/bananad.conf
 
 echo "charging 6. the lid shut, a charger in: charging instead; held power doesn't start it until the lid opens"
 echo 1 > $CH/online
-BANANAD_TEST_LID=/run/test/lid "$W/bananad" --charge & CB=$!
+BANANAD_TEST_LID=/run/test/lid "$W/bananad-test" --charge & CB=$!
 cb_asleep && ok "asleep, charging" || bad "not asleep"
 grep -q "charging while off (started with the lid shut, the charger in)" /data/banana/logs/charging.log && ok "charging.log: the lid shut, the charger in" || bad "charging.log: $(tail -n1 /data/banana/logs/charging.log)"
 ev $EV_KEY $KEY_POWER 1; wake; sleep 1.4
@@ -119,7 +119,7 @@ echo "   3.75 V; without a charger, under 3.6 V it turns off again; with one, to
 B=/sys/class/power_supply/battery
 echo 4 > $B/capacity; echo 3700000 > $B/voltage_now; echo 1 > $CH/online
 : > /data/banana/.charge-next
-"$W/bananad" --charge & CB=$!
+"$W/bananad-test" --charge & CB=$!
 cb_asleep && ok "asleep, charging at 4%" || bad "not asleep"
 ev $EV_KEY $KEY_POWER 1; wake; sleep 2.2; ev $EV_KEY $KEY_POWER 0
 kill -0 $CB 2>/dev/null && ok "held at 4%, 3.70 V: not started, still charging" || bad "it started too low"
@@ -137,7 +137,7 @@ grep -q "the battery too low to start (3550 mV): turned off again" /data/banana/
 echo 3650000 > $B/voltage_now
 charge; [ $r = 1 ] && ok "at 3.65 V without a charger: exit 1, it starts (2% is the user's to use)" || bad "exit $r"
 echo 1 > $CH/online; echo 3700000 > $B/voltage_now
-"$W/bananad" --charge & CB=$!
+"$W/bananad-test" --charge & CB=$!
 cb_asleep && ok "pressed at 2% with a charger in: charging while off instead" || bad "not charging"
 grep -q "charging while off (the battery too low to start, the charger in)" /data/banana/logs/charging.log &&
     ok "charging.log: too low, the charger in" || bad "charging.log: $(tail -n1 /data/banana/logs/charging.log)"
@@ -149,7 +149,7 @@ mkdir -p /etc/banana/sleep.d && mount -t tmpfs none /etc/banana/sleep.d
 printf '#!/bin/sh\n[ "$1" = pre ] && sleep 6\nexit 0\n' > /etc/banana/sleep.d/50-slow; chmod +x /etc/banana/sleep.d/50-slow
 echo 1 > $CH/online; echo 50 > $B/capacity; echo 4000000 > $B/voltage_now   # (enough to start: the guard passes)
 : > /data/banana/.charge-next
-"$W/bananad" --charge & CB=$!
+"$W/bananad-test" --charge & CB=$!
 sleep 0.5
 [ "$(cat $L/amber:charging/brightness)" = 255 ] && ok "amber at once, the steps still running" || bad "amber $(cat $L/amber:charging/brightness)"
 echo 0 > $CH/online                                                  # pulled out during the steps

@@ -26,6 +26,19 @@
 		stdout-path = "serial2:1500000n8";
 	};
 
+	reserved-memory {
+		/* the crash of the last reset, kept in RAM across one (not a power loss): 0x110000 up to 0x1f0000,
+		 * above BL31 (0x40000 to 0xa0000) and the SCMI shmem (0x10f000), below what U-Boot loads to
+		 * (scriptaddr 0xc00000, kernel_addr_r 0x02000000), where mainline's rk3566-lckfb-tspi.dts
+		 * puts ramoops. 896 KiB: 3 x 128 KiB dmesg records (a panic, an oops) and 512 KiB of console, no ECC */
+		ramoops: ramoops@110000 {
+			compatible = "ramoops";
+			reg = <0x0 0x110000 0x0 0xe0000>;
+			record-size = <0x20000>;
+			console-size = <0x80000>;
+		};
+	};
+
 	adc_keys_back: adc-keys-back {
 		compatible = "adc-keys";
 		io-channels = <&saradc 0>;

@@ -8,6 +8,18 @@ R=/data/retroarch
 C=PCSX-ReARMed
 mkdir -p "$R/config/$C"
 
+# Three swapchain images for PCSX-ReARMed (RetroArch's per-core override, once per card: a value saved from RetroArch's
+# own menu afterwards is kept). With the two images the other systems get (retroarch.cfg, the lowest latency), the KMS
+# context waits for every page flip before the next frame can start, so a frame that misses a vblank takes two instead
+# of one (the N64 core's override is three for the same reason): under vsync the core's frame rate can halve. Three let
+# the next frame render while the last flips, at one frame more latency.
+#   psx_swapchain <core config> <marker>
+psx_swapchain() {
+    [ -f "$2" ] && return 0
+    grep -q '^ *video_max_swapchain_images *=' "$1" 2>/dev/null || echo 'video_max_swapchain_images = "3"' >> "$1"
+    touch "$2"
+}
+
 # Written once: a card from before gets Banana's choices, and a change made in RetroArch's own menu afterwards is kept
 # (as run-retroarch's .banana-defaults-1 does). Delete the marker to have the defaults written again.
 M=$R/.banana-psx-1
@@ -58,6 +70,38 @@ CF=$R/config/$C/$C.cfg
 grep -q '^ *input_player1_analog_dpad_mode *=' "$CF" 2>/dev/null || printf 'input_player1_analog_dpad_mode = "1"\n' >> "$CF"
 if grep -q -e '^ *video_monitor_index *=' -e '^ *stdin_cmd_enable *=' "$CF" 2>/dev/null; then
     sed -i -e '/^ *video_monitor_index *=/d' -e '/^ *stdin_cmd_enable *=/d' "$CF"
+fi
+psx_swapchain "$CF" "$R/.banana-psx-swapchain-1"
+
+# Settings > Other systems > Picture size (ra_scale, or PlayStation's own ra_scale.psx): this core's override has the
+# last word on the size, so it goes there (run-retroarch's own lines would lose to it). fit: the game's shape as large
+# as fits; integer: whole-number size; full: the whole panel. default: Banana's above, written back when Settings had
+# changed it (.ra-ps1-scale: what Settings last wrote)
+setting() {
+    v=$(sed -n "/^ *$1 *= */{s///;h};\${x;p}" /data/banana/settings.conf 2>/dev/null)
+    [ -n "$v" ] || v=$(sed -n "/^ *$1 *= */{s///;h};\${x;p}" /etc/banana/settings.conf 2>/dev/null)
+    printf '%s' "$v"
+}
+# (this game's own first: X on the game > Picture size, banana/ra-per-game-scale.conf)
+SC=
+[ -f /data/banana/ra-per-game-scale.conf ] && SC=$(awk -v k="psx/${1##*/} = " 'substr($0, 1, length(k)) == k { v = substr($0, length(k) + 1) } END { printf "%s", v }' /data/banana/ra-per-game-scale.conf)
+[ -n "$SC" ] || SC=$(setting ra_scale.psx); [ -n "$SC" ] || SC=$(setting ra_scale)
+SM=/data/banana/.ra-ps1-scale
+case $SC in fit|integer|full) ;; *) SC= ;; esac
+if [ "$SC" != "$(cat $SM 2>/dev/null)" ]; then
+    case $SC in
+    fit) INT=false A=22 ;;
+    integer) INT=true A=22 ;;
+    full) INT=false A=0 ;;
+    *) H=$(cat /sys/class/drm/card0-*/modes 2>/dev/null | sed -n '1s/^[0-9]*x\([0-9]*\).*/\1/p')
+       case ${H:-480} in 7[0-9][0-9]) INT=false ;; *) INT=true ;; esac
+       A= ;;
+    esac
+    sed -i -e '/^ *video_scale_integer *=/d' -e '/^ *aspect_ratio_index *=/d' "$CF"
+    printf 'video_scale_integer = "%s"\n' "$INT" >> "$CF"
+    [ -n "$A" ] && printf 'aspect_ratio_index = "%s"\n' "$A" >> "$CF"
+    if [ -n "$SC" ]; then echo "$SC" > $SM; else rm -f $SM; fi
+    sync
 fi
 
 exec /usr/libexec/banana/run-retroarch pcsx_rearmed "$1"
