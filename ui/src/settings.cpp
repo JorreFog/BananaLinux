@@ -563,7 +563,7 @@ namespace banana
 		items.back().hints = { "The menu plays its sounds.", "The menu is silent. Games keep their sound." };
 		add(D, "music", "Speaker EQ", "", "", "speaker_eq_page", {}, {}, Item::PAGE);
 		add(D, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
-		add(D, "picture", "Menu look", "Motion, the battery and clock, the boot animation and the DS cartridges.", "", "menu_look", {}, {}, Item::PAGE);
+		add(D, "picture", "Menu look", "Motion, the battery, the clock and date, the boot animation and the DS cartridges.", "", "menu_look", {}, {}, Item::PAGE);
 			// the Menu look page (Look & sound > Menu look)
 		{
 			const char* ML = "Menu look";
@@ -573,6 +573,17 @@ namespace banana
 			items.back().hints = { "Just the battery icon.", "The icon, and how full it is in percent." };
 			add(ML, "picture", "Clock", "How the time shows on the top screen.", menu, "clock", { "24-hour", "12-hour" }, { "24h", "12h" });
 			items.back().hints = { "Like 14:30.", "Like 2:30 PM." };
+			{
+				// the date's formats, each shown with today's date
+				time_t now = time(nullptr);
+				struct tm t;
+				localtime_r(&now, &t);
+				std::vector<std::string> names, values;
+				for (int i = 0; lang::DATE_FORMATS[i]; i++) { values.push_back(lang::DATE_FORMATS[i]); names.push_back(lang::date(lang::DATE_FORMATS[i], t)); }
+				add(ML, "picture", "Date", "How the date shows on the top screen, in the themes that show it.", menu, "date_format", names, values);
+				items.back().hints = { "Month, then day.", "Day, then month.", "Day, then month, with dots.", "Year, month, day.", "The month's name, then the day.",
+					"The day, then the month's name.", "The weekday, the month's name, the day.", "The weekday, the day, the month's name." };
+			}
 			add(ML, "picture", "Boot animation", "The bananas and the cartridge as the handheld starts.", menu, "splash", { "On", "Off" }, { "on", "off" });
 			items.back().hints = { "Plays as it starts, and backwards as it shuts down.", "Goes straight to the menu, and straight to black." };
 			add(ML, "picture", "DS cartridges", "What the DS cartridges on the bottom screen show.", menu, "ds_cart_art", { "Box art", "Game icon" }, { "box", "icon" });
@@ -1193,7 +1204,7 @@ namespace banana
 			{ "SuperDrastic", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Threaded 3D", "Microphone", "Low latency (experimental)", "Hotkeys", "Reset buttons", "Reset DraStic" } },
 			{ "BananaDS", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Timing", "DS CPU speed", "Microphone", "Mic sensitivity", "Edge marking", "Fog", "Low latency (experimental)", "Hotkeys", "Reset BananaDS" } },
 			{ "Picture & sound", { "Shader", "Screen border", "Picture size", "VSync", "Audio latency", "Integer scaling", "Game Boy colours", "GBC colour correction" } },
-			{ "Menu look", { "Clock", "Battery", "DS cartridges", "Motion", "Boot animation" } },
+			{ "Menu look", { "Clock", "Date", "Battery", "DS cartridges", "Motion", "Boot animation" } },
 		};
 		auto place = [&](const std::string& section, const std::string& name)
 		{

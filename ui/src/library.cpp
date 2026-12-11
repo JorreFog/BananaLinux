@@ -1,4 +1,5 @@
 #include "library.h"
+#include "lang.h"
 #include "pinyin_initials.h"
 #include "playtime.h"
 #include "theme.h"
@@ -1143,9 +1144,7 @@ namespace banana
 		time_t now = clockNow();
 		struct tm t;
 		localtime_r(&now, &t);
-		char b[16];
-		strftime(b, sizeof b, "%m/%d", &t);
-		return b;
+		return lang::date(dateFormat, t);	// (Settings > Look & sound > Menu look > Date)
 	}
 
 	// (BOOTTIME: it counts the time asleep, so the first look after a wake reads /sys again)
