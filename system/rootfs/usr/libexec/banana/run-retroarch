@@ -429,6 +429,21 @@ fi
 # one from a core's folder (one with data in it: a core that only ever wrote a blank one doesn't win; gba-seed, which
 # run-bananafront runs too); the core folders' files stay as they were, as backups. States stay per core (their
 # formats differ). What RetroArch saves of the two keys on exit is put back below.
+# A GBA game cut short after RetroArch saved its settings (the shutdown's 3 s up, the power gone, the launcher killed)
+# left saves/gba as RetroArch's save folder: every other system's games then wrote their saves there and didn't find
+# their own (the Home server's sync stopped for them too), and the next GBA game took saves/gba for the folder to put
+# back, so it stayed. The folder from before the game is kept on the card (GKEEP) until the game has ended and put back
+# at the next start; a card this already happened to (no GKEEP) gets saves/ back (sort_savefiles_enable is set above,
+# at every start).
+GKEEP=/data/retroarch/.banana-savefile-dir.keep
+if [ -f $GKEEP ]; then
+    if grep -q '^savefile_directory = "' $GKEEP; then
+        sed -i '/^savefile_directory = /d' $CFG && cat $GKEEP >> $CFG
+        echo "run-retroarch: the save folder of a GBA game cut short put back" >&2
+    fi
+    rm -f $GKEEP; sync
+fi
+grep -qx 'savefile_directory = "/data/saves/gba"' $CFG && set_cfg savefile_directory /data/saves
 GBASAVE=
 if [ "$BANANA_SYSTEM" = gba ]; then
     GBASAVE=/data/saves/gba
@@ -437,6 +452,7 @@ if [ "$BANANA_SYSTEM" = gba ]; then
     /usr/libexec/banana/gba-seed "$2"
     SVD=$(sed -n '/^savefile_directory = "\(.*\)"/{s//\1/;h};${x;p}' $CFG)
     SVS=$(sed -n '/^sort_savefiles_enable = "\(.*\)"/{s//\1/;h};${x;p}' $CFG)
+    printf 'savefile_directory = "%s"\n' "${SVD:-/data/saves}" > $GKEEP.new && mv -f $GKEEP.new $GKEEP && sync
 fi
 # anything RetroArch keeps that retroarch.cfg doesn't place (remaps, core options, playlists...) under the card's
 # retroarch folder, not ~/.config on the read-only root
@@ -519,4 +535,6 @@ else
 fi
 [ -n "$fix_d" ] && sed -i "$fix_d" $CFG && printf '%s' "$fix_l" >> $CFG
 sync    # (the slot, save folder and hotkeys are back on the card before the menu returns)
+# (after that sync: a power cut before it puts the folder back at the next start; this rm lost only does it again)
+[ -n "$GBASAVE" ] && rm -f $GKEEP
 exit $S
