@@ -147,6 +147,23 @@ set_default() {   # set_default <slot>: extlinux.conf rewritten, the small file 
     boot_ro
 }
 hash_of() { sha256sum "$1" | cut -d' ' -f1; }
+# another Banana card in the handheld (the RG DS Plus's second slot, an old card to copy games from): its disk, or
+# nothing. U-Boot starts from the first slot's card, but the kernel finds its root by name (root=PARTLABEL=banana-root-a)
+# and both cards have one: the root running, and with it $DISK (rcS takes the disk of the root), can be the second
+# card's. An update or a switch then wrote the second card's slots and extlinux.conf, and the card that boots was
+# left as it was, or a second card got the first one's system
+other_banana_card() {
+    for u in /sys/class/block/*/uevent; do
+        grep -q '^PARTNAME=banana-root-[ab]$' "$u" 2>/dev/null || continue
+        _n=${u%/uevent}; _n=${_n##*/}; _n=${_n%p[0-9]*}
+        [ "$_n" = "${DISK##*/}" ] || { echo "/dev/$_n"; return 0; }
+    done
+    return 1
+}
+one_card() {
+    _o=$(other_banana_card) || return 0
+    fail "another BananaOS card is in the handheld ($_o): take it out, restart and try again"
+}
 # one apply or switch at a time (Settings starts them; a second one over SSH, or a press that got through twice): a
 # second apply emptied the first one's unpacked package under it and wrote the same slot. The one that has to go says
 # so and leaves the status line alone: it is the running one's progress
@@ -223,6 +240,7 @@ status)
     ;;
 switch)
     install_lock
+    one_card
     to=${2:-$(other $SLOT)}
     [ -f "$BOOT/$to/Image" ] || fail "slot $to holds no system"
     set_default $to
@@ -231,6 +249,7 @@ switch)
     ;;
 apply)
     install_lock
+    one_card
     P=$2
     [ -e "$P" ] || fail "no such package: $P"
     status "checking"
