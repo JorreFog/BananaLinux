@@ -3225,3 +3225,107 @@ menu		%ldm	%ld分
 settings		%d s	%d 秒
 settings		%d min	%d 分钟
 settings		%d h %d min	%d 小时 %d 分钟
+menu		1 minute of play left	剩余 1 分钟游玩时间
+menu		{minutes} minutes of play left	剩余 {minutes} 分钟游玩时间
+menu		Then the game is saved and closed until tomorrow.	之后游戏将自动存档并关闭，直到明天。
+menu		Play time is up for today	今日游玩时间已用完
+menu		The game is saved. More tomorrow.	游戏已存档，明天再玩吧。
+menu		Address {done}	处理 {done}
+menu		the icon's fields	图标的字段
+menu		the icon's tap area is too small	图标的点击区域太小
+menu		the picture is mostly black	画面大部分为黑色
+menu		no dot under the finger	手指下方没有圆点
+menu		the drag changed the page's title too	拖动时连页面标题也一起改变了
+menu		Back to game didn't ask to close	返回游戏时未询问是否关闭
+menu		; settings cache %zu entries, %.1f MB of a %.1f MB budget	；设置缓存 %zu 条目，已用 %.1f MB（预算 %.1f MB）
+menu		LOAD_STATE_SLOT %d\n	LOAD_STATE_SLOT %d\n
+menu		QUIT\n	QUIT\n
+menu		refused: today's play time is up	已拒绝：今日游玩时间已用完
+menu		Orange	橙色
+settings		Arcade	街机
+settings		FinalBurn Neo	FinalBurn Neo
+settings		MAME 2003-Plus	MAME 2003-Plus
+settings		MAME 2010	MAME 2010
+settings		FB Alpha 2012	FB Alpha 2012
+settings		Neo Geo	Neo Geo
+settings		Atari	Atari
+settings		Lynx	Lynx
+settings		Bandai	Bandai
+settings		WonderSwan	WonderSwan
+settings		WonderSwan Color	WonderSwan Color
+settings		Capcom	Capcom
+settings		Coleco	Coleco
+settings		ColecoVision	ColecoVision
+settings		GCE	GCE
+settings		Vectrex	Vectrex
+settings		Magnavox	Magnavox
+settings		Odyssey 2	Odyssey 2
+settings		Mattel	Mattel
+settings		Intellivision	Intellivision
+settings		NEC	NEC
+settings		PC Engine	PC Engine
+settings		PC Engine CD	PC Engine CD
+settings		Famicom Disk System	Famicom Disk System
+settings		Pokémon mini	Pokémon mini
+settings		Virtual Boy	Virtual Boy
+settings		Game Gear	Game Gear
+settings		Master System	Master System
+settings		Mega CD	Mega CD
+settings		SNK	SNK
+settings		Neo Geo Pocket	Neo Geo Pocket
+settings		Neo Geo Pocket Color	Neo Geo Pocket Color
+settings		Display appropriate	按机型自动匹配
+settings		Each system as its own screen: an LCD's grid for the handhelds (Game Boy, GBA), a CRT's scanlines for the consoles (NES, Super Nintendo, Mega Drive, PlayStation...).	按各机型原有屏幕效果显示：掌机（Game Boy、GBA）使用 LCD 像素网格，主机（NES、Super Nintendo、Mega Drive、PlayStation 等）使用 CRT 扫描线。
+settings		Achievements and tiles to save, load, open the menu, fast-forward and quit.	显示成就以及存档、读档、打开菜单、快进和退出磁贴。
+settings		The look of the screen this system was made for: an LCD's grid for a handheld, a CRT's scanlines for a console.	还原该机型原本的屏幕观感：掌机为 LCD 像素网格，主机为 CRT 扫描线。
+settings		{btnHelp} Companion: the second screen switches between its menu and the Pokémon or Game companion (F always shows the menu).	{btnHelp} 助手：副屏在菜单与宝可梦或游戏助手之间切换（按 F 始终显示菜单）。
+settings		The name and password below, for SMB and SFTP. Windows needs one.	使用下方用户名和密码访问 SMB 与 SFTP。Windows 系统需要此凭据。
+settings		Anyone on the network, and no SFTP. Only on a network you trust.	允许局域网内任何人访问，且不启用 SFTP。仅限在信任的网络中使用。
+settings		Parental controls	家长控制
+settings		Only the games you allow, and Settings locked by a PIN.	仅显示允许的游戏，并使用 PIN 码锁定设置。
+settings		Shows only the allowed games, and asks for the PIN before Settings open.	仅显示允许的游戏，打开设置前需输入 PIN 码。
+settings		Every game shows, and Settings open freely.	显示所有游戏，且可自由打开设置。
+settings		Only the allowed games. Volume and brightness still work.	仅显示允许的游戏，音量和亮度调节仍可正常使用。
+settings		The PIN that unlocks Settings while the controls are on. A changes it.	启用家长控制时用于解锁设置的 PIN 码。按 A 键修改。
+settings		Allowed games	允许的游戏
+settings		The games shown while the controls are on. A opens the list.	启用家长控制时显示的游戏。按 A 键打开列表。
+settings		Daily play time	每日游玩时长
+settings		How long games can be played each day. Warnings come 10 minutes and 1 minute before the end; then the game is saved and closed until tomorrow.	每天可游玩游戏的时长。结束前 10 分钟和 1 分钟会发出提醒，随后游戏将自动存档并关闭，直到明天。
+settings		No limit	不限制
+settings		30 min	30 分钟
+settings		45 min	45 分钟
+settings		Reset options	重置选项
+settings		Settings back to how they came. Games and saves stay.	将设置恢复为出厂默认状态，游戏和存档会保留。
+settings		Which systems sync on this handheld. A skipped system's games stay as they are on the card.	选择要在此掌机上同步的平台。已跳过平台的游戏将在存储卡上保持原样。
+settings		{minutes} min left	剩余 {minutes} 分钟
+settings		{minutes} h {mm} left	剩余 {minutes} 小时 {mm} 分
+settings		{minutes} min	{minutes} 分钟
+settings		Which systems show, the theme, box art, brightness, volume and sounds.	显示哪些平台，以及主题、封面图、亮度、音量和音效。
+settings		When the handheld dims, sleeps and turns off, the lid and the LEDs.	掌机变暗、休眠与关机的时机，以及翻盖与 LED 指示灯设置。
+settings		The DS emulator, and how DS games look, sound and run.	DS 模拟器，以及 DS 游戏的画面、音效和运行方式。
+settings		RetroArch's games: the game panel, achievements, shaders and sound.	RetroArch 游戏：游戏面板、成就、着色器和音效。
+settings		Wi-Fi, Bluetooth, file sharing and your home server.	Wi-Fi、蓝牙、文件共享与家庭服务器。
+settings		Language, time zone, updates, the second card, hotkeys and resets.	语言、时区、更新、第二张存储卡、快捷键与重置。
+settings		Saves sync with {now} from the next sync. Only devices set to the same slot share them.	从下次同步起，存档将与 {now} 同步。仅设为相同槽位的设备会共享存档。
+files		copy, move, rename, delete, unpack, a new folder. B goes up.	复制、移动、重命名、删除、解压或新建文件夹。按 B 返回上级。
+settings		cert {gamesync}	证书 {gamesync}
+settings		{f} to {f}	{f} 至 {f}
+settings		{value} It pairs this handheld again.	{value} 这将重新配对此掌机。
+menu		FBNeo - Arcade Games	FBNeo - 街机游戏
+menu		Sony PSP	Sony PSP
+menu		Sony PSP Minis	Sony PSP Minis
+menu		SNK Neo Geo MVS	SNK Neo Geo MVS
+menu		SNK Neo Geo AES	SNK Neo Geo AES
+menu		{cursor + 1} of {count}	第 {cursor + 1} / {count} 项
+menu		 · 1 player	 · 1 人
+menu		STARTING	正在启动
+systems		PSP	PSP
+systems		CPS-1	CPS-1
+systems		CPS-2	CPS-2
+systems		CPS-3	CPS-3
+systems		Randomizer	随机化
+settings		can't mark slot {value} for its first boot	无法将槽位 {value} 标记为首次启动
+settings		can't clear the old trial mark	无法清除旧的试用标记
+settings		extlinux.conf reads back wrong	extlinux.conf 回读校验失败
+settings		can't write {boot}/{slot}/{file}	无法写入 {boot}/{slot}/{file}
+settings		{boot}/{slot}/{file} reads back wrong	{boot}/{slot}/{file} 回读校验失败
