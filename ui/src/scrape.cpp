@@ -378,7 +378,8 @@ namespace
 		{ "c64", "Commodore - 64" }, { "zxspectrum", "Sinclair - ZX Spectrum" },
 		{ "psx", "Sony - PlayStation" }, { "n64", "Nintendo - Nintendo 64" }, { "psp", "Sony - PlayStation Portable" },
 		{ "arcade", "FBNeo - Arcade Games" }, { "neogeo", "FBNeo - Arcade Games" }, { "cps1", "FBNeo - Arcade Games" },
-		{ "cps2", "FBNeo - Arcade Games" }, { "cps3", "FBNeo - Arcade Games" } };
+		{ "cps2", "FBNeo - Arcade Games" }, { "cps3", "FBNeo - Arcade Games" },
+		{ "arduboy", "Arduboy Inc - Arduboy" } };
 	// the arcade systems: their games' files are the sets' short names (sf2.zip), the collection's pictures are named
 	// after the games ("Street Fighter II_ The World Warrior (World 910522)"); FBNeo's DAT in libretro-database's
 	// metadat (fbneo-split) gives one from the other, and the year

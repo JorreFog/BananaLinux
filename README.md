@@ -301,6 +301,7 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | SNES | Snes9x or BananaSNES |
 | Mega Drive | PicoDrive |
 | PICO-8 | fake-08 |
+| Arduboy | Ardens |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |
 | PlayStation | PCSX ReARMed |
