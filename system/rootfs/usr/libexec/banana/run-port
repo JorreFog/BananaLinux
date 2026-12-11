@@ -71,7 +71,7 @@ setsid bash "$1" &
 C=$!
 trap 'kill -TERM -$C 2>/dev/null' TERM INT HUP
 wait $C; S=$?
-while kill -0 $C 2>/dev/null; do wait $C; S=$?; done
+while kill -0 $C 2>/dev/null; do wait $C; W=$?; [ $W = 127 ] && break; S=$W; done
 # whatever of it is still running (the script gone, a child left behind): asked to stop, then stopped
 if kill -0 -$C 2>/dev/null; then
     kill -TERM -$C 2>/dev/null

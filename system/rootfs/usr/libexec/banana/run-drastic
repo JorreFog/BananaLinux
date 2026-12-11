@@ -193,7 +193,7 @@ P=$!
 # TERM from here could cut that short. Passed on only if it is still running 5 s later, its own stop taking at most 4.)
 trap 'sleep 5; kill -TERM $P 2>/dev/null' TERM INT HUP
 wait $P; S=$?
-while kill -0 $P 2>/dev/null; do wait $P; S=$?; done	# a trap interrupted the wait: until it has quit
+while kill -0 $P 2>/dev/null; do wait $P; W=$?; [ $W = 127 ] && break; S=$W; done	# a trap interrupted the wait: until it has quit
 # Settings' values back (DraStic writes its settings on quitting: only these lines are changed back)
 cfg_back threaded_3d
 cfg_back hires_3d

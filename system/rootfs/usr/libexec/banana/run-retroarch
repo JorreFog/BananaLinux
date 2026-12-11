@@ -509,7 +509,7 @@ else
 fi
 trap 'kill -TERM $P 2>/dev/null' TERM INT HUP
 wait $P; S=$?
-while kill -0 $P 2>/dev/null; do wait $P; S=$?; done	# a trap interrupted the wait: until RetroArch has quit
+while kill -0 $P 2>/dev/null; do wait $P; W=$?; [ $W = 127 ] && break; S=$W; done	# a trap interrupted the wait: until RetroArch has quit
 /usr/libexec/banana/ra-secrets scrub; rm -f $RA
 # the lines put back after the game, all in one rewrite of retroarch.cfg (RetroArch has just rewritten it on its exit
 # anyway): each set_cfg was a read and a rewrite of the ~110 KB file, ~10 ms each, while the menu waited

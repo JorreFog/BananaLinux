@@ -152,7 +152,7 @@ P=$!
 trap 'kill -TERM $P 2>/dev/null' TERM INT HUP
 trap 'kill -USR1 $P 2>/dev/null' USR1
 wait $P; S=$?
-while kill -0 $P 2>/dev/null; do wait $P; S=$?; done
+while kill -0 $P 2>/dev/null; do wait $P; W=$?; [ $W = 127 ] && break; S=$W; done
 exec 3>&-; rm -f $FIFO
 one_panel_restore
 exit $S
