@@ -19,7 +19,7 @@ else
 fi
 # who we are, for programs that ask (PortMaster names the firmware from it)
 V=$(cat "$(dirname "$0")/../../../VERSION")
-printf 'NAME=BananaOS\nID=bananaos\nID_LIKE=buildroot\nVERSION="%s"\nVERSION_ID=%s\nPRETTY_NAME="BananaOS %s"\nHOME_URL="https://github.com/JorreFog/BananaLinux"\n' \
+printf 'NAME=BananaOS\nID=bananaos\nID_LIKE=buildroot\nVERSION="%s"\nVERSION_ID=%s\nPRETTY_NAME="BananaOS %s"\nHOME_URL="https://github.com/Bananalinux/BananaLinux"\n' \
     "$V" "$V" "$V" > "$T/usr/lib/os-release"
 ln -sf ../usr/lib/os-release "$T/etc/os-release"
 # /roms: the card's games where ports and PortMaster look for them (/roms/ports/PortMaster), as on other firmware

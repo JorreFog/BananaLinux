@@ -555,7 +555,7 @@ print("RESULT installed " + ver)
                 ti = tarfile.TarInfo(name)
                 ti.size, ti.mode = len(body), mode
                 tf.addfile(ti, io.BytesIO(body))
-        api = os.path.join(t, "api", "JorreFog", "ROCKNIXDS.json")
+        api = os.path.join(t, "api", "Bananalinux", "ROCKNIXDS.json")
         os.makedirs(os.path.dirname(api), exist_ok=True)
         with open(api, "w") as f:
             json.dump([{"tag_name": "bank-v0.2.0", "prerelease": True, "body": "Poketool", "assets": [

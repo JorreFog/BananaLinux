@@ -221,7 +221,7 @@ run only); a PlayStation game with the core's DualShock pad keeps its analog sti
 ## BananaDS
 
 BananaDS (melonDS's core with SuperDrastic's display path, governor and sound; `bananads/` in
-github.com/JorreFog/SuperDrastic) is in both images. Settings > Nintendo DS > Emulator switches the DS shelf to it
+github.com/Bananalinux/SuperDrastic) is in both images. Settings > Nintendo DS > Emulator switches the DS shelf to it
 (`nds_emulator = bananads` in `banana/settings.conf`); DraStic stays the default until BananaDS has run on the
 handhelds themselves.
 
@@ -369,7 +369,7 @@ same files as libretro-fceumm's: switching cores loses nothing.
 
 ## BananaSNES
 
-BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/JorreFog/BananaSNES) is Snes9x (the libretro port, the core
+BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/Bananalinux/BananaSNES) is Snes9x (the libretro port, the core
 0.5.0 ships) tuned for the two handhelds and run by BananaFront. Snes9x's licence allows free distribution only, so BananaSNES is free
 too; the credit for the emulation is the Snes9x authors' (`LICENSE` in the repo).
 

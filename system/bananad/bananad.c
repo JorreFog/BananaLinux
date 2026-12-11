@@ -731,6 +731,31 @@ static pid_t pgrp_member(pid_t pg, const char *comm)
 	return r;
 }
 
+/* sig to the game's process group, and to the groups its children made of their own: run-port starts a port in a
+ * session of its own (setsid, so that a quit reaches all it started), and a SIGSTOP to run-port's group alone left the
+ * port running while asleep, its music heard with the lid shut on the charger (#455). run-port passes a TERM on to the
+ * port, but a SIGSTOP can't be caught to be passed on */
+static void game_signal(pid_t game, pid_t pg, int sig)
+{
+	kill(pg > 0 ? -pg : game, sig);
+	DIR *d = opendir("/proc");
+	if (!d) return;
+	struct dirent *e;
+	while ((e = readdir(d))) {
+		if (!isdigit((unsigned char)e->d_name[0])) continue;
+		char path[300], st[512];
+		snprintf(path, sizeof path, "/proc/%s/stat", e->d_name);
+		read_str(path, st, sizeof st);
+		char *close = strrchr(st, ')');
+		int ppid = 0, pgrp = 0;
+		char state;
+		if (!close || sscanf(close + 1, " %c %d %d", &state, &ppid, &pgrp) != 3) continue;
+		/* a child of the game leading a group of its own (setsid, setpgid): that group too */
+		if (ppid == game && pgrp == atoi(e->d_name) && pgrp != pg) kill(-pgrp, sig);
+	}
+	closedir(d);
+}
+
 /* the game's ROM, as banana-ui gave it to the launcher (BANANA_ROM in its environment); "" if none */
 static void game_rom(pid_t game, char *out, size_t n)
 {
@@ -855,25 +880,25 @@ static const char *game_save_quit(pid_t game, pid_t pg, double *wait)
 		 * quits; sent while stopped, it is the first thing the game does on SIGCONT */
 		emu = "superdrastic";
 		kill(p, SIGUSR1);
-		kill(grp, SIGCONT);
+		game_signal(game, pg, SIGCONT);
 	} else if (pg > 0 && (p = pgrp_member(pg, "bananads"))) {
 		/* BananaDS: SIGUSR1 quits with the resume state written whatever resume.on_quit says, then the save */
 		emu = "bananads";
 		kill(p, SIGUSR1);
-		kill(grp, SIGCONT);
+		game_signal(game, pg, SIGCONT);
 	} else if (pg > 0 && (p = pgrp_member(pg, "bananafront"))) {
 		/* BananaFront: SIGUSR1 quits with the automatic state written (RetroArch's .state.auto, the one Quick
 		 * resume loads) whatever the setting, then the save */
 		emu = "bananafront";
 		bf_resume_path();
 		kill(p, SIGUSR1);
-		kill(grp, SIGCONT);
+		game_signal(game, pg, SIGCONT);
 	} else if (pg > 0 && (p = pgrp_member(pg, "retroarch"))) {
 		/* RetroArch: a state in its automatic slot (-1: the slot down past 0, from wherever it is; the one
 		 * savestate_auto_load reads), then QUIT, which waits for the save task to finish. run-retroarch puts
 		 * the slot back after. No state in Hardcore: then it only quits (its SRAM is written on the way). */
 		emu = "retroarch";
-		kill(grp, SIGCONT);
+		game_signal(game, pg, SIGCONT);
 		usleep(500000);	/* (the pipe is read once a frame: running first) */
 		int slot = 0;
 		FILE *f = fopen("/data/retroarch/retroarch.cfg", "r");
@@ -896,7 +921,7 @@ static const char *game_save_quit(pid_t game, pid_t pg, double *wait)
 		}
 	} else {
 		/* the rest (PortMaster ports, PICO-8): SIGTERM, as a shutdown; no resume state to come back to */
-		kill(grp, SIGCONT);
+		game_signal(game, pg, SIGCONT);
 		kill(grp, SIGTERM);
 		*wait = 10;
 	}
@@ -1105,7 +1130,7 @@ static void suspend_now(const char *why)
 	in_sleep = 1; away_update();	/* (#338: from here to the wake, no play time) */
 	pid_t game = pid_of("/run/banana/game.pid");
 	pid_t pg = game ? getpgid(game) : 0;
-	if (pg > 0) kill(-pg, SIGSTOP);	/* DraStic's dynarec mustn't run on while the clocks drop (ROCKNIX's finding) */
+	if (pg > 0) game_signal(game, pg, SIGSTOP);	/* DraStic's dynarec mustn't run on while the clocks drop (ROCKNIX's finding) */
 	hooks("pre", 0);
 	sync();
 	if (sleep_fallback > 1) sleep_fallback = 1;	/* deep again (devices one at a time), see sleep_fallback */
@@ -1147,7 +1172,7 @@ static void suspend_now(const char *why)
 				if (cap >= 0 && cap <= cfg.sleep_poweroff_pct && dark_cap >= 0 && cap < dark_cap) {
 					sleep_log("dark on the charger, but the battery is down to %d%%: shutting down", cap);
 					inputs_grab(0);
-					if (pg > 0) kill(-pg, SIGCONT);	/* the game gets SIGTERM next, to write its saves */
+					if (pg > 0) game_signal(game, pg, SIGCONT);	/* the game gets SIGTERM next, to write its saves */
 					shutdown_now("battery empty while charging");
 					return;
 				}
@@ -1229,7 +1254,7 @@ static void suspend_now(const char *why)
 			int pct = battery_discharging_pct();
 			if (pct >= 0 && pct <= cfg.sleep_poweroff_pct) {
 				sleep_log("battery check: %d%% after %.1f h asleep: shutting down", pct, asleep / 3600);
-				if (pg > 0) kill(-pg, SIGCONT);	/* the game gets SIGTERM next, to write its saves */
+				if (pg > 0) game_signal(game, pg, SIGCONT);	/* the game gets SIGTERM next, to write its saves */
 				shutdown_now("battery empty while asleep");
 				return;
 			}
@@ -1247,7 +1272,7 @@ static void suspend_now(const char *why)
 	 * power-button sleep (the lid-open event that would light them is drained below) */
 	if (dark) inputs_grab(0);	/* the buttons and touchscreens shared again */
 	if (dark || !lid_closed) backlights_power(!lid_closed);
-	if (pg > 0) kill(-pg, SIGCONT);
+	if (pg > 0) game_signal(game, pg, SIGCONT);
 	pid_t ui = ui_pid();
 	if (ui && !game) kill(ui, SIGUSR1);	/* draws both panels again (the clock and the battery moved on) */
 	double t_back = mono();
