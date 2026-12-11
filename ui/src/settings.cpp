@@ -2504,6 +2504,13 @@ namespace banana
 		for (size_t i = 0; i < lines.size(); i++) text(toUtf8(lines[i].text), false, size, x, top + i * lh, c);
 	}
 
+	// Logical icon box in device pixels: 32 px base for standard icons, 16 px base for Bshare's row icons,
+	// independent of the asset PNG's native pixel grid (32x32 legacy fallbacks or 64x64 isometric pixel art).
+	static int iconBaseSize(const std::string& name)
+	{
+		return name.rfind("bshare-", 0) == 0 ? 16 : 32;
+	}
+
 	// a theme's own picture for an icon (its "icons" by the icon's name, as the shelf's systems by id): smooth, fitted
 	// in the pixel icon's box (its size at that scale: 32 px, Bshare's rows' 16), at x (or centred on it). False: the
 	// theme has none
@@ -2511,14 +2518,7 @@ namespace banana
 	{
 		auto f = rnds::themeFiles.icons.find(name);
 		if (f == rnds::themeFiles.icons.end()) return false;
-		static std::map<std::string, int> pixelSize;
-		auto ps = pixelSize.find(name);
-		if (ps == pixelSize.end())
-		{
-			rnds::Bitmap b = rnds::decodeFile(assets + "/icons/" + name + ".png");
-			ps = pixelSize.emplace(name, b.empty() ? 32 : std::max(b.w, b.h)).first;
-		}
-		int box = (int)std::lround(ps->second * scale * s);
+		int box = (int)std::lround(iconBaseSize(name) * scale * s);
 		std::string key = "picon:" + name + ":" + std::to_string(box);
 		auto it = cache.find(key);
 		if (it == cache.end())
@@ -2540,16 +2540,17 @@ namespace banana
 		return true;
 	}
 
-	// an icon centred on cx (its own width: the icons aren't all the same size)
+	// an icon centred on cx, fitted into its logical box so 64x64 and 32x32 assets render at the same on-screen size
 	void Settings::iconCentred(const std::string& name, float cx, float y, int scale)
 	{
 		if (pictureIcon(name, cx, y, scale, true)) return;
 		icon(name, -10000, -10000, scale);	// (loads it into the cache; off screen)
 		auto it = cache.find("icon:" + name);
 		if (it == cache.end() || !it->second.tex) return;
-		int k = std::max(1, (int)std::lround(scale * s));
-		float w = (float)it->second.tex->w * k;	// device px
-		be->draw(it->second.tex, std::round(X(cx) - w / 2), std::round(X(y)), w, (float)it->second.tex->h * k, Color(1, 1, 1, 1));
+		float box = (float)std::max(1, (int)std::lround(iconBaseSize(name) * scale * s));
+		float fit = box / std::max(it->second.tex->w, it->second.tex->h);
+		float w = std::round(it->second.tex->w * fit), h = std::round(it->second.tex->h * fit);
+		be->draw(it->second.tex, std::round(X(cx) - w / 2), std::round(X(y) + (box - h) / 2), w, h, Color(1, 1, 1, 1));
 	}
 
 	void Settings::icon(const std::string& name, float x, float y, int scale)
@@ -2565,8 +2566,10 @@ namespace banana
 			it = put(key, c, b);
 		}
 		if (!keep(it).tex) return;
-		int k = std::max(1, (int)std::lround(scale * s));	// whole device px per icon pixel
-		be->draw(it->second.tex, std::round(X(x)), std::round(X(y)), (float)it->second.tex->w * k, (float)it->second.tex->h * k, Color(1, 1, 1, 1));
+		float box = (float)std::max(1, (int)std::lround(iconBaseSize(name) * scale * s));
+		float fit = box / std::max(it->second.tex->w, it->second.tex->h);
+		float w = std::round(it->second.tex->w * fit), h = std::round(it->second.tex->h * fit);
+		be->draw(it->second.tex, std::round(X(x) + (box - w) / 2), std::round(X(y) + (box - h) / 2), w, h, Color(1, 1, 1, 1));
 	}
 
 	// the engine's ◀ ▶: a stepped triangle on the look's pixel grid
