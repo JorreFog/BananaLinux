@@ -385,6 +385,27 @@ too; the credit for the emulation is the Snes9x authors' (`LICENSE` in the repo)
   25-37% less CPU. EarthBound (owner's game, Plus): identical picture and sound for 3600 frames, about -5% on top of the lazy timers (the profile is from the
   stress ROM and homebrew). Details, every attempt and the exactness gates: the repo's BANANA.md and tools/stress-roms/snes/CALIBRATION.md.
 
+## Atari 800, XL, XE and 5200
+
+**Atari800** (`atari800`, package `buildroot/package/libretro-atari800`) runs two shelves in RetroArch:
+
+- **Atari 800** (`[atari800]`, `roms/atari800`): the 400/800, XL/XE and XE Game System computers. Disks (`.atr`,
+  `.atx`, `.xfd`, `.dcm`), programs (`.xex`, `.com`), tapes (`.cas`), cartridges (`.car`, `.rom`, `.bin`), `.m3u`
+  lists and zips. The core starts as an 800XL (64K), which runs most games; its Atari System option picks a 130XE or
+  another machine for a game that needs one. A tape may need its Boot from Cassette option.
+- **Atari 5200** (`[atari5200]`, `roms/atari5200`): `.a52`, `.bin` and `.rom` cartridges and zips. The core tells a
+  5200 cartridge from an 8-bit one by its list of known carts, and switches to the 5200 by itself.
+- **No BIOS files:** with none in `bios/`, the core uses Avery Lee's AltirraOS (800, XL/XE and 5200) and Altirra
+  BASIC, which are built into it and free to copy. The original ROMs (`ATARIXL.ROM`, `5200.ROM`, `ATARIBAS.ROM`...)
+  are taken instead when `bios/` has them, and a few games need them.
+- **Buttons, 800:** B and A fire, Y is Space, X Return, START, SELECT and L the console keys (L Option), L2 Esc. L3
+  opens the core's on-screen keyboard. R2 fast-forwards, as in the other 2D systems (the core gives it the Help key,
+  which few games use). A USB or Bluetooth keyboard is the Atari's keyboard.
+- **Buttons, 5200:** B and A fire, START Start, SELECT Pause, and the keypad on X (*), Y (#), L, R, L2, R2 and L3
+  (0, 1, 2, 3, 7); R3 opens the on-screen keypad for the rest. The RG DS Plus has no R3: there a game that wants
+  another number takes it from a USB or Bluetooth keyboard, or a button given to R3 in RetroArch's Controls. R2
+  stays the keypad's 3 here: 5200 games ask for their numbers on it.
+
 ## Game & Watch (MAME)
 
 Nintendo's Game & Watch through MAME's own driver (`hh_sm510`), with the user's MAME ROM zips and MAME artwork zips
