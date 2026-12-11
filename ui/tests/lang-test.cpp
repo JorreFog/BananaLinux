@@ -13,7 +13,7 @@ static void expect(const std::string& got, const std::string& want, const char* 
 int main(int argc, char** argv)
 {
 	if (argc < 2) { fprintf(stderr, "usage: lang-test <lang dir>\n"); return 2; }
-	const char* langs[] = { "fi", "it", "pt-br", "ru", "zh-cn", "zh-hant" };
+	const char* langs[] = { "de", "fi", "it", "pt-br", "ru", "zh-cn", "zh-hant" };
 	for (const char* code : langs)
 	{
 		if (!lang::load(argv[1], code, lang::uiParts()) || !lang::active())
@@ -65,6 +65,7 @@ int main(int argc, char** argv)
 		{ "zh-hant", "5分", "1時 05分", "5 秒", "5 分鐘", "1 小時 5 分鐘" },
 		{ "ru", "5м", "1ч 05м", "5 с", "5 мин", "1 ч 5 мин" },
 		{ "fi", "5 min", "1 t 05 min", "5 s", "5 min", "1 h 5 min" },
+		{ "de", "5 Min.", "1 Std. 05 Min.", "5 s", "5 Min.", "1 Std. 5 Min." },
 	};
 	for (const Dur& d : durs)
 	{
