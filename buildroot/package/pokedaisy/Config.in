@@ -1,0 +1,11 @@
+config BR2_PACKAGE_POKEDAISY
+	bool "pokedaisy"
+	depends on BR2_TOOLCHAIN_USES_GLIBC
+	depends on BR2_INSTALL_LIBSTDCPP
+	select BR2_PACKAGE_SDL2
+	help
+	  PokeDaisy (gitlab.com/pokedaisy/pokedaisy, pokedaisy.com, GPL-3.0), the emulator made for the Pokémon games
+	  (Game Boy, Color, Advance, DS) with a companion beside the game, built from its 1.7.0 source with the second
+	  screen (0001-*.patch, temporary: the companion on the bottom panel, #370). Its program and cores are in
+	  /usr/lib/pokedaisy with their licences and source note, its tile in /usr/share/banana/apps/pokedaisy;
+	  /usr/libexec/banana/run-pokedaisy starts it.

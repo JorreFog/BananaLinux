@@ -48,5 +48,9 @@ Mupen64Plus-Next: GPL-2.0; mGBA: MPL-2.0; libretro's GLSL shaders: per shader, m
 
 Pocket Native (both images: `buildroot/package/pocket-native`, the 3DS shelf; MIT, by whovian64 and fearkov, with the
 third-party licences its build lists in THIRD_PARTY_LICENSES.txt) is downloaded as a prebuilt zip made by
-`tools/pocket-native/make-runtime.sh` from its release tag; it holds no game code or data. PokeDaisy (GPL-3.0) is not
-in the image: the Store downloads its release from pokedaisy.com.
+`tools/pocket-native/make-runtime.sh` from its release tag; it holds no game code or data. PokeDaisy (both images:
+`buildroot/package/pokedaisy`; GPL-3.0, by the PokeDaisy team, with its cores' mGBA and armGBA: MPL-2.0, DSperate:
+GPL-3.0, zlib) is built from its 1.7.0 source with one change, `buildroot/package/pokedaisy/0001-*.patch` (its
+companion on the second screen, until a PokeDaisy release has it); the image has its licences, the patch and where
+its source is in /usr/lib/pokedaisy. On BananaOS versions without it, the Store downloads its release from
+pokedaisy.com.
