@@ -94,6 +94,9 @@ make -s -C "$HERE" tests/textfile-test >/dev/null && "$HERE/tests/textfile-test"
 # the JSON reader's strings: a \u escape that isn't four hex digits refused, a surrogate alone read as U+FFFD
 make -s -C "$HERE" tests/json-test >/dev/null && "$HERE/tests/json-test" 2> "$OUT/json-test.log" || { echo "FAIL the JSON reader's strings: $(grep FAIL "$OUT/json-test.log" | head -3)"; fail=1; }
 make -s -C "$HERE" tests/gbarun-test >/dev/null && "$HERE/tests/gbarun-test" 2> "$OUT/gbarun-test.log" || { echo "FAIL the Game Boy Advance line beside GBA DS: $(grep FAIL "$OUT/gbarun-test.log" | head -3)"; fail=1; }
+# the shipped translations: each file in assets/lang is listed in Settings > Language, so only real ones go there
+# (a test's own language file, written into that folder by hand and committed, showed as "Test" in 0.8.0's candidate)
+for t in "$HERE"/assets/lang/*.tsv; do head -n 1 "$t" | grep -q '^# BananaOS translation: ' || { echo "FAIL the translations: $(basename "$t") is not a translation (its first line isn't \"# BananaOS translation: ...\")"; fail=1; }; done
 # the translations: a line's %d takes a number only, not a game's or a file's name
 make -s -C "$HERE" tests/lang-raw-test >/dev/null && "$HERE/tests/lang-raw-test" "$OUT" 2> "$OUT/lang-raw-test.log" || { echo "FAIL the translations: $(grep FAIL "$OUT/lang-raw-test.log" | head -3)"; fail=1; }
 # the speaker EQ: profiles parsed as Equalizer APO's, the curves against reference values, headroom, no clipping, stability
