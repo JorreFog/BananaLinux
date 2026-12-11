@@ -232,6 +232,27 @@ first=$(sed -n 's/.*press left: used, view 0 sys \([0-9]*\).*/\1/p' "$OUT/$size-
     || { echo "FAIL $size: the home row after Shown systems (left at first: $first): $(grep 'shown systems' "$OUT/$size-shelves.log" | tr '\n' ' ')"; fail=1; }
 sed -i '/^shelf\./d' "$UXFX/data/settings.conf"
 
+# the arcade systems in one tile (systems.conf's group = arcade): games in Arcade, Neo Geo and CPS-2 make one Arcade tile
+# on the home row; A opens a row of the three (the tile's games are never a list of their own), A on Neo Geo its games,
+# B its row again, B the home row on the tile. Look & sound > Arcade systems > With the systems: each its own tile again
+AFX=$OUT/ux-arcade-fixture-$size
+rm -rf "$AFX"; "$HERE/tests/fixture.sh" "$AFX" >/dev/null
+for s in arcade neogeo cps2; do mkdir -p "$AFX/roms/$s"; echo "not a real set" > "$AFX/roms/$s/game-$s.zip"; done
+UXFX_SAVE=$UXFX; UXFX=$AFX
+ux_run arcade "homeid arcade; wait 2400; shot ux-arcade-home; press a; wait 2400; shot ux-arcade-group; press right; press a; wait 2400; shot ux-arcade-neogeo; press b; press b; wait 2400; shot ux-arcade-back"
+tile=$(sed -n 's/.*homeid arcade: tile \([0-9]*\).*/\1/p' "$OUT/$size-arcade.log" | head -1)
+ux_check arcade "group arcade: 3 systems, on arcade"
+ux_check arcade "press right: used, view 0 sys 1 "
+ux_check arcade "press a: used, view 1 sys 1 "
+ux_check arcade "press b: used, view 0 sys 1 "
+ux_check arcade "group arcade closed: the home row, tile ${tile:-none}\$"
+ux_check arcade "press b: used, view 0 sys ${tile:-none} "
+echo "arcade_tile = off" >> "$AFX/data/settings.conf"
+ux_run arcade-off "homeid neogeo; homeid cps2; press a"
+ux_check arcade-off "homeid cps2: tile"
+ux_check arcade-off "press a: used, view 1 sys"
+UXFX=$UXFX_SAVE
+
 # a second card that has PortMaster's entry too (#235: two PortMasters on the Ports shelf, the second one nothing took
 # away): the shelf has this card's PortMaster alone, and the second card's ports; with none on this card, the second
 # card's entry is the one
