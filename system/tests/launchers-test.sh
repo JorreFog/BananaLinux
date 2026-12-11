@@ -776,6 +776,22 @@ else
     echo "  skipped: the zip stand-in (no python3)"
 fi
 
+echo "share: a file-sharing server that didn't start is said, exit 1, and SFTP stays off"
+SH=$T/share; mkdir -p "$SH/run" "$SH/data" "$SH/libexec" "$SH/bin"
+sed -e "s|/run/banana/|$SH/run/|g" -e "s|/data/banana/|$SH/data/|g" -e "s|/usr/libexec/banana/|$SH/libexec/|g" "$L/share" > "$SH/share"
+printf '#!/bin/sh\nexit 0\n' > "$SH/libexec/ra-secrets"
+printf '#!/bin/sh\necho "$1" >> "%s"\n' "$SH/ssh.log" > "$SH/libexec/ssh"
+# ksmbd's programs: the server as SHARE_MOUNTD says (up: it stays, as pidof sees; fails: exit 1; gone: it went
+# into the background and ended at once)
+printf '#!/bin/sh\nexit 0\n' > "$SH/bin/modprobe"; cp "$SH/bin/modprobe" "$SH/bin/ksmbd.adduser"; cp "$SH/bin/modprobe" "$SH/bin/ksmbd.control"
+printf '#!/bin/sh\n[ "$1" = ksmbd.mountd ] && [ -e "%s" ]\n' "$SH/run/mountd.up" > "$SH/bin/pidof"
+printf '#!/bin/sh\ncase $SHARE_MOUNTD in fails) exit 1 ;; gone) exit 0 ;; esac\n: > "%s"\n' "$SH/run/mountd.up" > "$SH/bin/ksmbd.mountd"
+chmod +x "$SH/libexec/"* "$SH/bin/"*
+share_up() { rm -f "$SH/run/mountd.up" "$SH/ssh.log"; SHARE_LOCKED=1 SHARE_MOUNTD=$1 PATH="$SH/bin:$PATH" sh "$SH/share" up 2>"$SH/err"; echo "$? $(tr '\n' ' ' < "$SH/ssh.log" 2>/dev/null)$(grep -c 'did not start' "$SH/err")"; }
+check "$(share_up up)" "0 sftp-on 0" "the server up: exit 0, SFTP on"
+check "$(share_up fails)" "1 sftp-off 1" "ksmbd.mountd fails: said, exit 1, SFTP off"
+check "$(share_up gone)" "1 sftp-off 1" "ksmbd.mountd gone at once: said, exit 1, SFTP off"
+
 echo "run-retroarch: C64 VICE defaults seeded only when missing and preserved on repeat runs"
 fn "$L/run-retroarch" c64_resid_fast c64_vice_defaults
 O="$T/c64/VICE x64sc/VICE x64sc.opt"; M=$T/c64/marker; V=$T/c64/vice-marker
