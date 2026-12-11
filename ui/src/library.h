@@ -167,6 +167,7 @@ namespace banana
 		std::vector<parental::GameRef> everything;	// every game, whatever the controls (the Allowed games page)
 		struct Stat { int plays = 0; long seconds = 0; time_t last = 0; int achA = -1, achB = 0; };
 		std::map<std::string, Stat> stats;			// "<system>/<rel>"
+		bool statsRead = false;					// playstats.tsv read (or not there yet) at least once (#442)
 		std::map<std::string, Titles> titles;
 		boxart::Prefs artPrefs;				// which source's cover each screen shows (Settings > System > Box art)
 		std::set<std::string> matched;				// "<system>/<file name without .ext>": a cover picked by name (#28)		// "<system>/<rel>": the game page's name and sort title
