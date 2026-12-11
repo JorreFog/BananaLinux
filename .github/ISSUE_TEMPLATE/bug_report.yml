@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         Thank you for the report. One problem per report, please: three problems in one are hard to follow up.
-        Before you write, look at the [known issues](https://github.com/JorreFog/BananaLinux#status) and search the [open reports](https://github.com/JorreFog/BananaLinux/issues?q=is%3Aissue): if yours is there, a comment on it with your handheld and version helps more than a new one.
+        Before you write, look at the [known issues](https://github.com/Bananalinux/BananaLinux#status) and search the [open reports](https://github.com/Bananalinux/BananaLinux/issues?q=is%3Aissue): if yours is there, a comment on it with your handheld and version helps more than a new one.
   - type: dropdown
     id: handheld
     attributes:
@@ -113,4 +113,4 @@ body:
         - sleep and wake: `sleep.log`; charging while off: `battery-while-off.txt`; an update: `updates.log`
         - hard to catch: press A seven times on Settings › System › About, switch on Developer options › Flight recorder (System's last row), make it happen again (hold Select for 2 seconds to mark the moment), and send the newest `session-*.txt` in `banana/logs/sessions/`
 
-        The menu and the emulators start their logs anew each time and keep only the run before (`.1`), so take them before playing on. [docs/FIRST-BOOT.md](https://github.com/JorreFog/BananaLinux/blob/main/docs/FIRST-BOOT.md#when-something-is-wrong) says what each file holds and what to do when the screens stay black.
+        The menu and the emulators start their logs anew each time and keep only the run before (`.1`), so take them before playing on. [docs/FIRST-BOOT.md](https://github.com/Bananalinux/BananaLinux/blob/main/docs/FIRST-BOOT.md#when-something-is-wrong) says what each file holds and what to do when the screens stay black.

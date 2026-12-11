@@ -1,5 +1,5 @@
 name: Website
-# web/ on GitHub Pages: https://jorrefog.github.io/BananaLinux/ (the Save Mover at save-mover/), and the theme
+# web/ on GitHub Pages: https://bananalinux.github.io/BananaLinux/ (the Save Mover at save-mover/), and the theme
 # editor (tools/theme-studio: the page and its scripts, the engine built for the browser) at theme-studio/
 on:
   push:

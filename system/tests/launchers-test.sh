@@ -365,9 +365,16 @@ card() {
 }
 card dsv
 cp -p "$D/saves/nds/Game.sav" "$D/saves/nds/Game.sav.bak"
-( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" > "$T/log" 2>&1 )
+( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" ) > "$T/log" 2>&1; rc=$?
+check "$rc" "6" "nds-saves: a temporary-copy write failure is not reported as an unreadable save"
 check "$(held)" "8192d 8192s " "nds-saves, DraStic's newer: BananaDS's .sav kept whole on a full card"
 check "$(wc -c < "$D/saves/nds/Game.sav.bak" | tr -d ' ')" "8192" "...and its .bak too"
+card dsv
+mkdir -p "$D/banana/nds-saves"; echo prior > "$D/banana/nds-saves/Game.played"
+cp "$D/banana/nds-saves/Game.played" "$D/played.before"
+( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" --played ) > "$T/log" 2>&1; rc=$?
+check "$rc" "6" "nds-saves --played: a temporary-copy write failure is reported"
+check "$(cmp -s "$D/banana/nds-saves/Game.played" "$D/played.before" && echo same)" "same" "nds-saves --played: the prior played record survives a failed copy"
 card sav
 cp -p "$D/drastic/backup/Game.dsv" "$D/drastic/backup/Game.dsv.bak"
 ( trap "" XFSZ; ulimit -f 4; BANANA_ROOT=$D sh "$L/nds-saves" "/roms/nds/Game.nds" > "$T/log" 2>&1 )
@@ -474,6 +481,16 @@ check "$rc $(cmp -s "$D/drastic/backup/Game.dsv" "$D/saves/nds/Game.sav" && echo
 # File sharing keeps the Home server's pairing off the network: romsync.json holds the server's token, and the copy
 # written beside it while it is replaced (romsync.json.new) holds it too
 check "$(grep -c '^[[:space:]]*veto files = .*/\*romsync\.json\*/' "$L/share")" "1" "the share vetoes romsync.json and the copy beside it"
+# ...and so does the share's SFTP (sftp-session masks them by name): romsync.json was shown there (the token, which
+# may write saves on the server) while SMB hid it. Each secret the share vetoes is masked there too (the SSH host key
+# with the whole ssh folder; ksmbd.subauth is ksmbd's own, never on the card)
+missing=
+for f in $(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' '\n' | sed 's/^\*//; s/\*$//'); do
+    case $f in ''|host_key_ed25519|ksmbd.subauth) continue ;; esac
+    grep -q "banana/${f}[[:space:];]" "$L/sftp-session" || missing="$missing $f"
+done
+check "${missing:-none}" "none" "the share's SFTP masks each secret the share vetoes"
+check "$(grep -c 'banana/romsync\.json\.new' "$L/sftp-session")" "1" "...the copy beside romsync.json too"
 # gw-meta on a full card (as above): the Game & Watch folder's gamelist.xml, with the scraper's entries, stays whole
 echo "a full card: gw-meta leaves gamelist.xml whole"
 GW=$T/gw; mkdir -p "$GW/run" "$GW/data" "$GW/roms"
@@ -547,6 +564,29 @@ check "$(un)" "0 4096 Game.nds " "unpacked whole: the game, the one unpacked bef
 check "$(UNZIP_FAIL=1 un)" "2  " "unzip failed (a full card, a damaged zip): no cut-short game kept, 2"
 check "$(UNZIP_NOGAME=1 un)" "1  " "a zip with no game in it: 1"
 check "$(un)" "0 4096 Game.nds " "...and unpacked again once there is room"
+# non-UTF-8 entry name (e.g. CP949 Korean zip from Windows) rejected by exFAT: unzip fails, fallback streams the ROM (#428)
+python3 - "$T/unz/Korean.zip" "$T/unz/NoGame.zip" <<'PY'
+import sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    z.writestr("TESTKO.nds", b"K" * 512)
+raw = open(sys.argv[1], "rb").read().replace(b"TESTKO.nds", b"\xc5\xd7\xbd\xba\xc6\xae.nds")
+open(sys.argv[1], "wb").write(raw)
+with zipfile.ZipFile(sys.argv[2], "w") as z:
+    z.writestr("TESTKO.txt", b"readme")
+raw2 = open(sys.argv[2], "rb").read().replace(b"TESTKO.txt", b"\xc5\xd7\xbd\xba\xc6\xae.txt")
+open(sys.argv[2], "wb").write(raw2)
+PY
+unk() { (PATH=$T/bin:$PATH UNZIP_FAIL=1 unpack "$1" "$T/unz/cache" "$T/unz/cache/Korean.nds" 2>/dev/null; echo "$? $(wc -c 2>/dev/null < "$T/unz/cache/Korean.nds" | tr -d ' ') $(ls -A "$T/unz/cache" | tr '\n' ' ')"); }
+check "$(unk "$T/unz/Korean.zip")" "0 512 Korean.nds " "non-UTF-8 zip entry unpacked when unzip fails on exFAT (#428)"
+check "$(unk "$T/unz/NoGame.zip")" "1  " "non-UTF-8 zip with no game returns 1 and leaves nothing (#428)"
+python3 - "$T/unz/Korean.zip" "$T/unz/BadCrc.zip" <<'PY'
+import sys
+b = bytearray(open(sys.argv[1], "rb").read())
+i = b.index(b"KKKKKKKK")
+b[i] ^= 0xff
+open(sys.argv[2], "wb").write(b)
+PY
+check "$(unk "$T/unz/BadCrc.zip")" "2  " "corrupt non-UTF-8 zip fails CRC check with 2 and leaves nothing (#428)"
 
 echo "gba-seed: a GBA save left in saves/ (the Save Mover's, a copy by hand) is the game's when no other system has a game of that name"
 fn "$L/gba-seed" flat_gba_save
@@ -627,13 +667,111 @@ for i in zipfile.ZipFile(sys.argv[1]).infolist(): print(i.filename, "SD"[i.compr
     ln -s ../elsewhere "$ZL/assets/dirlink"; ln -s .. "$ZL/assets/real/up"; mkfifo "$ZL/assets/pipe"
     (cd "$ZL" && timeout 20 python3 "$Z" -q -r -0 ./game.port ./assets/ 2>/dev/null); check "$?" "0" "a tree with a linked folder, a link back up and a FIFO: packed, not waited on for ever"
     check "$(names "$ZL/game.port" | tr ';' '\n' | grep -c -e '^assets/dirlink/f.txt S 3$' -e '^assets/real/r.txt S 2$'):$(names "$ZL/game.port" | grep -c -e pipe -e 'up/assets')" "2:0" "...the linked folder's file is in, the FIFO and the way back up aren't"
-    # a quit while it writes (the port quit at its first start): the old archive whole, no temporary file left beside it
+    # Signal the Python process directly: this shell's background compound command has a wrapper PID.
     ZT=$T/zipterm; mkdir -p "$ZT/assets"; truncate -s 1500M "$ZT/assets/big"; echo old > "$ZT/keep.txt"
     (cd "$ZT" && python3 "$Z" -q game.port keep.txt)
-    (cd "$ZT" && exec python3 "$Z" -q -r -6 ./game.port ./assets/) & zp=$!
-    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do ls -A "$ZT" | grep -q '^\.zip-' && break; sleep 0.1; done
-    during=$(ls -A "$ZT" | grep -c '^\.zip-'); kill -TERM $zp; wait $zp; zrc=$?
-    check "$during:$zrc:$(ls -A "$ZT" | grep -c '^\.zip-'):$(names "$ZT/game.port")" "1:143:0:keep.txt D 4;" "a TERM while it writes: exit 143, its temporary file gone, the archive as it was"
+    python3 - "$Z" "$ZT" <<'PY'
+import os
+import signal
+import subprocess
+import sys
+import time
+import zipfile
+
+script, folder = sys.argv[1:]
+proc = subprocess.Popen([sys.executable, script, "-q", "-r", "-6", "./game.port", "./assets/"], cwd=folder)
+for _ in range(300):
+    if any(name.startswith(".zip-") for name in os.listdir(folder)):
+        break
+    time.sleep(0.1)
+else:
+    raise AssertionError("temporary archive was not created")
+proc.send_signal(signal.SIGTERM)
+assert proc.wait() == 128 + signal.SIGTERM
+assert not [name for name in os.listdir(folder) if name.startswith(".zip-")]
+with zipfile.ZipFile(os.path.join(folder, "game.port")) as archive:
+    assert [(item.filename, item.file_size) for item in archive.infolist()] == [("keep.txt", 4)]
+PY
+    check "$?" "0" "a TERM while it writes leaves no temporary archive and keeps the old one"
+    # Deliver TERM after mkstemp creates the file but before it returns the name.
+    ZTC=$T/zipterm-create; mkdir "$ZTC"; cp "$ZT/game.port" "$ZTC/game.port"; cp "$ZT/keep.txt" "$ZTC/keep.txt"
+    python3 - "$Z" "$ZTC" <<'PY'
+import os
+import runpy
+import signal
+import sys
+import tempfile
+import zipfile
+
+script, folder = sys.argv[1:]
+os.chdir(folder)
+sys.argv = [script, "-q", "game.port", "keep.txt"]
+mkstemp = tempfile.mkstemp
+
+def term_after_create(*args, **kwargs):
+    result = mkstemp(*args, **kwargs)
+    os.kill(os.getpid(), signal.SIGTERM)
+    return result
+
+tempfile.mkstemp = term_after_create
+try:
+    runpy.run_path(script, run_name="__main__")
+except SystemExit as exc:
+    assert exc.code == 128 + signal.SIGTERM
+else:
+    raise AssertionError("TERM did not exit")
+assert not [name for name in os.listdir(".") if name.startswith(".zip-")]
+with zipfile.ZipFile("game.port") as archive:
+    assert [(item.filename, item.file_size) for item in archive.infolist()] == [("keep.txt", 4)]
+PY
+    check "$?" "0" "TERM during temporary-file creation leaves no temporary archive"
+    python3 - "$Z" "$ZTC" <<'PY'
+import contextlib
+import io
+import os
+import runpy
+import signal
+import sys
+import tempfile
+
+script, folder = sys.argv[1:]
+os.chdir(folder)
+sys.argv = [script, "-q", "game.port", "keep.txt"]
+mkstemp = tempfile.mkstemp
+pthread_sigmask = signal.pthread_sigmask
+
+def run_case(inject, expected):
+    tempfile.mkstemp = mkstemp
+    signal.pthread_sigmask = pthread_sigmask
+    inject()
+    stderr = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(stderr):
+            try:
+                runpy.run_path(script, run_name="__main__")
+            except SystemExit as exc:
+                assert exc.code == expected
+            else:
+                raise AssertionError("injected failure did not exit")
+    finally:
+        tempfile.mkstemp = mkstemp
+        signal.pthread_sigmask = pthread_sigmask
+    assert "Traceback" not in stderr.getvalue()
+    assert not [name for name in os.listdir(".") if name.startswith(".zip-")]
+
+def fail_mkstemp():
+    tempfile.mkstemp = lambda **kwargs: (_ for _ in ()).throw(OSError("injected"))
+
+def term_before_mask():
+    def send_term(*args):
+        os.kill(os.getpid(), signal.SIGTERM)
+        return pthread_sigmask(*args)
+    signal.pthread_sigmask = send_term
+
+run_case(fail_mkstemp, 15)
+run_case(term_before_mask, 128 + signal.SIGTERM)
+PY
+    check "$?" "0" "mkstemp failure and TERM before masking keep their exit codes without tracebacks"
 else
     echo "  skipped: the zip stand-in (no python3)"
 fi

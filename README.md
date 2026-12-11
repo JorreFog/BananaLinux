@@ -10,18 +10,18 @@ A pixel-art menu, two DS emulators and a system built around your handheld's two
 
 <p align="center">
   <a href="https://bananaos-cfw.dev">Website</a> ·
-  <a href="https://github.com/JorreFog/BananaLinux/releases/tag/v0.5.0">Download</a> ·
+  <a href="https://github.com/Bananalinux/BananaLinux/releases/tag/v0.5.0">Download</a> ·
   <a href="#get-it">Install</a> ·
   <a href="#new-in-0-5-3-6">What's new</a> ·
   <a href="#seen-on-youtube">Videos</a> ·
   <a href="#status">Known issues</a> ·
-  <a href="https://jorrefog.github.io/BananaLinux/save-mover/">Move your saves</a> ·
+  <a href="https://bananalinux.github.io/BananaLinux/save-mover/">Move your saves</a> ·
   <a href="https://discord.gg/3wf73cK2Qq">Discord</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/JorreFog/BananaLinux/releases"><img src="https://img.shields.io/github/v/release/JorreFog/BananaLinux?include_prereleases&style=for-the-badge&label=release&color=F0B429&labelColor=17161C" alt="Latest release"></a>
-  <a href="https://github.com/JorreFog/BananaLinux/releases"><img src="https://img.shields.io/github/downloads/JorreFog/BananaLinux/total?style=for-the-badge&label=downloads&color=234346&labelColor=17161C" alt="Downloads"></a>
+  <a href="https://github.com/Bananalinux/BananaLinux/releases"><img src="https://img.shields.io/github/v/release/Bananalinux/BananaLinux?include_prereleases&style=for-the-badge&label=release&color=F0B429&labelColor=17161C" alt="Latest release"></a>
+  <a href="https://github.com/Bananalinux/BananaLinux/releases"><img src="https://img.shields.io/github/downloads/Bananalinux/BananaLinux/total?style=for-the-badge&label=downloads&color=234346&labelColor=17161C" alt="Downloads"></a>
   <a href="https://bananaos-cfw.dev"><img src="https://img.shields.io/badge/website-bananaos--cfw.dev-F1EDE2?style=for-the-badge&labelColor=17161C" alt="Website: bananaos-cfw.dev"></a>
   <img src="https://img.shields.io/badge/handhelds-RG%20DS%20%C2%B7%20RG%20DS%20Plus-F1EDE2?style=for-the-badge&labelColor=17161C" alt="For the RG DS and RG DS Plus">
   <a href="https://discord.gg/3wf73cK2Qq"><img src="https://img.shields.io/badge/discord-join-F0B429?style=for-the-badge&logo=discord&logoColor=F1EDE2&labelColor=17161C" alt="Discord"></a>
@@ -72,7 +72,7 @@ It starts directly in the menu, releases display, input and audio resources when
 
 ## New in 0.6.0
 
-The full list: the [0.6.0 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.6.0). Over Wi-Fi only: there is no new card image.
+The full list: the [0.6.0 release notes](https://github.com/Bananalinux/BananaLinux/releases/tag/v0.6.0). Over Wi-Fi only: there is no new card image.
 
 **0.6.0.1** (over Wi-Fi): Update keeps finding new versions when BananaOS's GitHub home moves to the Bananalinux organization. Install it before the move; 0.6.0 and older stop finding updates there.
 
@@ -88,7 +88,7 @@ The full list: the [0.6.0 release notes](https://github.com/JorreFog/BananaLinux
 
 ## New in 0.5.3.6
 
-The full list: the [0.5.3.6 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.5.3.6). It brings together the 0.5.3.5 and 0.5.3.6 builds the beta testers ran first. Over Wi-Fi only: there is no new card image.
+The full list: the [0.5.3.6 release notes](https://github.com/Bananalinux/BananaLinux/releases/tag/v0.5.3.6). It brings together the 0.5.3.5 and 0.5.3.6 builds the beta testers ran first. Over Wi-Fi only: there is no new card image.
 
 - **Your voice reaches DS games:** BananaDS turns the quiet microphone up before its noise gate, so Nintendogs hears its name. Programs that record one channel get the mic's own channel.
 - **RetroAchievements list:** X on a game › Achievements, or All achievements in the in-game panel, with badges and the ones you have earned.
@@ -101,7 +101,7 @@ The full list: the [0.5.3.6 release notes](https://github.com/JorreFog/BananaLin
 
 ## New in 0.5.3.4
 
-The full list: the [0.5.3.4 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.5.3.4). It brings together the 0.5.3 builds the beta testers ran first. Over Wi-Fi only: there is no new card image.
+The full list: the [0.5.3.4 release notes](https://github.com/Bananalinux/BananaLinux/releases/tag/v0.5.3.4). It brings together the 0.5.3 builds the beta testers ran first. Over Wi-Fi only: there is no new card image.
 
 > [!IMPORTANT]
 > **Poketool and PortMaster now come from the App Store.** They are no longer built in: install them from the Store, and your bank and your ports stay on the card.
@@ -120,13 +120,13 @@ The full list: the [0.5.3.4 release notes](https://github.com/JorreFog/BananaLin
 
 ## New in 0.5.2.2
 
-The full list: the [0.5.2.2 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.5.2.2). It brings together 0.5.1 and 0.5.2, which went to the closed beta first. Over Wi-Fi only: there is no new card image.
+The full list: the [0.5.2.2 release notes](https://github.com/Bananalinux/BananaLinux/releases/tag/v0.5.2.2). It brings together 0.5.1 and 0.5.2, which went to the closed beta first. Over Wi-Fi only: there is no new card image.
 
 > [!IMPORTANT]
 > **Shut down and Restart have moved.** They are no longer in Settings › System. Press **START** on the home screen, then **Y** for **Power**: Sleep, Restart and Shut down (press A twice). Holding the power button for 2 seconds still shuts down from anywhere.
 
 - **BananaFront, BananaOS's own player:** Game Boy, Game Boy Color, GBA, Mega Drive, NES, SNES and PICO-8 start in it instead of RetroArch, with up to half the CPU work (Game Boy Color −50%, GBA −40%, Mega Drive −33% on an RG DS). Same saves, states and hotkeys; RetroArch is one setting away (Settings › Other systems › Frontend).
-- **New cores:** [BananaNES](https://github.com/JorreFog/BananaNES) (about twice as fast, now the NES default), [BananaGBA](https://github.com/JorreFog/BananaGBA) and [BananaSNES](https://github.com/JorreFog/BananaSNES).
+- **New cores:** [BananaNES](https://github.com/Bananalinux/BananaNES) (about twice as fast, now the NES default), [BananaGBA](https://github.com/Bananalinux/BananaGBA) and [BananaSNES](https://github.com/Bananalinux/BananaSNES).
 - **DS Pokémon companion (alpha)** for all nine main-series DS games, Diamond to White 2: battle help with catch chances and IVs, party, team score, the area's wild Pokémon, a guide, a Dex with the game's own sprites and a journey log, behind an icon on the touch screen. BananaDS only, off by default: Settings › Nintendo DS › BananaDS › NDS Pokémon companion (alpha).
 - **Russian (Русский),** translated by Vladislav (LVD) and Ruslan (Nestrahoff). Thank you both!
 - **Buttons pages:** choose what L2, R2, L3 and R3 do. New DS defaults: L2 swaps the screens, F + R saves, F + L loads.
@@ -138,7 +138,7 @@ The full list: the [0.5.2.2 release notes](https://github.com/JorreFog/BananaLin
 
 ## New in 0.5.0
 
-The full list, with every fix: the [0.5.0 release notes](https://github.com/JorreFog/BananaLinux/releases/tag/v0.5.0).
+The full list, with every fix: the [0.5.0 release notes](https://github.com/Bananalinux/BananaLinux/releases/tag/v0.5.0).
 
 **Nintendo DS**
 
@@ -193,12 +193,12 @@ The easiest route is the [BananaLinux Flasher](https://github.com/jesussaves-ai/
 - Windows: download `BananaLinuxFlasher.exe` from [its releases](https://github.com/jesussaves-ai/banana-linux-flasher/releases/latest) and run it as administrator. It is an unsigned community build, so SmartScreen may ask: More info > Run anyway.
 - Linux and macOS: run it from source with Python 3 and Tkinter (`python3 flash_banana.py`).
 
-Or flash by hand: download the image for your handheld from the [0.5.0 release](https://github.com/JorreFog/BananaLinux/releases/tag/v0.5.0) and open it in [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (Choose OS > Use custom image) without unzipping it. Avoid balenaEtcher: several people have found it writes the card incorrectly, and the handheld then fails to boot.
+Or flash by hand: download the image for your handheld from the [0.5.0 release](https://github.com/Bananalinux/BananaLinux/releases/tag/v0.5.0) and open it in [Raspberry Pi Imager](https://www.raspberrypi.com/software/) (Choose OS > Use custom image) without unzipping it. Avoid balenaEtcher: several people have found it writes the card incorrectly, and the handheld then fails to boot.
 
 | Handheld | Image | Update package |
 |---|---|---|
-| RG DS Plus | [banana-rgds-plus.img.gz](https://github.com/JorreFog/BananaLinux/releases/download/v0.5.0/banana-rgds-plus.img.gz) | [banana-rgds-plus-0.5.0.update.tar](https://github.com/JorreFog/BananaLinux/releases/download/v0.5.0/banana-rgds-plus-0.5.0.update.tar) |
-| RG DS | [banana-rgds.img.gz](https://github.com/JorreFog/BananaLinux/releases/download/v0.5.0/banana-rgds.img.gz) | [banana-rgds-0.5.0.update.tar](https://github.com/JorreFog/BananaLinux/releases/download/v0.5.0/banana-rgds-0.5.0.update.tar) |
+| RG DS Plus | [banana-rgds-plus.img.gz](https://github.com/Bananalinux/BananaLinux/releases/download/v0.5.0/banana-rgds-plus.img.gz) | [banana-rgds-plus-0.5.0.update.tar](https://github.com/Bananalinux/BananaLinux/releases/download/v0.5.0/banana-rgds-plus-0.5.0.update.tar) |
+| RG DS | [banana-rgds.img.gz](https://github.com/Bananalinux/BananaLinux/releases/download/v0.5.0/banana-rgds.img.gz) | [banana-rgds-0.5.0.update.tar](https://github.com/Bananalinux/BananaLinux/releases/download/v0.5.0/banana-rgds-0.5.0.update.tar) |
 
 Insert the card and power on. The first boot prepares your data partition, plays its arrival animation, then guides you through setup step by step: language, Wi-Fi with a connection test, time zone, your DS's name, a RetroAchievements account and box art. Skip any step with B, or the whole setup with START. To add games, open the `BANANA` drive on your computer and copy them into `roms/nds`, `roms/gba` and the other system folders, or copy them over Wi-Fi. `banana/README.txt` on the card lists the folders.
 
@@ -213,7 +213,7 @@ The first start after the update runs the new first-time setup once, prefilled w
 
 ### Move your saves
 
-Coming from GammaOS or ROCKNIX? The [Save Mover](https://jorrefog.github.io/BananaLinux/save-mover/) backs up your saves, converts them and places them in the card's folders, all in your browser. A ROCKNIX `.dsv` next to a game is used as its save the first time.
+Coming from GammaOS or ROCKNIX? The [Save Mover](https://bananalinux.github.io/BananaLinux/save-mover/) backs up your saves, converts them and places them in the card's folders, all in your browser. A ROCKNIX `.dsv` next to a game is used as its save the first time.
 
 Where they are on the card: since 0.5.3 every system RetroArch and BananaFront run (PlayStation and N64 too) keeps its saves in `saves/` itself, one folder for all, so Home server sync finds them; only the Game Boy Advance's are in `saves/gba` (one save for gpSP and mGBA) and the DS's in `saves/nds` (BananaDS) and `drastic/backup` (DraStic). Older per-core folders were moved there once, a copy kept in `banana/saves-legacy`.
 
@@ -263,7 +263,7 @@ A look around BananaOS, captured on an RG DS Plus running 0.4.2. For 0.5.0's lay
 
 Both put each DS screen on its own display and include an in-game menu for save states, shaders and quick settings. Choose a default in Settings > Nintendo DS, or press X in the library to choose one for a game.
 
-| | [SuperDrastic](https://github.com/JorreFog/SuperDrastic) | BananaDS |
+| | [SuperDrastic](https://github.com/Bananalinux/SuperDrastic) | BananaDS |
 |---|---|---|
 | Core | DraStic by Exophase, adapted for the RG DS and RG DS Plus | The melonDS core on BananaOS's display path and menu |
 | 3D | Gengis Engine at 2x, threaded | Gengis Engine at 2x, threaded; 3x and 4x (experimental) |
@@ -337,7 +337,7 @@ In 0.5.0 a theme file can draw the whole menu: where everything is, how it looks
 </p>
 <p align="center"><sub>Each theme's home screen, top over bottom, as the Banana Theme Studio draws it.</sub></p>
 
-- Make your own, or edit one of these: open the [Banana Theme Studio](https://jorrefog.github.io/BananaLinux/theme-studio/). Nothing to install, and nothing you make leaves your computer.
+- Make your own, or edit one of these: open the [Banana Theme Studio](https://bananalinux.github.io/BananaLinux/theme-studio/). Nothing to install, and nothing you make leaves your computer.
 - Put your theme in `banana/themes/` on the card (over file sharing, or with the card in a computer), then pick it in Settings. A file there with the same name as a built-in theme replaces it. Pick **Dark** to go straight back to the normal look.
 - The built-in themes can't be deleted: they are part of the read-only system and always stay in the list. The copies in `banana/themes/` are yours to change or delete; a deleted copy only brings back the built-in one of that name.
 - The guide: [docs/MAKE-A-THEME.md](docs/MAKE-A-THEME.md). The file format: [docs/THEMES.md](docs/THEMES.md).
@@ -372,7 +372,7 @@ Known issues in 0.6.0:
 
 - **Not yet tried on a handheld:** .7z N64 games, real Dreamcast and PSP games in EasyCast and EasyPSP, and EasyCast on the RG DS.
 - **The C64 and ZX Spectrum keyboard** in BananaFront was checked at the BASIC prompt, not yet in games.
-- **Puzzle Quest** in SuperDrastic still starts with its screens swapped on the RG DS ([#333](https://github.com/JorreFog/BananaLinux/issues/333)).
+- **Puzzle Quest** in SuperDrastic still starts with its screens swapped on the RG DS ([#333](https://github.com/Bananalinux/BananaLinux/issues/333)).
 - **Translations:** the Swap X and Y and Apps in play time rows are machine drafts in the other languages until the translators check them.
 - **DS shader "None"** is "None (smooth)": the panels' scaler always smooths; pick a pixel shader for sharp pixels.
 
@@ -387,7 +387,7 @@ Known issues from 0.5.3.4:
 - **Translations:** lines added in 0.5.3.4 (the new Settings texts, Speaker EQ, Activity) show in English in the other languages until the next round.
 - **Speaker EQ:** the tuned profile is for the RG DS Plus; the RG DS gets the sliders only.
 - **Activity's** history starts the first time you open it.
-- **Pokémon White 2** can freeze when switching Pokémon in battle in BananaDS ([#169](https://github.com/JorreFog/BananaLinux/pull/169)); SuperDrastic is not affected. The HeartGold: Origin companion's Battle page is empty.
+- **Pokémon White 2** can freeze when switching Pokémon in battle in BananaDS ([#169](https://github.com/Bananalinux/BananaLinux/pull/169)); SuperDrastic is not affected. The HeartGold: Origin companion's Battle page is empty.
 
 Known issues from 0.5.2.2:
 
@@ -403,8 +403,8 @@ Known issues from 0.5.0:
 - **RetroAchievements** shows "Achievement Unlocked: Unsupported Game Version" for a game it doesn't recognise; nothing is unlocked.
 - **4x resolution** heats the handheld in heavy 3D games; use 2x for long sessions.
 - **A DS game can freeze after a very long sleep** (reported after 2 hours with the lid shut): the in-game menu still works and quitting is fine. Being investigated.
-- **Charging while switched off:** it charges, but no light shows it (the lights are the system's, and it isn't running), and after such a charge the percentage can read low, or stop near 95%, until the charge finishes ([#99](https://github.com/JorreFog/BananaLinux/issues/99), [#104](https://github.com/JorreFog/BananaLinux/issues/104), [#116](https://github.com/JorreFog/BananaLinux/issues/116)).
-- **Black screens at power-on that depend on the card:** some handhelds start BananaOS from one microSD card and not from another written with the same image, or only after the card is taken out and put back ([#183](https://github.com/JorreFog/BananaLinux/issues/183), [#267](https://github.com/JorreFog/BananaLinux/issues/267), [#311](https://github.com/JorreFog/BananaLinux/issues/311)). The cause isn't known yet. What has helped in the reports: another card (not the one that came with the handheld), written again.
+- **Charging while switched off:** it charges, but no light shows it (the lights are the system's, and it isn't running), and after such a charge the percentage can read low, or stop near 95%, until the charge finishes ([#99](https://github.com/Bananalinux/BananaLinux/issues/99), [#104](https://github.com/Bananalinux/BananaLinux/issues/104), [#116](https://github.com/Bananalinux/BananaLinux/issues/116)).
+- **Black screens at power-on that depend on the card:** some handhelds start BananaOS from one microSD card and not from another written with the same image, or only after the card is taken out and put back ([#183](https://github.com/Bananalinux/BananaLinux/issues/183), [#267](https://github.com/Bananalinux/BananaLinux/issues/267), [#311](https://github.com/Bananalinux/BananaLinux/issues/311)). The cause isn't known yet. What has helped in the reports: another card (not the one that came with the handheld), written again.
 - **Bluetooth headphones** were tested with a SteelSeries headset (and AirPods on an earlier beta); tell us how others do.
 
 Home server saves (not in a release yet): the save sync was tested on PCs against a stand-in for RomM 5.4.1, its behaviour measured on a real one, with Grout's side scripted or run from Grout's own sync code, and inside the card image in QEMU (power cuts during a sync, the server gone at a game's start). Still to be checked on the handhelds: Grout on a real device, a sync around Power off after sleeping, the wait's timings on real Wi-Fi, and DS saves carried over from another device in real games. Its Chinese, Russian, Finnish and Italian lines are machine-translated drafts for the translators to check; Spanish has none yet.
@@ -413,7 +413,7 @@ Not available yet:
 
 - One card image for both handhelds: each has its own image for now.
 
-What's next: [docs/ROADMAP.md](docs/ROADMAP.md). Every release's notes: [Releases](https://github.com/JorreFog/BananaLinux/releases).
+What's next: [docs/ROADMAP.md](docs/ROADMAP.md). Every release's notes: [Releases](https://github.com/Bananalinux/BananaLinux/releases).
 
 <a id="build"></a>
 <img src="docs/img/readme/h-build.png" width="100%" alt="">
@@ -450,7 +450,7 @@ make test          # renders the menu from a test library into ui/tests/out
 | `buildroot/` | defconfigs, Banana's packages, the RG DS board (kernel patches, device trees, drivers, U-Boot, image layout) |
 | `store/` | the App Store's catalogue |
 | `tools/` | the menu engine's import, ROCKNIX's hardware sync, the pixel bunch, the logo, the boot animation, the Banana Theme Studio (`theme-studio/`), this page's pictures (`make-readme-art.py`) |
-| `web/` | the website on GitHub Pages: the [Save Mover](https://jorrefog.github.io/BananaLinux/save-mover/), with the [Banana Theme Studio](https://jorrefog.github.io/BananaLinux/theme-studio/) (`tools/theme-studio/`) published next to it |
+| `web/` | the website on GitHub Pages: the [Save Mover](https://bananalinux.github.io/BananaLinux/save-mover/), with the [Banana Theme Studio](https://bananalinux.github.io/BananaLinux/theme-studio/) (`tools/theme-studio/`) published next to it |
 | `docs/` | [ARCHITECTURE.md](docs/ARCHITECTURE.md), [EMULATORS.md](docs/EMULATORS.md), [FIRST-BOOT.md](docs/FIRST-BOOT.md), [COMPANIONS.md](docs/COMPANIONS.md), [MAKE-A-THEME.md](docs/MAKE-A-THEME.md), [THEMES.md](docs/THEMES.md), [THEME-EDITOR.md](docs/THEME-EDITOR.md), [PERFORMANCE-0.5.0.md](docs/PERFORMANCE-0.5.0.md), [ROADMAP.md](docs/ROADMAP.md) |
 
 <a id="credits"></a>
@@ -479,8 +479,8 @@ Thanks to:
 - swouapiy: the shutdown animation (the boot animation backwards).
 - The Pokémon companion is inspired by [PokeDaisy](https://github.com/lidor30/pokedaisy) by Lidor Itzhari (lidor30), the companion app for Android handhelds with two screens. BananaOS's is its own code, written from the games' documented data.
 - 3DS games on the RG DS Plus run in [Pocket Native](https://github.com/whovian64/pocket-native) by whovian64, a fork of fearkov's [Zakuro](https://github.com/fearkov/zakuro) (MIT); the Store also has [PokeDaisy](https://gitlab.com/pokedaisy/pokedaisy) (pokedaisy.com, GPL-3.0).
-- The menu is ROCKNIXDS Pixel, from [ROCKNIXDS](https://github.com/JorreFog/ROCKNIXDS), where BananaOS started. Banana's mark is the bunch of BananaUI, redrawn as pixel art.
-- The RG DS's kernel support, device trees and drivers come from [ROCKNIX](https://rocknix.org). DS emulation is DraStic by Exophase (through [SuperDrastic](https://github.com/JorreFog/SuperDrastic)) and [melonDS](https://melonds.kuribo64.net/)'s core (BananaDS).
+- The menu is ROCKNIXDS Pixel, from [ROCKNIXDS](https://github.com/Bananalinux/ROCKNIXDS), where BananaOS started. Banana's mark is the bunch of BananaUI, redrawn as pixel art.
+- The RG DS's kernel support, device trees and drivers come from [ROCKNIX](https://rocknix.org). DS emulation is DraStic by Exophase (through [SuperDrastic](https://github.com/Bananalinux/SuperDrastic)) and [melonDS](https://melonds.kuribo64.net/)'s core (BananaDS).
 - [Retro Game Corps](https://www.youtube.com/@RetroGameCorps), [forthenext](https://www.youtube.com/@forthenext) and [Trenton Faykus](https://www.youtube.com/@trentonfaykus) for showing BananaOS to a lot of people, and GammaOS for all the inspiration.
 
 ### Development and AI

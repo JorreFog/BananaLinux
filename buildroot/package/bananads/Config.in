@@ -7,6 +7,6 @@ config BR2_PACKAGE_BANANADS
 	select BR2_PACKAGE_ZLIB
 	help
 	  BananaDS, the Nintendo DS emulator on melonDS's core, with SuperDrastic's display path, governor and sound
-	  (github.com/JorreFog/SuperDrastic, bananads/). Its launcher is /usr/libexec/banana/run-bananads
+	  (github.com/Bananalinux/SuperDrastic, bananads/). Its launcher is /usr/libexec/banana/run-bananads
 	  (docs/EMULATORS.md says what it is given and what is expected of it); Settings > Nintendo DS > Emulator
 	  switches the DS shelf to it.

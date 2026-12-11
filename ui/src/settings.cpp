@@ -126,6 +126,30 @@ namespace banana
 		if (!ok || rename(tmp.c_str(), path.c_str()) != 0) unlink(tmp.c_str());
 	}
 
+	// the key's lines taken out of a key = value file (a system's own value set back to Same as all): written beside
+	// and renamed over, only when it had one; an unreadable file left alone
+	static void dropConfValue(const std::string& path, const std::string& key)
+	{
+		std::ifstream f(path);
+		if (!f) return;
+		std::string ln, out;
+		bool had = false;
+		while (std::getline(f, ln))
+		{
+			size_t eq = ln.find('=');
+			if (!ln.empty() && ln[0] != '#' && eq != std::string::npos && trim(ln.substr(0, eq)) == key) { had = true; continue; }
+			out += ln + "\n";
+		}
+		if (!had) return;
+		std::string tmp = path + ".new";
+		FILE* w = fopen(tmp.c_str(), "w");
+		if (!w) return;
+		bool ok = fwrite(out.data(), 1, out.size(), w) == out.size();
+		ok &= fflush(w) == 0 && fsync(fileno(w)) == 0;
+		ok &= fclose(w) == 0;
+		if (!ok || rename(tmp.c_str(), path.c_str()) != 0) unlink(tmp.c_str());
+	}
+
 	static std::string readLine(const std::string& path)
 	{
 		std::ifstream f(path);
@@ -400,6 +424,9 @@ namespace banana
 	// Settings > Other systems > each RetroArch system's emulator: the cores that can run it, the image's first (the
 	// default), shown when installed: in the image (/usr/lib/libretro) or downloaded with RetroArch's Core Downloader
 	// (/data/retroarch/cores, libretro_directory). run-retroarch looks in the same two places.
+	// Picture size's choices (Other systems > Picture & sound, and each system's page): ra_scale
+	static const std::vector<std::string> SCALE_HINTS = { "As RetroArch has it.", "The game's shape, as large as fits.",
+		"Sharp, even pixels at a whole-number size, with a black margin.", "The whole screen. Some games look stretched." };
 	static const struct RaSystem { const char* id; const char* label; std::vector<std::pair<const char*, const char*>> cores; } RA_SYSTEMS[] = {
 		{ "gba", "Game Boy Advance", { { "gpsp", "gpSP" }, { "mgba", "mGBA" }, { "bananagba", "BananaGBA" }, { "vba_next", "VBA Next" }, { "vbam", "VBA-M" }, { "meteor", "Meteor" } } },
 		{ "gbc", "Game Boy Color", { { "gambatte", "Gambatte" }, { "mgba", "mGBA" }, { "gearboy", "Gearboy" }, { "tgbdual", "TGB Dual" } } },
@@ -440,6 +467,31 @@ namespace banana
 		{ "cps2", "CPS-2", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps3", "CPS-3", { { "fbneo", "FinalBurn Neo" }, { "fbalpha2012", "FB Alpha 2012" } } },
 	};
+	// Per system configurations' rows: "Manufacturer - System", listed by manufacturer then system (arcade boards with no
+	// one maker: the name alone)
+	static std::string systemRowLabel(const std::string& id)
+	{
+		static const std::map<std::string, std::pair<const char*, const char*>> MAKER = {
+			{ "atari2600", { "Atari", "2600" } }, { "atari7800", { "Atari", "7800" } }, { "atarilynx", { "Atari", "Lynx" } },
+			{ "wonderswan", { "Bandai", "WonderSwan" } }, { "wonderswancolor", { "Bandai", "WonderSwan Color" } },
+			{ "cps1", { "Capcom", "CPS-1" } }, { "cps2", { "Capcom", "CPS-2" } }, { "cps3", { "Capcom", "CPS-3" } },
+			{ "colecovision", { "Coleco", "ColecoVision" } }, { "vectrex", { "GCE", "Vectrex" } },
+			{ "c64", { "Commodore", "64" } }, { "zxspectrum", { "Sinclair", "ZX Spectrum" } },
+			{ "odyssey2", { "Magnavox", "Odyssey 2" } }, { "intellivision", { "Mattel", "Intellivision" } },
+			{ "pcengine", { "NEC", "PC Engine" } }, { "pcenginecd", { "NEC", "PC Engine CD" } },
+			{ "fds", { "Nintendo", "Famicom Disk System" } }, { "gameandwatch", { "Nintendo", "Game & Watch" } },
+			{ "gb", { "Nintendo", "Game Boy" } }, { "gba", { "Nintendo", "Game Boy Advance" } }, { "gbc", { "Nintendo", "Game Boy Color" } },
+			{ "nes", { "Nintendo", "NES" } }, { "n64", { "Nintendo", "Nintendo 64" } }, { "pokemini", { "Nintendo", "Pokémon mini" } },
+			{ "snes", { "Nintendo", "Super Nintendo" } }, { "virtualboy", { "Nintendo", "Virtual Boy" } },
+			{ "sega32x", { "Sega", "32X" } }, { "gamegear", { "Sega", "Game Gear" } }, { "mastersystem", { "Sega", "Master System" } },
+			{ "megacd", { "Sega", "Mega CD" } }, { "megadrive", { "Sega", "Mega Drive" } }, { "sg-1000", { "Sega", "SG-1000" } },
+			{ "neogeo", { "SNK", "Neo Geo" } }, { "ngp", { "SNK", "Neo Geo Pocket" } }, { "ngpc", { "SNK", "Neo Geo Pocket Color" } },
+			{ "psx", { "Sony", "PlayStation" } },
+		};
+		auto it = MAKER.find(id);
+		if (it == MAKER.end()) return "";
+		return std::string(it->second.first) + " - " + it->second.second;
+	}
 	static bool coreInstalled(const std::string& core)
 	{
 		return access(("/usr/lib/libretro/" + core + "_libretro.so").c_str(), F_OK) == 0
@@ -451,9 +503,6 @@ namespace banana
 		for (const auto& c : sys.cores)
 			if (coreInstalled(c.first)) { names.push_back(c.second); values.push_back(c.first); }
 	}
-	// a RetroArch system's own buttons page (Other systems > Buttons > the system): its row's key, its section
-	static std::string raButtonsKey(const RaSystem& sys) { return std::string("ra_buttons.") + sys.id; }
-	static std::string raButtonsSection(const RaSystem& sys) { return std::string(sys.label) + " buttons"; }
 	// which cores are installed, for every system: Settings builds its rows again when a download changed it
 	static std::string coreSignature()
 	{
@@ -566,15 +615,13 @@ namespace banana
 		add(P, "moon", "LEDs", "Green when on, red when the battery is low, amber while charging.", power, "led_brightness",
 			{ "Bright", "Dim", "Off" }, { "255", "40", "0" });
 		items.back().hints = { "Full brightness.", "Softer lights.", "No lights." };
-		// Nintendo DS: what both emulators share (the emulator, quick resume, the DS's language and name, the buttons),
-		// then a page for each emulator's own settings, in that emulator's files, both whichever is chosen (to set one up
-		// before switching to it). Both draw the DS's 3D with SuperDrastic's Gengis Engine, always (run-drastic, run-bananads).
+		// Nintendo DS: what both emulators share first (the emulator, the buttons, quick resume, the DS's language and
+		// name), then Emulator configurations: a page for each emulator's own settings, in that emulator's files, both
+		// whichever is chosen (to set one up before switching to it), as Other systems' Per system configurations. Both draw the DS's 3D with SuperDrastic's Gengis Engine, always (run-drastic, run-bananads).
 		const char* N = "Nintendo DS";
 		add(N, "nds", "Emulator", "Which emulator plays DS games. X on a game picks one for that game only.",
 			menu, "nds_emulator", { "SuperDrastic", "BananaDS" }, { "superdrastic", "bananads" });
-		items.back().hints = { "DraStic: the fastest. Its own settings are in Emulator settings.", "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator settings." };
-		// the chosen emulator's own page (SuperDrastic's or BananaDS's: change(), by nds_emulator)
-		add(N, "nds", "Emulator settings", "The chosen emulator's own settings: picture, speed, sound and its hotkeys.", "", "nds_emu", {}, {}, Item::PAGE);
+		items.back().hints = { "DraStic: the fastest. Its own settings are in Emulator configurations.", "Banana's own, built on melonDS: the most accurate. Its own settings are in Emulator configurations." };
 		add(N, "nds", "Quick resume", "What quitting a game does.",
 			menu, "quick_resume", { "Off", "On" }, { "off", "on" });
 		items.back().hints = { "Quitting ends the game. Next time it starts from its title screen.", "Quitting keeps your place, even through a shutdown. Next time the game carries on from there." };
@@ -586,6 +633,13 @@ namespace banana
 		// the DS's own name (its firmware's user name), in both emulators at once: what a game calls you (#30)
 		add(N, "nds", "DS name", "What DS games call you. Up to 10 characters.",
 			"", "ds_name", {}, {}, Item::PAGE);
+		// each emulator's own page, the one in use marked
+		add(N, "nds", "Emulator configurations", "Each DS emulator's own settings: picture, speed, sound and hotkeys.", "", "nds_emus", {}, {}, Item::PAGE);
+		{
+			const char* EC = "Emulator configurations";
+			add(EC, "nds", "SuperDrastic", "DraStic's settings: picture, speed, sound and hotkeys.", "", "nds_emu_sd", {}, {}, Item::PAGE);
+			add(EC, "nds", "BananaDS", "BananaDS's settings: picture, speed, sound and hotkeys.", "", "nds_emu_bds", {}, {}, Item::PAGE);
+		}
 		std::vector<std::string> shaderNames, shaderValues;
 		shaderChoices(data, shaderNames, shaderValues);
 		std::string shaderHelpS = "Sharp pixels: every DS pixel an exact square, no blur (4x4 on the RG DS Plus, 2x2 in a frame on the RG DS). Crisp: exact pixel-area scaling. Grid and LCD: the DS's screen grid. Colours: the DS's own, duller colours. CRT: a TV's scanlines. FSR: smooth edges, the heaviest. None: smooth scaling, no GPU work. Your own: .frag files in banana/shaders (letters, digits and . _ + - in the name).";
@@ -672,8 +726,9 @@ namespace banana
 			add(SD, "nds", "Reset DraStic", "Restores DraStic's settings. Saves, states and cheats stay. Press A twice.",
 				"", "nds-reset-drastic", { "" }, { "" }, Item::ACTION);
 		}
-		// Other systems (RetroArch): what every game shares, then pages: Second screen (the game panel and its companions),
-		// Picture & sound, Emulators (each system's core, when it has a choice) and Buttons (a page for each system)
+		// Other systems (RetroArch and BananaFront): first what every system's games share (Second screen and Picture &
+		// sound as pages), then Per system configurations: a page for each system (addSystemRows) with its emulator,
+		// its own values over the shared ones and its buttons; Reset RetroArch last
 		const char* O = "Other systems";
 		add(O, "gamepad", "Screen", "Which screen other systems' games play on.",
 			"/data/retroarch/retroarch.cfg", "video_monitor_index", { "Top", "Bottom" }, { "2", "1" });
@@ -724,6 +779,9 @@ namespace banana
 			add(PS, "picture", "Screen border", "What fills the space around a game's picture.",
 				menu, "ra_border", { "Off", "On" }, { "off", "on" });
 			items.back().hints = { "Black around the picture.", "A quiet border in the menu's colours, the picture at a sharp size." };
+			add(PS, "picture", "Picture size", "How big other systems' games are drawn.",
+				menu, "ra_scale", { "Default", "Fit", "Pixel perfect", "Full screen" }, { "default", "fit", "integer", "full" });
+			items.back().hints = SCALE_HINTS;
 			add(PS, "music", "Audio latency", "How soon the sound follows the game.",
 				menu, "ra_audio_latency", { "Low (32 ms)", "Default (64 ms)", "Safe (128 ms)" }, { "32", "64", "128" });
 			items.back().hints = { "The quickest. A busy game can crackle.", "The usual balance.", "The safest: no crackle, a little more delay." };
@@ -746,27 +804,96 @@ namespace banana
 				GO, "gambatte_gbc_color_correction", { "On", "Off" }, { "GBC only", "disabled" });
 			items.back().hints = { "Softer colours, as a Game Boy Color's screen showed them.", "The game's own colours: brighter and stronger." };
 		}
-		// the Emulators page (Other systems > Emulators): a row once some system has two cores to choose from
+		// each system's page (Other systems > Per system configurations > the system; its row: addSystemRows): its emulator, then its own screen, second
+		// screen, shader and border, each "Same as all" at first (no line in settings.conf: the general
+		// value, which the choice shows in brackets), then its buttons. Read by run-retroarch, run-bananafront and the
+		// game's start in banana-ui (the screen and the second screen)
 		{
-			const char* EM = "Emulators";
-			const size_t before = items.size();
-			// each system's emulator, among the cores installed for it (a row once there are two to choose from)
 			coreSig = coreSignature();
+			const std::vector<std::string> btnNames = { "Game's own", "Fast-forward", "Save state", "Load state", "Menu", "Pause", "Screenshot", "Nothing" };
+			const std::vector<std::string> btnValues = { "game", "ff", "save", "load", "menu", "pause", "screenshot", "none" };
+			const char* btnHelp = "Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey.";
 			for (const auto& sys : RA_SYSTEMS)
 			{
+				const std::string sec = sys.label, id = sys.id;
+				const char* S = sec.c_str();
+				// its emulator among the cores installed for it (the image's, then those RetroArch's Core Downloader got)
 				std::vector<std::string> names, values;
 				coreChoices(sys, names, values);
-				if (names.size() < 2) continue;
-				const char* help = std::string(sys.id) == "gba"
-					? "The emulator for GBA games. gpSP: the fastest. mGBA: the most accurate, and the one RetroAchievements accepts for hardcore. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too."
-					: "The emulator (RetroArch core) for this system's games: the first is BananaOS's own. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.";
-				add(EM, "gamepad", sys.label, help, menu, (std::string("core.") + sys.id).c_str(), names, values);
+				if (!names.empty())
+				{
+					const char* help = id == "gba"
+						? "The emulator for GBA games. gpSP: the fastest. mGBA: the most accurate, and the one RetroAchievements accepts for hardcore. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too."
+						: "The emulator (RetroArch core) for this system's games: the first is BananaOS's own. Cores downloaded with RetroArch's Core Downloader (its Online Updater) are listed here too.";
+					add(S, "gamepad", "Emulator", help, menu, ("core." + id).c_str(), names, values);
+				}
+				// a value of its own, or the general one (general: that row's key)
+				auto own = [&](const char* icon, const char* label, const char* help, const char* key, const char* general,
+					std::vector<std::string> names, std::vector<std::string> values, std::vector<std::string> hints)
+				{
+					names.insert(names.begin(), "Same as all"); values.insert(values.begin(), "");
+					hints.insert(hints.begin(), "As set for all systems, in brackets.");
+					add(S, icon, label, help, menu, (std::string(key) + "." + id).c_str(), names, values);
+					items.back().hints = hints;
+					items.back().inherit = general;
+				};
+				own("gamepad", "Screen", "Which screen this system's games play on.", "ra_screen", "video_monitor_index",
+					{ "Top", "Bottom" }, { "top", "bottom" }, { "Its games play on the top screen.", "Its games play on the bottom screen." });
+				own("gamepad", "Second screen", "What the other screen shows while this system's games play.", "retroarch_panel", "retroarch_panel",
+					{ "Game panel", "Off" }, { "panel", "off" },
+					{ "Achievements and tiles to save, load, open the menu, fast-forward and quit.", "The other screen stays dark." });
+				own("picture", "Shader", "A look for this system's games.", "ra_shader", "ra_shader",
+					{ "Off", "LCD", "CRT", "Sharp pixels", "Display appropriate" }, { "off", "lcd", "crt", "sharp", "auto" },
+					{ "The picture as it is.", "A handheld's LCD grid.", "A CRT's scanlines.", "Sharp pixels at any size.", "The look of the screen this system was made for: an LCD's grid for a handheld, a CRT's scanlines for a console." });
+				own("picture", "Screen border", "What fills the space around this system's picture.", "ra_border", "ra_border",
+					{ "Off", "On" }, { "off", "on" },
+					{ "Black around the picture.", "A quiet border in the menu's colours, the picture at a sharp size." });
+				own("picture", "Picture size", "How big this system's games are drawn.", "ra_scale", "ra_scale",
+					{ "Default", "Fit", "Pixel perfect", "Full screen" }, { "default", "fit", "integer", "full" }, SCALE_HINTS);
+				// the emulator's own options (ra-coreopts writes them into its options file): no line, the emulator's own
+				if (id == "gba" || id == "gbc")
+				{
+					add(S, "picture", "Colour correction", "Colours as the handheld's own screen showed them.",
+						menu, ("ra_colour." + id).c_str(), { "Emulator's own", "On", "Off" }, { "", "on", "off" });
+					items.back().hints = { "As the emulator has it.", "Softer colours, as on the real screen the games were made for.",
+						"The colours as the game stores them: brighter and stronger." };
+				}
+				if (id == "gb")
+				{
+					add(S, "picture", "Game Boy palette", "The colours of Game Boy games.",
+						menu, "ra_gb_palette.gb", { "Emulator's own", "Grey", "Green", "Pocket", "Game Boy Color", "Super Game Boy" },
+						{ "", "grey", "green", "pocket", "gbc", "sgb" });
+					items.back().hints = { "As the emulator has it.", "Shades of grey.", "The original Game Boy's green.",
+						"The Game Boy Pocket's paler screen.", "The colours a Game Boy Color gave the game. Gambatte and mGBA only.",
+						"The colours a Super Game Boy gave the game. Gambatte and mGBA only." };
+				}
+				// L2, R2, L3 and R3 alone, and A and B, X and Y swapped (ra_btn_l2.<system>... ra_swap_ab.<system>,
+				// ra_swap_xy.<system>; run-retroarch). No line: the image's template (R2 fast-forwards in the 2D systems'
+				// games), else the game's own
+				if (id == "gba")
+				{
+					// (the Pokémon and game companions' switch: the second screen's menu or the companion, as the corner
+					// button does; Back, beside F, by default)
+					std::vector<std::string> n = btnNames, v = btnValues;
+					n.insert(n.end() - 1, "Companion");
+					v.insert(v.end() - 1, "companion");
+					buttonRows(S, "gamepad", std::string(btnHelp) + " Companion: the second screen switches between its menu and the Pokémon or Game companion (F always shows the menu).",
+						menu, "ra_btn_", "." + id, n, v);
+					// the back button beside F: no RetroPad button of the game's, so Companion or nothing (banana-ui's)
+					add(S, "gamepad", "Back", "The button beside F, in this system's games. Companion: the second screen switches between its menu and the Pokémon or Game companion, as the button in its top-right corner does (F always shows the menu).",
+						menu, "ra_btn_back.gba", { "Companion", "Nothing" }, { "companion", "none" });
+				}
+				else
+					buttonRows(S, "gamepad", btnHelp, menu, "ra_btn_", "." + id, btnNames, btnValues);
+				// (two rows since #343, ra_swap_xy.<system> made from ra_swap_ab.<system> on a card from before)
+				add(S, "gamepad", "Swap A and B", "On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
+					menu, ("ra_swap_ab." + id).c_str(), { "Off", "On" }, { "off", "on" });
+				add(S, "gamepad", "Swap X and Y", "On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
+					menu, ("ra_swap_xy." + id).c_str(), { "Off", "On" }, { "off", "on" });
 			}
-			if (items.size() > before)
-				add(O, "gamepad", "Emulators", "Which emulator each system uses, where there is more than one.", "", "ra_cores", {}, {}, Item::PAGE);
 		}
-		// L2, R2, L3 and R3 alone in RetroArch's games (the page below; run-retroarch, bananad)
-		add(O, "gamepad", "Buttons", "Each system's buttons: what L2, R2, L3 and R3 do, and A/B and X/Y swapped.", "", "ra_buttons", {}, {}, Item::PAGE);
+		add(O, "gamepad", "Per system configurations", "Each system's own settings: its emulator, screen, look and buttons.",
+			"", "ra_systems", {}, {}, Item::PAGE);
 		add(O, "gamepad", "Reset RetroArch", "Restores RetroArch's settings. Saves, states and your account stay. Press A twice.",
 			"", "ra_reset", { "" }, { "" }, Item::ACTION);
 		const char* W = "Network";
@@ -969,43 +1096,6 @@ namespace banana
 			add(DB, "nds", "Reset buttons", "L2, R2, L3 and R3 back to Banana's, A, B, X and Y as printed. Press A twice.",
 				"", "nds-reset-ds-buttons", { "" }, { "" }, Item::ACTION);
 		}
-		// the other systems' buttons (Other systems > Buttons): a page for each system, its L2, R2, L3 and R3's jobs and
-		// Swap A and B, Swap X and Y in banana/settings.conf (ra_btn_l2.<system>... ra_swap_ab.<system>, ra_swap_xy.<system>;
-		// run-retroarch). No line: the image's template (R2 fast-forwards in the 2D systems' games), else the game's own
-		// and as printed
-		{
-			const char* RB = "Other systems buttons";
-			for (const auto& sys : RA_SYSTEMS)
-				add(RB, "gamepad", sys.label, "This system's buttons: what L2, R2, L3 and R3 do alone in its games, and A/B and X/Y swapped or not.",
-					"", raButtonsKey(sys).c_str(), {}, {}, Item::PAGE);
-			const std::vector<std::string> names = { "Game's own", "Fast-forward", "Save state", "Load state", "Menu", "Pause", "Screenshot", "Nothing" };
-			const std::vector<std::string> values = { "game", "ff", "save", "load", "menu", "pause", "screenshot", "none" };
-			for (const auto& sys : RA_SYSTEMS)
-			{
-				const std::string sec = raButtonsSection(sys), id = sys.id;
-				const char* help = "Alone, in this system's games. Game's own: the game's button. Fast-forward: on, and off again (as F + R2). Save and load state: the current slot (as F + R and F + L). Menu: RetroArch's (as F + X). With F held, the button is RetroArch's hotkey.";
-				if (id == "gba")
-				{
-					// (the Pokémon and game companions' switch: the second screen's menu or the companion, as the corner
-					// button does; Back, beside F, by default)
-					std::vector<std::string> n = names, v = values;
-					n.insert(n.end() - 1, "Companion");
-					v.insert(v.end() - 1, "companion");
-					buttonRows(sec.c_str(), "gamepad", std::string(help) + " Companion: the second screen switches between its menu and the Pokémon or Game companion (F always shows the menu).",
-						menu, "ra_btn_", "." + id, n, v);
-					// the back button beside F: no RetroPad button of the game's, so Companion or nothing (banana-ui's)
-					add(sec.c_str(), "gamepad", "Back", "The button beside F, in this system's games. Companion: the second screen switches between its menu and the Pokémon or Game companion, as the button in its top-right corner does (F always shows the menu).",
-						menu, "ra_btn_back.gba", { "Companion", "Nothing" }, { "companion", "none" });
-				}
-				else
-					buttonRows(sec.c_str(), "gamepad", help, menu, "ra_btn_", "." + id, names, values);
-				// (two rows since #343, ra_swap_xy.<system> made from ra_swap_ab.<system> on a card from before)
-				add(sec.c_str(), "gamepad", "Swap A and B", "On: A and B swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
-					menu, ("ra_swap_ab." + id).c_str(), { "Off", "On" }, { "off", "on" });
-				add(sec.c_str(), "gamepad", "Swap X and Y", "On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
-					menu, ("ra_swap_xy." + id).c_str(), { "Off", "On" }, { "off", "on" });
-			}
-		}
 		const char* PW = "Power";
 		add(PW, "moon", "Sleep", "Sleeps like the power button does. Your game pauses. Press A twice.", "", "sleep", { "" }, { "" }, Item::ACTION);
 		add(PW, "gear", "Restart", "Restarts the handheld. Press A twice.", "", "reboot", { "" }, { "" }, Item::ACTION);
@@ -1105,6 +1195,7 @@ namespace banana
 			for (auto& s : HOME_SYSTEMS) add(HSS, "phone", s.name, romm ? "Sync: its games' saves sync with RomM. Skip: they stay on this handheld." : "Sync: its games and saves sync with the home server. Skip: they stay as they are on this handheld.", menu, (std::string("homesync.") + s.id).c_str(), { "Sync", "Skip" }, { "on", "off" });
 		}
 		addShelfRows();
+		addSystemRows();
 		// the sections in the order they first come, those with a tile first (the grid is the first groups) and each
 		// section's rows together: a subpage's rows are added beside the row that opens it, wherever that is
 		// The grid's tiles and each page's rows most used first (ORDER, by section and label); what ORDER doesn't name keeps
@@ -1112,8 +1203,9 @@ namespace banana
 		static const std::vector<std::pair<std::string, std::vector<std::string>>> ORDER = {
 			{ "", { "Nintendo DS", "Other systems", "Look & sound", "Network", "Sleep & power", "System" } },	// the tiles
 			// (what runs the games first, as in Other systems)
-			{ "Nintendo DS", { "Emulator", "Emulator settings", "Buttons", "Quick resume", "DS language", "DS name" } },
-			{ "Other systems", { "Emulators", "Frontend", "Buttons", "Picture & sound", "Screen", "Second screen", "Quick resume", "RetroAchievements", "Reset RetroArch" } },
+			{ "Nintendo DS", { "Emulator", "Buttons", "Quick resume", "DS language", "DS name", "Emulator configurations" } },
+			{ "Emulator configurations", { "SuperDrastic", "BananaDS" } },
+			{ "Other systems", { "Frontend", "Screen", "Second screen", "Picture & sound", "Quick resume", "RetroAchievements", "Per system configurations", "Reset RetroArch" } },
 			// (the menu's own look first, then the screens and the sound)
 			{ "Look & sound", { "Shown systems", "Theme", "Accent colour", "Text on accent", "Menu look", "Box art", "Top brightness", "Bottom brightness", "Screen colours", "Volume", "Menu sounds", "Speaker EQ" } },
 			{ "Network", { "Wi-Fi", "Bluetooth", "File sharing", "Home server", "Network" } },
@@ -1122,7 +1214,7 @@ namespace banana
 			{ "System", { "Language", "Time zone", "Updates", "Second SD card", "Hotkeys", "First-time setup", "Reset options", "Parental controls", "RetroAchievements account", "Apps in play time", "About", "Credits", "Developer options" } },
 			{ "SuperDrastic", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Threaded 3D", "Microphone", "Low latency (experimental)", "Hotkeys", "Reset buttons", "Reset DraStic" } },
 			{ "BananaDS", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Timing", "DS CPU speed", "Microphone", "Mic sensitivity", "Edge marking", "Fog", "Low latency (experimental)", "Hotkeys", "Reset BananaDS" } },
-			{ "Picture & sound", { "Shader", "Screen border", "VSync", "Audio latency", "Integer scaling", "Game Boy colours", "GBC colour correction" } },
+			{ "Picture & sound", { "Shader", "Screen border", "Picture size", "VSync", "Audio latency", "Integer scaling", "Game Boy colours", "GBC colour correction" } },
 			{ "Menu look", { "Clock", "Battery", "DS cartridges", "Motion", "Boot animation" } },
 		};
 		auto place = [&](const std::string& section, const std::string& name)
@@ -1227,6 +1319,15 @@ namespace banana
 		bool goneShader = (it.key == "DSFLIP_SHADER" || it.key == "kms.shader") && access(("/usr/lib/superdrastic/shaders/" + v + ".frag").c_str(), F_OK) != 0;
 		if (it.at < 0 && !v.empty() && it.key != "led_brightness" && it.key != "theme" && !goneShader) { it.names.push_back(v); it.values.push_back(v); it.at = (int)it.values.size() - 1; }
 		if (it.at < 0) it.at = 0;
+		// a system's own: "Same as all" says what that is now (the general row's value)
+		if (!it.inherit.empty())
+			if (const Item* g = itemByKey(it.inherit))
+			{
+				Item c = *g;
+				load(c);
+				// (made of translated parts: the whole line is in no language's file)
+				if (c.at >= 0 && c.at < (int)c.names.size()) it.names[0] = lang::tr("Same as all") + " (" + lang::tr(c.names[c.at]) + ")";
+			}
 		// a value between the choices (the LEDs at 128): the nearest one
 		if (it.key == "led_brightness")
 		{
@@ -1408,6 +1509,8 @@ namespace banana
 			std::ofstream(data + "/backlight") << (i == 0 ? pm : other) << " " << (i == 0 ? other : pm) << "\n";
 			return;
 		}
+		// a system's own value set back to Same as all: its line taken out (the launchers then read the general one)
+		if (!it.inherit.empty() && v.empty()) { dropConfValue(it.file, it.key); return; }
 		if (it.kind == Item::VOLUME)
 		{
 			if (system((volumeTool + " set " + std::to_string(atoi(v.c_str())) + " 2>/dev/null").c_str()) != 0) {}
@@ -1475,13 +1578,14 @@ namespace banana
 			std::vector<Subpage> v = {
 				{ "shelves", "Shown systems" },
 				{ "hotkeys", "Hotkeys" },
-				{ "nds_emu", "SuperDrastic" },	// (both from Emulator settings: the one chosen; B back on that row)
-				{ "nds_emu", "BananaDS" },
+				{ "nds_emus", "Emulator configurations" },
+				{ "nds_emu_sd", "SuperDrastic" },
+				{ "nds_emu_bds", "BananaDS" },
 				{ "hotkeys_sd", "SuperDrastic hotkeys" },
 				{ "hotkeys_bds", "BananaDS hotkeys" },
 					{ "ra_second", "Second screen", "retroarch_panel" },
 				{ "ra_picture", "Picture & sound" },	// (a submenu: its shader's "Off" is not the page's state)
-				{ "ra_cores", "Emulators" },
+				{ "ra_systems", "Per system configurations" },
 				{ "net_bt", "Bluetooth", "bluetooth" },
 				{ "net_share", "File sharing", "share" },
 				{ "sys_updates", "Updates" },
@@ -1492,12 +1596,12 @@ namespace banana
 					{ "sys_reset", "Reset options" },
 				{ "menu_look", "Menu look" },
 				{ "ds_buttons", "DS buttons" },
-				{ "ra_buttons", "Other systems buttons" },
 				{ "homesync", "Home server" },
 				{ "hs_systems", "Home server systems" },
 				{ "developer", "Developer options" },	// (PR #94: System's last row, once unlocked)
 			};
-			for (const auto& sys : RA_SYSTEMS) v.push_back({ raButtonsKey(sys), raButtonsSection(sys) });
+			// each system's page (Other systems > Per system configurations), its row showing its emulator
+			for (const auto& sys : RA_SYSTEMS) v.push_back({ std::string("ra_sys.") + sys.id, sys.label, std::string("core.") + sys.id });
 			return v;
 		}();
 		return all;
@@ -1542,12 +1646,6 @@ namespace banana
 			if (it.key == "ds_name") { startEntry(ENTRY_DS_NAME, "The DS's name", "10 characters at most", LIST, dsName()); return MOVED; }
 			if (it.key == "ra_account") { startEntry(ENTRY_RA_USER, "RetroAchievements", "Account name", LIST, account("ra_user")); return MOVED; }
 			if (it.key == "bt_devices") { openBluetooth(); return MOVED; }
-			if (it.key == "nds_emu")
-			{
-				const Item* e = itemByKey("nds_emulator");
-				bool bds = e && e->at < (int)e->values.size() && e->values[e->at] == "bananads";
-				message.clear(); openSection(bds ? "BananaDS" : "SuperDrastic"); return MOVED;
-			}
 			if (const Subpage* s = subpageFrom(it.key)) { message.clear(); openSection(s->section); return MOVED; }
 			if (it.key == "hs_server")
 			{
@@ -1878,9 +1976,30 @@ namespace banana
 	{
 		shelfSystems = systems;
 		addShelfRows();
+		addSystemRows();
 		groups.clear();
 		for (auto& it : items) if (std::find(groups.begin(), groups.end(), it.section) == groups.end()) groups.push_back(it.section);
 		if (sel >= (int)items.size()) sel = 0;
+	}
+	void Settings::addSystemRows()
+	{
+		// Other systems > Per system configurations: a row for each system (A opens its page), "Manufacturer - System"
+		// (systemRowLabel) in alphabetical order, manufacturer first
+		items.erase(std::remove_if(items.begin(), items.end(), [](const Item& it) { return it.key.rfind("ra_sys.", 0) == 0; }),
+			items.end());
+		std::vector<Item> rows;
+		for (const auto& sys : RA_SYSTEMS)
+		{
+			Item it;
+			const std::string label = systemRowLabel(sys.id);
+			it.section = "Per system configurations";
+			it.icon = "gamepad"; it.label = label.empty() ? sys.label : label; it.key = std::string("ra_sys.") + sys.id; it.kind = Item::PAGE;
+			it.help = "This system's own settings: its emulator, screen, look and buttons.";
+			rows.push_back(it);
+		}
+		auto key = [](const std::string& l) { std::string k = l; for (auto& c : k) c = (char)std::tolower((unsigned char)c); return k; };
+		std::stable_sort(rows.begin(), rows.end(), [&](const Item& a, const Item& b) { return key(a.label) < key(b.label); });
+		items.insert(items.end(), rows.begin(), rows.end());
 	}
 	void Settings::addShelfRows()
 	{
@@ -3108,10 +3227,16 @@ namespace banana
 			}
 			else if (it.kind == Item::INFO) v = it.key == "hk" && !it.names.empty() ? it.names[0] : "";	// (Hotkeys: what it does)
 			// a page's row: Network the network it is on; Update the packages waiting on the card; the others nothing
-			else if (it.kind == Item::PAGE && it.key == "nds_emu")	// the DS emulator chosen, whose page it opens
+			else if (it.kind == Item::PAGE && it.key == "nds_emus")	// the DS emulator in use
 			{
 				const Item* e = itemByKey("nds_emulator");
 				if (e && e->at < (int)e->names.size()) v = e->names[e->at];
+			}
+			else if (it.kind == Item::PAGE && (it.key == "nds_emu_sd" || it.key == "nds_emu_bds"))	// the one in use
+			{
+				const Item* e = itemByKey("nds_emulator");
+				bool bds = e && e->at < (int)e->values.size() && e->values[e->at] == "bananads";
+				if (bds == (it.key == "nds_emu_bds")) v = "In use";
 			}
 			else if (it.kind == Item::PAGE && it.key == "network") { AsNamed named(*this, wstat.connected); v = wstat.connected ? fit(wstat.ssid, true, 19, 300) : (wifiOn() ? "Choose" : ""); nameValue = wstat.connected; }
 			else if (it.kind == Item::PAGE && it.key == "bt_devices") v = btRow();
@@ -6890,6 +7015,46 @@ namespace banana
 			else if (ach::readId(achCacheDir(), ach::romKey(path), h, id) && id && ach::readList(achCacheDir(), id, l) && !l.items.empty())
 				pgAchValue = std::to_string(l.unlocked()) + " / " + std::to_string(l.items.size());
 		}
+		// another system's game: its system page's rows, for this game only (a row its page hasn't, it hasn't either)
+		pgRa.clear();
+		pgRaKey = system + "/" + romName;
+		if (!nds && !system.empty() && itemByKey("ra_screen." + system))
+		{
+			struct Spec { const char* label; const char* head; const char* help; const char* file; std::string key; };
+			const Spec specs[] = {
+				{ "Emulator", "This game's emulator", "The emulator for this game.", "core", "core." + system },
+				{ "Screen", "This game's screen", "Which screen this game plays on.", "screen", "ra_screen." + system },
+				{ "Second screen", "This game's second screen", "What the other screen shows while this game plays.", "panel", "retroarch_panel." + system },
+				{ "Shader", "This game's shader", "A look for this game.", "shader", "ra_shader." + system },
+				{ "Screen border", "This game's screen border", "What fills the space around this game's picture.", "border", "ra_border." + system },
+				{ "Picture size", "This game's picture size", "How big this game is drawn.", "scale", "ra_scale." + system },
+				{ "Colour correction", "This game's colours", "Colours as the handheld's own screen showed them.", "colour", "ra_colour." + system },
+				{ "Game Boy palette", "This game's palette", "The colours of this Game Boy game.", "gb_palette", "ra_gb_palette." + system },
+			};
+			for (const Spec& sp : specs)
+			{
+				const Item* si = itemByKey(sp.key);
+				if (!si) continue;
+				PgRa r;
+				r.label = sp.label; r.head = sp.head; r.file = std::string("ra-per-game-") + sp.file + ".conf";
+				r.help = joinTr(sp.help, "Same as system: as on its page in Other systems > Per system configurations.");
+				// what the system has now: its own choice, else (Same as all) the general one
+				Item c = *si;
+				load(c);
+				std::string now = c.at >= 0 && c.at < (int)c.names.size() ? c.names[c.at] : "";
+				if (c.at >= 0 && c.at < (int)c.values.size() && c.values[c.at].empty() && !c.inherit.empty())
+					if (const Item* g = itemByKey(c.inherit)) { Item gc = *g; load(gc); if (gc.at >= 0 && gc.at < (int)gc.names.size()) now = gc.names[gc.at]; }
+				// (made of translated parts, as "Same as all" is)
+				r.names = { lang::tr("Same as system") + (now.empty() ? "" : " (" + lang::tr(now) + ")") }; r.values = { "" };
+				for (size_t i = 0; i < si->values.size() && i < si->names.size(); i++)
+					if (!si->values[i].empty()) { r.names.push_back(si->names[i]); r.values.push_back(si->values[i]); }
+				const std::string cur = perGame(r.file, pgRaKey);
+				for (size_t i = 1; i < r.values.size(); i++) if (r.values[i] == cur) r.at = (int)i;
+				if (!cur.empty() && r.at == 0) { r.names.push_back(cur); r.values.push_back(cur); r.at = (int)r.values.size() - 1; }
+				pgRows.push_back((PgRow)(PG_RA + (int)pgRa.size()));
+				pgRa.push_back(r);
+			}
+		}
 		// the game's guide (#203): a walkthrough or a manual beside the game, as <the game's file name>.txt or .md
 		// (Peel Quest.nds, Peel Quest.txt), first when there is one: what the page is opened for then
 		pgGuide.clear();
@@ -7003,6 +7168,16 @@ namespace banana
 		case Key::LEFT: case Key::RIGHT:
 		{
 			int d = k == Key::LEFT ? -1 : 1;
+			if (row >= PG_RA && row - PG_RA < (int)pgRa.size())
+			{
+				// kept at once, in the game's line of its row's file
+				PgRa& r = pgRa[row - PG_RA];
+				const int nv = (int)r.values.size();
+				r.at = (r.at + d + nv) % nv;
+				setPerGame(r.file, pgRaKey, r.values[r.at]);
+				pgChanged = true;
+				return MOVED;
+			}
 			if (row == PG_EMU) pgEmu = (pgEmu + d + 3) % 3;
 			else if (row == PG_GBA)
 			{
@@ -7119,6 +7294,7 @@ namespace banana
 	std::string Settings::gameHelpOf(int row)
 	{
 		const bool plus = board_() == "rgds-plus";
+		if (row >= PG_RA && row - PG_RA < (int)pgRa.size()) return pgRa[row - PG_RA].help;
 		return row == PG_GBA
 				? "GBA DS: kyannon's emulator, its map or HUD on the bottom screen for the games it supports. BananaOS's: RetroArch "
 				  "on one screen and the game panel on the other, with the Pokémon and game companions. As the list: the Game Boy "
@@ -7202,11 +7378,11 @@ namespace banana
 		const int n = (int)pgRows.size();
 		const PgRow row = n ? pgRows[std::min(pgRow, n - 1)] : PG_NAME;
 		const std::string nameValue = gameName.empty() ? "As scraped" : gameName, sortValue = gameSort.empty() ? "By its name" : gameSort;
-		auto label = [](PgRow r) { return r == PG_EMU || r == PG_GBA ? "Emulator" : r == PG_SHADER ? "Shader" : r == PG_3D ? "Threaded 3D" : r == PG_RES ? "3D resolution" : r == PG_MIC ? "Microphone" : r == PG_TIMING ? "Timing" : r == PG_CPU ? "DS CPU speed"
+		auto label = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].label; return r == PG_EMU || r == PG_GBA ? "Emulator" : r == PG_SHADER ? "Shader" : r == PG_3D ? "Threaded 3D" : r == PG_RES ? "3D resolution" : r == PG_MIC ? "Microphone" : r == PG_TIMING ? "Timing" : r == PG_CPU ? "DS CPU speed"
 			: r == PG_NAME ? "Name" : r == PG_SORT ? "Sort title" : r == PG_DELETE ? "Delete game..." : r == PG_SYNC ? "Save sync" : r == PG_ACH ? "Achievements" : r == PG_GUIDE ? "Guide"
 			: r == PG_ART_TOP ? "Box art, top screen" : r == PG_ART_BOTTOM ? "Box art, bottom screen" : "Box art"; };
 		auto artValue = [&](int at, const std::string& of) { return at ? lang::tr(GAME_ART_NAMES[at]) : lang::tr("System") + ": " + lang::tr(of); };
-		auto value = [&](PgRow r) { return r == PG_GBA ? gbaValue : r == PG_EMU ? emuValue : r == PG_SHADER ? shValue : r == PG_3D ? v3d : r == PG_RES ? vres : r == PG_MIC ? vmic : r == PG_TIMING ? vtiming : r == PG_CPU ? vcpu
+		auto value = [&](PgRow r) -> std::string { if (r >= PG_RA && r - PG_RA < (int)pgRa.size()) return pgRa[r - PG_RA].names[pgRa[r - PG_RA].at]; return r == PG_GBA ? gbaValue : r == PG_EMU ? emuValue : r == PG_SHADER ? shValue : r == PG_3D ? v3d : r == PG_RES ? vres : r == PG_MIC ? vmic : r == PG_TIMING ? vtiming : r == PG_CPU ? vcpu
 			: r == PG_NAME ? nameValue : r == PG_SORT ? sortValue : r == PG_SYNC ? std::string(pgLocal ? "Off: saves stay here" : "On") : r == PG_ACH ? pgAchValue : r == PG_GUIDE ? pgGuide.substr(pgGuide.rfind('/') + 1)
 			: r == PG_ART_TOP ? artValue(pgArtTop, pgArtTopOf) : r == PG_ART_BOTTOM ? artValue(pgArtBottom, pgArtBottomOf)
 			: r == PG_DELETE ? std::string(pgDelArmed ? (pgDelAll ? "A again: the game, saves and art" : "A again: the game (saves kept)") : pgDelAll ? "With its saves, states and art" : "Keep its saves and art")
@@ -7216,7 +7392,7 @@ namespace banana
 		box("screen", false, 0, 0, 640, 480);
 		box("hero", false, 18, 20, 604, 436);
 		icon(pgNds ? "nds" : "gamepad", 50, HEAD_ICON_Y, 3);
-		text(row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
+		text(row >= PG_RA && row - PG_RA < (int)pgRa.size() ? pgRa[row - PG_RA].head : row == PG_EMU || row == PG_GBA ? "This game's emulator" : row == PG_SHADER ? "This game's shader" : row == PG_3D ? "This game's 3D" : row == PG_RES ? "This game's 3D resolution" : row == PG_MIC ? "This game's microphone" : row == PG_TIMING ? "This game's timing" : row == PG_CPU ? "This game's DS CPU speed" : row == PG_NAME ? "This game's name" : row == PG_SORT ? "This game's sort title" : row == PG_DELETE ? "Delete this game" : row == PG_SYNC ? "This game's saves" : row == PG_ACH ? "This game's achievements" : row == PG_GUIDE ? "This game's guide" : row == PG_ART_TOP ? "This game's top screen cover" : row == PG_ART_BOTTOM ? "This game's bottom screen cover" : "This game's box art",
 			true, 17, 170, HEAD_SECTION_Y, p.muted, true, 1.4f);
 		{ AsNamed named(*this); textFit(pgTitle, true, 30, 170, HEAD_LABEL_Y, 420, p.ink, true); }
 		textFit(value(row), true, 22, 170, HEAD_VALUE_Y, 420, row == PG_DELETE && pgDelArmed ? Color::hex(0xff8a96) : p.accent, true);
