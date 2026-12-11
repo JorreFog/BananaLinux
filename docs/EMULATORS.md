@@ -418,6 +418,37 @@ as they are downloaded: nothing per game in BananaOS, no layouts of its own.
   RomM's covers aren't downloaded (`covers = own` in systems.conf): every game's cover is gw-meta's, synced or copied
   by hand alike. `covers =` in the card's `banana/systems.conf` brings RomM's (box art from its scraper) instead.
 
+## More systems (RetroArch)
+
+Nineteen consoles and handhelds run in RetroArch with cores built into the image (#303, by swouapiy), each in its own
+folder under `roms/` with ROCKNIX's names, so a ROCKNIX card works as it is. The first core is systems.conf's; the
+others are in Settings › Other systems › the system › Emulator.
+
+| Folder | System | Cores | BIOS in `bios/` |
+|---|---|---|---|
+| `mastersystem`, `gamegear`, `sg-1000` | Master System, Game Gear, SG-1000 | PicoDrive, Genesis Plus GX, Gearsystem | none |
+| `megacd` | Mega CD | PicoDrive, Genesis Plus GX | `bios_CD_U.bin`, `bios_CD_E.bin`, `bios_CD_J.bin` (the games' region) |
+| `sega32x` | 32X | PicoDrive | none |
+| `fds` | Famicom Disk System | FCEUmm, Nestopia UE, Mesen | `disksys.rom` |
+| `ngp`, `ngpc` | Neo Geo Pocket and Color | RACE, Beetle NeoPop | none |
+| `wonderswan`, `wonderswancolor` | WonderSwan and Color | Beetle Cygne | none |
+| `atarilynx` | Lynx | Handy, Beetle Lynx | `lynxboot.img` |
+| `virtualboy` | Virtual Boy | Beetle VB | none |
+| `pokemini` | Pokémon mini | PokeMini | none (optional `bios.min`) |
+| `pcengine`, `pcenginecd` | PC Engine and CD | Beetle PCE FAST, Beetle PCE, Geargrafx | CD: `syscard3.pce` |
+| `atari2600`, `atari7800` | Atari 2600, Atari 7800 | Stella, Stella 2014; ProSystem | none |
+| `coleco` | ColecoVision | Gearcoleco | `colecovision.rom` |
+| `intellivision` | Intellivision | FreeIntv | `exec.bin`, `grom.bin` |
+| `vectrex` | Vectrex | vecx | none |
+| `odyssey` | Odyssey 2 | O2EM | `o2rom.bin` |
+
+The BIOS files are the user's own; none is in the image. R2 fast-forwards, except in the five systems whose games use it
+(Intellivision's Enter, Odyssey 2's key 4, ColecoVision's keypad 6, Virtual Boy's right pad, WonderSwan's vertical
+Y pad), and Display appropriate gives the handhelds the LCD look and the consoles the CRT look (Virtual Boy and Vectrex
+none). The same change adds more cores for the systems main already had (Gearboy, VBA-M, Nestopia UE, Mesen,
+Snes9x 2010, Genesis Plus GX, SwanStation, Beetle PSX, ParaLLEl N64, MAME 2003-Plus and FB Alpha 2012) and the
+gw core, which no shelf uses yet: Game & Watch runs in MAME (above).
+
 ## TIC-80
 
 `[tic-80]` in `systems.conf` runs in RetroArch with the **TIC-80** core (`tic80`, package
