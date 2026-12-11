@@ -380,7 +380,7 @@ namespace banana
 
 	void Library::loadState()
 	{
-		favGames.clear(); favSystems.clear(); stats.clear();
+		favGames.clear(); favSystems.clear();
 		std::string ln;
 		{
 			std::ifstream f(dataDir + "/favorites.txt");
@@ -391,19 +391,29 @@ namespace banana
 			while (std::getline(f, ln)) if (!trim(ln).empty()) favSystems.insert(trim(ln));
 		}
 		{
-			// <system>/<rel> TAB plays TAB seconds TAB last (epoch) [TAB achievements unlocked TAB total]
-			std::ifstream f(dataDir + "/playstats.tsv");
-			while (std::getline(f, ln))
+			// <system>/<rel> TAB plays TAB seconds TAB last (epoch) [TAB achievements unlocked TAB total]. A file that is
+			// there and can't be read keeps the play times read before (none at the first read: then saveStats leaves the
+			// file alone until a read works), so the next game's end doesn't write the others away (#442)
+			std::string text;
+			if (!readPlayStats(dataDir + "/playstats.tsv", text))
+				fprintf(stderr, "banana-ui: playstats.tsv can't be read (%s): the play times read before are kept\n", strerror(errno));
+			else
 			{
-				std::vector<std::string> c;
-				std::stringstream ls(ln);
-				std::string part;
-				while (std::getline(ls, part, '\t')) c.push_back(part);
-				if (c.size() < 4) continue;
-				Stat s;
-				s.plays = atoi(c[1].c_str()); s.seconds = atol(c[2].c_str()); s.last = (time_t)atoll(c[3].c_str());
-				if (c.size() >= 6) { s.achA = atoi(c[4].c_str()); s.achB = atoi(c[5].c_str()); }
-				stats[c[0]] = s;
+				stats.clear();
+				statsRead = true;
+				std::stringstream f(text);
+				while (std::getline(f, ln))
+				{
+					std::vector<std::string> c;
+					std::stringstream ls(ln);
+					std::string part;
+					while (std::getline(ls, part, '\t')) c.push_back(part);
+					if (c.size() < 4) continue;
+					Stat s;
+					s.plays = atoi(c[1].c_str()); s.seconds = atol(c[2].c_str()); s.last = (time_t)atoll(c[3].c_str());
+					if (c.size() >= 6) { s.achA = atoi(c[4].c_str()); s.achB = atoi(c[5].c_str()); }
+					stats[c[0]] = s;
+				}
 			}
 		}
 		kids = parental::on(dataDir);
@@ -479,6 +489,11 @@ namespace banana
 
 	void Library::saveStats()
 	{
+		if (!statsRead)	// playstats.tsv was there and never read: written now, it would hold only this play (#442)
+		{
+			fprintf(stderr, "banana-ui: playstats.tsv not written: it couldn't be read yet\n");
+			return;
+		}
 		std::string out;
 		for (auto& kv : stats)
 		{
