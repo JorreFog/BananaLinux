@@ -1174,7 +1174,7 @@ printf '[gba]\ndisplay = handheld\n\n[ PCEngine ]\n  DISPLAY =  Console \n\n[sne
 check "$(look auto pcengine "$SL/run/systems.conf") $(look auto snes "$SL/run/systems.conf")" "crt lcd" "a card's own system and display (any case, spaces, the later line)"
 check "$(look auto megadrive "$SL/run/systems.conf")" "off" "the merged list is the one read: a system it leaves without display gets none"
 
-echo "rcK: a game still running 3 s after SIGTERM is killed before the card is unmounted (#477)"
+echo "rcK: a game still running 6 s after SIGTERM is killed before the card is unmounted (#477)"
 # the wait and kill step of rcK on its own (no game.pid: only the by-name path), with stand-ins for pidof, killall and
 # sleep: "stuck" keeps the programs listed until a KILL; "polite" lets them go on the first TERM; "ticks" counts the waits
 RK=$T/rcK; mkdir -p "$RK/bin"
@@ -1182,14 +1182,22 @@ sed -n '/^killall -TERM banana-ui/,/^fi$/p' "$R/system/rootfs/etc/init.d/rcK" | 
 check "$(grep -c 'killall -KILL' "$RK/step.sh")" "1" "(the test itself: rcK's step is found, with its kill)"
 printf '#!/bin/sh\n[ -e "$RK/alive" ]\n' > "$RK/bin/pidof"
 printf '#!/bin/sh\necho "$*" >> "$RK/calls"\ncase $1 in -TERM) [ -e "$RK/stuck" ] || rm -f "$RK/alive" ;; -KILL) rm -f "$RK/alive" ;; esac\n' > "$RK/bin/killall"
-printf '#!/bin/sh\necho t >> "$RK/ticks"\n' > "$RK/bin/sleep"
+printf '#!/bin/sh\necho t >> "$RK/ticks"\n[ -e "$RK/after" ] && [ "$(wc -l < "$RK/ticks")" -ge "$(cat "$RK/after")" ] && rm -f "$RK/alive"\nexit 0\n' > "$RK/bin/sleep"
 chmod +x "$RK/bin/pidof" "$RK/bin/killall" "$RK/bin/sleep"
-rk() { rm -f "$RK/calls" "$RK/ticks" "$RK/stuck" "$RK/alive"; : > "$RK/alive"; [ "$1" = stuck ] && : > "$RK/stuck"
+rk() { rm -f "$RK/calls" "$RK/ticks" "$RK/stuck" "$RK/alive" "$RK/after"; : > "$RK/alive"; [ "$1" = stuck ] && : > "$RK/stuck"
+    [ "$1" = slow ] && { : > "$RK/stuck"; echo "$2" > "$RK/after"; }
     RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=; . "$RK/step.sh"'; tr '\n' ';' < "$RK/calls" | sed 's/banana-ui retroarch drastic//g' | tr -s ' '; }
 check "$(rk stuck)" "-TERM banana-sync;-KILL ;" "a game ignoring SIGTERM is killed (and the sync, which has its own 10 s, is not)"
-check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "31" "...after the 3 s of waiting (30 tenths), and a last 0.2 s for the card to be let go"
+check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "61" "...after the 6 s of waiting (60 tenths), and a last 0.2 s for the card to be let go"
 check "$(rk polite)" "-TERM banana-sync;" "a game that goes on SIGTERM is not killed"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "0" "...and nothing is waited for once it is gone"
+# SuperDrastic's save: it goes on its own 5 s after the TERM (50 tenths), so no KILL, and the wait ends as it goes, not at
+# the 6 s; one still there at 6 s (a hang) is killed, the wait having run its whole 60 tenths
+check "$(rk slow 50)" "-TERM banana-sync;" "a game saving for 5 s and then going is not killed"
+check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "50" "...and the shutdown goes on the moment it has gone, not at 6 s"
+check "$(rk slow 59)" "-TERM banana-sync;" "a game going just inside the 6 s is not killed"
+check "$(rk slow 70)" "-TERM banana-sync;-KILL ;" "a game still there at 6 s is killed"
+check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "61" "...after the whole 6 s"
 # a game outside those names (a port, PPSSPP, BananaDS) is only known by its process group, G, from game.pid: still
 # there (kill -0 says yes) with no program by those names left, it gets the KILL to the group; gone, it gets nothing
 rm -f "$RK/calls" "$RK/ticks" "$RK/alive"
