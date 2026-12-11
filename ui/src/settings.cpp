@@ -561,6 +561,10 @@ namespace banana
 			{ "0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, Item::VOLUME);
 		add(D, "music", "Menu sounds", "The menu's clicks, and the cartridge sound when a game starts.", menu, "sounds", { "On", "Off" }, { "on", "off" });
 		items.back().hints = { "The menu plays its sounds.", "The menu is silent. Games keep their sound." };
+		// the arcade systems (systems.conf's group = arcade) in one tile on the home row, or a tile each (library.h)
+		add(D, "picture", "Arcade systems", "Where Arcade, Neo Geo and the CPS systems go on the home row.", menu, "arcade_tile",
+			{ "In an Arcade tile", "With the systems" }, { "on", "off" });
+		hint({ "With games in two or more of them, one Arcade tile holds them. A opens it, B goes back.", "Each has its own tile on the row, as before." });
 		add(D, "music", "Speaker EQ", "", "", "speaker_eq_page", {}, {}, Item::PAGE);
 		add(D, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
 		add(D, "picture", "Menu look", "Motion, the battery and clock, the boot animation and the DS cartridges.", "", "menu_look", {}, {}, Item::PAGE);
@@ -1185,7 +1189,7 @@ namespace banana
 			{ "Emulator configurations", { "SuperDrastic", "BananaDS" } },
 			{ "Other systems", { "Frontend", "Screen", "Second screen", "Picture & sound", "Quick resume", "RetroAchievements", "Per system configurations", "Reset RetroArch" } },
 			// (the menu's own look first, then the screens and the sound)
-			{ "Look & sound", { "Shown systems", "Theme", "Accent colour", "Text on accent", "Menu look", "Box art", "Top brightness", "Bottom brightness", "Screen colours", "Volume", "Menu sounds", "Speaker EQ" } },
+			{ "Look & sound", { "Shown systems", "Arcade systems", "Theme", "Accent colour", "Text on accent", "Menu look", "Box art", "Top brightness", "Bottom brightness", "Screen colours", "Volume", "Menu sounds", "Speaker EQ" } },
 			{ "Network", { "Wi-Fi", "Bluetooth", "File sharing", "Home server", "Network" } },
 			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "Waking up", "LEDs" } },
 			// (the two rows main gained since: the RetroAchievements account and Apps in play time)
@@ -1761,6 +1765,7 @@ namespace banana
 		save(it);
 		if (it.key == "parental") return SHELVES;	// (the home row read again: only the allowed games, or all of them)
 		if (it.key == "language") return LANGUAGE;	// (saved above; the menu starts again in it)
+		if (it.key == "arcade_tile") return SHELVES;	// (the home row read again: the arcade systems in their tile, or not)
 		if (it.key.compare(0, 6, "shelf.") == 0) return SHELVES;	// (the home row read again)
 		if (it.key.compare(0, 10, "boxart_top") == 0 || it.key.compare(0, 13, "boxart_bottom") == 0) return SHELVES;	// (the covers again)
 		if (it.key == "theme")

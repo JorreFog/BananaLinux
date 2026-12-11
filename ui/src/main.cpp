@@ -524,6 +524,7 @@ static void recordPlay(Host& lib, const std::string& data, int game, long secs, 
 // isn't a place anyone went to (#228: quitting Activity landed there)
 template <class H, class U> static void backFromGame(H& lib, U& ui, int game)
 {
+	if (lib.takeRowMoved()) ui.dataChanged();	// (a game inside a group's tile started by its path: that group's row)
 	const int sys = lib.currentShelf();
 	if (sys >= 0 && sys < lib.systemCount() && lib.system(sys).app) ui.setHome(sys);
 	else ui.setLibrary(sys, game);
@@ -542,6 +543,37 @@ template <class U> static bool rearrange(Host& lib, U& ui)
 		if (lib.shelf(i).def.id == id) to = i;
 	ui.dataChanged();
 	ui.setHome(to);
+	return true;
+}
+
+// A group's tile (Arcade: systems.conf's group =, library.h) never shows a list of its own: opened (A, a tap, a
+// layout theme's "open") the row shows its systems instead; X (Resume, its chip) opens that row on the system of the
+// tile's last game and resumes it there, so the game ends back in that system's list as it would from its own tile.
+// Called after each press and touch; true when it opened one
+template <class U> static bool openGroup(Host& lib, U& ui)
+{
+	int sys = lib.takeGroupResume();
+	const bool resume = sys >= 0;
+	if (!resume && ui.view() == rnds::UI::LIBRARY && lib.isGroupTile(lib.currentShelf())) sys = lib.currentShelf();
+	if (sys < 0) return false;
+	const int at = lib.enterGroup(sys, resume);
+	if (at < 0) return false;
+	ui.dataChanged();
+	ui.setHome(at);
+	logf("group %s: %d systems, on %s", lib.openGroup().c_str(), lib.systemCount(), lib.shelf(at).def.id.c_str());
+	if (resume) ui.press(rnds::UI::X);
+	return true;
+}
+
+// B on a group's row: the home row again, on the group's tile
+template <class U> static bool closeGroup(Host& lib, U& ui)
+{
+	if (lib.openGroup().empty() || ui.view() != rnds::UI::HOME) return false;
+	const std::string g = lib.openGroup();
+	const int at = lib.leaveGroup(ui.systemIndex());
+	ui.dataChanged();
+	ui.setHome(at);
+	logf("group %s closed: the home row, tile %d", g.c_str(), at);
 	return true;
 }
 
@@ -1012,16 +1044,16 @@ static int shutdownPercent(const std::string& data)
 // a game in the library by its path, launched as A on it in its own system's shelf would (false: not in the library)
 static bool launchPath(Host& lib, const std::string& want)
 {
-	for (int s = 0; s < lib.systemCount(); s++)
+	for (int s = 0; s < lib.shelfCount(); s++)
 		for (int i = 0; i < (int)lib.shelf(s).games.size(); i++)
-			if (lib.shelf(s).games[i].path == want && !lib.shelf(s).favorites) { lib.openLibrary(s); lib.launch(i); return true; }
+			if (lib.shelf(s).games[i].path == want && !lib.shelf(s).favorites) { lib.openLibrary(lib.reveal(s)); lib.launch(i); return true; }	// (a system inside a group's tile: the group's row)
 	return false;
 }
 
 // a game's title in the library by its path (its file's name, without the extension, when it isn't there)
 static std::string gameTitle(Host& lib, const std::string& path)
 {
-	for (int s = 0; s < lib.systemCount(); s++)
+	for (int s = 0; s < lib.shelfCount(); s++)
 		for (auto& g : lib.shelf(s).games)
 			if (g.path == path && !g.title.empty()) return g.title;
 	std::string n = path.substr(path.find_last_of('/') + 1);
@@ -1101,7 +1133,7 @@ template <class U> static void afterDelete(Host& lib, U& ui, const std::vector<s
 static std::pair<int, int> artCount(Host& lib)
 {
 	std::set<std::string> all, have;
-	for (int i = 0; i < lib.systemCount(); i++)
+	for (int i = 0; i < lib.shelfCount(); i++)
 		for (auto& g : lib.shelf(i).games) { all.insert(g.path); if (!g.box.empty()) have.insert(g.path); }
 	return { (int)have.size(), (int)all.size() };
 }
@@ -1343,7 +1375,13 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			// lib <system index or id> <game>
 			std::string sys; int s = 0, g = 0; cs >> sys >> g;
 			if (!sys.empty() && isdigit((unsigned char)sys[0])) s = atoi(sys.c_str());
-			else { s = -1; for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == sys) s = i; }
+			else
+			{
+				// (a system inside a group's tile: that group's row first)
+				s = -1;
+				for (int i = 0; i < lib.shelfCount(); i++) if (lib.shelf(i).def.id == sys && !lib.shelf(i).favorites) s = i;
+				if (s >= lib.systemCount()) { s = lib.reveal(s); lib.takeRowMoved(); ui.dataChanged(); }
+			}
 			if (s < 0 || s >= lib.systemCount()) { logf("lib %s: not on the shelf", sys.c_str()); return 2; }
 			lib.openLibrary(s); ui.setLibrary(s, g);
 		}
@@ -1352,7 +1390,7 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			// games <system id>: that system's entries as the card has them ("@sd2/" before the second card's)
 			std::string id, all; cs >> id;
 			int at = -1;
-			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == id) at = i;
+			for (int i = 0; i < lib.shelfCount(); i++) if (lib.shelf(i).def.id == id && !lib.shelf(i).favorites) at = i;
 			if (at >= 0) for (auto& g : lib.shelf(at).games) all += " [" + g.rel + "]";
 			logf("games %s:%s", id.c_str(), at < 0 ? " not on the shelf" : all.c_str());
 		}
@@ -1501,7 +1539,9 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 				continue;
 			}
 			if (!uiButton(it->second, btn)) { logf("unknown button %s", b.c_str()); return 2; }
-			bool used = ui.press(btn);
+			bool used = btn == rnds::UI::B && closeGroup(lib, ui);
+			if (!used) used = ui.press(btn);
+			if (openGroup(lib, ui)) used = true;
 			recordView(ui, lib);
 			logf("press %s: %s, view %d sys %d game %d", b.c_str(), used ? "used" : "unused", (int)ui.view(), ui.systemIndex(), ui.gameIndex());
 		}
@@ -3221,6 +3261,7 @@ int main(int argc, char** argv)
 				else dirty |= ui->touch(ev.screen, ev.x, ev.y, ev.type == InputEvent::TOUCH_DOWN);
 				if (ev.type == InputEvent::TOUCH_UP) k = ui->takeTapKey();
 				const char* s = touchSound(before, sysBefore, gameBefore, ui->view(), ui->systemIndex(), ui->gameIndex());
+				if (openGroup(lib, *ui)) dirty = true;
 				// (a tap on one of the menu's own pages' tiles, Files: its page opens with no cartridge going in, as A's select)
 				int at = ui->systemIndex();
 				if (s && before == rnds::UI::HOME && ui->view() == rnds::UI::LAUNCH && at >= 0 && at < lib.systemCount() && !internalPage(lib.shelf(at).def).empty()) s = "select";
@@ -3269,11 +3310,18 @@ int main(int argc, char** argv)
 		std::lock_guard<std::mutex> l(worker.uiLock);
 		ui->update(now);
 		auto before = ui->view();
+		if (b == rnds::UI::B && closeGroup(lib, *ui))
+		{
+			dirty = true;
+			sound.play("back");
+			return;
+		}
 		if (ui->press(b))
 		{
 			dirty = true;
 			if (const char* s = soundOf(ev.key, before, ui->view())) sound.play(s);
 		}
+		if (openGroup(lib, *ui)) dirty = true;
 		if (fstat.on) logf("press %d: view %d sys %d game %d", (int)ev.key, (int)ui->view(), ui->systemIndex(), ui->gameIndex());
 		if (ev.key == Key::LEFT || ev.key == Key::RIGHT || ev.key == Key::UP || ev.key == Key::DOWN || ev.key == Key::L || ev.key == Key::R)
 		{
@@ -3525,7 +3573,7 @@ int main(int argc, char** argv)
 		}
 		{
 			std::ofstream f(o.data + "/last-system");
-			f << ui->systemIndex() << "\n";
+			f << lib.homePlace(ui->systemIndex()) << "\n";
 		}
 		// everything the game wants goes back to the system: the panels, the buttons, the sound device. A RetroArch
 		// game with the game panel on (settings.conf retroarch_panel) gets only its own panel, through a DRM lease
@@ -4365,7 +4413,7 @@ int main(int argc, char** argv)
 	gate.end();	// (a quit while a game waited: no sync left behind)
 	{
 		std::ofstream f(o.data + "/last-system");
-		f << ui->systemIndex() << "\n";
+		f << lib.homePlace(ui->systemIndex()) << "\n";
 	}
 	recordEvent("menu", "quit");
 	bottomIdle.setOwned(false, nowMs());	// the backlight and the marker back as they were

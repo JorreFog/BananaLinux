@@ -23,6 +23,8 @@ namespace banana
 		bool flat = false;				// games only in the folder itself (ports: their own folders hold scripts too)
 		std::string changed;			// a command run when its folder changes (Game & Watch: names and covers)
 		std::string pick;				// a command run before a game starts that may name its run line (main.cpp pickRun)
+		std::string group;				// systems.conf's group: two or more of one group's systems on the home row share
+										// one tile there (Arcade), which opens a row of those systems
 	};
 
 	struct Game
@@ -50,6 +52,9 @@ namespace banana
 		std::vector<Game> games;	// favourites: copies, with sysOf giving each one's own system
 		std::vector<int> sysOf;
 		int order = 0;				// its place in systems.conf
+		// a group's tile (SystemDef::group): its systems' games as copies (sysOf), for the tile's counts and last game;
+		// A on it shows the group's own row (Library::enterGroup), it never opens as a list
+		std::string group;
 	};
 
 	class Library : public rnds::Source
@@ -79,10 +84,32 @@ namespace banana
 		void arrange();
 		// Search: the games whose name has every word of the query, as a collection first on the shelf (an empty query
 		// takes it away); the shelf's index, or -1
-		void setSearch(const std::string& q) { query = q; arrange(); }
+		void setSearch(const std::string& q) { query = q; if (!q.empty()) inGroup.clear(); arrange(); }	// (its results: on the home row)
 		const std::string& searchQuery() const { return query; }
 		int countMatches(const std::string& q) const;	// the games a search for q would find
 		int searchShelf() const { return !shelves.empty() && shelves[0].search ? 0 : -1; }
+		// The groups' tiles (systems.conf's group =, Settings > Look & sound > Arcade systems). The row the engine sees
+		// is shelves [0, systemCount()): the home row, or one group's systems while that group is open. The shelves
+		// after those are the systems the row doesn't show (a group's on the home row, every other inside a group),
+		// kept so that Favorites, Recently played and Search still point into them.
+		bool isGroupTile(int sys) const { return sys >= 0 && sys < rows && !shelves[sys].group.empty(); }
+		const std::string& openGroup() const { return inGroup; }
+		// A on a group's tile: the row is that group's systems; the cursor's place in it (the system the group was
+		// last left on, or with onLast the one with the group's last game), -1 when sys isn't a group's tile
+		int enterGroup(int sys, bool onLast = false);
+		// B on a group's row: the home row again; the place of the group's tile (at: the cursor, remembered), -1 when
+		// no group is open
+		int leaveGroup(int at);
+		// X on a group's tile (the engine's resume, which a tile doesn't do itself): the tile's place, once, else -1
+		int takeGroupResume() { int r = groupResume; groupResume = -1; return r; }
+		// every shelf, the row's and the rest (a game looked for by its path, main.cpp's launchPath)
+		int shelfCount() const { return (int)shelves.size(); }
+		// a system's shelf put on the row (its group opened, or the home row again): its place there, -1 for a
+		// collection; rowMoved() is then true once, for the menu to read the row again
+		int reveal(int shelf);
+		bool takeRowMoved() { bool r = moved; moved = false; return r; }
+		// the place on the home row the menu comes back to at the next start (last-system): inside a group, its tile's
+		int homePlace(int at) const { return inGroup.empty() ? at : tileAt; }
 		int pendingLaunch() const { return launchGame; }
 		void clearLaunch() { launchGame = -1; }
 		const Shelf& shelf(int i) const { return shelves[i]; }
@@ -113,7 +140,7 @@ namespace banana
 		bool zoomsRead = false;
 
 		// rnds::Source
-		int systemCount() override { return (int)shelves.size(); }
+		int systemCount() override { return rows; }
 		rnds::SysInfo system(int i) override;
 		int gameCount() override;
 		rnds::GameInfo game(int i) override;
@@ -173,6 +200,13 @@ namespace banana
 		int lib = 0, home = 0, launchGame = -1;
 		bool changed = false;
 		std::string query;
+		// the groups (above): the shelves on the row, the group open ("" the home row), where its tile was, the system
+		// each group was last left on, the groups Settings puts on the row a system a tile (<group>_tile = off)
+		int rows = 0, tileAt = 0, groupResume = -1;
+		bool moved = false;
+		std::string inGroup;
+		std::map<std::string, std::string> groupAt;
+		std::set<std::string> loose;
 		std::vector<std::string> scannedRoots;	// roots() as the last scan read them (the second card can mount beside it)
 
 		void loadDefs();
@@ -182,6 +216,7 @@ namespace banana
 		void saveFavs();
 		void saveStats();
 		Look lookOf(const std::string& id) const;
+		void groupRows();
 		int resumeIndex(const Shelf& s) const;
 		Game* sourceOf(int shelf, int game, int* sys = nullptr);
 	};

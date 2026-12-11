@@ -177,6 +177,15 @@ password, so it is off by default and the settings screen says so. banana-ui wat
 games copied in are read into the library once the copying has been quiet for 2 s, while the menu shows its home
 screen.
 
+**Groups' tiles** (systems.conf's `group =`: `arcade` for Arcade, Neo Geo and CPS-1 to CPS-3; Settings > Look & sound >
+Arcade systems, `arcade_tile` in settings.conf): two or more of a group's systems on the home row make one tile there, in
+the first one's place, with the name, icon and colour of the system whose id is the group's and its systems' games
+counted together. The library keeps every system's shelf (Favorites, Recently played and Search point into them) and
+shows the engine only the row's part (`Library::groupRows`): A on the tile makes that part the group's systems, B the
+home row again on the tile; X resumes the group's last game from inside the group, so a game always ends back in its own
+system's list. A game started by its path (the resume after a power-off, the launch file) opens its group's row first.
+One system alone in its group is its own tile, a group with none has no tile.
+
 **Files** (the shelf's tile, `run = banana:files` in systems.conf: one of the menu's own pages, not a program; A or
 X on the tile opens it, and so does a launch of its entry, by touch or from the Carts and layout themes; a user's
 `banana/systems.conf` without `[files]` gets it from the library all the same): the cards' folders and files, the
