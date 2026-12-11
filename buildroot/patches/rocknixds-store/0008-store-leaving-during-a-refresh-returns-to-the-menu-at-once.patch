@@ -18,14 +18,19 @@ thread. The refresh only writes the Store's cache, each file whole
 (save_json writes a .tmp and renames it), so ending it loses nothing;
 the next start refreshes again. An install, update or remove is still
 left to finish, as before.
+
+SIGTERM is held across the fork and the child sets the default action
+before it runs the command: the forked child otherwise still had the
+Store's own handler, which could take a stop sent in that moment and
+leave the refresh running.
 ---
- store/src/job.c   | 46 ++++++++++++++++++++++++++++++++++++++++++++--
+ store/src/job.c   | 52 ++++++++++++++++++++++++++++++++++++++++++++--
  store/src/main.c  |  7 +++++--
  store/src/store.h |  1 +
- 3 files changed, 50 insertions(+), 4 deletions(-)
+ 3 files changed, 56 insertions(+), 4 deletions(-)
 
 diff --git a/store/src/job.c b/store/src/job.c
-index b217ba6..13862f3 100644
+index b217ba6..89557be 100644
 --- a/store/src/job.c
 +++ b/store/src/job.c
 @@ -8,11 +8,17 @@
@@ -46,7 +51,7 @@ index b217ba6..13862f3 100644
  
  const char *store_cli(void) {
      static char p[600];
-@@ -28,14 +34,41 @@ const char *store_cli(void) {
+@@ -28,14 +34,47 @@ const char *store_cli(void) {
      return p;
  }
  
@@ -54,10 +59,15 @@ index b217ba6..13862f3 100644
 +static FILE *spawn(const char *cmd, pid_t *pid) {
 +    int p[2];
 +    if (pipe2(p, O_CLOEXEC)) return 0;
++    /* SIGTERM held from before the fork until the child has the default action back: the Store's own handler, kept
++       through the fork, would take a TERM that job_stop sends before the child runs its command, and the refresh
++       would go on (a held signal stays pending over the exec, and ends the command at once) */
++    sigset_t term, old; sigemptyset(&term); sigaddset(&term, SIGTERM); pthread_sigmask(SIG_BLOCK, &term, &old);
 +    pid_t c = fork();
-+    if (c < 0) { close(p[0]); close(p[1]); return 0; }
++    if (c < 0) { pthread_sigmask(SIG_SETMASK, &old, 0); close(p[0]); close(p[1]); return 0; }
 +    if (c == 0) {
 +        setpgid(0, 0);
++        signal(SIGTERM, SIG_DFL);
 +        sigset_t none; sigemptyset(&none); sigprocmask(SIG_SETMASK, &none, 0);
 +        if (p[1] != 1) dup2(p[1], 1);   /* (the copy on 1 has no FD_CLOEXEC) */
 +        else fcntl(1, F_SETFD, 0);
@@ -65,6 +75,7 @@ index b217ba6..13862f3 100644
 +        _exit(127);
 +    }
 +    setpgid(c, c);                      /* (both sides: whichever runs first) */
++    pthread_sigmask(SIG_SETMASK, &old, 0);
 +    close(p[1]);
 +    FILE *f = fdopen(p[0], "r");
 +    if (!f) { close(p[0]); kill(-c, SIGTERM); while (waitpid(c, 0, 0) < 0 && errno == EINTR) {} return 0; }
@@ -89,7 +100,7 @@ index b217ba6..13862f3 100644
          char l[300];
          while (fgets(l, sizeof l, f)) {
              trim(l);
-@@ -46,7 +79,9 @@ static void *run(void *arg) {
+@@ -46,7 +85,9 @@ static void *run(void *arg) {
              else if (!strcmp(l, "OFFLINE")) { st = JOB_FAILED; snprintf(res, sizeof res, "No network"); }
              else if (!strncmp(l, "FAIL", 4)) { st = JOB_FAILED; snprintf(res, sizeof res, "%s", l[4] ? l + 5 : "It failed"); }
          }
@@ -100,7 +111,7 @@ index b217ba6..13862f3 100644
      }
      pthread_mutex_lock(&mu);
      state = st;
-@@ -88,6 +123,13 @@ void job_ack(void) {
+@@ -88,6 +129,13 @@ void job_ack(void) {
      pthread_mutex_unlock(&mu);
  }
  

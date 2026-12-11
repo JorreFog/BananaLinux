@@ -5,7 +5,8 @@ answers as files, eReaderDS as a made-up release. Checks where everything lands 
 a remove leaves the shelf's folder and a port of the same name alone, and that the apps that come with the system
 (Döda Kvarter, Poketool) are listed as installed, a remove takes their tile off the menu
 (/data/store/hidden-systems) and an install puts it back.
-  python3 store/test-banana.py <rocknixds-store, with BananaOS's patches> [compiled BananaOS Store UI]"""
+  python3 store/test-banana.py <rocknixds-store, with BananaOS's patches> [compiled BananaOS Store UI]
+The UI (built with -DBANANA, headless) is also run once: leaving while a refresh is running must not wait for it."""
 import hashlib
 import io
 import json
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -83,6 +85,25 @@ def main(cli, ui=None):
                   "the installed toast lists the home row, Apps, and Ports")
             check(b"Its tile is " + location + b" when you leave the Store." in binary,
                   "the install completion lists the home row, Apps, and Ports")
+            # leaving while the refresh is still running ends it, and the Store goes at once (#440): the package
+            # manager here answers "refresh" after 20 s, everything else as the real one does
+            slow = os.path.join(t, "slow-cli")
+            with open(slow, "w") as f:
+                f.write('#!/bin/sh\n[ "$1" = refresh ] || exec "%s" "%s" "$@"\nsleep 20\necho OK\n'
+                        % (sys.executable, os.path.join(share, "rocknixds-store")))
+            os.chmod(slow, 0o755)
+            os.chmod(ui, 0o755)
+            os.makedirs(t + "/dkdata")
+            began = time.monotonic()
+            try:
+                subprocess.run([ui, "--backend", "headless", "--script", "wait 20; quit"], timeout=12,
+                               env=dict(env, RNDS_STORE_CLI=slow, DK_DATA=t + "/dkdata"),
+                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                check(time.monotonic() - began < 8, "quitting during a refresh doesn't wait for it (%.1f s)"
+                      % (time.monotonic() - began))
+            except subprocess.TimeoutExpired:
+                check(False, "quitting during a refresh doesn't wait for it (still running after 12 s)")
+            subprocess.run(["pkill", "-f", slow], check=False)
 
         o = run("refresh")
         check(o.strip().endswith("OK"), "refresh with the catalog that came with the system: " + o.strip())
