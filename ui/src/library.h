@@ -96,6 +96,7 @@ namespace banana
 		void recordPlay(int game, long seconds, int achA = -1, int achB = 0, bool countApps = true);
 		std::function<void(const std::string&)> onCue;
 		bool twelveHour = false;
+		std::string dateFormat = "md";	// (date_format: lang::date's formats)
 
 		// the battery: percent (-1 unknown) and whether it is charging (or full on the charger)
 		struct Power { int percent = -1; bool charging = false; };
