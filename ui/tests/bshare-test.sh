@@ -8,10 +8,10 @@ B=$PWD/banana-bshare
 [ -x "$B" ] || { echo "bshare-test: no banana-bshare (make banana-bshare)"; exit 1; }
 T=$(mktemp -d)
 trap 'kill $SP $FP 2>/dev/null; rm -rf "$T"' EXIT
-mkdir -p "$T/run" "$T/data/banana" "$T/data/roms"
+mkdir -p "$T/run" "$T/data/banana" "$T/data/roms" "$T/hold"
 cp ../system/rootfs/etc/banana/systems.conf "$T/data/banana/systems.conf"
 echo "bshare_receive = auto" > "$T/data/banana/settings.conf"
-export BSHARE_RUN=$T/run BSHARE_DATA=$T/data BSHARE_PORT=53391
+export BSHARE_RUN=$T/run BSHARE_DATA=$T/data BSHARE_PORT=53391 BSHARE_TEST_HOLD=$T/hold
 "$B" serve 2>"$T/serve.log" & SP=$!
 for i in $(seq 50); do [ -f "$T/run/bshare.pid" ] && break; sleep 0.1; done
 
@@ -107,6 +107,55 @@ a.sendall(data[10:])
 r1 = a.recv(1000).decode(errors="replace"); a.close()
 check(s3 == 409 and r1.startswith("HTTP/1.1 200") and open(T + "/data/banana/received/twice.blob", "rb").read() == data
       and not os.path.exists(T + "/data/banana/received/twice (2).blob"), "the same file twice at once: the second 409 (%d), the first whole" % s3)
+
+print("bshare 3c. a failed upload's .part: still busy while it is cleaned up; a .part gone before the rename isn't kept")
+def held(point, t=10):
+    for _ in range(t * 20):
+        if os.path.exists(T + "/hold/" + point + ".reached"): return True
+        time.sleep(0.05)
+    return False
+def release(point):
+    open(T + "/hold/" + point + ".go", "w").close()
+    for _ in range(200):
+        if not os.path.exists(T + "/hold/" + point + ".reached"): return
+        time.sleep(0.05)
+data = b"r" * 1000
+s, b = post("prepare-upload", files(("r1", "retry.blob", data)))
+j = json.loads(b)
+up = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=r1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" % (j["sessionId"], j["files"]["r1"], len(data)))
+a = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+a.sendall(up.encode() + data[:10]); a.shutdown(socket.SHUT_WR)	# (cut short: this upload fails)
+check(held("cleanup"), "the cut-short upload reached its cleanup")
+b2 = socket.create_connection(("127.0.0.1", 53391), timeout=3)
+b2.sendall(up.encode() + data[:10])	# (a retry while the first is still cleaning up)
+try: r2 = b2.recv(1000).decode(errors="replace")
+except socket.timeout: r2 = ""
+release("cleanup")
+if not r2:
+    b2.settimeout(10)
+    try: b2.sendall(data[10:]); r2 = b2.recv(1000).decode(errors="replace")
+    except OSError: pass
+b2.close(); a.close()
+kept = os.path.exists(T + "/data/banana/received/retry.blob")
+check(r2.startswith("HTTP/1.1 409"), "a retry during that cleanup: 409, the file still busy (%s)" % r2[:15])
+check(not (r2.startswith("HTTP/1.1 200") and not kept), "no 200 for a file that isn't on the card")
+s4, _ = post("upload?sessionId=%s&fileId=r1&token=%s" % (j["sessionId"], j["files"]["r1"]), raw=data)
+check(s4 == 200 and open(T + "/data/banana/received/retry.blob", "rb").read() == data, "the retry after it: 200, the file whole (%d)" % s4)
+s, b = post("prepare-upload", files(("g1", "gone.blob", data)))
+j = json.loads(b)
+up = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=g1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %d\r\n\r\n" % (j["sessionId"], j["files"]["g1"], len(data)))
+c = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+c.sendall(up.encode() + data[:10])
+part = T + "/data/banana/received/.gone.blob.part"
+for _ in range(100):
+    if os.path.exists(part): break
+    time.sleep(0.05)
+os.unlink(part)
+c.sendall(data[10:])
+r3 = c.recv(1000).decode(errors="replace"); c.close()
+check(not r3.startswith("HTTP/1.1 200") and not os.path.exists(T + "/data/banana/received/gone.blob"), "a .part gone before the rename: not 200 (%s)" % r3[:15])
+s5, _ = post("upload?sessionId=%s&fileId=g1&token=%s" % (j["sessionId"], j["files"]["g1"]), raw=data)
+check(s5 == 200 and open(T + "/data/banana/received/gone.blob", "rb").read() == data, "and a retry of it: 200, whole (%d)" % s5)
 
 print("bshare 4. Ask: the menu accepts, then declines; off refuses")
 setting("ask")
