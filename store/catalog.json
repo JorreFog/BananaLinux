@@ -667,6 +667,62 @@
      "image": "assets/icon-256.png"
     }
    }
+  },
+  {
+   "id": "bananabrowser",
+   "name": "BananaBrowser",
+   "tile": "BananaBrowser",
+   "kind": "app",
+   "developer": "belzerra",
+   "genre": "Browser",
+   "players": "1",
+   "releasedate": "20261208T000000",
+   "accent": "#2c7dc9",
+   "summary": "A dual-screen web browser: web pages and video on top, touch controls and keyboard below.",
+   "description": "A native dual-screen web browser powered by WPE WebKit and Dear ImGui. The top screen renders web pages and fullscreen video with ALSA/PulseAudio sound; the bottom screen has the BananaOS-styled URL bar, tabs, bookmarks, history, downloads, on-screen keyboard, trackpad mode and settings. Built for the RG DS (3 GB RAM, touch on both screens). Supports English and Português (BR), ad blocking, cinema mode and 480p/384p web render resolution. Requires Wi-Fi and about 1.4 GB free on the card during installation or update (about 640 MB download and installed). Its logins, bookmarks, history, tabs and settings stay in roms/ports/BananaBrowser/userdata, also when updated or removed (delete that folder for a complete removal). Made by belzerra (free software, MIT); the Store follows its releases.",
+   "icon": "apps/bananabrowser/icon.png",
+   "screenshots": [
+    "apps/bananabrowser/screen.png"
+   ],
+   "devices": [
+    "rgds"
+   ],
+   "requires": {
+    "bananaos": "0.6.0.2"
+   },
+   "release": {
+    "github": "belzerra/BananaBrowser",
+    "tag_prefix": "v",
+    "asset": "BananaBrowser-{version}-RGDS.zip"
+   },
+   "package": {
+    "root": "BananaBrowser",
+    "dest": "/storage/roms/ports/BananaBrowser",
+    "check": "BananaBrowser",
+    "keep": [
+     "userdata"
+    ],
+    "executable": [
+     "BananaBrowser",
+     "launch.sh",
+     "gst-plugin-scanner",
+     "wpe-exec/WPEWebProcess",
+     "wpe-exec/WPEWebProcess.bin",
+     "wpe-exec/WPEGPUProcess",
+     "wpe-exec/WPEGPUProcess.bin",
+     "wpe-exec/WPENetworkProcess"
+    ]
+   },
+   "menu": {
+    "system": "bananabrowser",
+    "folder": "/storage/.config/rocknixds/apps/bananabrowser",
+    "entry": "BananaBrowser.sh",
+    "launch": "launch.sh",
+    "ports": false,
+    "media": {
+     "image": "icon.png"
+    }
+   }
   }
  ]
 }
