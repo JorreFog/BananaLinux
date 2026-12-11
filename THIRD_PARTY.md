@@ -50,3 +50,6 @@ Pocket Native (both images: `buildroot/package/pocket-native`, the 3DS shelf; MI
 third-party licences its build lists in THIRD_PARTY_LICENSES.txt) is downloaded as a prebuilt zip made by
 `tools/pocket-native/make-runtime.sh` from its release tag; it holds no game code or data. PokeDaisy (GPL-3.0) is not
 in the image: the Store downloads its release from pokedaisy.com.
+
+DOSBox Pure, the DOS core (`buildroot/package/libretro-dosbox-pure`, GPL-2.0, by Bernhard Schelling on DOSBox by the
+DOSBox Team), is downloaded at build time.
