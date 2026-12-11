@@ -417,7 +417,7 @@ namespace
 	}
 
 	// ---- receiving -------------------------------------------------------------------------------------------------
-	struct RFile { std::string name, token, dest; long long size = -1; bool done = false, busy = false; };
+	struct RFile { std::string name, token, dest; long long size = -1; bool done = false, busy = false, failed = false; };
 	struct Session
 	{
 		std::string id, ip, from;
@@ -769,23 +769,54 @@ namespace
 		answer(r.fd, 200, out);
 	}
 
-	// (tests only: BSHARE_TEST_HOLD names a folder; a point writes <point>.reached there and waits, ten seconds at
-	// most, for <point>.go, so a test can act at that moment; unset on the handheld, it does nothing)
+	// (tests only: BSHARE_TEST_HOLD names a folder; a point that a test armed there (<point>.arm) writes
+	// <point>.reached and waits, ten seconds at most, for <point>.go, so the test can act at that moment; unset on the
+	// handheld, it does nothing)
 	void testHold(const char* point)
 	{
 		static const char* dir = getenv("BSHARE_TEST_HOLD");
 		if (!dir || !*dir) return;
 		std::string base = std::string(dir) + "/" + point;
+		if (access((base + ".arm").c_str(), F_OK) != 0) return;
 		writeFile(base + ".reached", "1");
 		for (int i = 0; i < 100 && access((base + ".go").c_str(), F_OK) != 0; i++) usleep(100000);
 		unlink((base + ".go").c_str());
 		unlink((base + ".reached").c_str());
 	}
 
+	// A file's .part, its session's and that file's own: <folder>/.<name>.<12 of the session's id>-<the file's
+	// place in it>.part. One named after the file alone was shared: a session cancelled while its upload was still
+	// finishing, and a new one sending the same file, wrote into one .part, and the old one's cleanup unlinked the
+	// new one's (or wrote into it before it noticed the cancel)
+	std::string partName(const std::string& dir, const std::string& base, const std::string& tag)
+	{
+		return dir + "." + base + "." + tag + ".part";
+	}
+	// Other sessions' .part of this file (one cancelled while it finished, one cut off by a power loss) and the one
+	// named after the file alone (before 0.8.0) are taken away: those uploads can only fail now, and remove nothing
+	// but their own
+	void dropOtherParts(const std::string& dir, const std::string& base, const std::string& sidTag)
+	{
+		DIR* d = opendir(dir.empty() ? "." : dir.c_str());
+		if (!d) return;
+		std::string pre = "." + base + ".";
+		while (dirent* e = readdir(d))
+		{
+			std::string n = e->d_name;
+			if (n == "." + base + ".part") { unlink((dir + n).c_str()); continue; }
+			if (n.size() <= pre.size() + 5 || n.compare(0, pre.size(), pre) != 0 || n.compare(n.size() - 5, 5, ".part") != 0) continue;
+			std::string mid = n.substr(pre.size(), n.size() - pre.size() - 5);	// <12 hex>-<digits>
+			if (mid.size() < 14 || mid[12] != '-') continue;
+			if (mid.find_first_not_of("0123456789abcdef") != 12 || mid.find_first_not_of("0123456789", 13) != std::string::npos) continue;
+			if (mid.compare(0, 12, sidTag) != 0) unlink((dir + n).c_str());
+		}
+		closedir(d);
+	}
+
 	void upload(Req& r)
 	{
 		std::string sid = r.param("sessionId"), fid = r.param("fileId"), token = r.param("token");
-		std::string tmp, dest, from;
+		std::string tmp, dest, from, tag;
 		long long size;
 		{
 			std::lock_guard<std::mutex> l(sessMu);
@@ -797,11 +828,13 @@ namespace
 			if (f->second.busy) { answer(r.fd, 409, "{\"message\":\"Blocked by another upload\"}"); return; }
 			f->second.busy = true;
 			dest = f->second.dest; size = f->second.size; from = session->from;
+			tag = session->id.substr(0, 12) + "-" + std::to_string(std::distance(session->files.begin(), f));
 			session->last = now();
 		}
 		size_t slash = dest.rfind('/');
 		mkdirs(dest.substr(0, slash));
-		tmp = dest.substr(0, slash + 1) + "." + dest.substr(slash + 1) + ".part";
+		dropOtherParts(dest.substr(0, slash + 1), dest.substr(slash + 1), tag.substr(0, 12));
+		tmp = partName(dest.substr(0, slash + 1), dest.substr(slash + 1), tag);
 		auto notBusy = [&]()
 		{
 			std::lock_guard<std::mutex> l(sessMu);
@@ -831,7 +864,7 @@ namespace
 			return true;
 		}, size);
 		bool ok = fclose(out) == 0 && n >= 0 && n == size;
-		if (!ok) testHold("cleanup");
+		testHold(ok ? "finish" : "cleanup");
 		// (the file stays busy until its .part is gone: freed first, a retry opened the same .part meanwhile, this
 		// unlinked it under the retry, and the retry's rename found nothing yet answered 200)
 		std::lock_guard<std::mutex> l(sessMu);
@@ -840,9 +873,10 @@ namespace
 			unlink(tmp.c_str());
 			if (session && session->id == sid)
 			{
-				session->failed++; session->got -= std::max(0LL, n);
+				session->got -= std::max(0LL, n);
 				auto f = session->files.find(fid);
-				if (f != session->files.end()) f->second.busy = false;
+				// (counted once: a file that fails twice is one file that didn't arrive)
+				if (f != session->files.end()) { f->second.busy = false; if (!f->second.failed) { f->second.failed = true; session->failed++; } }
 			}
 			answer(r.fd, 500, why);
 		};
@@ -856,7 +890,9 @@ namespace
 			return;
 		}
 		auto f = session->files.find(fid);
-		if (f != session->files.end()) f->second.done = true;
+		// (a retry that arrived whole isn't a failed file any more: counted as both, a session ended as "partly"
+		// with its files all there, or before its last ones came)
+		if (f != session->files.end()) { f->second.done = true; if (f->second.failed) { f->second.failed = false; session->failed--; } }
 		session->done++;
 		answer(r.fd, 200);
 		if (session->done + session->failed >= (int)session->files.size()) endSession(session->failed ? "partly" : "done");
