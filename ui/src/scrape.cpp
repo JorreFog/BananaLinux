@@ -373,6 +373,7 @@ namespace
 	struct System { std::string id, name, folder; std::vector<std::string> exts; };
 	const std::map<std::string, std::string> LIBRETRO = {
 		{ "nds", "Nintendo - Nintendo DS" }, { "gba", "Nintendo - Game Boy Advance" }, { "gbc", "Nintendo - Game Boy Color" },
+		{ "dos", "DOS" },
 		{ "gb", "Nintendo - Game Boy" }, { "nes", "Nintendo - Nintendo Entertainment System" },
 		{ "snes", "Nintendo - Super Nintendo Entertainment System" }, { "megadrive", "Sega - Mega Drive - Genesis" },
 		{ "fds", "Nintendo - Family Computer Disk System" }, { "mastersystem", "Sega - Master System - Mark III" },
@@ -383,10 +384,14 @@ namespace
 		{ "pcengine", "NEC - PC Engine - TurboGrafx 16" }, { "pcenginecd", "NEC - PC Engine CD - TurboGrafx-CD" }, { "atari2600", "Atari - 2600" },
 		{ "atari7800", "Atari - 7800" }, { "colecovision", "Coleco - ColecoVision" }, { "intellivision", "Mattel - Intellivision" },
 		{ "vectrex", "GCE - Vectrex" }, { "odyssey2", "Magnavox - Odyssey2" },
+		{ "tic-80", "TIC-80" },
 		{ "c64", "Commodore - 64" }, { "zxspectrum", "Sinclair - ZX Spectrum" },
+		{ "amstradcpc", "Amstrad - CPC" },
 		{ "psx", "Sony - PlayStation" }, { "n64", "Nintendo - Nintendo 64" }, { "psp", "Sony - PlayStation Portable" },
+		{ "atari800", "Atari - 8-bit" }, { "atari5200", "Atari - 5200" },
 		{ "arcade", "FBNeo - Arcade Games" }, { "neogeo", "FBNeo - Arcade Games" }, { "cps1", "FBNeo - Arcade Games" },
-		{ "cps2", "FBNeo - Arcade Games" }, { "cps3", "FBNeo - Arcade Games" } };
+		{ "cps2", "FBNeo - Arcade Games" }, { "cps3", "FBNeo - Arcade Games" },
+		{ "arduboy", "Arduboy Inc - Arduboy" } };
 	// the arcade systems: their games' files are the sets' short names (sf2.zip), the collection's pictures are named
 	// after the games ("Street Fighter II_ The World Warrior (World 910522)"); FBNeo's DAT in libretro-database's
 	// metadat (fbneo-split) gives one from the other, and the year

@@ -30,7 +30,15 @@ Banana's own code (ui/src, system/, buildroot/package, tools/) is under the MIT 
 | RK3568 TF-A (BL31) | buildroot/board/rgds/rkbin | [rockchip-linux/rkbin](https://github.com/rockchip-linux/rkbin) | Rockchip's binary license (rkbin/LICENSE) |
 | Nintendo DS cheat files (Action Replay codes, for BananaDS) | buildroot/package/libretro-cheats-nds (tarball) | [libretro/libretro-database](https://github.com/libretro/libretro-database) cht/Nintendo - Nintendo DS at 12c21cf | CC BY-SA 4.0 |
 
+Ardens, the Arduboy core by Peter Brown (`buildroot/package/libretro-ardens`, MIT, with miniz: MIT), is downloaded at
+build time.
+
 Randomizer's baked glyphs (`store/apps/randomizer/randomizer-font.h`) are Pixelify Sans (SIL OFL 1.1), generated from `ui/assets/rnds/fonts` by Activity's `tools/make-font.py`; its `stb_image.h` is a copy of `ui/third_party/stb_image.h`. The die shelf icon is Banana's own drawing (`store/apps/randomizer/tools/make-icon.py`).
+
+Atari800, the Atari 8-bit and 5200 core (`buildroot/package/libretro-atari800`), is downloaded at build time: GPL-2.0,
+but for three helper files of its libretro port under libretro's non-commercial licence, as Snes9x's and PicoDrive's
+are. It carries Avery Lee's AltirraOS and Altirra BASIC, replacements for the Atari's ROMs that anyone may copy
+(their notice is in the core's atari800/src/roms), so no Atari ROM is in the image.
 
 Bshare (`ui/src/bshare.cpp`, `ui/src/settings_bshare.cpp`) is Banana's own code: it speaks the open protocol of
 [LocalSend](https://localsend.org), the free and open-source app by Tien Do Nam and its contributors, as documented in
@@ -38,7 +46,16 @@ Bshare (`ui/src/bshare.cpp`, `ui/src/settings_bshare.cpp`) is Banana's own code:
 other files. No LocalSend code, name or logo is included; Bshare's icon is Banana's own pixel drawing of the common
 share symbol.
 
+Caprice32, the Amstrad CPC's core (`buildroot/package/libretro-cap32`), is downloaded at build time: the emulator is
+GPL-2.0, its libretro port a non-commercial licence (in its source files' headers), as Snes9x's and PicoDrive's are.
+The CPC's firmware is built into it, under Amstrad's long-standing permission for emulators to include the CPC's ROMs
+as long as their copyright messages stay (the CPC's start-up screen shows them). No CPC software is in the image.
+
 RetroArch's joypad map for the RG DS (`buildroot/package/retroarch/retrogame_joypad.cfg`) is ROCKNIX's (GPL-2.0).
+
+TIC-80, the fantasy console by Vadim Grigoruk (Nesbox) and its contributors (`buildroot/package/libretro-tic80`, MIT),
+is downloaded at build time with eight of its submodules: Lua, giflib, jsmn, argparse and zip (MIT), zlib (zlib),
+libpng (libpng) and blip-buf (LGPL-2.1).
 
 BananaNES (the NES core: a fork of libretro-fceumm by CaH4e3 and the FCEUmm / libretro developers, GPL-2.0, with BananaOS' optimisations; its repo keeps the upstream history, licence and Authors file) is built from its own repo (buildroot/package/libretro-banananes).
 
@@ -50,3 +67,6 @@ Pocket Native (both images: `buildroot/package/pocket-native`, the 3DS shelf; MI
 third-party licences its build lists in THIRD_PARTY_LICENSES.txt) is downloaded as a prebuilt zip made by
 `tools/pocket-native/make-runtime.sh` from its release tag; it holds no game code or data. PokeDaisy (GPL-3.0) is not
 in the image: the Store downloads its release from pokedaisy.com.
+
+DOSBox Pure, the DOS core (`buildroot/package/libretro-dosbox-pure`, GPL-2.0, by Bernhard Schelling on DOSBox by the
+DOSBox Team), is downloaded at build time.

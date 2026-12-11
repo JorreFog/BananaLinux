@@ -431,6 +431,7 @@ namespace banana
 		{ "gba", "Game Boy Advance", { { "gpsp", "gpSP" }, { "mgba", "mGBA" }, { "bananagba", "BananaGBA" }, { "vba_next", "VBA Next" }, { "vbam", "VBA-M" }, { "meteor", "Meteor" } } },
 		{ "gbc", "Game Boy Color", { { "gambatte", "Gambatte" }, { "mgba", "mGBA" }, { "gearboy", "Gearboy" }, { "tgbdual", "TGB Dual" } } },
 		{ "gb", "Game Boy", { { "gambatte", "Gambatte" }, { "mgba", "mGBA" }, { "gearboy", "Gearboy" }, { "tgbdual", "TGB Dual" } } },
+		{ "arduboy", "Arduboy", { { "ardens", "Ardens" }, { "arduous", "Arduous" } } },
 		{ "nes", "NES", { { "fceumm", "FCEUmm" }, { "banananes", "BananaNES" }, { "nestopia", "Nestopia UE" }, { "mesen", "Mesen" }, { "quicknes", "QuickNES" } } },
 		{ "snes", "Super Nintendo", { { "snes9x", "Snes9x" }, { "bananasnes", "BananaSNES" }, { "snes9x2010", "Snes9x 2010" }, { "snes9x2005_plus", "Snes9x 2005 Plus" },
 			{ "snes9x2005", "Snes9x 2005" }, { "snes9x2002", "Snes9x 2002" }, { "bsnes", "bsnes" }, { "bsnes_mercury_performance", "bsnes-mercury" }, { "mesen-s", "Mesen-S" } } },
@@ -456,25 +457,32 @@ namespace banana
 		{ "intellivision", "Intellivision", { { "freeintv", "FreeIntv" } } },
 		{ "vectrex", "Vectrex", { { "vecx", "vecx" } } },
 		{ "odyssey2", "Odyssey 2", { { "o2em", "O2EM" } } },
+		{ "tic-80", "TIC-80", { { "tic80", "TIC-80" } } },
 		{ "c64", "Commodore 64", { { "vice_x64sc", "VICE x64sc" }, { "vice_x64", "VICE x64" } } },
 		{ "zxspectrum", "ZX Spectrum", { { "fuse", "Fuse" } } },
+		{ "atari800", "Atari 800", { { "atari800", "Atari800" } } },
+		{ "atari5200", "Atari 5200", { { "atari800", "Atari800" }, { "a5200", "a5200" } } },
 		{ "psx", "PlayStation", { { "pcsx_rearmed", "PCSX ReARMed" }, { "swanstation", "SwanStation" }, { "mednafen_psx", "Beetle PSX" } } },
 		{ "n64", "Nintendo 64", { { "mupen64plus_next", "Mupen64Plus-Next" }, { "parallel_n64", "ParaLLEl N64" } } },
+		{ "amstradcpc", "Amstrad CPC", { { "cap32", "Caprice32" }, { "crocods", "CrocoDS" } } },
 		{ "arcade", "Arcade", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "mame2010", "MAME 2010" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "neogeo", "Neo Geo", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps1", "CPS-1", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps2", "CPS-2", { { "fbneo", "FinalBurn Neo" }, { "mame2003_plus", "MAME 2003-Plus" }, { "fbalpha2012", "FB Alpha 2012" } } },
 		{ "cps3", "CPS-3", { { "fbneo", "FinalBurn Neo" }, { "fbalpha2012", "FB Alpha 2012" } } },
+		{ "dos", "DOS", { { "dosbox_pure", "DOSBox Pure" }, { "dosbox_core", "DOSBox-core" }, { "dosbox_svn", "DOSBox SVN" } } },
 	};
 	// Per system configurations' rows: "Manufacturer - System", listed by manufacturer then system (arcade boards with no
 	// one maker: the name alone)
 	static std::string systemRowLabel(const std::string& id)
 	{
 		static const std::map<std::string, std::pair<const char*, const char*>> MAKER = {
+			{ "amstradcpc", { "Amstrad", "CPC" } },
 			{ "atari2600", { "Atari", "2600" } }, { "atari7800", { "Atari", "7800" } }, { "atarilynx", { "Atari", "Lynx" } },
 			{ "wonderswan", { "Bandai", "WonderSwan" } }, { "wonderswancolor", { "Bandai", "WonderSwan Color" } },
 			{ "cps1", { "Capcom", "CPS-1" } }, { "cps2", { "Capcom", "CPS-2" } }, { "cps3", { "Capcom", "CPS-3" } },
 			{ "colecovision", { "Coleco", "ColecoVision" } }, { "vectrex", { "GCE", "Vectrex" } },
+			{ "atari800", { "Atari", "800, XL and XE" } }, { "atari5200", { "Atari", "5200" } },
 			{ "c64", { "Commodore", "64" } }, { "zxspectrum", { "Sinclair", "ZX Spectrum" } },
 			{ "odyssey2", { "Magnavox", "Odyssey 2" } }, { "intellivision", { "Mattel", "Intellivision" } },
 			{ "pcengine", { "NEC", "PC Engine" } }, { "pcenginecd", { "NEC", "PC Engine CD" } },
@@ -486,6 +494,7 @@ namespace banana
 			{ "megacd", { "Sega", "Mega CD" } }, { "megadrive", { "Sega", "Mega Drive" } }, { "sg-1000", { "Sega", "SG-1000" } },
 			{ "neogeo", { "SNK", "Neo Geo" } }, { "ngp", { "SNK", "Neo Geo Pocket" } }, { "ngpc", { "SNK", "Neo Geo Pocket Color" } },
 			{ "psx", { "Sony", "PlayStation" } },
+			{ "dos", { "PC", "DOS" } },
 		};
 		auto it = MAKER.find(id);
 		if (it == MAKER.end()) return "";

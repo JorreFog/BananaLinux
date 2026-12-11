@@ -26,6 +26,12 @@ config BR2_PACKAGE_LIBRETRO_GAMBATTE
 	help
 	  Game Boy and Game Boy Color.
 
+config BR2_PACKAGE_LIBRETRO_ARDENS
+	bool "libretro-ardens"
+	default y
+	help
+	  Arduboy: Ardens, which runs its .hex and .arduboy games.
+
 config BR2_PACKAGE_LIBRETRO_FCEUMM
 	bool "libretro-fceumm"
 	default y
@@ -65,11 +71,26 @@ config BR2_PACKAGE_LIBRETRO_VICE
 	  Commodore 64: VICE's x64sc (the cycle-exact emulator), run by
 	  BananaFront or RetroArch from a .d64, .tap, .t64, .prg or .crt.
 
+config BR2_PACKAGE_LIBRETRO_ATARI800
+	bool "libretro-atari800"
+	default y
+	help
+	  Atari 400/800, XL/XE and 5200: Atari800, with AltirraOS and
+	  Altirra BASIC built in, so no BIOS files are needed.
+
 config BR2_PACKAGE_LIBRETRO_FUSE
 	bool "libretro-fuse"
 	default y
 	help
 	  ZX Spectrum, with its own on-screen keyboard (SELECT).
+
+config BR2_PACKAGE_LIBRETRO_CAP32
+	bool "libretro-cap32"
+	default y
+	help
+	  Amstrad CPC 464, 664, 6128 and 6128 Plus: Caprice32, with its
+	  own on-screen keyboard (L3, or SELECT + START) and the CPC's
+	  firmware built in.
 
 config BR2_PACKAGE_LIBRETRO_PCSX_REARMED
 	bool "libretro-pcsx-rearmed"
@@ -83,11 +104,25 @@ config BR2_PACKAGE_LIBRETRO_MUPEN64PLUS_NEXT
 	help
 	  Nintendo 64, with GLES3 and its ARM64 dynamic recompiler.
 
+config BR2_PACKAGE_LIBRETRO_DOSBOX_PURE
+	bool "libretro-dosbox-pure"
+	default y
+	help
+	  DOS games, run from their zip with DOSBox Pure: its own start
+	  menu, on-screen keyboard (L3) and ARM64 recompiler.
+
 config BR2_PACKAGE_LIBRETRO_FAKE08
 	bool "libretro-fake08"
 	default y
 	help
 	  PICO-8 carts (.p8 and .p8.png), when the official PICO-8 isn't on the card.
+
+config BR2_PACKAGE_LIBRETRO_TIC80
+	bool "libretro-tic80"
+	default y
+	help
+	  TIC-80, the free fantasy console: its .tic carts (and .png
+	  cart pictures), the Lua ones, which are most of them.
 
 config BR2_PACKAGE_LIBRETRO_RACE
 	bool "libretro-race"

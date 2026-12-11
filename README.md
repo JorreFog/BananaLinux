@@ -300,11 +300,16 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | NES | BananaNES (a FCEUmm fork), FCEUmm, Nestopia UE or Mesen |
 | SNES | Snes9x, BananaSNES or Snes9x 2010 |
 | Mega Drive | PicoDrive or Genesis Plus GX |
+| Atari 800, XL, XE and 5200 | Atari800 |
+| TIC-80 | TIC-80 (Lua carts) |
 | PICO-8 | fake-08 |
+| Arduboy | Ardens |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |
 | PlayStation | PCSX ReARMed, SwanStation or Beetle PSX |
 | N64 | Mupen64Plus-Next or ParaLLEl N64 |
+| Amstrad CPC | Caprice32 |
+| DOS | DOSBox Pure |
 | Nintendo 3DS (RG DS Plus) | [Pocket Native](https://github.com/whovian64/pocket-native): games rebuilt on a PC with its kit from your own dumps, copied as its "Pocket Native" folder into roms/3ds |
 | Master System, Game Gear, SG-1000 | PicoDrive, Genesis Plus GX or Gearsystem |
 | Mega CD, 32X | PicoDrive (Mega CD also Genesis Plus GX) |

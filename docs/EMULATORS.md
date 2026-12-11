@@ -278,6 +278,27 @@ frame statistics in the log) or `BANANADS_POWER_CPU_LATENCY_US=100` (the cores k
 runs: ~1.5% faster, a battery cost not measured yet). BananaDS needs no BIOS or firmware files (melonDS's FreeBIOS and a
 generated firmware).
 
+## DOS
+
+`[dos]` in `systems.conf` runs in RetroArch with **DOSBox Pure** (`dosbox_pure`, package
+`buildroot/package/libretro-dosbox-pure`), built with its ARM64 dynamic recompiler.
+
+- **Games:** a game is its zip, as it is (DOSBox Pure mounts it as drive C), or a `.dosz`; CD images (`.iso`, `.chd`,
+  `.cue`, `.ins`), floppy and hard disk images (`.img`, `.ima`, `.vhd`), `.m3u` lists and DOSBox `.conf` files, in
+  `roms/dos` (or `msdos`, `pc`). Unzipped `.exe`, `.com` and `.bat` files are not listed: a game's folder would put
+  every program in it on the shelf. Keep the game zipped.
+- **First start:** DOSBox Pure's start menu lists the zip's programs; pick the game's (not SETUP or INSTALL) and it
+  remembers it, so the next start runs it straight away. A game that needs installing first is installed from the
+  same menu.
+- **Buttons:** DOSBox Pure maps the pad to keys, a joystick or a mouse per game, from its own list of known games,
+  or a preset changed in its menu (its keyboard preset: the D-pad the arrow keys, START Enter, SELECT Escape). L3
+  opens its menu with the on-screen keyboard and disk swapping. A USB or Bluetooth keyboard or mouse works as itself.
+- **Speed:** DOSBox Pure picks the emulated CPU's speed from the game's year; a late-90s 3D game may be too much for
+  the RK3568. `perf = performance` runs the CPU at its highest clock.
+- **No BIOS files.** An MT-32's ROMs and General MIDI SoundFonts (`.sf2`) are optional, in `bios/`.
+- **Saves:** what a game writes to its drive goes to `/data/saves/<zip name>.pure.zip`; the game's own zip is left as
+  it is. States work for most games; DOSBox Pure warns that complex late games may not restore.
+
 ## BananaFront
 
 BananaOS's own frontend for the libretro cores of the systems RetroArch ran (`/usr/bin/bananafront`, source
@@ -345,6 +366,23 @@ fallback, as for the rest):
   B closes). The panel's keyboard needs the panel to be the bottom screen (the one with the touchscreen: on the RG DS
   Plus the top screen has none, so put the game on the top — Settings > Other systems > Screen > Top).
 
+## Amstrad CPC
+
+`[amstradcpc]` in `systems.conf` runs in RetroArch with **Caprice32** (`cap32`, package
+`buildroot/package/libretro-cap32`): the CPC 464, 664 and 6128, and the 6128 Plus with its cartridges. It takes `.dsk`
+disks, `.cdt`, `.tap` and `.voc` tapes, `.sna` snapshots, `.cpr` cartridges, `.m3u` lists for games on several disks
+and zip archives, from `roms/amstradcpc` (or `cpc`, `amstrad`).
+
+- **No BIOS files:** the CPC's firmware (its BASIC and AMSDOS) is in the core, under Amstrad's permission for
+  emulators to include it, as Fuse's Spectrum ROMs are.
+- **Starting a game:** Caprice32 types the disk's `RUN"` itself (its Autorun option, on by default). L3 opens its
+  on-screen keyboard for a game that asks for keys. With SELECT held (its Combo key), START opens that keyboard too,
+  B types `CAT`, A `RUN"DISK`, Y `|CPM`, X the tape loader, and L / R change disk in an `.m3u` list. A USB or
+  Bluetooth keyboard is the CPC's keyboard.
+- **50 Hz:** the CPC is a PAL machine, paced by RetroArch on the 60 Hz panel as the C64 and Spectrum are.
+- **Saves:** a game writes its own disk; Caprice32 keeps the changed disk in `/data/saves`. States are RetroArch's,
+  in `/data/states/Caprice32/`.
+
 ## BananaNES
 
 BananaNES is the NES / Famicom core: a fork of libretro-fceumm (github.com/libretro/libretro-fceumm, by CaH4e3 and the
@@ -367,6 +405,13 @@ same files as libretro-fceumm's: switching cores loses nothing.
 - **Tests and tools** (in the BananaNES repo, `banana/tools`): `check-all.sh` (every exactness check), `devcheck.sh` (the same on a
   handheld), `nesrun` (a headless libretro host), the stress ROM and its drivers (`tools/stress-roms/nes`).
 
+## Arduboy
+
+`[arduboy]` in `systems.conf` runs in RetroArch with **Ardens** (`ardens`, package `buildroot/package/libretro-ardens`),
+which emulates the Arduboy's ATmega32U4 and its 128x64 screen. It takes `.hex` games as they are built and `.arduboy`
+packages (a zip with the `.hex` and its details) from `roms/arduboy`. The Arduboy's games are free homebrew, most of
+them on the community's game list; there is no BIOS. The pad's A and B are the Arduboy's A and B; R2 fast-forwards.
+
 ## BananaSNES
 
 BananaSNES (`libretro-bananasnes`, `bananasnes_libretro.so`; https://github.com/Bananalinux/BananaSNES) is Snes9x (the libretro port, the core
@@ -384,6 +429,27 @@ too; the credit for the emulation is the Snes9x authors' (`LICENSE` in the repo)
   clock governor the stock core needs a 1156 MHz mean for the same smoothness, BananaSNES holds 805 MHz. Against RetroArch + Snes9x the whole process uses
   25-37% less CPU. EarthBound (owner's game, Plus): identical picture and sound for 3600 frames, about -5% on top of the lazy timers (the profile is from the
   stress ROM and homebrew). Details, every attempt and the exactness gates: the repo's BANANA.md and tools/stress-roms/snes/CALIBRATION.md.
+
+## Atari 800, XL, XE and 5200
+
+**Atari800** (`atari800`, package `buildroot/package/libretro-atari800`) runs two shelves in RetroArch:
+
+- **Atari 800** (`[atari800]`, `roms/atari800`): the 400/800, XL/XE and XE Game System computers. Disks (`.atr`,
+  `.atx`, `.xfd`, `.dcm`), programs (`.xex`, `.com`), tapes (`.cas`), cartridges (`.car`, `.rom`, `.bin`), `.m3u`
+  lists and zips. The core starts as an 800XL (64K), which runs most games; its Atari System option picks a 130XE or
+  another machine for a game that needs one. A tape may need its Boot from Cassette option.
+- **Atari 5200** (`[atari5200]`, `roms/atari5200`): `.a52`, `.bin` and `.rom` cartridges and zips. The core tells a
+  5200 cartridge from an 8-bit one by its list of known carts, and switches to the 5200 by itself.
+- **No BIOS files:** with none in `bios/`, the core uses Avery Lee's AltirraOS (800, XL/XE and 5200) and Altirra
+  BASIC, which are built into it and free to copy. The original ROMs (`ATARIXL.ROM`, `5200.ROM`, `ATARIBAS.ROM`...)
+  are taken instead when `bios/` has them, and a few games need them.
+- **Buttons, 800:** B and A fire, Y is Space, X Return, START, SELECT and L the console keys (L Option), L2 Esc. L3
+  opens the core's on-screen keyboard. R2 fast-forwards, as in the other 2D systems (the core gives it the Help key,
+  which few games use). A USB or Bluetooth keyboard is the Atari's keyboard.
+- **Buttons, 5200:** B and A fire, START Start, SELECT Pause, and the keypad on X (*), Y (#), L, R, L2, R2 and L3
+  (0, 1, 2, 3, 7); R3 opens the on-screen keypad for the rest. The RG DS Plus has no R3: there a game that wants
+  another number takes it from a USB or Bluetooth keyboard, or a button given to R3 in RetroArch's Controls. R2
+  stays the keypad's 3 here: 5200 games ask for their numbers on it.
 
 ## Game & Watch (MAME)
 
@@ -448,3 +514,13 @@ Y pad), and Display appropriate gives the handhelds the LCD look and the console
 none). The same change adds more cores for the systems main already had (Gearboy, VBA-M, Nestopia UE, Mesen,
 Snes9x 2010, Genesis Plus GX, SwanStation, Beetle PSX, ParaLLEl N64, MAME 2003-Plus and FB Alpha 2012) and the
 gw core, which no shelf uses yet: Game & Watch runs in MAME (above).
+
+## TIC-80
+
+`[tic-80]` in `systems.conf` runs in RetroArch with the **TIC-80** core (`tic80`, package
+`buildroot/package/libretro-tic80`), built with Lua only: most carts are written in Lua, and the other script
+engines (JavaScript, Ruby, Wren, Fennel, Python and the rest) would add their libraries and build time for a few carts.
+A cart in another language is handed to Lua, which stops with an error. Carts are `.tic` files, or `.png` cart
+pictures, in `roms/tic-80`; they are free downloads from tic.computer and there is no BIOS. The pad's A, B, X and Y are TIC-80's;
+the core uses R2 and L2 as the mouse's buttons and L as its slow-pointer key, so R2 doesn't fast-forward here.
+A cart's saved data (its `pmem`) is RetroArch's save file in `/data/saves`.
