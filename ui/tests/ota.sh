@@ -56,6 +56,34 @@ B=rgds-plus u plus check; has plus state=newer; has plus latest=0.5.0; has plus 
 mkdir -p "$OUT/stable/data"; echo "update_prerelease = off" > "$OUT/stable/data/settings.conf"
 V=0.4.1 u stable check; has stable state=newer; has stable latest=0.4.2; has stable prerelease=0; has stable skipped_prerelease=2
 
+# update_repo, a fork's releases: its list asked for at <repos>/<owner>/<name>/releases (BananaOS's own when there is no
+# line), kept apart from the other's (switching on one card, with lists reused for 5 minutes, reads the right one at
+# once), named in what fails; a value that isn't one owner/name isn't used
+R=$OUT/web/repos
+"$HERE/tests/fake-releases.sh" "$R/Bananalinux/BananaLinux" "" "$WEB/repos/Bananalinux/BananaLinux/"
+cp "$R/Bananalinux/BananaLinux/feed.json" "$R/Bananalinux/BananaLinux/releases"
+"$HERE/tests/fake-releases.sh" "$R/Some-One/BananaLinux.fork" "" "$WEB/repos/Some-One/BananaLinux.fork/"
+sed 's/0\.5\.0/0.5.1/g' "$R/Some-One/BananaLinux.fork/feed.json" > "$R/Some-One/BananaLinux.fork/releases"
+ur() {   # ur <case> <update_repo's value, or ""> <command>...: as u, the RG DS Plus on 0.4.2, with no test feed
+    c=$1; mkdir -p "$OUT/$c/data" "$OUT/$c/run"
+    if [ -n "$2" ]; then printf 'update_repo = %s\n' "$2" > "$OUT/$c/data/settings.conf"; else rm -f "$OUT/$c/data/settings.conf"; fi
+    shift 2
+    env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY -u BANANA_UPDATE_FEED PATH="$HPATH" \
+        BANANA_DATA="$OUT/$c/data" BANANA_RUN="$OUT/$c/run" BANANA_BOARD=rgds-plus BANANA_VERSION=0.4.2 BANANA_UPDATE_REPOS="$WEB/repos" \
+        BANANA_UPDATE_BETA_FEED="$WEB/auth/beta/feed.json" BANANA_UPDATE_REUSE=${REUSE:-0} $SH "$UPD" "$@" > "$OUT/$c.out" 2> "$OUT/$c.err"
+}
+ur repo-own "" check; has repo-own latest=0.5.0; has repo-own repo=
+ur repo-fork Some-One/BananaLinux.fork check || bad "repo-fork: exit $?"
+has repo-fork state=newer; has repo-fork latest=0.5.1; has repo-fork file=banana-rgds-plus-0.5.1.update.tar; has repo-fork repo=Some-One/BananaLinux.fork
+REUSE=300 ur repo-switch "" check; has repo-switch latest=0.5.0
+REUSE=300 ur repo-switch Some-One/BananaLinux.fork check; has repo-switch latest=0.5.1
+REUSE=300 ur repo-switch "" check; has repo-switch latest=0.5.0
+for v in ../../etc a/b/c "Some One/x" noslash /x x/ Some-One/.hidden; do
+    ur repo-bad "$v" check; has repo-bad latest=0.5.0; has repo-bad repo=
+done
+ur repo-missing Some-One/missing check && bad "repo-missing: a repository with no list wasn't an error"
+has repo-missing "error=GitHub (Some-One/missing) answered HTTP 404"
+
 # the download: into .partial, checked, then in banana/updates where Update lists it
 B=rgds V=0.4.2 u newer download || bad "download: exit $? $(cat "$OUT/newer.err")"
 P=$OUT/newer/data/updates/banana-rgds-0.4.3.update.tar
