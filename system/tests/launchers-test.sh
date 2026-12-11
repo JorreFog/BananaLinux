@@ -546,7 +546,13 @@ check "$(cat "$T/mid/card") $(cat "$T/mid/run" 2>/dev/null)" "$id1 $id1" "an id 
 
 echo "ra-secrets: RetroAchievements' login leaves retroarch.cfg only once accounts.conf has it on the card"
 RS=$T/ras; mkdir -p "$RS/retroarch" "$RS/banana" "$RS/bin"
-sed -e "s|/data/retroarch/|$RS/retroarch/|g" -e "s|/data/banana/|$RS/banana/|g" "$L/ra-secrets" > "$RS/ra-secrets"
+sed -e "s|/data/retroarch/|$RS/retroarch/|g" -e "s|/data/banana/|$RS/banana/|g" -e "s|/usr/libexec/banana/|$RS/libexec/|g" "$L/ra-secrets" > "$RS/ra-secrets"
+# file sharing as ra-secrets sees it: running while RS_SHARE_UP names a file that is there; share down logged and
+# that file gone
+mkdir -p "$RS/libexec"
+printf '#!/bin/sh\n[ "$1" = ksmbd.mountd ] && [ -n "$RS_SHARE_UP" ] && [ -e "$RS_SHARE_UP" ]\n' > "$RS/bin/pidof"
+printf '#!/bin/sh\necho "share $1" >> "%s"\n[ "$1" = down ] && rm -f "$RS_SHARE_UP"\nexit 0\n' "$RS/share.log" > "$RS/libexec/share"
+chmod +x "$RS/bin/pidof" "$RS/libexec/share"
 # a sync that says what was on the card when accounts.conf was flushed (its fsync: sync with the file), and fails
 # that flush when asked to (a card that can't take the write)
 cat > "$RS/bin/sync" <<'EOF2'
@@ -573,6 +579,40 @@ ras_cfg; rm -rf "$RS/banana"
 ras; rc=$?
 check "$rc $(grep -c '^cheevos_\(password\|token\) = ' "$RS/retroarch/retroarch.cfg")" "1 2" "no banana folder to write in: the login left in retroarch.cfg"
 mkdir -p "$RS/banana"
+# while the login is left in retroarch.cfg the share is off: one already running is stopped, but not from inside
+# share up (which stops itself) and not when all went well
+ras_cfg; printf 'smb_password=secret\n' > "$RS/banana/accounts.conf"; : > "$RS/up"; rm -f "$RS/share.log"
+RS_SHARE_UP=$RS/up RS_FSYNC_FAILS=1 ras; rc=$?
+check "$rc $(cat "$RS/share.log" 2>/dev/null)$( [ -e "$RS/up" ] || echo ' stopped')" "1 share down stopped" "a flush that fails with the share running: the share stopped, exit 1"
+ras_cfg; : > "$RS/up"; rm -f "$RS/share.log"
+SHARE_LOCKED=1 RS_SHARE_UP=$RS/up RS_FSYNC_FAILS=1 ras; rc=$?
+check "$rc $(cat "$RS/share.log" 2>/dev/null)" "1 " "...run from share up itself: no share down from here (share up stops itself)"
+ras_cfg; : > "$RS/up"; rm -f "$RS/share.log"
+RS_SHARE_UP=$RS/up ras; rc=$?
+check "$rc $(cat "$RS/share.log" 2>/dev/null)$( [ -e "$RS/up" ] && echo ' running')" "0  running" "a scrub that worked: the share left running"
+rm -f "$RS/up"
+
+echo "share up: fails closed while RetroAchievements' login can't leave retroarch.cfg"
+SU=$T/shareup; mkdir -p "$SU/run" "$SU/data" "$SU/libexec" "$SU/bin"
+sed -e "s|/run/banana/|$SU/run/|g" -e "s|/data/banana/|$SU/data/|g" -e "s|/usr/libexec/banana/|$SU/libexec/|g" "$L/share" > "$SU/share"
+printf '#!/bin/sh\nexit ${SU_SCRUB:-0}\n' > "$SU/libexec/ra-secrets"
+printf '#!/bin/sh\necho "ssh $1" >> "%s"\n' "$SU/log" > "$SU/libexec/ssh"
+printf '#!/bin/sh\nexit 0\n' > "$SU/bin/modprobe"; cp "$SU/bin/modprobe" "$SU/bin/ksmbd.adduser"
+printf '#!/bin/sh\necho "ksmbd.control $*" >> "%s"\nrm -f "%s"\n' "$SU/log" "$SU/run/mountd.up" > "$SU/bin/ksmbd.control"
+printf '#!/bin/sh\n[ "$1" = ksmbd.mountd ] && [ -e "%s" ]\n' "$SU/run/mountd.up" > "$SU/bin/pidof"
+printf '#!/bin/sh\necho ksmbd.mountd >> "%s"\n: > "%s"\n' "$SU/log" "$SU/run/mountd.up" > "$SU/bin/ksmbd.mountd"
+chmod +x "$SU/share" "$SU/libexec/"* "$SU/bin/"*
+# share_up <scrub's exit> [running]: share up's exit, what it ran, whether the server runs after it
+share_up() {
+    rm -f "$SU/log" "$SU/run/mountd.up"; [ -z "$2" ] || : > "$SU/run/mountd.up"
+    SHARE_LOCKED=1 SU_SCRUB=$1 PATH="$SU/bin:$PATH" sh "$SU/share" up 2>"$SU/err"
+    echo "$? $(tr '\n' ',' < "$SU/log" 2>/dev/null)$( [ -e "$SU/run/mountd.up" ] && echo ' running')"
+}
+check "$(share_up 0)" "0 ksmbd.mountd,ssh sftp-on, running" "the scrub worked: SMB and SFTP up"
+check "$(share_up 1)" "1 " "the scrub failed: nothing started, exit 1"
+check "$(grep -c "file sharing stays off" "$SU/err")" "1" "...and said"
+check "$(share_up 1 running)" "1 ssh sftp-off,ksmbd.control -s," "the scrub failed with the share already running: SFTP and SMB stopped, exit 1"
+check "$(share_up 0 running)" "0  running" "the scrub worked with the share already running: left as it is"
 
 echo "run-bananads: a zipped game is only kept when it unpacked whole"
 fn "$L/nds-unpack" unpack

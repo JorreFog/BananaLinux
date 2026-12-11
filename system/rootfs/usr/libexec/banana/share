@@ -22,7 +22,14 @@ restart)
     "$0" down; exec "$0" up
     ;;
 up)
-    /usr/libexec/banana/ra-secrets scrub    # (RetroArch's password out of retroarch.cfg before it is shared)
+    # RetroArch's password out of retroarch.cfg before it is shared. Fails closed: a card that couldn't take
+    # accounts.conf (full, read-only) leaves the login in retroarch.cfg, which the share shows, so no share then, and
+    # one already running is stopped
+    if ! /usr/libexec/banana/ra-secrets scrub; then
+        echo "share: RetroAchievements' login is still in retroarch.cfg (the card couldn't take accounts.conf): file sharing stays off" >&2
+        pidof ksmbd.mountd >/dev/null && "$0" down
+        exit 1
+    fi
     modprobe ksmbd 2>/dev/null || exit 1
     pidof ksmbd.mountd >/dev/null && exit 0
     cat > $CONF <<'CONF'
