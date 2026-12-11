@@ -574,6 +574,40 @@ ras; rc=$?
 check "$rc $(grep -c '^cheevos_\(password\|token\) = ' "$RS/retroarch/retroarch.cfg")" "1 2" "no banana folder to write in: the login left in retroarch.cfg"
 mkdir -p "$RS/banana"
 
+echo "share: a failed RetroAchievements scrub closes an existing share"
+SS=$T/share; mkdir -p "$SS/bin" "$SS/usr/libexec/banana" "$SS/run/banana" "$SS/data/banana"
+sed -e "s|/usr/libexec/banana|$SS/usr/libexec/banana|g" \
+    -e "s|/run/banana|$SS/run/banana|g" \
+    -e "s|/data/banana|$SS/data/banana|g" "$L/share" > "$SS/usr/libexec/banana/share"
+cat > "$SS/usr/libexec/banana/ra-secrets" <<'EOF'
+#!/bin/sh
+exit 1
+EOF
+cat > "$SS/usr/libexec/banana/ssh" <<'EOF'
+#!/bin/sh
+[ "$1" != sftp-off ] || rm -f "$SS/sftp"
+EOF
+cat > "$SS/bin/pidof" <<'EOF'
+#!/bin/sh
+[ -f "$SS/smb" ]
+EOF
+cat > "$SS/bin/ksmbd.control" <<'EOF'
+#!/bin/sh
+rm -f "$SS/smb"
+EOF
+printf '#!/bin/sh\nexit 0\n' > "$SS/bin/modprobe"
+chmod +x "$SS/bin/"* "$SS/usr/libexec/banana/"*
+touch "$SS/smb" "$SS/sftp"
+share_fail() { SS="$SS" SHARE_LOCKED=1 PATH="$SS/bin:$PATH" sh "$SS/usr/libexec/banana/share" up >/dev/null 2>&1; }
+share_fail; rc=$?
+check "$rc $(test -e "$SS/smb" && echo smb || echo down) $(test -e "$SS/sftp" && echo sftp || echo down)" \
+    "1 down down" "failed scrub disables both SMB and SFTP before returning"
+printf '#!/bin/sh\nexit 0\n' > "$SS/usr/libexec/banana/ra-secrets"
+touch "$SS/smb" "$SS/sftp"
+SS="$SS" SHARE_LOCKED=1 PATH="$SS/bin:$PATH" sh "$SS/usr/libexec/banana/share" up >/dev/null 2>&1; rc=$?
+check "$rc $(test -e "$SS/smb" && echo smb || echo down) $(test -e "$SS/sftp" && echo sftp || echo down)" \
+    "0 smb sftp" "successful scrub leaves a running share available"
+
 echo "run-bananads: a zipped game is only kept when it unpacked whole"
 fn "$L/nds-unpack" unpack
 # a stand-in for unzip: writes the game (cut short and failing with UNZIP_FAIL set, as on a full card)

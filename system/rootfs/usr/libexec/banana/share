@@ -22,7 +22,10 @@ restart)
     "$0" down; exec "$0" up
     ;;
 up)
-    /usr/libexec/banana/ra-secrets scrub    # (RetroArch's password out of retroarch.cfg before it is shared)
+    if ! /usr/libexec/banana/ra-secrets scrub; then
+        "$0" down
+        exit 1
+    fi
     modprobe ksmbd 2>/dev/null || exit 1
     pidof ksmbd.mountd >/dev/null && exit 0
     cat > $CONF <<'CONF'
