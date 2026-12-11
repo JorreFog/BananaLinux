@@ -82,6 +82,32 @@ check(os.path.isfile(T + "/data/banana/received/Saves/Pokemon_Emerald.sav"), "a 
 check(open(T + "/data/banana/received/beach (2).jpg", "rb").read() == evil and open(T + "/data/banana/received/beach.jpg", "rb").read() == photo,
       "the same name again: beach (2).jpg, the first one kept")
 
+print("bshare 3b. room on the card: a file's size must be one, and fit; one upload of a file at a time")
+def sized(size):
+    return {"files": {"z1": {"id": "z1", "fileName": "z.blob", "size": size, "fileType": "application/octet-stream"}}, "info": info}
+for what, body in (("no size", {"files": {"z1": {"id": "z1", "fileName": "z.blob"}}, "info": info}), ("a size of -1", sized(-1)),
+                   ("a size of 1e19", sized(1e19)), ("two files of 2^62 bytes (a sum past 2^63)",
+                   {"files": {"z1": {"id": "z1", "fileName": "z.blob", "size": 2**62}, "z2": {"id": "z2", "fileName": "y.blob", "size": 2**62}}, "info": info})):
+    s, b = post("prepare-upload", body)
+    check(s in (400, 403), "%s: refused (%d %s)" % (what, s, b[:40]))
+    if s == 200: post("cancel")
+s, b = post("prepare-upload", sized(2**48))
+check(s == 403 and "Not enough space" in b, "256 TB: not enough space (%d)" % s)
+data = b"y" * 1000
+s, b = post("prepare-upload", files(("d1", "twice.blob", data)))
+j = json.loads(b)
+up = ("POST /api/localsend/v2/upload?sessionId=%s&fileId=d1&token=%s HTTP/1.1\r\nHost: x\r\nContent-Length: %%d\r\n\r\n" % (j["sessionId"], j["files"]["d1"]))
+s2, _ = post("upload?sessionId=%s&fileId=d1&token=%s" % (j["sessionId"], j["files"]["d1"]), raw=data + b"more")
+check(s2 != 200 and not os.path.exists(T + "/data/banana/received/twice.blob"), "a body longer than the file's size: refused (%d), nothing kept" % s2)
+a = socket.create_connection(("127.0.0.1", 53391), timeout=10)
+a.sendall((up % len(data)).encode() + data[:10])
+time.sleep(0.3)
+s3, _ = post("upload?sessionId=%s&fileId=d1&token=%s" % (j["sessionId"], j["files"]["d1"]), raw=data)
+a.sendall(data[10:])
+r1 = a.recv(1000).decode(errors="replace"); a.close()
+check(s3 == 409 and r1.startswith("HTTP/1.1 200") and open(T + "/data/banana/received/twice.blob", "rb").read() == data
+      and not os.path.exists(T + "/data/banana/received/twice (2).blob"), "the same file twice at once: the second 409 (%d), the first whole" % s3)
+
 print("bshare 4. Ask: the menu accepts, then declines; off refuses")
 setting("ask")
 res = {}
