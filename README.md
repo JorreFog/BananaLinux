@@ -300,6 +300,7 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 | NES | BananaNES (a FCEUmm fork), FCEUmm, Nestopia UE or Mesen |
 | SNES | Snes9x, BananaSNES or Snes9x 2010 |
 | Mega Drive | PicoDrive or Genesis Plus GX |
+| Atari 800, XL, XE and 5200 | Atari800 |
 | PICO-8 | fake-08 |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |

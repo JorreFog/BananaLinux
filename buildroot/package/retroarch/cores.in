@@ -65,6 +65,13 @@ config BR2_PACKAGE_LIBRETRO_VICE
 	  Commodore 64: VICE's x64sc (the cycle-exact emulator), run by
 	  BananaFront or RetroArch from a .d64, .tap, .t64, .prg or .crt.
 
+config BR2_PACKAGE_LIBRETRO_ATARI800
+	bool "libretro-atari800"
+	default y
+	help
+	  Atari 400/800, XL/XE and 5200: Atari800, with AltirraOS and
+	  Altirra BASIC built in, so no BIOS files are needed.
+
 config BR2_PACKAGE_LIBRETRO_FUSE
 	bool "libretro-fuse"
 	default y
