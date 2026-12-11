@@ -3329,3 +3329,14 @@ settings		can't clear the old trial mark	无法清除旧的试用标记
 settings		extlinux.conf reads back wrong	extlinux.conf 回读校验失败
 settings		can't write {boot}/{slot}/{file}	无法写入 {boot}/{slot}/{file}
 settings		{boot}/{slot}/{file} reads back wrong	{boot}/{slot}/{file} 回读校验失败
+settings		LED while asleep	休眠时的指示灯
+settings		Charge	电量
+settings		Time left	剩余时间
+settings		Power used	功耗
+settings		Voltage	电压
+settings		Capacity	容量
+settings		Charge cycles	充电循环
+settings		On the battery	使用电池
+settings		Until full	距充满
+settings		As made	出厂容量
+settings		How full it is, the time left, the power used and the battery's health.	电量、剩余时间、功耗和电池健康状况。

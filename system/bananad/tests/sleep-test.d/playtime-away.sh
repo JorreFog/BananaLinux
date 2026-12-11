@@ -20,9 +20,11 @@ echo 1 > /run/test/lid; ev $EV_SW $SW_LID 1; sleep 1
 s=$(away_since)
 between "$s" 0.001 1000000000 && ok "lid shut on the charger: away now (since $s)" || bad "not away with the lid shut: '$(cat /run/banana/away 2>/dev/null)'"
 sleep 1
-echo 0 > /run/test/lid; sleep 1
+# (asleep on the charger since #295: a real suspend, which the lid's opening wakes; before, dark and awake)
+asleep && ok "lid shut on the charger: asleep" || bad "not asleep on the charger with the lid shut"
+echo 0 > /run/test/lid; wake; sleep 0.5
 t=$(away_total)
-between "$t" 1.7 2.8 && between "$(away_since)" 0 0 && ok "lid opened: $t s away in all, not away now" || bad "after the lid opened: '$(cat /run/banana/away 2>/dev/null)' (want about 2 s, since 0)"
+between "$t" 1.7 3.2 && between "$(away_since)" 0 0 && ok "lid opened: $t s away in all, not away now" || bad "after the lid opened: '$(cat /run/banana/away 2>/dev/null)' (want about 2 s, since 0)"
 sleep 1
 [ -n "$t" ] && [ "$(away_total)" = "$t" ] && ok "lid open: no more away time" || bad "away time grew with the lid open: $(away_total)"
 rm -rf /sys/class/power_supply/charger

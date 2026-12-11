@@ -12,6 +12,10 @@
 #   boot-guard wait       early starts this in the background with the slot on trial and the one to go back to: it
 #                         waits for boot-ok and keeps the slot, or rolls back after BOOTGUARD_WAIT and restarts. Its
 #                         own process, so it outlives rcS (which may be what hangs).
+#   boot-guard charged-off  rcS, when a start for charging (bananad --charge) ends with the handheld off: that start
+#                         is taken back from the trial's count (it never meant to reach the menu). While it charges,
+#                         rcS holds /run/banana/charging and the wait doesn't count (CHARGE_MAX seconds at most, so a
+#                         charge mode that hangs still rolls back)
 #   boot-guard progress   rcS, once /data is mounted: the boot's milestones (/run/banana/boot-times: rcS's, bananad's,
 #                         banana-ui's) copied to banana/logs/boot-progress.txt every 2 s for up to 3 minutes, or
 #                         until the menu is up, so a boot that stops somewhere leaves where on the card (the boot
@@ -28,6 +32,7 @@ LOGS=$R/data/banana/logs
 TRIAL=$BOOT/trial
 CONF=$BOOT/extlinux/extlinux.conf
 WAIT=${BOOTGUARD_WAIT:-120}
+CHARGE_MAX=${BOOTGUARD_CHARGE_MAX:-21600}
 MISSES=2
 
 slot=$(cat "$RUN/slot" 2>/dev/null)
@@ -159,8 +164,10 @@ early)
     ;;
 wait)
     new=$2; prev=$3
-    i=0
+    i=0; c=0
     while [ $i -lt "$WAIT" ]; do
+        # charging while off (rcS's bananad --charge): not counted, up to CHARGE_MAX
+        if [ -e "$RUN/charging" ] && [ $c -lt "$CHARGE_MAX" ]; then sleep 1; c=$((c + 1)); continue; fi
         if [ -e "$RUN/boot-ok" ]; then
             # (only this trial's: a switch of slots made since names another, and stays)
             read -r now rest < "$TRIAL" 2>/dev/null || :
@@ -180,6 +187,16 @@ wait)
     read -r now rest < "$TRIAL" 2>/dev/null || :
     [ "$now" = "$new" ] && [ ! -e "$RUN/boot-ok" ] || exit 0
     rollback clean "no menu after $WAIT s" || :
+    ;;
+charged-off)
+    [ -f "$TRIAL" ] || exit 0
+    read -r new prev starts < "$TRIAL" || :
+    case "$starts" in ''|*[!0-9]*) exit 0 ;; esac
+    [ "$new" = "$slot" ] && [ "$starts" -gt 0 ] || exit 0
+    if boot_rw; then
+        put "$TRIAL" "$new $prev $((starts - 1))" && say "a start for charging, ended off: not counted for slot $new"
+    fi
+    boot_ro
     ;;
 progress)
     mkdir -p "$LOGS" 2>/dev/null || exit 0

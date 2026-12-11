@@ -1936,3 +1936,9 @@ menu		%ldm	%ldм
 settings		%d s	%d с
 settings		%d min	%d мин
 settings		%d h %d min	%d ч %d мин
+settings		Charge	Заряд
+settings		Time left	Осталось
+settings		Power used	Потребление
+settings		Voltage	Напряжение
+settings		Capacity	Ёмкость
+settings		Charge cycles	Циклы зарядки

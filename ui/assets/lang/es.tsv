@@ -2579,3 +2579,9 @@ settings		Counted	Se cuentan
 settings		Not counted	No se cuentan
 settings		Apps count as play time, as games do.	Las apps cuentan como tiempo de juego, igual que los juegos.
 settings		Only games count. Time already counted stays.	Solo cuentan los juegos. El tiempo ya contado se queda.
+settings		Charge	Carga
+settings		Time left	Tiempo restante
+settings		Power used	Consumo
+settings		Voltage	Voltaje
+settings		Capacity	Capacidad
+settings		Charge cycles	Ciclos de carga

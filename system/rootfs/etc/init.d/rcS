@@ -8,19 +8,6 @@ mount -t sysfs sysfs /sys
 # with no pstore or no ramoops node (QEMU) has nothing to fill it, and the empty mount is harmless
 mount -t pstore pstore /sys/fs/pstore 2>/dev/null
 mount -t devtmpfs devtmpfs /dev 2>/dev/null
-# both panels powered up now, beside the rest of the boot: the menu waited for that at its start (the RG DS Plus's
-# panels ~1.2 s, the RG DS's ~0.3 s); its own start then finds them lit. Only the display, nothing on the card
-# Its lines go to the kernel log, kept by boot-log as logs/dmesg.txt (banana.console=1 puts them on the console too):
-# /run and /data, where the menu's own log is, aren't mounted yet at this line. A failed light-up leaves one panel (or
-# both) dark, and a line or two says why. Only its stderr is taken (stdout stays on /dev/null, as before), and
-# every line is read even after the 64th: a `head` that exits would give banana-ui SIGPIPE in the middle of the light-up
-banana-ui --panels-on </dev/null 2>&1 >/dev/null | {
-    n=0
-    while IFS= read -r l || [ -n "$l" ]; do
-        n=$((n + 1))
-        if [ "$n" -le 64 ]; then printf '<3>panels-on: %s\n' "$l" > /dev/kmsg 2>/dev/null; fi
-    done
-} &
 mkdir -p /dev/pts /dev/shm
 mount -t devpts devpts /dev/pts
 mount -t tmpfs -o mode=1777,nosuid,nodev tmpfs /dev/shm
@@ -129,6 +116,36 @@ machine_id() {
 }
 machine_id /data/banana/machine-id /run/banana/machine-id
 mark "rcS: data partition ready"
+# started by a charger plugged in while it was off, or turned off with one in: charging, as a phone does while off,
+# until the power button is held (then the boot goes on) or the charger is pulled out (off again). Started with the
+# lid shut (the power button or reset, no charger): off again at once, the same way.
+# A system on trial (boot-guard early, above) isn't timed while it charges: /run/banana/charging holds its wait (a
+# charge of an hour or more rolled a good update back at 120 s), and a charge that ends off is not a start that failed
+# (two of them rolled it back at the next start)
+: > /run/banana/charging
+bananad --charge
+rc=$?
+rm -f /run/banana/charging
+case $rc in
+0) mark "rcS: charged, started" ;;
+3) /usr/libexec/banana/boot-guard charged-off
+   # (as rcK: busy, read-only at least, which closes it too)
+   umount /data 2>/dev/null || mount -o remount,ro /data; sync; poweroff -f ;;
+esac
+# both panels powered up now, beside the rest of the boot: the menu waited for that at its start (the RG DS Plus's
+# panels ~1.2 s, the RG DS's ~0.3 s); its own start then finds them lit. Only the display, nothing on the card. (After
+# the charging decision above: a start for charging, or with the lid shut, keeps the panels dark, as a phone does.)
+# Its lines go to the kernel log, kept by boot-log as logs/dmesg.txt (banana.console=1 puts them on the console too).
+# A failed light-up leaves one panel (or both) dark, and a line or two says why. Only its stderr is taken (stdout
+# stays on /dev/null, as before), and every line is read even after the 64th: a `head` that exits would give
+# banana-ui SIGPIPE in the middle of the light-up
+banana-ui --panels-on </dev/null 2>&1 >/dev/null | {
+    n=0
+    while IFS= read -r l || [ -n "$l" ]; do
+        n=$((n + 1))
+        if [ "$n" -le 64 ]; then printf '<3>panels-on: %s\n' "$l" > /dev/kmsg 2>/dev/null; fi
+    done
+} &
 # the boot's breadcrumbs on the card while it runs (#90): logs/boot-progress.txt, the boot before in .1.txt
 /usr/libexec/banana/boot-guard progress &
 

@@ -31,6 +31,7 @@ onb() {    # onb <case>: the trial slot b is the one running now, as after an up
 run() {    # run <case> early|progress: the guard in that tree, its restart recorded in <case>/rebooted
     F=$OUT/$1; shift
     env PATH="$F/bin:$PATH" BOOTGUARD_ROOT="$F" BOOTGUARD_WAIT="${WAIT:-2}" BOOTGUARD_REBOOT="$F/reboot" \
+        BOOTGUARD_CHARGE_MAX="${CHARGE_MAX:-21600}" \
         sh "$GUARD" "$@" >/dev/null 2>&1
 }
 trial() { cat "$OUT/$1/boot/trial" 2>/dev/null; }
@@ -228,6 +229,36 @@ grep -q "rcS: started 0.42 s" "$OUT/progress/data/banana/logs/boot-progress.txt"
     bad "progress: the boot's milestones aren't in the breadcrumbs"
 [ "$(cat "$OUT/progress/data/banana/logs/boot-progress.1.txt" 2>/dev/null)" = "the boot before" ] ||
     bad "progress: the boot before wasn't kept in boot-progress.1.txt"
+
+# 14. charging while off (#295's bananad --charge, rcS holds run/banana/charging): a system on trial isn't timed while
+# it charges, and the wait goes on once the charge mode is over
+card charging; onb charging; printf 'b a 0\n' > "$OUT/charging/boot/trial"
+run charging early
+: > "$OUT/charging/run/banana/charging"
+WAIT=1 CHARGE_MAX=60 run charging wait b a &
+cw=$!
+sleep 2.5
+[ -e "$OUT/charging/rebooted" ] && bad "charging: a system on trial was rolled back while it charged"
+rm -f "$OUT/charging/run/banana/charging"; touch "$OUT/charging/run/banana/boot-ok"
+wait $cw
+[ -e "$OUT/charging/rebooted" ] && bad "charging: the menu came up after the charge but the system was rolled back"
+[ -e "$OUT/charging/boot/trial" ] && bad "charging: the menu came up after the charge but the trial stayed"
+# ...but a charge mode that never ends is still a start that hangs: rolled back once CHARGE_MAX is used up
+card chargehang; onb chargehang; printf 'b a 0\n' > "$OUT/chargehang/boot/trial"
+run chargehang early
+: > "$OUT/chargehang/run/banana/charging"
+WAIT=1 CHARGE_MAX=1 run chargehang wait b a
+[ "$(cat "$OUT/chargehang/rebooted" 2>/dev/null)" = clean ] || bad "chargehang: a charge mode that never ended wasn't rolled back"
+# a charge that ends with the handheld off: that start isn't counted (two of them rolled a good system back)
+card chargeoff; onb chargeoff; printf 'b a 0\n' > "$OUT/chargeoff/boot/trial"
+run chargeoff early; run chargeoff charged-off
+[ "$(trial chargeoff)" = "b a 0" ] || bad "chargeoff: a start for charging that ended off counted: '$(trial chargeoff)'"
+run chargeoff early; run chargeoff charged-off; run chargeoff early
+[ -e "$OUT/chargeoff/rebooted" ] && bad "chargeoff: starts for charging rolled the system back"
+[ "$(trial chargeoff)" = "b a 1" ] || bad "chargeoff: after two charges the next start recorded '$(trial chargeoff)', not 'b a 1'"
+card chargeother; printf 'b a 1\n' > "$OUT/chargeother/boot/trial"
+run chargeother charged-off
+[ "$(trial chargeother)" = "b a 1" ] || bad "chargeother: another slot's trial was changed: '$(trial chargeother)'"
 
 [ $fails = 0 ] && echo "boot-guard: all passed"
 exit $((fails > 0))
