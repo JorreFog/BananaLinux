@@ -78,6 +78,9 @@ namespace
 	// a day and ten days ago
 	void freshData()
 	{
+		// the every-system library is for seeing each system's icon: Arcade systems stays off in it, or the arcade
+		// systems would be one tile there and the studio's icon panel would miss some of them (#495)
+		if (FX == "/fxall") std::ofstream(DATA + "/settings.conf") << "arcade_tile = off\n";
 		std::ofstream(DATA + "/favorites.txt") << "nds/Peel Quest.nds\n";
 		remove((DATA + "/favorite-systems.txt").c_str());
 		long now = (long)time(nullptr);
