@@ -820,6 +820,14 @@ check "$(sed -n 's/^video_max_swapchain_images = //p' "$R/system/rootfs/etc/bana
 sed -i 's/^video_max_swapchain_images = "3"/video_max_swapchain_images = "2"/' "$PCfg"
 psxrun >/dev/null
 check "$(sed -n 's/^video_max_swapchain_images = //p' "$PCfg")" '"2"' "a value saved from RetroArch's menu afterwards is kept"
+echo "systems.conf: a clock floor for every system whose emulator sleeps on RetroArch's page flips (FinalBurn Neo, PS1)"
+# with V-Sync and two swapchain images RetroArch sleeps on every flip; plain schedutil ("balanced") dropped the cores
+# to 408-600 MHz in that sleep and frames missed their refresh, so these need "steady" (the floor) or "performance"
+floorless=$(awk 'function flush() { if ((run ~ / fbneo / || run ~ /run-ps1/) && perf != "steady" && perf != "performance") print id }
+    /^\[/ { flush(); id = $0; run = ""; perf = "" } /^run *=/ { run = $0 } /^perf *=/ { perf = $3 } END { flush() }' \
+    "$R/system/rootfs/etc/banana/systems.conf")
+check "$floorless" "" "no FinalBurn Neo or PS1 system on a profile without the floor"
+check "$(grep -c '^run = .* fbneo \|^run = .*run-ps1' "$R/system/rootfs/etc/banana/systems.conf")" "6" "...of the six there are (arcade, Neo Geo, CPS-1, CPS-2, CPS-3, PS1)"
 echo "run-bananafront: the panel at the game's rate for the C64 on the RG DS Plus only"
 fn "$L/run-bananafront" match_rate
 printf 'Anbernic RG DS Plus\0' > "$T/model-plus"; printf 'Anbernic RG DS\0' > "$T/model-rgds"

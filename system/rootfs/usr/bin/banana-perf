@@ -8,7 +8,8 @@
 # steady: balanced's schedutil with a 1104 MHz floor, for an emulator that sleeps on every page flip (RetroArch with
 # two swapchain images): between flips schedutil let the cores fall to 408-600 MHz and the next frame started slow;
 # PlayStation's Silent Hill on an RG DS Plus missed 20-41 refreshes and the sound ran dry 3-6 times in 30 s, none
-# with the floor (the average clock about the same, ~1.5 GHz).
+# with the floor (the average clock about the same, ~1.5 GHz). FinalBurn Neo's systems (arcade, Neo Geo, CPS-1, CPS-2)
+# sleep on the flips the same way under RetroArch and were reported slow with V-Sync on only, so they run it too.
 # superdrastic: the "performance" governor, which the DS emulator's own governor takes over (SuperDrastic's, and
 # BananaDS's port of it: the lowest clock at which the game drops no frames, per game, through scaling_max_freq,
 # put back when the game ends); the GPU stays on demand.
