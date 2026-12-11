@@ -483,3 +483,13 @@ as they are downloaded: nothing per game in BananaOS, no layouts of its own.
   several files, comes as each game's artwork zip, checked by size (RomM's hashes of those files aren't theirs).
   RomM's covers aren't downloaded (`covers = own` in systems.conf): every game's cover is gw-meta's, synced or copied
   by hand alike. `covers =` in the card's `banana/systems.conf` brings RomM's (box art from its scraper) instead.
+
+## TIC-80
+
+`[tic-80]` in `systems.conf` runs in RetroArch with the **TIC-80** core (`tic80`, package
+`buildroot/package/libretro-tic80`), built with Lua only: most carts are written in Lua, and the other script
+engines (JavaScript, Ruby, Wren, Fennel, Python and the rest) would add their libraries and build time for a few carts.
+A cart in another language is handed to Lua, which stops with an error. Carts are `.tic` files, or `.png` cart
+pictures, in `roms/tic-80`; they are free downloads from tic.computer and there is no BIOS. The pad's A, B, X and Y are TIC-80's;
+the core uses R2 and L2 as the mouse's buttons and L as its slow-pointer key, so R2 doesn't fast-forward here.
+A cart's saved data (its `pmem`) is RetroArch's save file in `/data/saves`.
