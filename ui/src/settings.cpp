@@ -448,7 +448,6 @@ namespace banana
 		{ "atarilynx", "Lynx", { { "handy", "Handy" }, { "mednafen_lynx", "Beetle Lynx" }, { "holani", "Holani" } } },
 		{ "virtualboy", "Virtual Boy", { { "mednafen_vb", "Beetle VB" } } },
 		{ "pokemini", "Pokémon mini", { { "pokemini", "PokeMini" } } },
-		{ "gameandwatch", "Game & Watch", { { "gw", "Game & Watch" } } },
 		{ "pcengine", "PC Engine", { { "mednafen_pce_fast", "Beetle PCE FAST" }, { "mednafen_pce", "Beetle PCE" }, { "mednafen_supergrafx", "Beetle SuperGrafx" }, { "geargrafx", "Geargrafx" } } },
 		{ "pcenginecd", "PC Engine CD", { { "mednafen_pce_fast", "Beetle PCE FAST" }, { "mednafen_pce", "Beetle PCE" }, { "mednafen_supergrafx", "Beetle SuperGrafx" }, { "geargrafx", "Geargrafx" } } },
 		{ "atari2600", "Atari 2600", { { "stella", "Stella" }, { "stella2014", "Stella 2014" } } },
