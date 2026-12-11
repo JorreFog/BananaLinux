@@ -15,7 +15,9 @@ b=$(cat "$BOARD" 2>/dev/null)
 case $b in
 rgds|rgds-plus) printf '%s' "$b"; exit 0 ;;
 esac
-for f in "$MODEL" /sys/firmware/devicetree/base/model; do
+# (sysfs names the same file as /proc/device-tree; a model file given by a caller, a test, is the only one read)
+ALT=/sys/firmware/devicetree/base/model; [ $# -ge 2 ] && ALT=
+for f in "$MODEL" $ALT; do
     [ -r "$f" ] || continue
     if grep -qi plus "$f" 2>/dev/null; then echo rgds-plus; exit 0; fi
     if grep -qi 'rg ds' "$f" 2>/dev/null; then echo rgds; exit 0; fi
