@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<gameList>
+	<game>
+		<path>./PokeDaisy.app</path>
+		<name>PokeDaisy</name>
+		<desc>Pokémon games from Game Boy to DS with a companion: party, Pokédex, routes and more beside the game.</desc>
+		<image>./media/pokedaisy-image.png</image>
+		<thumbnail>./media/pokedaisy-thumb.png</thumbnail>
+		<marquee>./media/pokedaisy-marquee.png</marquee>
+		<genre>Emulator</genre>
+		<releasedate>20261202T000000</releasedate>
+	</game>
+</gameList>
