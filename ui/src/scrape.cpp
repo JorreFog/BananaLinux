@@ -373,6 +373,7 @@ namespace
 	struct System { std::string id, name, folder; std::vector<std::string> exts; };
 	const std::map<std::string, std::string> LIBRETRO = {
 		{ "nds", "Nintendo - Nintendo DS" }, { "gba", "Nintendo - Game Boy Advance" }, { "gbc", "Nintendo - Game Boy Color" },
+		{ "dos", "DOS" },
 		{ "gb", "Nintendo - Game Boy" }, { "nes", "Nintendo - Nintendo Entertainment System" },
 		{ "snes", "Nintendo - Super Nintendo Entertainment System" }, { "megadrive", "Sega - Mega Drive - Genesis" },
 		{ "c64", "Commodore - 64" }, { "zxspectrum", "Sinclair - ZX Spectrum" },

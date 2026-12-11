@@ -278,6 +278,27 @@ frame statistics in the log) or `BANANADS_POWER_CPU_LATENCY_US=100` (the cores k
 runs: ~1.5% faster, a battery cost not measured yet). BananaDS needs no BIOS or firmware files (melonDS's FreeBIOS and a
 generated firmware).
 
+## DOS
+
+`[dos]` in `systems.conf` runs in RetroArch with **DOSBox Pure** (`dosbox_pure`, package
+`buildroot/package/libretro-dosbox-pure`), built with its ARM64 dynamic recompiler.
+
+- **Games:** a game is its zip, as it is (DOSBox Pure mounts it as drive C), or a `.dosz`; CD images (`.iso`, `.chd`,
+  `.cue`, `.ins`), floppy and hard disk images (`.img`, `.ima`, `.vhd`), `.m3u` lists and DOSBox `.conf` files, in
+  `roms/dos` (or `msdos`, `pc`). Unzipped `.exe`, `.com` and `.bat` files are not listed: a game's folder would put
+  every program in it on the shelf. Keep the game zipped.
+- **First start:** DOSBox Pure's start menu lists the zip's programs; pick the game's (not SETUP or INSTALL) and it
+  remembers it, so the next start runs it straight away. A game that needs installing first is installed from the
+  same menu.
+- **Buttons:** DOSBox Pure maps the pad to keys, a joystick or a mouse per game, from its own list of known games,
+  or a preset changed in its menu (its keyboard preset: the D-pad the arrow keys, START Enter, SELECT Escape). L3
+  opens its menu with the on-screen keyboard and disk swapping. A USB or Bluetooth keyboard or mouse works as itself.
+- **Speed:** DOSBox Pure picks the emulated CPU's speed from the game's year; a late-90s 3D game may be too much for
+  the RK3568. `perf = performance` runs the CPU at its highest clock.
+- **No BIOS files.** An MT-32's ROMs and General MIDI SoundFonts (`.sf2`) are optional, in `bios/`.
+- **Saves:** what a game writes to its drive goes to `/data/saves/<zip name>.pure.zip`; the game's own zip is left as
+  it is. States work for most games; DOSBox Pure warns that complex late games may not restore.
+
 ## BananaFront
 
 BananaOS's own frontend for the libretro cores of the systems RetroArch ran (`/usr/bin/bananafront`, source
