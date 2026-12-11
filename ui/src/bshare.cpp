@@ -894,9 +894,11 @@ namespace
 		// with its files all there, or before its last ones came)
 		if (f != session->files.end()) { f->second.done = true; if (f->second.failed) { f->second.failed = false; session->failed--; } }
 		session->done++;
-		answer(r.fd, 200);
+		// (the state is written before the answer: a sender that reads it as soon as its last file is answered, and
+		// the menu's poll, found "receiving" for a session that had ended)
 		if (session->done + session->failed >= (int)session->files.size()) endSession(session->failed ? "partly" : "done");
 		else receiveState(*session, "receiving");
+		answer(r.fd, 200);
 	}
 
 	void cancel(Req& r)
