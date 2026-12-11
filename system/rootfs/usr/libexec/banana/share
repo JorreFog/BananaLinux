@@ -66,7 +66,13 @@ CONF
         sed -i "s/MAPGUEST/never/; s/GUESTOK/no/; s/VALIDUSERS/valid users = $u/" $CONF
         ksmbd.adduser -P $DB -C $CONF -a -p "$p" "$u" >/dev/null || exit 1
     fi
-    ksmbd.mountd -C $CONF -P $DB
+    # (a server that didn't start is said, exit 1, SFTP left off: the script used to end 0 whatever became of it.
+    # ksmbd.mountd goes into the background once its configuration is read: one that went away at once is no server)
+    if ! ksmbd.mountd -C $CONF -P $DB || ! pidof ksmbd.mountd >/dev/null; then
+        echo "share: the SMB server (ksmbd.mountd) did not start" >&2
+        /usr/libexec/banana/ssh sftp-off
+        exit 1
+    fi
     # and SFTP with the same name and password (#299: FileZilla, an Android file manager), the guest's share none
     if [ "$login" = guest ]; then
         /usr/libexec/banana/ssh sftp-off
