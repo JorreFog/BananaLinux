@@ -295,18 +295,34 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 
 | System | Core (first is the default; RetroArch 1.22's cores, built for the RK3566's Cortex-A55) |
 |---|---|
-| GBA | gpSP, mGBA or BananaGBA |
-| Game Boy, Game Boy Color | Gambatte |
-| NES | BananaNES (a FCEUmm fork) or FCEUmm |
-| SNES | Snes9x or BananaSNES |
-| Mega Drive | PicoDrive |
+| GBA | gpSP, mGBA, BananaGBA or VBA-M |
+| Game Boy, Game Boy Color | Gambatte, mGBA or Gearboy |
+| NES | BananaNES (a FCEUmm fork), FCEUmm, Nestopia UE or Mesen |
+| SNES | Snes9x, BananaSNES or Snes9x 2010 |
+| Mega Drive | PicoDrive or Genesis Plus GX |
 | PICO-8 | fake-08 |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |
-| PlayStation | PCSX ReARMed |
-| N64 | Mupen64Plus-Next |
+| PlayStation | PCSX ReARMed, SwanStation or Beetle PSX |
+| N64 | Mupen64Plus-Next or ParaLLEl N64 |
 | DOS | DOSBox Pure |
 | Nintendo 3DS (RG DS Plus) | [Pocket Native](https://github.com/whovian64/pocket-native): games rebuilt on a PC with its kit from your own dumps, copied as its "Pocket Native" folder into roms/3ds |
+| Master System, Game Gear, SG-1000 | PicoDrive, Genesis Plus GX or Gearsystem |
+| Mega CD, 32X | PicoDrive (Mega CD also Genesis Plus GX) |
+| Famicom Disk System | FCEUmm, Nestopia UE or Mesen |
+| Neo Geo Pocket and Color | RACE or Beetle NeoPop |
+| WonderSwan and Color | Beetle Cygne |
+| Lynx | Handy or Beetle Lynx |
+| Virtual Boy | Beetle VB |
+| Pokémon mini | PokeMini |
+| PC Engine and PC Engine CD | Beetle PCE FAST, Beetle PCE or Geargrafx |
+| Atari 2600 | Stella or Stella 2014 |
+| Atari 7800 | ProSystem |
+| ColecoVision | Gearcoleco |
+| Intellivision | FreeIntv |
+| Vectrex | vecx |
+| Odyssey 2 | O2EM |
+| Arcade, Neo Geo, CPS-1/2/3 | FinalBurn Neo, MAME 2003-Plus or FB Alpha 2012 (no MAME 2003-Plus for CPS-3) |
 
 ### Saves and a home server
 
