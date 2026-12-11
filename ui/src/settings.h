@@ -278,6 +278,8 @@ namespace banana
 		bool downOnRow = false;
 		float downX = 0, downY = 0;
 		std::string about, wifiInfo, ip;
+		// System > About's facts, a label and its value each, for the top screen while the row is on (refreshInfo)
+		std::vector<std::pair<std::string, std::string>> aboutFacts;
 
 		// the Wi-Fi pages: the networks around, and the keyboard for a password (settings-wifi.cpp)
 		enum Page { LIST, NETWORKS, KEYBOARD, UPDATES, SETUP, GAME, ARTPICK, COLORS, BLUETOOTH, THEMES, CREDITS, PICKGAMES, FILES, BSHARE, SERVERS, SPEAKEREQ, SAVES, HOMESRV, ACHIEVEMENTS, TEXT, PIN, KIDGAMES } page = LIST;

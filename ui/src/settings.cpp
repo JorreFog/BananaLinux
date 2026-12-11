@@ -1,3 +1,4 @@
+#include "settings_storage.h"
 #include <ctime>
 #include "settings.h"
 #include "boxart_pick.h"
@@ -1000,7 +1001,7 @@ namespace banana
 				add(RS, "gear", "Reset emulator settings", "Puts every emulator setting back to its default. Your games and saves are untouched. Press A twice.",
 					"", "reset_emulator", { "" }, { "" }, Item::ACTION);
 			}
-		add(S, "gear", "About", "", "", "about", {}, {}, Item::INFO);
+		add(S, "gear", "About", "The model, the versions, the storage, the battery and the network.", "", "about", {}, {}, Item::INFO);
 		if (!readCredits().empty())
 			add(S, "gear", "Credits", "The people behind this version of BananaOS.", "", "credits", {}, {}, Item::PAGE);
 		add(S, "gear", "Hotkeys", "The buttons that do something everywhere, and in the menu.", "", "hotkeys", {}, {}, Item::PAGE);
@@ -1325,12 +1326,14 @@ namespace banana
 			std::getline(f, model, '\0');
 		}
 		int battery = -1;
+		bool charging = false;
 		if (DIR* d = opendir("/sys/class/power_supply"))
 		{
 			while (dirent* e = readdir(d))
 			{
 				std::string b = std::string("/sys/class/power_supply/") + e->d_name;
-				if (readLine(b + "/type") == "Battery") { battery = atoi(readLine(b + "/capacity").c_str()); break; }
+				if (readLine(b + "/type") == "Battery") battery = atoi(readLine(b + "/capacity").c_str());
+				else if (readLine(b + "/online") == "1") charging = true;	// (a charger: the rk817's gauge says Discharging)
 			}
 			closedir(d);
 		}
@@ -1366,6 +1369,71 @@ namespace banana
 		std::string ra = readLine("/usr/share/retroarch/version");
 		if (!ra.empty()) a << " RetroArch " << ra << ", updated with BananaOS.";
 		about = a.str();
+
+		// System > About's facts, as a phone's About lists them: a line each, the label then its value
+		// "12.3 of 59.4 GB free": a mounted card's space
+		auto spaceOf = [](const char* at) -> std::string
+		{
+			struct statvfs v;
+			if (statvfs(at, &v) != 0 || v.f_blocks == 0) return "";
+			char b[64];
+			snprintf(b, sizeof b, "%.1f of %.1f GB free", v.f_bavail * (double)v.f_frsize / 1e9, v.f_blocks * (double)v.f_frsize / 1e9);
+			return b;
+		};
+		// the chip: the SoC from the device tree's compatible ("rockchip,rk3566"), the cores the kernel counts
+		std::string chip;
+		{
+			std::ifstream f("/proc/device-tree/compatible");
+			std::string c;
+			while (std::getline(f, c, '\0'))
+				if (c.compare(0, 11, "rockchip,rk") == 0)
+				{
+					std::string soc = c.substr(9);	// "rk3566" -> "RK3566"
+					for (char& ch : soc) ch = (char)toupper((unsigned char)ch);
+					chip = "Rockchip " + soc;
+					break;
+				}
+			long n = sysconf(_SC_NPROCESSORS_CONF);
+			if (n > 0) chip += (chip.empty() ? "" : ", ") + std::to_string(n) + " cores";
+		}
+		// the memory: in use (all but MemAvailable) of MemTotal
+		std::string mem;
+		{
+			std::ifstream f("/proc/meminfo");
+			std::string k;
+			long v, total = 0, avail = 0;
+			while (f >> k >> v) { if (k == "MemTotal:") total = v; else if (k == "MemAvailable:") avail = v; f.ignore(64, '\n'); }
+			char b[64];
+			if (total > 0) { snprintf(b, sizeof b, "%ld of %ld MB used", (total - avail) / 1024, total / 1024); mem = b; }
+		}
+		std::string uptime;
+		{
+			double up = 0;
+			std::ifstream("/proc/uptime") >> up;
+			long m = (long)(up / 60);
+			uptime = m >= 1440 ? std::to_string(m / 1440) + " d " + std::to_string(m / 60 % 24) + " h"
+				: m >= 60 ? std::to_string(m / 60) + " h " + std::to_string(m % 60) + " min" : std::to_string(m) + " min";
+		}
+		const std::string kernel = uname(&un) == 0 ? un.release : "", mac = readLine("/sys/class/net/wlan0/address");
+		const std::string card = spaceOf("/data"), sd2 = banana::storage::mounted("/run/sd2") ? spaceOf("/run/sd2") : "";
+		const std::string ssid = wstat.connected ? wstat.ssid : "";
+		aboutFacts = {
+			// the model as the box names it ("RG DS Plus": the device tree says "Anbernic RG DS Plus")
+			{ "Device", model.empty() ? "Unknown" : model.compare(0, 9, "Anbernic ") == 0 ? model.substr(9) : model },
+			{ "Version", version.empty() ? "dev" : version },
+			{ "Kernel", kernel.empty() ? "Unknown" : kernel },
+			{ "RetroArch", ra.empty() ? "Not installed" : ra },
+			{ "Processor", chip.empty() ? "Unknown" : chip },
+			{ "Memory", mem.empty() ? "Unknown" : mem },
+			{ "Storage", card.empty() ? "Unknown" : card },
+			{ "Second card", sd2.empty() ? "No card" : sd2 },
+			{ "Battery", battery < 0 ? "Unknown" : std::to_string(battery) + "%" + (charging ? ", charging" : "") },
+			{ "Wi-Fi", state.empty() ? "Off" : !ssid.empty() ? ssid : state == "up" ? "Connected" : "Not connected" },
+			{ "IP address", ip.empty() ? "None" : ip },
+			{ "Wi-Fi MAC address", mac.empty() ? "Unknown" : mac },
+			{ "Bluetooth", btOn() ? "On" : "Off" },
+			{ "Up time", uptime },
+		};
 	}
 
 	void Settings::toRow(const std::string& key)
@@ -3141,6 +3209,18 @@ namespace banana
 		{
 			wrapped("Syncing with " + (homeServer().empty() ? std::string("the server") : homeServer()) + ". It carries on if you leave this screen; the library shows the new games when it's done.", 20, HELP_X, HELP_TOP, HELP_W, 4, p.muted);
 			syncBar(50, 330, 540);
+		}
+		else if (cur.key == "about" && !aboutFacts.empty())
+		{
+			// About's facts at a glance, a line each: the label, then its value aligned beside it
+			float lh = std::min(24.0f, (HELP_BOTTOM - HELP_TOP) / (float)aboutFacts.size());
+			float y = HELP_TOP;
+			for (const auto& f : aboutFacts)
+			{
+				text(f.first, false, 15, HELP_X, y, p.muted);
+				textFit(f.second, true, 15, HELP_X + 190, y, HELP_W - 190, p.ink, false);
+				y += lh;
+			}
 		}
 		else if (cur.kind == Item::CHOICE && cur.at < (int)cur.hints.size() && !cur.hints[cur.at].empty())
 		{
