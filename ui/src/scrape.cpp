@@ -113,7 +113,7 @@ namespace
 		cu.setopt(h, URL, url.c_str());
 		if (post) { cu.setopt(h, POSTFIELDSIZE, (long)post->size()); cu.setopt(h, POSTFIELDS, post->c_str()); }
 		else cu.setopt(h, HTTPGET, 1L);	// (the kept handle's last POST undone)
-		cu.setopt(h, USERAGENT, "BananaOS banana-scrape (+https://github.com/JorreFog/BananaLinux)");
+		cu.setopt(h, USERAGENT, "BananaOS banana-scrape (+https://github.com/Bananalinux/BananaLinux)");
 		cu.setopt(h, NOSIGNAL, 1L);
 		cu.setopt(h, TIMEOUT, 60L);
 		cu.setopt(h, FOLLOWLOCATION, 1L);

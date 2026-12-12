@@ -423,7 +423,7 @@
     "dir": "/usr/share/banana/apps/bank"
    },
    "release": {
-    "github": "JorreFog/ROCKNIXDS",
+    "github": "Bananalinux/ROCKNIXDS",
     "tag_prefix": "bank-v",
     "asset": "rocknixds-bank-{version}-aarch64.tar.gz"
    },

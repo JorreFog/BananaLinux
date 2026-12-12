@@ -481,6 +481,16 @@ check "$rc $(cmp -s "$D/drastic/backup/Game.dsv" "$D/saves/nds/Game.sav" && echo
 # File sharing keeps the Home server's pairing off the network: romsync.json holds the server's token, and the copy
 # written beside it while it is replaced (romsync.json.new) holds it too
 check "$(grep -c '^[[:space:]]*veto files = .*/\*romsync\.json\*/' "$L/share")" "1" "the share vetoes romsync.json and the copy beside it"
+# ...and so does the share's SFTP (sftp-session masks them by name): romsync.json was shown there (the token, which
+# may write saves on the server) while SMB hid it. Each secret the share vetoes is masked there too (the SSH host key
+# with the whole ssh folder; ksmbd.subauth is ksmbd's own, never on the card)
+missing=
+for f in $(sed -n 's|^[[:space:]]*veto files = ||p' "$L/share" | tr '/' '\n' | sed 's/^\*//; s/\*$//'); do
+    case $f in ''|host_key_ed25519|ksmbd.subauth) continue ;; esac
+    grep -q "banana/${f}[[:space:];]" "$L/sftp-session" || missing="$missing $f"
+done
+check "${missing:-none}" "none" "the share's SFTP masks each secret the share vetoes"
+check "$(grep -c 'banana/romsync\.json\.new' "$L/sftp-session")" "1" "...the copy beside romsync.json too"
 # gw-meta on a full card (as above): the Game & Watch folder's gamelist.xml, with the scraper's entries, stays whole
 echo "a full card: gw-meta leaves gamelist.xml whole"
 GW=$T/gw; mkdir -p "$GW/run" "$GW/data" "$GW/roms"

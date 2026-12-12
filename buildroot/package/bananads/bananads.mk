@@ -9,7 +9,7 @@
 ################################################################################
 
 BANANADS_VERSION = b735f96b3acf8bfaba12004c7a7d53a3e95d5355
-BANANADS_SITE = https://github.com/JorreFog/SuperDrastic.git
+BANANADS_SITE = https://github.com/Bananalinux/SuperDrastic.git
 BANANADS_SITE_METHOD = git
 BANANADS_SUBDIR = bananads
 BANANADS_LICENSE = GPL-3.0+

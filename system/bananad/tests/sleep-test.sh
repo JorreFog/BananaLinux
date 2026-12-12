@@ -191,6 +191,26 @@ kill $STALE 2>/dev/null || true
 echo $GAME > /run/banana/game.pid
 stop
 
+echo "1c. a port: run-port in game.pid starts it in a session of its own, stopped while asleep too (#455)"
+# (bananad stopped run-port's group alone: the port played on with the lid shut, its music heard on the charger)
+rm -f /run/test/port.pid
+setsid sh -c 'setsid sleep 600 & echo $! > /run/test/port.pid; wait' & RP=$!
+soon test -s /run/test/port.pid || bad "the stand-in port didn't start"
+PORT=$(cat /run/test/port.pid)
+echo $RP > /run/banana/game.pid
+pstate() { awk '{print $3}' /proc/$PORT/stat 2>/dev/null; }
+port_is() { [ "$(pstate)" = "$1" ]; }     # (for soon: read again at each look)
+port_runs() { [ "$(pstate)" != T ]; }
+start
+echo 1 > /run/test/lid; ev $EV_SW $SW_LID 1
+asleep && ok "suspended with a port running" || bad "no suspend"
+soon port_is T && ok "the port stopped while asleep" || bad "the port not stopped ($(pstate))"
+echo 0 > /run/test/lid; wake
+soon port_runs && ok "the port running again after the wake" || bad "the port still stopped"
+kill $PORT $RP 2>/dev/null || true
+echo $GAME > /run/banana/game.pid
+stop
+
 echo "1d. a port that draws on the panel run-port left dark: lit while it draws there, and after a wake"
 # (one_panel_dark top follow: panel-off names the bottom panel's connector; /run/test/drawn stands in for DRM)
 bl0() { cat /sys/class/backlight/backlight0/bl_power; }
