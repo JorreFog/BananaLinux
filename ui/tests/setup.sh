@@ -46,6 +46,10 @@ grep -q '^timezone = [^U]' "$SFX/data/settings.conf" || { echo "FAIL $size: the 
 grep -q 'POST /dorequest.php good' "$SFX/port.log" || { echo "FAIL $size: the login wasn't checked with the site"; fail=1; }
 if grep -q 'right' "$SFX/port.log"; then echo "FAIL $size: a password in the stand-in's log"; fail=1; fi
 
+# the flow's box art fetch was started with the scraper stand-in (/bin/true, which writes no status): the "running"
+# line it left would be the update's art slide's (Next while a fetch runs, not Fetch art for new games)
+rm -f "$SFX/run/scrape.status"
+
 # an update from 0.4.x (the owner, 2026-10-27): its setup-done is the old setup's ("done"), so 0.5.0's runs once; each
 # slide starts from what the card has (Wi-Fi tested at once, the RA login checked at once, the art counted) and A
 # straight through keeps all of it

@@ -1092,7 +1092,7 @@ PY
             "$NAS" "$NAS" > "$SV/data/nas.conf"
         SV_SD2=""  # (the second card: set only where a scenario wants it)
         # (box art fetched by itself after a download: a stand-in that notes it ran)
-        printf '#!/bin/sh\necho ran >> "%s"\n' "$OUT/$size-scrape-ran.txt" > "$OUT/scrape-stub.sh"; chmod +x "$OUT/scrape-stub.sh"
+        printf '#!/bin/sh\necho ran >> "%s"\necho "done 1 1" > "%s"\n' "$OUT/$size-scrape-ran.txt" "$SRUN/scrape.status" > "$OUT/scrape-stub.sh"; chmod +x "$OUT/scrape-stub.sh"
         run_sv() { BANANA_SCRAPE="$OUT/scrape-stub.sh" BANANA_SD2="$SV_SD2" BANANA_FETCH="$HERE/banana-fetch" BANANA_FETCH_TEST=1 BANANA_FETCH_TEST_FAST=1 BANANA_FETCH_TEST_PASSWORD=qwe BANANA_RUN="$SRUN" \
             "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" --banana "$HERE/assets/banana" \
             --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$SV/roms" --data "$SV/data" --script "$1" 2>> "$slog" ||
@@ -1143,7 +1143,7 @@ PY
         SV_SD2=$OUT/svsd2-$size; rm -rf "$SV_SD2"; mkdir -p "$SV_SD2"
         n=$(wc -l < "$slog")
         run_sv "homeid files; press a; press down; press down; press down; press down; press a; wait 1; press a; wait 1; press x; press a; \
-            press a; press a; press down; press right; shot sv-card; press start; wait 1; wait 300; press start; shot sv-closed; fetchdone; shot sv-banner"
+            press a; press a; press down; press right; shot sv-card; press start; wait 1; wait 300; press start; shot sv-closed; fetchdone; shot sv-banner; wait 600; followart"
         scheck "1 files from Test NAS into $SV_SD2/roms/gba/Hacks$"
         tail -n +$((n + 1)) "$slog" | grep -q "files: folder chosen: $SV/roms/gba/Hacks$" ||
             { echo "FAIL $size: servers: A on a file didn't choose the folder shown"; fail=1; }
@@ -1154,6 +1154,11 @@ PY
         # a game downloaded: box art for it fetched by itself (covers and logos for games added later)
         tail -n +$((n + 1)) "$slog" | grep -q "box art: fetching for the new games" ||
             { echo "FAIL $size: servers: no box art fetched after a download"; fail=1; }
+        # and the fetch started by itself is followed with Settings closed: its done line (the stub's), read once the
+        # 500 ms between looks has passed (the wait), and the library read again - an empty scrape line after the start
+        # left it unfollowed and the covers missing (#289)
+        tail -n +$((n + 1)) "$slog" | grep -q "box art: done, the library again" ||
+            { echo "FAIL $size: servers: the box art fetched by itself wasn't followed"; fail=1; }
         printf 'target = /Games/gba\tsd2:roms/gba/Hacks\n' | grep -qxFf - "$SV/data/nas.conf" || { echo "FAIL $size: servers: the second card's folder wasn't remembered"; fail=1; }
         SV_SD2=""
         # Alpha Quest.nds copied (X, Copy) on the server; up and out to This card: Paste here in its banana folder (here

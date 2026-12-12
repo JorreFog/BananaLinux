@@ -8662,19 +8662,21 @@ namespace banana
 	{
 		if (t < scrapeNext) return false;
 		scrapeNext = t + 500;
-		std::string ln = readLine("/run/banana/scrape.status");
+		// (the run folder: /run/banana, or the tests' BANANA_RUN, where banana-scrape writes it too)
+		const std::string status = runDir + "/scrape.status";
+		std::string ln = readLine(status);
 		// a run that is gone (banana-scrape crashed, was killed, or never started): "running" with no word for 90 s
 		// and no scraper alive (its pid in awake.pid) is over, so the row can be started again (it said Running until
 		// a restart)
 		struct stat st;
-		if (ln.compare(0, 8, "running ") == 0 && stat("/run/banana/scrape.status", &st) == 0 && time(nullptr) - st.st_mtime > 90)
+		if (ln.compare(0, 8, "running ") == 0 && stat(status.c_str(), &st) == 0 && time(nullptr) - st.st_mtime > 90)
 		{
 			int pid = 0;
-			std::ifstream("/run/banana/awake.pid") >> pid;
+			std::ifstream(runDir + "/awake.pid") >> pid;
 			if (pid <= 0 || kill(pid, 0) != 0)
 			{
 				ln = "error stopped";
-				std::ofstream("/run/banana/scrape.status") << ln << "\n";
+				std::ofstream(status) << ln << "\n";
 			}
 		}
 		if (ln == scrapeLine) return false;
@@ -8688,8 +8690,10 @@ namespace banana
 	{
 		if (scraping()) return;
 		if (!wifiOn()) { message = "Wi-Fi is off: switch it on in Network first."; return; }
-		std::ofstream("/run/banana/scrape.status") << "running 0 0 |starting\n";
-		scrapeLine.clear();
+		std::ofstream(runDir + "/scrape.status") << "running 0 0 |starting\n";
+		// the line just written, not empty: scraping() is true at once, so a second start is refused and followArt
+		// (Settings closed) polls it - an empty line would leave an auto-started fetch unfollowed (#289)
+		scrapeLine = "running 0 0 |starting";
 		scrapeNext = 0;
 		const char* prog = getenv("BANANA_SCRAPE");	// (another build of it, for testing)
 		spawn(prog && *prog ? prog : "/usr/bin/banana-scrape", nullptr);

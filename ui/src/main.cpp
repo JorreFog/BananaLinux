@@ -1437,6 +1437,13 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 				if (fetchNotice.added && settings.artForNewGames()) logf("box art: fetching for the new games");
 			}
 		}
+		// followart: the menu's loop with Settings closed, as the handheld runs it - the box art fetch followed, and
+		// the library read again when it is done (the device logs the same line there)
+		else if (op == "followart")
+		{
+			settings.followArt(now);
+			if (settings.takeLibraryChanged()) logf("box art: done, the library again");
+		}
 		// wifi online|coming|none: what wlan0 says from now on, as the sync before a game reads it
 		else if (op == "wifi")
 		{
@@ -4126,7 +4133,11 @@ int main(int argc, char** argv)
 			// box art fetched by itself for new games (artForNewGames): the library again when it's done
 			std::lock_guard<std::mutex> l(worker.uiLock);
 			settingsView.followArt(now);
-			if (settingsView.takeLibraryChanged()) roms.due = now;
+			if (settingsView.takeLibraryChanged())
+			{
+				roms.due = now;
+				logf("box art: done, the library again");
+			}
 		}
 		// for testing over SSH: a game's path written to /run/banana/launch starts it, as A on it in the library would
 		if (!gate.active() && access("/run/banana/launch", F_OK) == 0)
