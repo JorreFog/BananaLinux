@@ -465,7 +465,7 @@ namespace banana
 			{ "sega32x", { "Sega", "32X" } }, { "gamegear", { "Sega", "Game Gear" } }, { "mastersystem", { "Sega", "Master System" } },
 			{ "megacd", { "Sega", "Mega CD" } }, { "megadrive", { "Sega", "Mega Drive" } }, { "sg-1000", { "Sega", "SG-1000" } },
 			{ "neogeo", { "SNK", "Neo Geo" } }, { "ngp", { "SNK", "Neo Geo Pocket" } }, { "ngpc", { "SNK", "Neo Geo Pocket Color" } },
-			{ "psx", { "Sony", "PlayStation" } },
+			{ "psx", { "Sony", "PlayStation" } }, { "psp", { "Sony", "PlayStation Portable" } },
 		};
 		auto it = MAKER.find(id);
 		if (it == MAKER.end()) return "";
@@ -874,6 +874,20 @@ namespace banana
 				add(S, "gamepad", "Swap X and Y", "On: X and Y swap places in this system's games and in RetroArch's own menu while one runs: for hands used to the other layout. F + a button stays as printed.",
 					menu, ("ra_swap_xy." + id).c_str(), { "Off", "On" }, { "off", "on" });
 			}
+		}
+		// the PSP's page: PPSSPP is its own program (run-psp), so the screen its games play on and what the other one
+		// shows, as the others' Screen and Second screen rows (ra_screen.psp, retroarch_panel.psp; "Same as all": Other
+		// systems' own rows)
+		{
+			const char* S = "PlayStation Portable";
+			add(S, "gamepad", "Screen", "Which screen PSP games play on.", menu, "ra_screen.psp",
+				{ "Same as all", "Top", "Bottom" }, { "", "top", "bottom" });
+			items.back().hints = { "As set for all systems, in brackets.", "Its games play on the top screen.", "Its games play on the bottom screen." };
+			items.back().inherit = "video_monitor_index";
+			add(S, "gamepad", "Second screen", "What the other screen shows while PSP games play.", menu, "retroarch_panel.psp",
+				{ "Same as all", "Game panel", "Off" }, { "", "panel", "off" });
+			items.back().hints = { "As set for all systems, in brackets.", "Achievements and tiles to save, load, open PPSSPP's menu, fast-forward and quit.", "The other screen stays dark." };
+			items.back().inherit = "retroarch_panel";
 		}
 		add(O, "gamepad", "Per system configurations", "Each system's own settings: its emulator, screen, look and buttons.",
 			"", "ra_systems", {}, {}, Item::PAGE);
@@ -1652,6 +1666,7 @@ namespace banana
 			};
 			// each system's page (Other systems > Per system configurations), its row showing its emulator
 			for (const auto& sys : RA_SYSTEMS) v.push_back({ std::string("ra_sys.") + sys.id, sys.label, std::string("core.") + sys.id });
+			v.push_back({ "ra_sys.psp", "PlayStation Portable", "ra_screen.psp" });	// (PPSSPP: its screen)
 			return v;
 		}();
 		return all;
@@ -2046,6 +2061,14 @@ namespace banana
 			it.section = "Per system configurations";
 			it.icon = "gamepad"; it.label = label.empty() ? sys.label : label; it.key = std::string("ra_sys.") + sys.id; it.kind = Item::PAGE;
 			it.help = "This system's own settings: its emulator, screen, look and buttons.";
+			rows.push_back(it);
+		}
+		{
+			// the PSP (PPSSPP, not RetroArch): its page has its screen only
+			Item it;
+			it.section = "Per system configurations";
+			it.icon = "gamepad"; it.label = systemRowLabel("psp"); it.key = "ra_sys.psp"; it.kind = Item::PAGE;
+			it.help = "The screens PSP games play on.";
 			rows.push_back(it);
 		}
 		auto key = [](const std::string& l) { std::string k = l; for (auto& c : k) c = (char)std::tolower((unsigned char)c); return k; };
