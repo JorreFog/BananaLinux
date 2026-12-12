@@ -37,6 +37,8 @@
 #define _GNU_SOURCE
 #include <ctype.h>
 #include <dirent.h>
+#include <drm/drm.h>
+#include <drm/drm_mode.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <linux/input.h>
@@ -629,20 +631,91 @@ static int transfer_hold(void)
 	return st != 'T' && st != 't' && st != 'Z';
 }
 
+/* /run/banana/panel-off (one-panel): the backlight of the panel a game leaves dark, and on a second line, for a
+ * launcher that asked one_panel_dark to follow the game (run-port), that panel's DRM connector ("DSI-1"). 0 if none */
+static int panel_off_read(char *bl, size_t bln, char *conn, size_t connn)
+{
+	bl[0] = conn[0] = 0;
+	FILE *f = fopen("/run/banana/panel-off", "r");
+	if (!f) return 0;
+	if (fgets(bl, bln, f)) bl[strcspn(bl, "\n")] = 0;
+	if (fgets(conn, connn, f)) conn[strcspn(conn, "\n")] = 0;
+	fclose(f);
+	if (strncmp(bl, "/sys/class/backlight/", 21) || strstr(bl, "..")) bl[0] = 0;
+	return bl[0] != 0;
+}
+
+/* the dark panel lit because the game draws on it (panel_follow): a wake-up leaves it lit */
+static int panel_drawn;
+
 /* a game on one panel (RetroArch) keeps the other one's backlight off: run-retroarch names it in this file, and a
  * wake-up or the lid opening, which switch the backlights on, leave that one dark again */
 static void panel_off_again(void)
 {
-	char bl[256] = "";
-	FILE *f = fopen("/run/banana/panel-off", "r");
-	if (!f) return;
-	if (fgets(bl, sizeof bl, f)) bl[strcspn(bl, "\n")] = 0;
-	fclose(f);
-	if (!strncmp(bl, "/sys/class/backlight/", 21) && !strstr(bl, "..")) {
-		char p[300];
-		snprintf(p, sizeof p, "%s/bl_power", bl);
-		write_file(p, "4");
+	char bl[256], conn[32];
+	if (!panel_off_read(bl, sizeof bl, conn, sizeof conn) || panel_drawn) return;
+	char p[300];
+	snprintf(p, sizeof p, "%s/bl_power", bl);
+	write_file(p, "4");
+}
+
+/* whether DRM connector name ("DSI-1") shows a framebuffer: 1 yes, 0 no, -1 can't tell. Read as any program may (the
+ * mode ioctls that only look); the device's master is dropped at once in case this open was the one that got it (no
+ * one held it that moment): a game that then asked for it would have been refused. sleep-test.sh: the answer from
+ * the file BANANAD_TEST_PANEL_DRAWN names */
+static int connector_drawn(const char *name)
+{
+	const char *test = getenv("BANANAD_TEST_PANEL_DRAWN");
+	if (test) return read_int(test, -1);
+	int fd = open("/dev/dri/card0", O_RDWR | O_CLOEXEC);
+	if (fd < 0) return -1;
+	ioctl(fd, DRM_IOCTL_DROP_MASTER, 0);	/* (EINVAL when it wasn't master: nothing to drop) */
+	int r = -1;
+	uint32_t ids[16];
+	struct drm_mode_card_res res = { 0 };
+	if (ioctl(fd, DRM_IOCTL_MODE_GETRESOURCES, &res) == 0 && res.count_connectors <= 16) {
+		struct drm_mode_card_res list = { .connector_id_ptr = (uintptr_t)ids, .count_connectors = res.count_connectors };
+		if (ioctl(fd, DRM_IOCTL_MODE_GETRESOURCES, &list) == 0)
+			for (uint32_t i = 0; i < list.count_connectors && r < 0; i++) {
+				/* (no modes asked for: a client that isn't master gets no forced probe) */
+				struct drm_mode_get_connector c = { .connector_id = ids[i] };
+				if (ioctl(fd, DRM_IOCTL_MODE_GETCONNECTOR, &c) != 0 || c.connector_type != DRM_MODE_CONNECTOR_DSI) continue;
+				char cname[32];
+				snprintf(cname, sizeof cname, "DSI-%u", c.connector_type_id);
+				if (strcmp(cname, name)) continue;
+				r = 0;	/* no encoder or no CRTC: nothing shown */
+				struct drm_mode_get_encoder e = { .encoder_id = c.encoder_id };
+				if (!c.encoder_id || ioctl(fd, DRM_IOCTL_MODE_GETENCODER, &e) != 0 || !e.crtc_id) break;
+				struct drm_mode_crtc crtc = { .crtc_id = e.crtc_id };
+				if (ioctl(fd, DRM_IOCTL_MODE_GETCRTC, &crtc) == 0) r = crtc.fb_id != 0;
+			}
 	}
+	close(fd);
+	return r;
+}
+
+/* A port that draws on both panels (AM2R's map below its game, with gmloader-next's dual-screen plugin) had the bottom
+ * one dark: run-port leaves it dark for the ports that draw on the top one only. With one_panel_dark's "follow", the
+ * panel is looked at while the game runs: lit once the game shows a picture there, dark again when it stops. Not with
+ * the lid shut (the panels are dark then, and the wake lights them) */
+static void panel_follow(double now)
+{
+	static double next;
+	char bl[256], conn[32];
+	if (!pid_of("/run/banana/game.pid") || !panel_off_read(bl, sizeof bl, conn, sizeof conn) || !conn[0]) {
+		panel_drawn = 0;
+		return;
+	}
+	if (lid_closed || now < next) return;
+	next = now + 1;	/* (the loop also runs at every button and touch: the display looked at once a second) */
+	int d = connector_drawn(conn);
+	if (d < 0 || d == panel_drawn) return;
+	panel_drawn = d;
+	char p[300];
+	snprintf(p, sizeof p, "%s/bl_power", bl);
+	write_file(p, d ? "0" : "4");
+	say("the game %s %s: its backlight %s", d ? "draws on" : "stopped drawing on", conn, d ? "on" : "off");
+	rec("screen", "%s %s by the game", conn, d ? "lit" : "dark again");
 }
 
 static int charger_online(void);
@@ -2436,6 +2509,7 @@ int main(int argc, char **argv)
 		if (lid_sleep_at > 0) { double d = lid_sleep_at - tnow; if (d < wait) wait = d > 0 ? d : 0; }
 		if (menu_sleep_at > 0) { double d = menu_sleep_at - tnow; if (d < wait) wait = d > 0 ? d : 0; }
 		if (pt_due >= 0 && pt_due < wait) wait = pt_due;	/* Parental controls: a game's time counted, its warnings, its end */
+		if (game && access("/run/banana/panel-off", F_OK) == 0 && wait > 1) wait = 1;	/* panel_follow, once a second */
 		int timeout = wait <= 0 ? 20 : (int)(wait * 1000) + 20;
 		/* SIGHUP and SIGTERM are held back from the look at their flags until the wait itself has begun (ppoll lets
 		 * them in as it starts to wait). A SIGHUP that came while the loop was busy (alsactl storing the volume, the
@@ -2518,6 +2592,7 @@ int main(int argc, char **argv)
 			suspend_now(lid_held ? "lid closed, the download done" : "lid still closed");
 
 		pt_due = playtime_step(now);
+		panel_follow(now);
 		if (now >= next_battery) {
 			next_battery = now + 60;
 			leds_update();	/* a capacity change has no uevent on every gauge */
