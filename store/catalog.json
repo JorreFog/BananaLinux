@@ -667,6 +667,55 @@
      "image": "assets/icon-256.png"
     }
    }
+  },
+  {
+   "id": "bananafilemanager",
+   "name": "BananaFileManager",
+   "tile": "BananaFileManager",
+   "kind": "app",
+   "developer": "acggxx",
+   "genre": "Tool",
+   "players": "1",
+   "releasedate": "20261212T000000",
+   "accent": "#1e64c8",
+   "summary": "The card in a browser: upload from a phone, rename, ZIP a folder, no client anywhere.",
+   "description": "A file server on the handheld: the card in the browser of any phone, tablet or computer on the same Wi-Fi, with nothing installed on either side. Both cards, the folders and files on them: download one or a folder as a ZIP, upload by dropping files or whole folders on the page, rename, delete, make a folder, search names below the one on screen. Uploads go up in 4 MB chunks and keep their offsets, so a page closed halfway through a 3 GB file offers to carry on where it stopped the next time it is opened. BananaOS's File sharing serves the card over SMB and Files' servers reach out to a NAS or a computer; this is the other direction - the handheld serves a page, so the device that has the files needs no client, no share name and no password, which is what a phone has. No login unless USER and PASSWORD are set at the top of the file. Plain http on 8080, the faster port on this CPU; https on 8443 when a certificate is in data/cert. The certificate, the log and the pid file stay in the app's data folder, and an update keeps them. Starts and stops from its tile, one press each way.",
+   "icon": "apps/bananafilemanager/icon.png",
+   "screenshots": [
+    "apps/bananafilemanager/screen-files.png",
+    "apps/bananafilemanager/screen-upload.png"
+   ],
+   "devices": [
+    "rgds-plus"
+   ],
+   "release": {
+    "github": "acggxx/BananaFileManager",
+    "tag_prefix": "v",
+    "asset": "BananaFileManager-{version}-aarch64.zip"
+   },
+   "package": {
+    "root": "BananaFileManager",
+    "dest": "/storage/.config/rocknixds/bananafilemanager",
+    "check": "BananaFileManager.py",
+    "keep": [
+     "data"
+    ],
+    "executable": [
+     "launch.sh"
+    ],
+    "version_file": "VERSION",
+    "version_match": "([0-9]+[.][0-9]+)"
+   },
+   "menu": {
+    "system": "bananafilemanager",
+    "folder": "/storage/.config/rocknixds/apps/bananafilemanager",
+    "entry": "BananaFileManager.sh",
+    "launch": "launch.sh",
+    "ports": false,
+    "media": {
+     "image": "images/icon-256.png"
+    }
+   }
   }
  ]
 }
