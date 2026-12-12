@@ -92,10 +92,6 @@ ux_check page "press r: used, view 1 sys 0 game 4"
 ux_check page "press l: used, view 1 sys 0 game 0"
 grep -q '^clock = 12h' "$UXFX/data/settings.conf" || { echo "FAIL $size: Look & sound > Clock didn't set 12-hour"; fail=1; }
 sed -i 's/^clock = 12h/clock = 24h/' "$UXFX/data/settings.conf"
-# Menu look > Date: Right after the first format (month/day) is day/month
-ux_run date "home 0; press start; row Menu look date_format; press right; press b; press b; press b"
-grep -q '^date_format = dm$' "$UXFX/data/settings.conf" || { echo "FAIL $size: Menu look > Date: Right didn't set day/month"; fail=1; }
-sed -i 's/^date_format = .*/date_format = md/' "$UXFX/data/settings.conf"
 
 # Look & sound's pages: Date (Right: day/month), Sound > Menu sounds (Right: Quiet), Theme options > Reset theme
 # options (A twice: the accent and motion back to the template's)
@@ -537,7 +533,8 @@ rm -f "$OUT/$size"-ux-lru-[0-9]*
 # the volume and brightness keys (bananad) change the volume and the backlights while Look & sound is open (#362): the
 # rows follow them within a second or two, and a press on Volume sets the level the next key starts from. The volume
 # script and the backlights are stand-ins in files (BANANA_VOLUME, BANANA_BACKLIGHT). The Volume row has no key of
-# its own (a live row, not a saved setting), so it is reached from Screen colours, the keyed row above it
+# its own (a live row, not a saved setting): the rows read the keys again while a row of their page is picked, the
+# brightnesses on Screens and Volume on Sound
 VB=$UXFX/levels; rm -rf "$VB"; mkdir -p "$VB/bl/backlight0" "$VB/bl/backlight1" "$VB/run"
 echo 255 > "$VB/bl/backlight0/max_brightness"; echo 255 > "$VB/bl/backlight1/max_brightness"
 echo 128 > "$VB/bl/backlight0/brightness"; echo 128 > "$VB/bl/backlight1/brightness"; echo 30 > "$VB/volume.level"
@@ -547,11 +544,13 @@ case \$1 in get) cat "$VB/volume.level" ;; set) echo "\$2" > "$VB/volume.level" 
 EOS
 chmod +x "$VB/volume"
 ( sleep 1; echo 90 > "$VB/volume.level"; echo 51 > "$VB/bl/backlight1/brightness" ) &
-ux_run levels "home 0; press start; row Look & sound colors; press down; sleep 300; levels; sleep 3500; levels; press right; sleep 300; press left" \
+ux_run levels "home 0; press start; row Screens top; sleep 300; levels; sleep 3500; levels; row Sound sounds; press up; sleep 1200; levels; press right; sleep 300; press left" \
     BANANA_VOLUME="$VB/volume" BANANA_BACKLIGHT="$VB/bl" BANANA_RUN="$VB/run"
 wait
-# (the line lists the rows in the order the page has them: the brightness rows come before Volume now)
+# (the line lists the rows in the page's order: the brightness rows come before Volume, and Volume reads its level
+# only on the Sound page: 3 until there, 9 after the keys changed it to 90)
 ux_check levels "levels: Top brightness 4, Bottom brightness 4, Volume 3"
+ux_check levels "levels: Top brightness 1, Bottom brightness 4, Volume 3"
 ux_check levels "levels: Top brightness 1, Bottom brightness 4, Volume 9"
 [ "$(cat "$VB/volume.level")" = 90 ] || { echo "FAIL $size (levels): Right then Left on Volume left the level at $(cat "$VB/volume.level"), not 90 (a stale row stepped from its old one)"; fail=1; }
 # Plaza: the games in pages side by side (5 x 3 at its start). Right at a row's end goes on to the next page's same
