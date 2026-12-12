@@ -32,7 +32,8 @@ ini_set() {
 CTL=$S/controls.ini
 controls_key() {
     awk -v k="$1" -v m="$2" '
-        index($0, k " = ") == 1 { done = 1; if (index("," substr($0, length(k) + 4) ",", "," m ",")) print; else print $0 "," m; next }
+        index($0, k " = ") == 1 { done = 1; v = substr($0, length(k) + 4)
+            if (index("," v ",", "," m ",")) print; else if (v == "") print k " = " m; else print $0 "," m; next }
         { print }
         END { if (!done) print k " = " m }' $CTL > $CTL.new && mv $CTL.new $CTL
 }
@@ -94,6 +95,10 @@ if [ -n "$BANANA_DRM_LEASE_FD" ]; then
     controls_key "Pause" 1-111             # Escape: its menu
     controls_key "Fast-forward" 1-139      # F9, held while the tile is on
     controls_key "Exit App" 1-140          # F10
+    # the achievements channel at Info: PPSSPP's default (ppsspp.ini's ACHIEVEMENTSLevel = 2, ERROR) drops the
+    # "Identified game"/"Generated hash" lines the panel reads (the log is only written with --log, above)
+    ini_set Log ACHIEVEMENTSEnabled True
+    ini_set Log ACHIEVEMENTSLevel 4
     rm -f /run/banana/ppsspp.log
     LD_PRELOAD=/usr/lib/banana/banana-leaseshim.so /usr/share/ppsspp/PPSSPPSDL --fullscreen --pause-menu-exit \
         --log=/run/banana/ppsspp.log "$1" &
