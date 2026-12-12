@@ -617,11 +617,21 @@ namespace banana
 			hint({ "The menu plays its sounds.", "The menu's sounds, softer than the games.", "The menu is silent. Games keep their sound." });
 			add(SO, "music", "Speaker EQ", "Evens out the speakers. Headphones stay as they are.", "", "speaker_eq_page", {}, {}, Item::PAGE);
 		}
-		add(D, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
-		// the arcade systems (systems.conf's group = arcade) in one tile on the home row, or a tile each (library.h)
-		add(D, "picture", "Arcade systems", "Where Arcade, Neo Geo and the CPS systems go on the home row.", menu, "arcade_tile",
-			{ "In an Arcade tile", "With the systems" }, { "on", "off" });
-		hint({ "With games in two or more of them, one Arcade tile holds them. A opens it, B goes back.", "Each has its own tile on the row, as before." });
+		add(D, "picture", "Home row", "Which systems are on it, where the apps go, and whether it goes round.", "", "home_row", {}, {}, Item::PAGE);
+		// the Home row page (Look & sound > Home row)
+		{
+			const char* HR = "Home row";
+			add(HR, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
+			add(HR, "picture", "Arcade systems", "Where Arcade, Neo Geo and the CPS systems go on the home row.", menu, "arcade_tile",
+				{ "In an Arcade tile", "With the systems" }, { "on", "off" });
+			hint({ "With games in two or more of them, one Arcade tile holds them. A opens it, B goes back.", "Each has its own tile on the row, as before." });
+			add(HR, "picture", "Apps", "Where Files, Bshare, PortMaster and the Store's apps go on the home row.", menu, "apps_tile",
+				{ "In an Apps tile", "With the systems" }, { "on", "off" });
+			hint({ "One Apps tile at the end of the row holds every app.", "Each app has its own tile on the row, among the systems." });
+			add(HR, "picture", "Endless row", "Whether the home row goes round, the first system after the last.", menu, "home_endless",
+				{ "On", "Off" }, { "on", "off" });
+			hint({ "The row goes round: right on the last is the first again.", "The row has two ends, as a game list. Plaza's pages always do." });
+		}
 		add(D, "picture", "Clock", "How the time shows on the top screen.", menu, "clock", { "24-hour", "12-hour" }, { "24h", "12h" });
 		hint({ "Like 14:30.", "Like 2:30 PM." });
 		{
@@ -947,6 +957,9 @@ namespace banana
 		}
 		add(O, "gamepad", "Per system configurations", "Each system's own settings: its emulator, screen, look and buttons.",
 			"", "ra_systems", {}, {}, Item::PAGE);
+		// RetroArch itself, on its own menu (run-ra-menu: the Apps shelf's RetroArch entry)
+		add(O, "gamepad", "Open RetroArch", "RetroArch's own menu: cores, playlists and its updater. F + Start comes back.",
+			"", "ra_open", { "" }, { "" }, Item::ACTION);
 		add(O, "gamepad", "Reset RetroArch", "Restores RetroArch's settings. Saves, states and your account stay. Press A twice.",
 			"", "ra_reset", { "" }, { "" }, Item::ACTION);
 		const char* W = "Network";
@@ -1105,6 +1118,8 @@ namespace banana
 				{ "F + volume", "Brightness", "Everywhere, in games too: both screens' backlights together. Each screen's own: Settings > Look & sound." },
 				{ "Power", "Sleep", "Everywhere: a press sleeps (a game is paused where it is), a press wakes. Closing the lid does the same." },
 				{ "Hold power", "Shut down", "Everywhere: held for 2 seconds. A game running saves first." },
+				{ "Back twice", "Quit", "In a port (PortMaster's games, and PortMaster itself) and in PICO-8: Back pressed twice quickly." },
+				{ "Back", "Back to Splore", "In a PICO-8 game started from Splore: back to Splore's list." },
 				{ "Menu: START", "Settings", "In the menu: Settings. Y there: Sleep, Restart and Shut down." },
 				{ "Menu: SELECT", "Search", "In the menu: search every system's games by name." },
 				{ "Menu: X", "Resume, options", "On the home row: the system's last game. On a game: its page (name, box art, emulator, delete)." },
@@ -1259,9 +1274,10 @@ namespace banana
 			// (what runs the games first, as in Other systems)
 			{ "Nintendo DS", { "Emulator", "Buttons", "Quick resume", "DS language", "DS name", "Emulator configurations" } },
 			{ "Emulator configurations", { "SuperDrastic", "BananaDS" } },
-			{ "Other systems", { "Frontend", "Screen", "Second screen", "Picture & sound", "Quick resume", "RetroAchievements", "Per system configurations", "Reset RetroArch" } },
+			{ "Other systems", { "Frontend", "Screen", "Second screen", "Picture & sound", "Quick resume", "RetroAchievements", "Per system configurations", "Open RetroArch", "Reset RetroArch" } },
 			// (the menu's own look first, then the screens and the sound)
-			{ "Look & sound", { "Theme", "Theme options", "Screens", "Sound", "Shown systems", "Arcade systems", "Clock", "Date", "Battery", "Boot animation", "Scrape artworks" } },
+			{ "Look & sound", { "Theme", "Theme options", "Home row", "Scrape artworks", "Screens", "Sound", "Clock", "Date", "Battery", "Boot animation" } },
+			{ "Home row", { "Shown systems", "Arcade systems", "Apps", "Endless row" } },
 			{ "Theme options", { "Accent colour", "Text on accent", "Game pictures", "Motion", "Reset theme options" } },
 			{ "Screens", { "Top brightness", "Bottom brightness", "Screen colours" } },
 			{ "Sound", { "Volume", "Menu sounds", "Speaker EQ" } },
@@ -1721,6 +1737,7 @@ namespace banana
 				{ "theme_options", "Theme options", "accent" },
 				{ "screens_page", "Screens" },
 				{ "sound_page", "Sound", "sounds" },
+				{ "home_row", "Home row" },
 				{ "ds_buttons", "DS buttons" },
 				{ "homesync", "Home server" },
 				{ "hs_systems", "Home server systems" },
@@ -1807,6 +1824,15 @@ namespace banana
 				top = std::max(groupStart(groupOf(sel)), sel - ROWS + 1);
 				toast("Developer options hidden", "A seven times on System > About brings them back.", 0x6ad07a, 1, 4000);
 				return MOVED;
+			}
+			if (it.key == "ra_open")
+			{
+				// (one press: it changes nothing) the menu starts RetroArch's entry as a game, the Settings closed first
+				armed = -1;
+				launchPath = RA_MENU_ENTRY;
+				recordEvent("settings", "open RetroArch");
+				close();
+				return LAUNCH;
 			}
 			if (it.key == "sleep")
 			{
@@ -1929,6 +1955,7 @@ namespace banana
 		if (it.key == "arcade_tile") return SHELVES;	// (the home row read again: the arcade systems in their tile, or not)
 		if (it.key.compare(0, 6, "shelf.") == 0) return SHELVES;	// (the home row read again)
 		if (it.key.compare(0, 10, "boxart_top") == 0 || it.key.compare(0, 13, "boxart_bottom") == 0) return SHELVES;	// (the covers again)
+		if (it.key == "apps_tile") return SHELVES;	// (the apps in their tile, or on the row)
 		if (it.key == "theme")
 		{
 			setVariant(it.values[at]);

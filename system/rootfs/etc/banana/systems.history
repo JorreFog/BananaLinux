@@ -18,9 +18,11 @@ nes	run	/usr/libexec/banana/run-retroarch fceumm %ROM%
 ports	always	yes
 ports	maker	PC
 ports	run	/bin/sh %ROM%
+psp	run	/usr/libexec/banana/run-psp %ROM%
 psx	ext	chd cue bin iso img mdf pbp m3u
 psx	perf	balanced
 psx	run	/usr/libexec/banana/run-retroarch pcsx_rearmed %ROM%
+randomizer	perf	balanced
 rocknixdsbank	ext	app
 rocknixdsbank	folder	/usr/share/banana/apps/bank
 rocknixdsbank	maker	ROCKNIXDS

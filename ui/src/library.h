@@ -30,12 +30,14 @@ namespace banana
 	struct Game
 	{
 		std::string path, rel, title, genre, year;	// rel: the path under the system's folder
+		std::string developer, publisher, players, esrb;	// gamelist.xml's (the scrape's, from libretro's metadat)
 		std::string scraped;	// the title before the game page's own name (gamelist.xml's, or the file's)
 		std::string sort;		// the sort title, when it isn't the title (gamelist.xml's sortname, or the game page's)
 		std::string box, cart, label;	// box: the top screen's cover
 		std::string boxBottom;			// the bottom screen's cover when a source was picked for either screen
 		bool topPicked = false, bottomPicked = false;	// a source's cover found for that screen (boxart_pick.h)
 		std::string marquee;	// the game's logo (media/marquee, gamelist.xml's <marquee>)
+		std::string toolIcon;	// a tool among the games (PICO-8's Splore), not a game: its icon, shown as an app's
 		int plays = 0;
 		long seconds = 0;
 		time_t last = 0;
@@ -49,6 +51,10 @@ namespace banana
 		bool favorites = false;		// the Favorites collection
 		bool recent = false;		// the Recently played collection (also favorites = true: copies, sysOf)
 		bool search = false;		// the Search collection (also favorites = true: a collection of copies, sysOf)
+		// the Apps tile: every app (Bshare, Files, Poketool, Döda Kvarter, the Store and what it installed), each entry
+		// with its own system in appDefs (how it starts, its icon); last on the row, never in the collections
+		bool apps = false;
+		std::vector<SystemDef> appDefs;
 		std::vector<Game> games;	// favourites: copies, with sysOf giving each one's own system
 		std::vector<int> sysOf;
 		int order = 0;				// its place in systems.conf
@@ -124,6 +130,7 @@ namespace banana
 		std::function<void(const std::string&)> onCue;
 		bool twelveHour = false;
 		std::string dateFormat = "md";	// Settings > Look & sound > Date (lang::date's formats)
+		bool appsTile = true;	// Settings > Look & sound > Home row > Apps: in one Apps tile, else each on the row as a system
 
 		// the battery: percent (-1 unknown) and whether it is charging (or full on the charger)
 		struct Power { int percent = -1; bool charging = false; };
@@ -219,6 +226,7 @@ namespace banana
 		void saveStats();
 		Look lookOf(const std::string& id) const;
 		void groupRows();
+		rnds::Color accentOf(const SystemDef& d) const;	// a system's colour (its look's, its maker's, else blue)
 		int resumeIndex(const Shelf& s) const;
 		Game* sourceOf(int shelf, int game, int* sys = nullptr);
 	};

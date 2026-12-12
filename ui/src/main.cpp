@@ -1367,21 +1367,35 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 		std::string op;
 		cs >> op;
 		ui.update(now);
-		if (op == "home") { int s = 0; cs >> s; ui.setHome(s); }
+		// home <place>: the row on that tile (its place, or its system's id)
+		if (op == "home")
+		{
+			std::string sys; int s = 0; cs >> sys;
+			if (!sys.empty() && isdigit((unsigned char)sys[0])) s = atoi(sys.c_str());
+			else for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == sys) s = i;
+			ui.setHome(s);
+		}
 		else if (op == "level") { std::string l; int p = 0; cs >> l >> p; levelLabel = l == "off" ? "" : l; levelPercent = p; }
 		else if (op == "homeid")
 		{
-			// homeid <system id>: the shelf on that system's tile (one whose place depends on the card's games)
+			// homeid <system id>: the shelf on that system's tile (one whose place depends on the card's games); an app's
+			// (files, bshare): the Apps tile's list, on that app, so A starts it
 			std::string id; cs >> id;
 			int at = -1;
 			for (int i = 0; i < lib.systemCount(); i++) if (lib.shelf(i).def.id == id) at = i;
-			if (at < 0) { logf("homeid %s: not on the shelf", id.c_str()); return 2; }
-			ui.setHome(at);
-			logf("homeid %s: tile %d", id.c_str(), at);
+			if (at >= 0) { ui.setHome(at); logf("homeid %s: tile %d", id.c_str(), at); }
+			else
+			{
+				for (int i = 0; i < lib.systemCount() && at < 0; i++)
+					if (lib.shelf(i).apps)
+						for (size_t k = 0; k < lib.shelf(i).appDefs.size(); k++)
+							if (lib.shelf(i).appDefs[k].id == id) { at = i; lib.openLibrary(i); ui.setLibrary(i, (int)k); logf("homeid %s: app %zu on the Apps tile %d", id.c_str(), k, i); break; }
+				if (at < 0) { logf("homeid %s: not on the shelf", id.c_str()); return 2; }
+			}
 		}
+		// lib <system> <game>: a system's list (its place on the row, or its id: nds, gba, recently-played, storeapps)
 		else if (op == "lib")
 		{
-			// lib <system index or id> <game>
 			std::string sys; int s = 0, g = 0; cs >> sys >> g;
 			if (!sys.empty() && isdigit((unsigned char)sys[0])) s = atoi(sys.c_str());
 			else
@@ -1389,6 +1403,7 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 				// (a system inside a group's tile: that group's row first)
 				s = -1;
 				for (int i = 0; i < lib.shelfCount(); i++) if (lib.shelf(i).def.id == sys && !lib.shelf(i).favorites) s = i;
+				if (s < 0) for (int i = 0; i < lib.shelfCount(); i++) if (lib.shelf(i).def.id == sys) s = i;	// a collection (Favorites)
 				if (s >= lib.systemCount()) { s = lib.reveal(s); lib.takeRowMoved(); ui.dataChanged(); }
 			}
 			if (s < 0 || s >= lib.systemCount()) { logf("lib %s: not on the shelf", sys.c_str()); return 2; }
@@ -1510,6 +1525,7 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 			if (!settings.isOpen() && ui.view() == rnds::UI::LAUNCH && (it->second == Key::SELECT || it->second == Key::START)) { logf("press %s: ignored (launching)", b.c_str()); continue; }
 			if (!settings.isOpen() && it->second == Key::SELECT) { settings.openSearch(lib.searchQuery()); logf("press select: search open"); continue; }
 			if (!settings.isOpen() && it->second == Key::X && lib.parentalOn()) { logf("press x: parental controls, no game page"); continue; }
+			if (!settings.isOpen() && it->second == Key::X && ui.view() == rnds::UI::LIBRARY && lib.shelf(lib.currentShelf()).apps) { logf("press x: an app, no game page"); continue; }
 			if (!settings.isOpen() && it->second == Key::X && ui.view() == rnds::UI::LIBRARY && ui.gameIndex() >= 0 && ui.gameIndex() < lib.gameCount())
 			{
 				const std::string& path = lib.gameAt(ui.gameIndex()).path;
@@ -1519,6 +1535,14 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 					lib.systemOf(ui.gameIndex()).id, lib.systemOf(ui.gameIndex()).folder);
 				logf("press x: game page for %s", path.c_str());
 				logf("game page title: %s", lib.gameAt(ui.gameIndex()).title.c_str());
+				continue;
+			}
+			// A on an app in the Apps tile's list: straight in (no game's ready screen): its page, or it starts
+			if (!settings.isOpen() && it->second == Key::A && ui.view() == rnds::UI::LIBRARY && lib.shelf(lib.currentShelf()).apps && ui.gameIndex() >= 0)
+			{
+				int g = ui.gameIndex();
+				if (openPage(settings, internalPage(lib.systemOf(g)))) logf("press %s: %s open", b.c_str(), lib.systemOf(g).run.c_str());
+				else { lib.launch(g); logf("press %s: app %s started", b.c_str(), lib.systemOf(g).id.c_str()); }
 				continue;
 			}
 			if (!settings.isOpen() && (it->second == Key::A || it->second == Key::X) && ui.view() == rnds::UI::HOME && ui.systemIndex() >= 0 &&
@@ -1547,7 +1571,10 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 					logf("titles %s: \"%s\" / \"%s\"", settings.gameKey.c_str(), settings.gameName.c_str(), settings.gameSort.c_str());
 				}
 				if (r == Settings::DELETED) afterDelete(lib, ui, settings.deletedFiles);
-				if (r == Settings::SHELVES) afterShelves(lib, ui);
+				if (r == Settings::CHANGED || r == Settings::THEME) rnds::endlessHome = readSettings(o.data)["home_endless"] != "off";
+				if (r == Settings::SHELVES) { lib.appsTile = readSettings(o.data)["apps_tile"] != "off"; afterShelves(lib, ui); }
+				// (Other systems > Open RetroArch: the entry the menu would start)
+				if (r == Settings::LAUNCH) logf("launch: %s", settings.launchPath.c_str());
 				if (r == Settings::SEARCH)
 				{
 					lib.setSearch(settings.searchText);
@@ -2821,6 +2848,8 @@ int main(int argc, char** argv)
 	lib.dsCartIcons = settings["ds_cart_art"] == "icon";
 	lib.twelveHour = settings["clock"] == "12h";
 	lib.dateFormat = settings["date_format"];
+	lib.appsTile = settings["apps_tile"] != "off";
+	rnds::endlessHome = settings["home_endless"] != "off";
 	lib.batteryShown = settings["battery"] == "percent" ? "text" : "icon";
 
 	if (!o.headless.empty())
@@ -2900,12 +2929,9 @@ int main(int argc, char** argv)
 		cjkFont(disp.height() / 480.0f);	// (here, off the boot animation's thread)
 		lib.scan();
 		logf("library: %d shelves in %.0f ms", lib.systemCount(), nowMs() - t0);
+		// the menu always starts at the row's start: Recently played (the first tile; the first system before
+		// anything was played)
 		int startSys = 0;
-		{
-			std::ifstream f(o.data + "/last-system");
-			f >> startSys;
-			if (startSys < 0 || startSys >= lib.systemCount()) startSys = 0;
-		}
 		uiPtr.reset(makeMenu(settings["theme"], disp.height() / 480.0f));
 		uiPtr->setHome(startSys);
 		// the menu's pictures decoded here too, while the animation plays (on the main thread at the hand-over they
@@ -3101,6 +3127,11 @@ int main(int argc, char** argv)
 	{
 		switch (r)
 		{
+		case Settings::LAUNCH:
+			// Other systems > Open RetroArch: its entry on the Apps shelf, started as a game (the main loop: runGame)
+			sound.play("select");
+			if (!launchPath(lib, settingsView.launchPath)) logf("launch: %s isn't in the library", settingsView.launchPath.c_str());
+			break;
 		case Settings::MOVED: sound.play("scroll"); break;
 		case Settings::LANGUAGE:
 			// every text cached in the menus is in the old language: banana-ui starts again (init runs it anew)
@@ -3115,6 +3146,7 @@ int main(int argc, char** argv)
 			lib.dsCartIcons = settings["ds_cart_art"] == "icon";
 			lib.twelveHour = settings["clock"] == "12h";
 			lib.dateFormat = settings["date_format"];
+			rnds::endlessHome = settings["home_endless"] != "off";
 			lib.batteryShown = settings["battery"] == "percent" ? "text" : "icon";
 			sound.enabled = settings["sounds"] != "off"; sound.gain = settings["sounds"] == "quiet" ? 0.4f : 1.0f;
 			bottomReload();	// the idle dim's timeout or level may have changed
@@ -3167,7 +3199,7 @@ int main(int argc, char** argv)
 			sound.play("select");
 			break;
 		}
-		case Settings::SHELVES: afterShelves(lib, *ui); roms.watch(lib.watchDirs()); break;
+		case Settings::SHELVES: settings = readSettings(o.data); lib.appsTile = settings["apps_tile"] != "off"; afterShelves(lib, *ui); roms.watch(lib.watchDirs()); break;
 		case Settings::DELETED:
 		{
 			afterDelete(lib, *ui, settingsView.deletedFiles);
@@ -3237,6 +3269,7 @@ int main(int argc, char** argv)
 			// game's name and sort title. (Not with Parental controls on: it deletes and renames)
 			std::lock_guard<std::mutex> l(worker.uiLock);
 			if (lib.parentalOn()) { rep.key = Key::NONE; return; }
+			if (lib.currentShelf() < lib.systemCount() && lib.shelf(lib.currentShelf()).apps) { rep.key = Key::NONE; return; }	// (an app: no game page)
 			int g = ui->gameIndex();
 			if (ui->view() == rnds::UI::LIBRARY && g >= 0 && g < lib.gameCount())
 			{
@@ -3303,6 +3336,22 @@ int main(int argc, char** argv)
 			return;
 		}
 		if (ev.type == InputEvent::RELEASE) { if (rep.key == ev.key) rep.key = Key::NONE; return; }
+		if (ev.type == InputEvent::PRESS && ev.key == Key::A)
+		{
+			// A on an app in the Apps tile's list: straight in, no game's ready screen (the main loop opens its page, or
+			// starts it)
+			std::lock_guard<std::mutex> l(worker.uiLock);
+			int g = ui->gameIndex();
+			if (ui->view() == rnds::UI::LIBRARY && lib.currentShelf() < lib.systemCount() && lib.shelf(lib.currentShelf()).apps && g >= 0 && g < lib.gameCount())
+			{
+				ui->touchCancel();
+				lib.launch(g);
+				rep.key = Key::NONE;
+				sound.play("select");
+				dirty = true;
+				return;
+			}
+		}
 		if (ev.type == InputEvent::PRESS && (ev.key == Key::A || ev.key == Key::X))
 		{
 			// A or X on an internal page's tile (Files): its page

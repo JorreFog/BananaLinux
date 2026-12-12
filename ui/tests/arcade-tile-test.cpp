@@ -30,7 +30,7 @@ static void writeFile(const std::string& path, const std::string& content)
 	std::ofstream(path) << content;
 }
 
-// the row's systems as the engine sees them: "nds arcade* gba files" (* a group's tile; the collections left out)
+// the row's systems as the engine sees them: "nds arcade* gba storeapps" (* a group's tile; the collections left out)
 static std::string row(banana::Library& lib)
 {
 	std::string r;
@@ -78,7 +78,7 @@ int main(int argc, char** argv)
 		banana::Library lib(root + "/systems.conf", roms, data, root + "/assets");
 		lib.scan();
 		// the home row: one Arcade tile where Arcade was (CPS-2 has no games: not on the row, not in the tile)
-		check(row(lib) == "nds arcade* gba files", "the home row is \"" + row(lib) + "\", not \"nds arcade* gba files\"");
+		check(row(lib) == "nds arcade* gba storeapps", "the home row is \"" + row(lib) + "\", not \"nds arcade* gba storeapps\"");
 		const int tile = place(lib, "arcade", true);
 		check(tile == 1, "the Arcade tile isn't where Arcade was");
 		if (tile < 0) { fs::remove_all(root); return 1; }
@@ -175,7 +175,7 @@ int main(int argc, char** argv)
 	{
 		banana::Library lib(root + "/systems.conf", roms, data, root + "/assets");
 		lib.scan();
-		check(row(lib) == "nds arcade neogeo cps1 gba files", "With the systems: the row is \"" + row(lib) + "\"");
+		check(row(lib) == "nds arcade neogeo cps1 gba storeapps", "With the systems: the row is \"" + row(lib) + "\"");
 		check(lib.enterGroup(1) < 0 && lib.openGroup().empty(), "With the systems: Arcade opened as a group");
 	}
 	fs::remove_all(root);

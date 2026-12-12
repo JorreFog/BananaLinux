@@ -29,6 +29,7 @@ namespace rnds
 		std::string time;		// "86h 12m"
 		bool fav = false;
 		bool app = false;			// the system is one app (the theme's systems.cfg says "[app]"): A on its tile starts it
+		bool apps = false;			// Banana: the Apps tile, its list the apps (no favourites, no game page)
 		bool hasResume = false;		// a game to show on the "last played" chip
 		std::string resumeEyebrow;	// "Last played"
 		std::string resumeTitle;
@@ -40,6 +41,8 @@ namespace rnds
 	{
 		std::string title;
 		std::string sub;		// bubble subtitle: "Role-playing · 2009"
+		std::string genre, year;	// its details (gamelist.xml: the scrape's, the user's): "Sports", "2005"; "" unknown
+		std::string developer, publisher, players, esrb;	// "Vicarious Visions", "Activision", "2", "E"
 		std::string plays;		// top screen stats: "14", "Yesterday", "22h 10m"
 		std::string last;
 		std::string time;
@@ -58,6 +61,8 @@ namespace rnds
 		std::string marquee;	// the game's logo, or a DS game's own icon (a layout theme's "marquee"); "" without one
 		std::string icon;		// what a cartridge with none of the art above shows on a plain label instead of
 								// staying empty: a 32x32 pixel icon, its system's (a tool, an app, a game nobody scraped)
+		Color accent;			// its system's colour; an app on the Apps tile its own (the tile it had on the row)
+		bool tool = false;		// a tool among the games (PICO-8's Splore): a layout theme may show it as an app
 		int achA = 0, achB = 0;	// unlocked / total
 		std::string achLabel;	// "28 / 50 achievements" (lower case; drawn upper)
 		bool fav = false;
@@ -164,6 +169,9 @@ namespace rnds
 	// light by contrast with that colour (accentTextMode 0, Auto), or always dark (1) or light (2); the second line
 	// (a sublabel, a value) is the surface's own hue darkened or lightened towards the ink until it reads (4.5:1)
 	extern int accentTextMode;
+	// Settings > Look & sound > Home row > Endless row: the home row goes round (the last system then the first), else
+	// it has two ends. Off also stops a layout theme's wrap and loop on the home row
+	extern bool endlessHome;
 	inline int accentTextModeOf(const std::string& v) { return v == "dark" ? 1 : v == "light" ? 2 : 0; }	// settings.conf's accent_text
 	uint32_t inkOn(uint32_t rgb);					// 0x17161c or 0xffffff
 	uint32_t subInkOn(uint32_t rgb);

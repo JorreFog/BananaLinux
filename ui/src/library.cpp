@@ -105,7 +105,7 @@ namespace banana
 	// the order a list is in: the sort title where there is one, else the title, without case
 	static std::string sortKey(const Game& g) { return lower(g.sort.empty() ? g.title : g.sort); }
 
-	struct GlEntry { std::string name, sortname, genre, date, image, thumb, cart, boxback, marquee; };
+	struct GlEntry { std::string name, sortname, genre, date, image, thumb, cart, boxback, marquee, developer, publisher, players, esrb; };
 
 	static std::string xmlText(const std::string& block, const char* tag)
 	{
@@ -128,6 +128,8 @@ namespace banana
 		return trim(r);
 	}
 
+	// file: the folder's gamelist.xml, or another list in the same form whose paths are the folder's too (a port's
+	// gameinfo.xml); entries already in out are kept
 	static void readGamelistFile(const std::string& dir, const std::string& file, std::map<std::string, GlEntry>& out, bool fallback)
 	{
 		std::ifstream f(file);
@@ -156,6 +158,7 @@ namespace banana
 			e.name = xmlText(b, "name"); e.sortname = xmlText(b, "sortname"); e.genre = xmlText(b, "genre"); e.date = xmlText(b, "releasedate");
 			e.image = rel(xmlText(b, "image")); e.thumb = rel(xmlText(b, "thumbnail"));
 			e.cart = rel(xmlText(b, "cartridge")); e.boxback = rel(xmlText(b, "boxback")); e.marquee = rel(xmlText(b, "marquee"));
+			e.developer = xmlText(b, "developer"); e.publisher = xmlText(b, "publisher"); e.players = xmlText(b, "players"); e.esrb = xmlText(b, "esrb");
 			if (!fallback) { out[path] = std::move(e); continue; }
 			auto it = out.find(path);
 			if (it == out.end()) { out.emplace(std::move(path), std::move(e)); continue; }
@@ -742,6 +745,12 @@ namespace banana
 		// this is a change the menu hears (its watches are installed before this read), or sd2RootAppeared() names it.
 		std::vector<std::string> rootList = roots();
 		scannedRoots = rootList;
+		// the Apps tile: what systems.cfg marks [app], the menu's own pages (Files, Bshare) and the Store's apps
+		Shelf apps;
+		apps.apps = true;
+		apps.order = 1 << 22;
+		apps.def.id = "storeapps"; apps.def.name = "Apps"; apps.def.maker = "Apps & tools";
+		auto isApp = [this](const SystemDef& d) { return lookOf(d.id).app || d.id == "storeapps" || d.run.compare(0, 7, "banana:") == 0; };
 		for (auto& def : defs)
 		{
 			if (hidden.count(def.id)) continue;
@@ -779,6 +788,9 @@ namespace banana
 						g.genre = trim(cut == std::string::npos ? genre : genre.substr(0, cut));
 						const std::string& d = it->second.date;
 						if (d.size() >= 4 && d.compare(0, 4, "0000") && std::all_of(d.begin(), d.begin() + 4, ::isdigit)) g.year = d.substr(0, 4);
+						g.developer = trim(it->second.developer); g.publisher = trim(it->second.publisher);
+						g.players = trim(it->second.players); g.esrb = trim(it->second.esrb);
+						if (g.esrb == "NOT RATED" || g.esrb == "RP") g.esrb.clear();	// (no rating to show)
 						g.box = exists(it->second.thumb) ? it->second.thumb : (exists(it->second.image) ? it->second.image : "");
 						if (exists(it->second.cart)) g.cart = it->second.cart;
 						if (exists(it->second.boxback)) g.label = it->second.boxback;
@@ -792,8 +804,25 @@ namespace banana
 						if (std::string mq = media.find(dir, "marquee", stem); !mq.empty()) g.marquee = mq;
 					}
 					if (g.box.empty()) g.box = media.find(dir, "box", stem);
-					// A PICO-8 PNG cart carries its own label when no cover was supplied.
-					if (g.box.empty() && base.size() > 7 && lower(base.substr(base.size() - 7)) == ".p8.png") g.box = g.path;
+					// a PICO-8 cart is a picture itself (its label on a cartridge): its art when nothing else is
+					if (g.box.empty() && lower(base).size() > 7 && lower(base).compare(base.size() - 7, 7, ".p8.png") == 0) g.box = g.path;
+					// PICO-8's Splore (an empty Splore.p8 opens its cart browser): a tool, not a game. Its picture is PICO-8's
+					// own icon from the owner's copy beside pico8_64 (PICO-8's license: not ours to ship), else our pixel globe
+					if (def.id == "pico-8" && lower(stem) == "splore")
+					{
+						std::string own = dir + "/lexaloffle-pico8.png";
+						g.toolIcon = exists(own) ? own : assets + "/splore.png";
+						if (g.box.empty()) g.box = g.toolIcon;
+						if (g.marquee.empty()) g.marquee = g.toolIcon;
+					}
+					// PortMaster's own entry: a tool too, its picture PortMaster's app icon (the ship and "PM", from its
+					// release's trimui/icon.png, MIT, cropped to the tile)
+					if (def.id == "ports" && rel == "PortMaster.sh")
+					{
+						g.toolIcon = assets + "/portmaster.png";
+						if (g.box.empty()) g.box = g.toolIcon;
+						if (g.marquee.empty()) g.marquee = g.toolIcon;
+					}
 					if (g.cart.empty()) g.cart = media.find(dir, "cart", stem);
 					if (g.label.empty()) g.label = media.find(dir, "label", stem);
 					// a source picked for a screen (the game's, its system's, all games'): its cover from
@@ -853,9 +882,29 @@ namespace banana
 			// on the home row with something to start in it. PortMaster's own entry counts: it is what gets ports, and
 			// with it left out, deleting the last port took PortMaster off the row too (reachable again only through
 			// Shown systems > Ports > Always; QA 2026-10-26). Shown systems > Ports > Hidden takes it off
+			if (isApp(def))
+			{
+				// one entry for an app always there with nothing in its folder (a card's own systems.conf, the host's tests)
+				if (sh.games.empty() && def.always)
+				{
+					Game g;
+					g.title = def.name.empty() ? def.id : def.name;
+					g.rel = g.title + ".app"; g.path = folderPath(romRoot, def.folder) + "/" + g.rel;
+					sh.games.push_back(g);
+				}
+				if (appsTile)
+				{
+					for (auto& g : sh.games) { apps.games.push_back(g); apps.appDefs.push_back(def); }
+					continue;
+				}
+				// (Apps: With the systems: the app's own tile on the row, as upstream's Banana has it)
+				if (!sh.games.empty()) shelves.push_back(sh);
+				continue;
+			}
 			bool launchable = !sh.games.empty();
 			if (launchable || (!kids && (def.always || mode == "show"))) shelves.push_back(sh);
 		}
+		if (!apps.games.empty()) shelves.push_back(apps);
 		arrange();
 		if (lib >= (int)shelves.size()) lib = 0;
 	}
@@ -927,54 +976,45 @@ namespace banana
 	void Library::arrange()
 	{
 		shelves.erase(std::remove_if(shelves.begin(), shelves.end(), [](const Shelf& s) { return s.favorites; }), shelves.end());
-		// the configured order, favourite systems first
+		// the configured order, favourite systems first, the Apps tile last
 		std::stable_sort(shelves.begin(), shelves.end(), [this](const Shelf& a, const Shelf& b)
 		{
+			if (a.apps != b.apps) return b.apps;
 			int fa = (int)favSystems.count(a.def.id), fb = (int)favSystems.count(b.def.id);
 			return fa != fb ? fa > fb : a.order < b.order;
 		});
-		// Favorites: a collection after the systems (its place among them as a favourite itself), when not empty
-		Shelf fav;
-		fav.favorites = true;
-		fav.order = 1 << 20;
-		fav.def.id = "favorites"; fav.def.name = "Favorites"; fav.def.maker = "Collection";
-		for (int s = 0; s < (int)shelves.size(); s++)
-			for (auto& g : shelves[s].games)
-				if (g.fav) { fav.games.push_back(g); fav.sysOf.push_back(s); }
-		std::sort(fav.games.begin(), fav.games.end(), [](const Game& a, const Game& b) { return sortKey(a) < sortKey(b); });
-		// sysOf follows the sort: find each game's system again by its path
-		for (size_t k = 0; k < fav.games.size(); k++)
+		// the collections, first on the row: Search (while there is a query), Recently played, Favorites. Their games
+		// point into the systems (sysOf), which move along by as many collections as go before them
+		std::vector<Shelf> front;
+		if (!query.empty())
+		{
+			// Search: the games of every system whose name (or file name) has each of its words, case aside
+			std::vector<SearchWord> words = searchWords(query);
+			Shelf srch;
+			srch.favorites = srch.search = true;
+			srch.def.id = "search"; srch.def.name = "Search"; srch.def.maker = "\u201c" + query + "\u201d";
 			for (int s = 0; s < (int)shelves.size(); s++)
 			{
-				bool in = false;
-				for (auto& root : roots())
-				{
-					std::string d = folderPath(root, shelves[s].def.folder) + "/";
-					if (fav.games[k].path.compare(0, d.size(), d) == 0) { in = true; break; }
-				}
-				if (in) { fav.sysOf[k] = s; break; }
+				if (shelves[s].apps) continue;
+				for (auto& g : shelves[s].games)
+					if (searchMatch(g, words)) { srch.games.push_back(g); srch.sysOf.push_back(s); }
 			}
-		if (!fav.games.empty())
-		{
-			// after the favourite systems when the collection is starred itself, else at the end
-			size_t at = shelves.size();
-			if (favSystems.count("favorites"))
-				for (at = 0; at < shelves.size() && favSystems.count(shelves[at].def.id); at++) {}
-			// the systems from there on move one along: sysOf follows them (else a favourite launched with the
-			// shelf before its own system's emulator, and its plays were kept under "favorites/")
-			for (int& s : fav.sysOf) if (s >= (int)at) s++;
-			shelves.insert(shelves.begin() + (long)at, fav);
+			std::vector<size_t> ix(srch.games.size());
+			for (size_t k = 0; k < ix.size(); k++) ix[k] = k;
+			std::stable_sort(ix.begin(), ix.end(), [&](size_t a, size_t b) { return sortKey(srch.games[a]) < sortKey(srch.games[b]); });
+			Shelf sorted = srch;
+			for (size_t k = 0; k < ix.size(); k++) { sorted.games[k] = srch.games[ix[k]]; sorted.sysOf[k] = srch.sysOf[ix[k]]; }
+			front.push_back(sorted);
 		}
-		// Recently played: the last games played on any system, newest first, a collection at the end of the shelf (one L
-		// from the first system; at the end, so the systems' places, and the menu's saved one, don't move)
 		{
+			// Recently played: the last games played on any system, newest first; where the row starts
 			Shelf rec;
 			rec.favorites = rec.recent = true;
 			rec.order = 1 << 21;
 			rec.def.id = "recently-played"; rec.def.name = "Recently played"; rec.def.maker = "Collection";
 			std::vector<std::pair<time_t, std::pair<int, size_t>>> played;	// last play, (system, game)
 			for (int s = 0; s < (int)shelves.size(); s++)
-				if (!shelves[s].favorites)
+				if (!shelves[s].apps)
 					for (size_t i = 0; i < shelves[s].games.size(); i++)
 						if (shelves[s].games[i].last > 0) played.push_back({ shelves[s].games[i].last, { s, i } });
 			std::sort(played.begin(), played.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
@@ -983,32 +1023,25 @@ namespace banana
 				rec.games.push_back(shelves[played[k].second.first].games[played[k].second.second]);
 				rec.sysOf.push_back(played[k].second.first);
 			}
-			if (!rec.games.empty()) shelves.push_back(rec);
+			if (!rec.games.empty()) front.push_back(rec);
 		}
-		// Search: first on the shelf while there is a query, the games of every system whose name (or file name) has each
-		// of its words, case aside
-		if (!query.empty())
 		{
-			std::vector<SearchWord> words = searchWords(query);
-			Shelf srch;
-			srch.favorites = srch.search = true;
-			srch.def.id = "search"; srch.def.name = "Search"; srch.def.maker = "\u201c" + query + "\u201d";
+			// Favorites: the starred games of every system, by name
+			Shelf fav;
+			fav.favorites = true;
+			fav.order = 1 << 20;
+			fav.def.id = "favorites"; fav.def.name = "Favorites"; fav.def.maker = "Collection";
+			std::vector<std::pair<Game, int>> fs;
 			for (int s = 0; s < (int)shelves.size(); s++)
-			{
-				if (shelves[s].favorites) continue;
-				for (auto& g : shelves[s].games)
-				{
-					if (searchMatch(g, words)) { srch.games.push_back(g); srch.sysOf.push_back(s + 1); }	// (+1: the systems move one along)
-				}
-			}
-			std::vector<size_t> ix(srch.games.size());
-			for (size_t k = 0; k < ix.size(); k++) ix[k] = k;
-			std::stable_sort(ix.begin(), ix.end(), [&](size_t a, size_t b) { return sortKey(srch.games[a]) < sortKey(srch.games[b]); });
-			Shelf sorted = srch;
-			for (size_t k = 0; k < ix.size(); k++) { sorted.games[k] = srch.games[ix[k]]; sorted.sysOf[k] = srch.sysOf[ix[k]]; }
-			for (auto& sh : shelves) if (sh.favorites) for (int& s : sh.sysOf) s++;
-			shelves.insert(shelves.begin(), sorted);
+				if (!shelves[s].apps)
+					for (auto& g : shelves[s].games)
+						if (g.fav) fs.push_back({ g, s });
+			std::stable_sort(fs.begin(), fs.end(), [](const auto& a, const auto& b) { return sortKey(a.first) < sortKey(b.first); });
+			for (auto& f : fs) { fav.games.push_back(f.first); fav.sysOf.push_back(f.second); }
+			if (!fav.games.empty()) front.push_back(fav);
 		}
+		for (auto& c : front) for (int& s : c.sysOf) s += (int)front.size();
+		shelves.insert(shelves.begin(), front.begin(), front.end());
 		if (lib >= (int)shelves.size()) lib = 0;
 		groupRows();
 		changed = false;
@@ -1151,13 +1184,14 @@ namespace banana
 	{
 		int sys = -1;
 		Game* g = sourceOf(lib, game, &sys);
-		return g && sys >= 0 ? shelves[sys].def.id + "/" + g->rel : "";
+		return g && sys >= 0 ? systemOf(game).id + "/" + g->rel : "";	// (an app on the Apps tile: its own system's)
 	}
 
 	const SystemDef& Library::systemOf(int game) const
 	{
 		const Shelf& sh = shelves[lib];
 		if (sh.favorites && game >= 0 && game < (int)sh.sysOf.size()) return shelves[sh.sysOf[game]].def;
+		if (sh.apps && game >= 0 && game < (int)sh.appDefs.size()) return sh.appDefs[game];
 		return sh.def;
 	}
 
@@ -1166,8 +1200,9 @@ namespace banana
 		int sys = lib;
 		Game* g = sourceOf(lib, game, &sys);
 		if (!g) return;
-		if (!countApps && playtimeApp(shelves[sys].def.id, g->rel)) return;	// (#348: nothing written, not even the last play)
-		Stat& st = stats[shelves[sys].def.id + "/" + g->rel];
+		const std::string sid = systemOf(game).id;
+		if (!countApps && playtimeApp(sid, g->rel)) return;	// (#348: nothing written, not even the last play)
+		Stat& st = stats[sid + "/" + g->rel];
 		if (seconds >= 5)	// a start that failed straight away isn't a play
 		{
 			st.plays++;
@@ -1190,6 +1225,21 @@ namespace banana
 		return best >= 0 ? best : (s.games.empty() ? -1 : 0);
 	}
 
+	// a system's colour: its look's, else its maker's, else blue
+	rnds::Color Library::accentOf(const SystemDef& d) const
+	{
+		Look look = lookOf(d.id);
+		if (look.hasAccent) return look.accent;
+		auto mk = looks.find("@" + lower(!d.maker.empty() ? d.maker : look.maker));
+		if (mk != looks.end()) return mk->second.accent;
+		if (!d.group.empty())
+		{
+			auto m2 = looks.find("@" + lower(look.maker));	// (a group's maker line is its systems' makers)
+			if (m2 != looks.end()) return m2->second.accent;
+		}
+		return rnds::Color::hex(0x3d8ec4);
+	}
+
 	rnds::SysInfo Library::system(int i)
 	{
 		rnds::SysInfo r;
@@ -1204,19 +1254,10 @@ namespace banana
 		r.id = lookId;
 		r.name = s.def.name.empty() ? s.def.id : s.def.name;
 		r.maker = !s.def.maker.empty() ? s.def.maker : look.maker;
-		r.accent = look.hasAccent ? look.accent : rnds::Color::hex(0x3d8ec4);
-		if (!look.hasAccent)
-		{
-			auto mk = looks.find("@" + lower(r.maker));
-			if (mk != looks.end()) r.accent = mk->second.accent;
-		}
-		if (!s.group.empty() && !look.hasAccent)
-		{
-			auto mk = looks.find("@" + lower(look.maker));	// (its maker line is its systems' makers)
-			if (mk != looks.end()) r.accent = mk->second.accent;
-		}
+		r.accent = accentOf(s.def);
 		r.icon = themedIcon(lookId, look.icon);	// a user theme's own icon for the system (theme.h)
 		r.app = look.app;
+		r.apps = s.apps;
 		r.games = (int)s.games.size();
 		long secs = 0;
 		for (auto& g : s.games) { if (g.plays > 0) r.played++; secs += g.seconds; }
@@ -1224,7 +1265,7 @@ namespace banana
 		r.fav = favSystems.count(s.def.id) > 0;
 		// (one of the menu's own pages, as Files: never played, so no "Not played yet" chip for its one entry, nor "Last
 		// played: Files"; X on it opens the page as A does)
-		int res = s.def.run.compare(0, 7, "banana:") == 0 ? -1 : resumeIndex(s);
+		int res = s.apps || s.def.run.compare(0, 7, "banana:") == 0 ? -1 : resumeIndex(s);
 		if (res >= 0)
 		{
 			const Game& g = s.games[res];
@@ -1257,6 +1298,8 @@ namespace banana
 		const Game& g = shelves[lib].games[i];
 		r.title = g.title;
 		r.sub = !g.genre.empty() && !g.year.empty() ? g.genre + " · " + g.year : (!g.genre.empty() ? g.genre : (!g.year.empty() ? g.year : systemOf(i).name));
+		r.genre = g.genre; r.year = g.year;
+		r.developer = g.developer; r.publisher = g.publisher; r.players = g.players; r.esrb = g.esrb;
 		r.plays = std::to_string(g.plays);
 		r.last = relDay(g.last);
 		r.time = fmtTime(g.seconds);
@@ -1276,6 +1319,21 @@ namespace banana
 			if (dsCartIcons) r.cartArt = romIconCover(dataDir, g.path);	// ("" without an icon: the art, as before)
 		}
 		r.icon = themedIcon(systemOf(i).id, lookOf(systemOf(i).id).icon);
+		r.accent = accentOf(systemOf(i));
+		if (!g.toolIcon.empty()) { r.tool = true; r.icon = g.toolIcon; }
+		// an app from the Store (an entry of the Apps system, storeapps): its own icon, the one the Store gave its entry
+		// (eReaderDS's icon.png), not the Apps tile's (the Glass themes' four squares)
+		const bool storeApp = systemOf(i).id == "storeapps";
+		if (storeApp && !g.box.empty()) r.icon = g.box;
+		// an app on the Apps tile with an icon from the theme (the Glass themes' reader): that icon as its picture, over
+		// the one the app brings (eReaderDS's icon.png), so the tile keeps the theme's look
+		if (lib < (int)shelves.size() && shelves[lib].apps && !r.tool && !storeApp && !themedIcon(systemOf(i).id, "").empty())
+		{
+			r.cart.clear(); r.label.clear(); r.marquee.clear();
+			r.box = r.icon;
+		}
+		// an app on the Apps tile with no picture of its own (Files, Bshare, Poketool...): its icon as its picture
+		if (lib < (int)shelves.size() && shelves[lib].apps && r.box.empty() && r.cart.empty() && r.label.empty() && r.marquee.empty()) r.box = r.icon;
 		// what the emulator last said of its RetroAchievements (the block is left out until a game has said so)
 		if (g.achB > 0)
 		{
@@ -1411,7 +1469,7 @@ namespace banana
 
 	void Library::toggleSystemFav(int sys)
 	{
-		if (sys < 0 || sys >= (int)shelves.size()) return;
+		if (sys < 0 || sys >= (int)shelves.size() || shelves[sys].apps) return;	// (the Apps tile stays last)
 		const std::string& id = shelves[sys].def.id;
 		if (!favSystems.erase(id)) favSystems.insert(id);
 		saveFavs();
@@ -1421,6 +1479,7 @@ namespace banana
 	void Library::toggleGameFav(int game)
 	{
 		int sys = lib;
+		if (lib >= 0 && lib < (int)shelves.size() && shelves[lib].apps) return;	// (an app: no favourite, it's on the Apps tile)
 		Game* g = sourceOf(lib, game, &sys);
 		if (!g) return;
 		std::string key = shelves[sys].def.id + "/" + g->rel;
@@ -1449,7 +1508,8 @@ namespace banana
 		// first, as the bar keeps the hints that fit in order: in Russian SELECT's came first and START's was left out
 		// (bug hunt 0.5.1.1 BUG-ui-10), and a player who can't find Settings can't find anything else either
 		if (!library) r.push_back({ "START", "Settings" });
-		if (library && game >= 0 && game < gameCount()) r.push_back({ "X", "Options" });	// (the game page: a DS game's emulator and shader, any game's name)
+		// (the game page: a DS game's emulator and shader, any game's name; not an app's, nor with Parental controls on)
+		if (library && game >= 0 && game < gameCount() && !(lib < (int)shelves.size() && shelves[lib].apps)) r.push_back({ "X", "Options" });
 		r.push_back({ "SELECT", "Search" });
 		return r;
 	}
