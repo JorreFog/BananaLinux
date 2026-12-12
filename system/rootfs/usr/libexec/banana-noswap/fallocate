@@ -1,0 +1,29 @@
+#!/bin/sh
+# On BananaOS kernels without swap (CONFIG_SWAP unset), refuse .banana_swapfile preallocation
+# so BananaBrowser does not wastefully write 512 MB to SD on every launch.
+for a in "$@"; do
+    case "$a" in
+        .banana_swapfile|*/.banana_swapfile) exit 1 ;;
+    esac
+done
+SELF=$(cd "$(dirname "$0")" && pwd -P)
+NEW_PATH=
+SEP=
+REST=$PATH
+while :; do
+    case "$REST" in
+        *:*) d=${REST%%:*}; REST=${REST#*:}; MORE=1 ;;
+        *)   d=$REST; MORE=0 ;;
+    esac
+    SKIP=0
+    if [ -n "$d" ] && [ -d "$d" ]; then
+        dp=$(cd "$d" 2>/dev/null && pwd -P)
+        [ "$dp" = "$SELF" ] && SKIP=1
+    fi
+    if [ "$SKIP" = 0 ]; then
+        NEW_PATH="${NEW_PATH}${SEP}${d}"
+        SEP=:
+    fi
+    [ "$MORE" = 1 ] || break
+done
+PATH="$NEW_PATH" exec fallocate "$@"

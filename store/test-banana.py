@@ -7,7 +7,10 @@ a remove leaves the shelf's folder and a port of the same name alone, and that t
 (/data/store/hidden-systems) and an install puts it back.
   python3 store/test-banana.py <rocknixds-store, with BananaOS's patches> [compiled BananaOS Store UI]
 The UI (built with -DBANANA, headless) is also run once: leaving while a refresh is running must not wait for it."""
+import errno
 import hashlib
+import importlib.machinery
+import importlib.util
 import io
 import json
 import os
@@ -799,6 +802,334 @@ print("RESULT installed " + ver)
         run("refresh")
         o = run("install", "pocketnative")
         check("DONE" not in o, "a BananaOS before 0.6.0 (no setup installer) can't install it: " + o.strip().splitlines()[-1])
+
+        # BananaBrowser (belzerra/BananaBrowser): dual-screen WPE WebKit browser, installed into
+        # /data/roms/ports/BananaBrowser (matching its bundled WPE/fontconfig/Mesa paths) with its tile on the Apps
+        # shelf, userdata/ kept across updates and removes, and Debian xkb relative symlinks in its zip.
+        def add_zip_symlink(zf, name, target):
+            zi = zipfile.ZipInfo(name)
+            zi.create_system = 3
+            zi.external_attr = (0o120777 << 16)
+            zf.writestr(zi, target)
+
+        def make_bb_zip(ver, evil_link=False):
+            p = os.path.join(t, "dl", "v" + ver, "BananaBrowser-%s-RGDS.zip" % ver)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with zipfile.ZipFile(p, "w") as zf:
+                zf.writestr("BananaBrowser.sh", '#!/bin/sh\nexec "$(dirname "$0")/BananaBrowser/launch.sh" "$@"\n')
+                zf.writestr("BananaBrowser/BananaBrowser", "bb-%s\n" % ver)
+                zf.writestr("BananaBrowser/launch.sh", "#!/bin/sh\necho bb %s\n" % ver)
+                zf.writestr("BananaBrowser/gst-plugin-scanner", "gst\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEWebProcess", "#!/bin/sh\nexec /data/roms/ports/BananaBrowser/wpe-exec/WPEWebProcess.bin\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEWebProcess.bin", "wpe-web\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEGPUProcess", "#!/bin/sh\nexec /data/roms/ports/BananaBrowser/wpe-exec/WPEGPUProcess.bin\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPEGPUProcess.bin", "wpe-gpu\n")
+                zf.writestr("BananaBrowser/wpe-exec/WPENetworkProcess", "wpe-net\n")
+                zf.writestr("BananaBrowser/xkb/rules/base", "xkb-base\n")
+                zf.writestr("BananaBrowser/xkb/rules/base.lst", "xkb-base-lst\n")
+                zf.writestr("BananaBrowser/xkb/rules/base.xml", "xkb-base-xml\n")
+                add_zip_symlink(zf, "BananaBrowser/xkb/rules/xorg", "base")
+                add_zip_symlink(zf, "BananaBrowser/xkb/rules/xorg.lst", "base.lst")
+                add_zip_symlink(zf, "BananaBrowser/xkb/rules/xorg.xml", "base.xml")
+                if evil_link:
+                    add_zip_symlink(zf, "BananaBrowser/evil", "../../outside")
+                zf.write(os.path.join(HERE, "apps/bananabrowser/icon.png"), "BananaBrowser/icon.png")
+            return p
+
+        bb002 = make_bb_zip("0.0.2")
+        bb_api = os.path.join(t, "api", "belzerra", "BananaBrowser.json")
+        os.makedirs(os.path.dirname(bb_api), exist_ok=True)
+        bb_rels = [{"tag_name": "v0.0.2", "body": "BananaBrowser v0.0.2", "assets": [
+            {"name": os.path.basename(bb002), "size": os.path.getsize(bb002),
+             "digest": "sha256:" + hashlib.sha256(open(bb002, "rb").read()).hexdigest()}]}]
+        with open(bb_api, "w") as f:
+            json.dump(bb_rels, f)
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0.2\n")
+        env["RNDS_STORE_DEVICE"] = "rgds-plus"
+        run("refresh")
+        check(row("bananabrowser")[5:8] == ["", "0.0.2", "unsupported"],
+              "list: BananaBrowser gated off RG DS Plus until 1 GB hardware validation: %s" % row("bananabrowser")[5:8])
+
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0.1\n")
+        env["RNDS_STORE_DEVICE"] = "rgds"
+        run("refresh")
+        check(row("bananabrowser")[5:8] == ["", "0.0.2", "needs-0.6.0.2"],
+              "list: BananaBrowser gated on BananaOS 0.6.0.1: %s" % row("bananabrowser")[5:8])
+        o = run("install", "bananabrowser")
+        check("FAIL Needs BananaOS 0.6.0.2" in o, "BananaOS 0.6.0.1 refused for BananaBrowser: " + o.strip().splitlines()[-1])
+
+        with open(root + "/etc/banana/version", "w") as f:
+            f.write("0.6.0.2\n")
+        run("refresh")
+        check(os.path.exists(root + "/data/store/data/media/bananabrowser/icon.raw")
+              and os.path.exists(root + "/data/store/data/media/bananabrowser/shot.raw"),
+              "BananaBrowser icon and screenshot decoded for Store UI")
+        check(row("bananabrowser")[5:8] == ["", "0.0.2", "install"],
+              "list: BananaBrowser 0.0.2 offered on RG DS: %s" % row("bananabrowser")[5:8])
+        o = run("install", "bananabrowser")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.2", "install BananaBrowser 0.0.2: " + o.strip().splitlines()[-1])
+        bbd = root + "/data/roms/ports/BananaBrowser"
+        bb_tile = root + "/data/store/tiles/BananaBrowser.sh"
+        check(os.path.isfile(bbd + "/BananaBrowser") and open(bbd + "/VERSION").read().strip() == "0.0.2",
+              "BananaBrowser 0.0.2 installed in /data/roms/ports/BananaBrowser with VERSION")
+        check(all(os.access(os.path.join(bbd, p), os.X_OK) for p in (
+            "BananaBrowser", "launch.sh", "gst-plugin-scanner",
+            "wpe-exec/WPEWebProcess", "wpe-exec/WPEWebProcess.bin",
+            "wpe-exec/WPEGPUProcess", "wpe-exec/WPEGPUProcess.bin",
+            "wpe-exec/WPENetworkProcess")),
+            "BananaBrowser binaries and WPE helpers are executable")
+        check(open(bbd + "/xkb/rules/xorg").read() == "xkb-base\n"
+              and open(bbd + "/xkb/rules/xorg.lst").read() == "xkb-base-lst\n"
+              and open(bbd + "/xkb/rules/xorg.xml").read() == "xkb-base-xml\n",
+              "BananaBrowser xkb relative symlinks extracted cleanly")
+        bb_tile_text = open(bb_tile).read() if os.path.exists(bb_tile) else ""
+        check("exec " in bb_tile_text and bbd + "/launch.sh" in bb_tile_text,
+              "BananaBrowser Apps shelf tile starts launch.sh")
+        gl = open(root + "/data/store/tiles/gamelist.xml").read()
+        check("<path>./BananaBrowser.sh</path>" in gl
+              and "<image>./images/bananabrowser-icon.png</image>" in gl
+              and os.path.isfile(root + "/data/store/tiles/images/bananabrowser-icon.png"),
+              "BananaBrowser entry and icon in Apps shelf gamelist.xml")
+
+        # User settings, bookmarks and cookies survive update and remove
+        os.makedirs(bbd + "/userdata", exist_ok=True)
+        with open(bbd + "/userdata/settings.ini", "w") as f:
+            f.write("ram_1gb=1\n")
+        with open(bbd + "/userdata/bookmarks.json", "w") as f:
+            f.write('[{"title":"BananaOS"}]\n')
+        with open(bbd + "/userdata/cookies.sqlite", "w") as f:
+            f.write("cookie-data\n")
+
+        # Unsafe zip symlink is rejected without disturbing the installed copy
+        bb_evil = make_bb_zip("0.0.3", evil_link=True)
+        bb_rels.insert(0, {"tag_name": "v0.0.3", "body": "BananaBrowser v0.0.3 bad", "assets": [
+            {"name": os.path.basename(bb_evil), "size": os.path.getsize(bb_evil),
+             "digest": "sha256:" + hashlib.sha256(open(bb_evil, "rb").read()).hexdigest()}]})
+        with open(bb_api, "w") as f:
+            json.dump(bb_rels, f)
+        run("refresh")
+        o = run("update", "bananabrowser")
+        check("FAIL Package damaged" in o and open(bbd + "/VERSION").read().strip() == "0.0.2",
+              "unsafe zip symlink rejected, keeping 0.0.2 intact: " + o.strip().splitlines()[-1])
+
+        # Valid update 0.0.2 -> 0.0.3 preserves userdata/
+        bb003 = make_bb_zip("0.0.3")
+        bb_rels[0]["assets"][0]["size"] = os.path.getsize(bb003)
+        bb_rels[0]["assets"][0]["digest"] = "sha256:" + hashlib.sha256(open(bb003, "rb").read()).hexdigest()
+        with open(bb_api, "w") as f:
+            json.dump(bb_rels, f)
+        run("refresh")
+        check(row("bananabrowser")[5:8] == ["0.0.2", "0.0.3", "update"],
+              "list: BananaBrowser 0.0.2 -> 0.0.3 update offered: %s" % row("bananabrowser")[5:8])
+        o = run("update", "bananabrowser")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.3", "update BananaBrowser 0.0.2 -> 0.0.3: " + o.strip().splitlines()[-1])
+        check(open(bbd + "/BananaBrowser").read() == "bb-0.0.3\n"
+              and open(bbd + "/VERSION").read().strip() == "0.0.3"
+              and open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n"
+              and open(bbd + "/userdata/bookmarks.json").read() == '[{"title":"BananaOS"}]\n'
+              and open(bbd + "/userdata/cookies.sqlite").read() == "cookie-data\n",
+              "BananaBrowser updated to 0.0.3 with userdata preserved")
+
+        # Remove leaves userdata/ behind; reinstall on RG DS restores app with userdata intact
+        o = run("remove", "bananabrowser")
+        check(o.strip().endswith("DONE") and not os.path.exists(bb_tile) and not os.path.exists(bbd + "/BananaBrowser"),
+              "remove BananaBrowser: tile and app binaries gone")
+        check(open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n"
+              and open(bbd + "/userdata/bookmarks.json").read() == '[{"title":"BananaOS"}]\n',
+              "remove BananaBrowser: userdata preserved")
+        env["RNDS_STORE_DEVICE"] = "rgds"
+        check(row("bananabrowser")[5:8] == ["", "0.0.3", "install"],
+              "list: BananaBrowser 0.0.3 offered on RG DS: %s" % row("bananabrowser")[5:8])
+        o = run("install", "bananabrowser")
+        check(o.strip().splitlines()[-1] == "DONE 0.0.3"
+              and open(bbd + "/userdata/settings.ini").read() == "ram_1gb=1\n",
+              "reinstall BananaBrowser on RG DS preserves userdata")
+        run("remove", "bananabrowser")
+
+        # Direct extract_zip() adversarial & exFAT fallback tests (POSIX + simulated exFAT EPERM + ENOSPC)
+        loader = importlib.machinery.SourceFileLoader("rnds_store_mod", os.path.join(share, "rocknixds-store"))
+        spec = importlib.util.spec_from_loader(loader.name, loader)
+        smod = importlib.util.module_from_spec(spec)
+        loader.exec_module(smod)
+
+        def make_adv_zip(name, entries):
+            zp = os.path.join(t, "adv-" + name + ".zip")
+            with zipfile.ZipFile(zp, "w") as zf:
+                for kind, path, payload in entries:
+                    if kind == "file":
+                        zi = zipfile.ZipInfo(path)
+                        zi.create_system = 3
+                        zi.external_attr = (0o100755 << 16) if payload == "EXEC" else (0o100644 << 16)
+                        zf.writestr(zi, payload)
+                    elif kind == "dir":
+                        zi = zipfile.ZipInfo(path if path.endswith("/") else path + "/")
+                        zi.create_system = 3
+                        zi.external_attr = (0o040755 << 16)
+                        zf.writestr(zi, "")
+                    elif kind == "link":
+                        add_zip_symlink(zf, path, payload)
+                    elif kind == "fifo":
+                        zi = zipfile.ZipInfo(path)
+                        zi.create_system = 3
+                        zi.external_attr = (0o010644 << 16)
+                        zf.writestr(zi, "")
+            return zp
+
+        # Positive: reverse-order chained symlinks + directory symlink containing a file symlink + executable symlink
+        pos_zip = make_adv_zip("pos", [
+            ("link", "pkg/a/link1", "link2"),
+            ("link", "pkg/a/link2", "base"),
+            ("link", "pkg/a/dirlink", "realdir"),
+            ("link", "pkg/a/via_dir", "dirlink/inner"),
+            ("link", "pkg/a/realdir/sublink", "inner"),
+            ("link", "pkg/a/runlink", "tool"),
+            ("file", "pkg/a/base", "chained-ok\n"),
+            ("file", "pkg/a/realdir/inner", "dir-inner-ok\n"),
+            ("file", "pkg/a/tool", "EXEC"),
+        ])
+        for mode_label, sym_err in (("POSIX", None), ("exFAT-EPERM", errno.EPERM)):
+            out_dir = os.path.join(t, "adv-out-" + mode_label)
+            orig_symlink = os.symlink
+            if sym_err is not None:
+                def fake_symlink(src, dst, _err=sym_err):
+                    raise OSError(_err, "simulated")
+                smod.os.symlink = fake_symlink
+            try:
+                smod.extract_zip(pos_zip, out_dir)
+                check(open(out_dir + "/pkg/a/link1").read() == "chained-ok\n"
+                      and open(out_dir + "/pkg/a/link2").read() == "chained-ok\n"
+                      and open(out_dir + "/pkg/a/dirlink/inner").read() == "dir-inner-ok\n"
+                      and open(out_dir + "/pkg/a/dirlink/sublink").read() == "dir-inner-ok\n"
+                      and open(out_dir + "/pkg/a/via_dir").read() == "dir-inner-ok\n"
+                      and os.access(out_dir + "/pkg/a/runlink", os.X_OK),
+                      "extract_zip (%s): chained, dir, nested, and exec symlinks" % mode_label)
+            finally:
+                smod.os.symlink = orig_symlink
+
+        # ENOSPC on os.symlink must NOT fall back to copying
+        enospc_dir = os.path.join(t, "adv-out-enospc")
+        orig_symlink = os.symlink
+        def fake_enospc(src, dst):
+            raise OSError(errno.ENOSPC, "No space left on device")
+        smod.os.symlink = fake_enospc
+        try:
+            enospc_raised = False
+            try:
+                smod.extract_zip(pos_zip, enospc_dir)
+            except OSError as e:
+                enospc_raised = (e.errno == errno.ENOSPC)
+            check(enospc_raised, "extract_zip: ENOSPC on os.symlink propagates instead of copy fallback")
+        finally:
+            smod.os.symlink = orig_symlink
+
+        # Negative cases: all must raise Fail("Package damaged") on both POSIX and simulated exFAT
+        neg_cases = [
+            ("abs-target", [("file", "pkg/a", "x"), ("link", "pkg/l", "/etc/passwd")]),
+            ("dotdot-target", [("file", "pkg/a", "x"), ("link", "pkg/l", "../../outside")]),
+            ("backslash-target", [("file", "pkg/a", "x"), ("link", "pkg/l", r"sub\a")]),
+            ("nul-target", [("file", "pkg/a", "x"), ("link", "pkg/l", "a\x00")]),
+            ("norm-bypass", [("dir", "pkg/real", ""), ("link", "pkg/./sub", "real"), ("file", "pkg/sub/pwned", "x")]),
+            ("dot-link-name", [("file", "pkg/a", "x"), ("link", ".", "pkg")]),
+            ("cycle-2", [("link", "pkg/l1", "l2"), ("link", "pkg/l2", "l1")]),
+            ("self-loop", [("link", "pkg/self", "self")]),
+            ("dangling", [("link", "pkg/dead", "missing")]),
+            ("ancestor-dot", [("file", "pkg/a/f", "x"), ("link", "pkg/a/loop", ".")]),
+            ("collide-file", [("file", "pkg/x", "x"), ("link", "pkg/x", "y"), ("file", "pkg/y", "y")]),
+            ("fifo-mode", [("fifo", "pkg/pipe", "")]),
+            ("oversized-link", [("file", "pkg/a", "x"), ("link", "pkg/big", "a" * 5000)]),
+        ]
+        for cname, entries in neg_cases:
+            nz = make_adv_zip("neg-" + cname, entries)
+            for mode_label, sym_err in (("POSIX", None), ("exFAT-EPERM", errno.EPERM)):
+                out_dir = os.path.join(t, "adv-neg-%s-%s" % (cname, mode_label))
+                orig_symlink = os.symlink
+                if sym_err is not None:
+                    def fake_symlink(src, dst, _err=sym_err):
+                        raise OSError(_err, "simulated")
+                    smod.os.symlink = fake_symlink
+                try:
+                    rejected = False
+                    try:
+                        smod.extract_zip(nz, out_dir)
+                    except smod.Fail as e:
+                        rejected = (str(e) == "Package damaged")
+                    check(rejected, "extract_zip (%s) rejects %s" % (mode_label, cname))
+                finally:
+                    smod.os.symlink = orig_symlink
+
+        # Decompression bomb & exFAT nested directory-symlink expansion bomb respect byte/file budgets
+        bomb_zip = make_adv_zip("bomb", [("file", "pkg/big", "A" * 4096)])
+        orig_max_bytes = smod._ZIP_MAX_BYTES
+        smod._ZIP_MAX_BYTES = 1024
+        try:
+            bomb_rej = False
+            try:
+                smod.extract_zip(bomb_zip, os.path.join(t, "adv-bomb"))
+            except smod.Fail as e:
+                bomb_rej = (str(e) == "Package damaged")
+            check(bomb_rej, "extract_zip rejects decompression bomb exceeding byte budget")
+        finally:
+            smod._ZIP_MAX_BYTES = orig_max_bytes
+
+        dir_bomb_zip = make_adv_zip("dir-bomb", [
+            ("file", "pkg/d/f", "B" * 600),
+            ("link", "pkg/l1", "d"),
+            ("link", "pkg/l2", "d"),
+        ])
+        smod._ZIP_MAX_BYTES = 1500
+        orig_symlink = os.symlink
+        def fake_eperm_bomb(src, dst):
+            raise OSError(errno.EPERM, "simulated exFAT")
+        smod.os.symlink = fake_eperm_bomb
+        try:
+            dbomb_rej = False
+            try:
+                smod.extract_zip(dir_bomb_zip, os.path.join(t, "adv-dir-bomb"))
+            except smod.Fail as e:
+                dbomb_rej = (str(e) == "Package damaged")
+            check(dbomb_rej, "extract_zip (exFAT-EPERM) rejects directory-symlink expansion bomb")
+        finally:
+            smod.os.symlink = orig_symlink
+            smod._ZIP_MAX_BYTES = orig_max_bytes
+
+        # Empty-directory nested symlink expansion bomb on exFAT respects file/dir count budget
+        empty_dir_entries = [("dir", "pkg/d0/d1/d2/d3/d4/d5/", "")]
+        for lvl in range(5):
+            base = "pkg/" + "/".join("d%d" % i for i in range(lvl + 1))
+            for k in range(3):
+                empty_dir_entries.append(("link", "%s/c%d" % (base, k), "d%d" % (lvl + 1)))
+        empty_bomb_zip = make_adv_zip("empty-dir-bomb", empty_dir_entries)
+        orig_max_files = smod._ZIP_MAX_FILES
+        smod._ZIP_MAX_FILES = 50
+        smod.os.symlink = fake_eperm_bomb
+        try:
+            ebomb_rej = False
+            try:
+                smod.extract_zip(empty_bomb_zip, os.path.join(t, "adv-empty-dir-bomb"))
+            except smod.Fail as e:
+                ebomb_rej = (str(e) == "Package damaged")
+            check(ebomb_rej, "extract_zip (exFAT-EPERM) rejects empty-directory symlink expansion bomb")
+        finally:
+            smod.os.symlink = orig_symlink
+            smod._ZIP_MAX_FILES = orig_max_files
+
+        # Pre-existing escaping symlink in destination directory is rejected without creating nested dirs outside
+        pre_dir = os.path.join(t, "adv-preexist")
+        outside_dir = os.path.join(t, "adv-outside")
+        os.makedirs(pre_dir, exist_ok=True)
+        os.makedirs(outside_dir, exist_ok=True)
+        os.symlink(outside_dir, os.path.join(pre_dir, "pkg"))
+        pre_zip = make_adv_zip("preexist", [("file", "pkg/created_outside/pwned", "nope")])
+        pre_rej = False
+        try:
+            smod.extract_zip(pre_zip, pre_dir)
+        except smod.Fail as e:
+            pre_rej = (str(e) == "Package damaged")
+        check(pre_rej and not os.path.exists(os.path.join(outside_dir, "created_outside")),
+              "extract_zip rejects pre-existing escaping symlink without creating directories outside destination")
+
         # the Store's own tile and the Apps shelf are never taken off the menu, whatever a catalog says
         cat = json.load(open(os.path.join(share, "catalog.json")))
         cat["apps"].append({"id": "shelf", "name": "Apps", "builtin": {"system": "storeapps"}})

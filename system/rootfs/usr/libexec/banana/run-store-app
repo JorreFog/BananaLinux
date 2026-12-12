@@ -6,10 +6,38 @@
 export HOME=/data/home XDG_DATA_HOME=/data/home/.local/share XDG_CONFIG_HOME=/data/home/.config XDG_RUNTIME_DIR=/run
 mkdir -p $XDG_DATA_HOME $XDG_CONFIG_HOME
 export SDL_KMSDRM_FIRST=${BANANA_TOP:-DSI-2} TERM=linux
+# BananaOS kernels have no swap (CONFIG_SWAP unset): for BananaBrowser only, block per-launch
+# .banana_swapfile writes and clear any stale regular swapfile left by an interrupted run,
+# without affecting other Store apps, swap-enabled kernels, symlinks, or unrelated data.
+NOSWAP=0
+NOSWAP_BIN=
+case "$(basename "$1")" in
+    BananaBrowser.sh)
+        SWAPS_FILE=${BANANA_PROC_SWAPS:-/proc/swaps}
+        if [ ! -r "$SWAPS_FILE" ]; then
+            NOSWAP=1
+            NOSWAP_BIN=${BANANA_NOSWAP_BIN:-/usr/libexec/banana-noswap}
+        fi
+        ;;
+esac
+cleanup_stale_swap() {
+    [ "$NOSWAP" = 1 ] || return 0
+    _d=${BANANA_DATA:-/data}
+    for _p in "$_d/roms" "$_d/roms/ports" "$_d/roms/ports/BananaBrowser" "$_d/roms/ports/BananaBrowser/userdata"; do
+        [ ! -L "$_p" ] || return 0
+    done
+    _sf="$_d/roms/ports/BananaBrowser/userdata/.banana_swapfile"
+    [ -f "$_sf" ] && [ ! -L "$_sf" ] && rm -f "$_sf"
+}
+cleanup_stale_swap
 cd "$(dirname "$1")"
 # the app in its own session (its process group = $C): a quit from the menu, and the app's end, reach everything it
 # started (as run-port)
-setsid bash "$1" &
+if [ "$NOSWAP" = 1 ] && [ -d "$NOSWAP_BIN" ]; then
+    PATH="$NOSWAP_BIN:$PATH" setsid bash "$1" &
+else
+    setsid bash "$1" &
+fi
 C=$!
 trap 'kill -TERM -$C 2>/dev/null' TERM INT HUP
 wait $C; S=$?
@@ -19,6 +47,7 @@ if kill -0 -$C 2>/dev/null; then
     for i in 1 2 3 4 5 6 7 8 9 10; do kill -0 -$C 2>/dev/null || break; sleep 0.2; done
     kill -KILL -$C 2>/dev/null
 fi
+cleanup_stale_swap
 # an app that swaps the GPU's driver for its own (EasyCast and EasyPSP load Mali's mali_kbase for Vulkan) and ended
 # without swapping back (EasyPSP's launcher has no handler for the menu's TERM) would leave the menu without a GPU until
 # the next boot: Panfrost back in that case
