@@ -796,6 +796,7 @@ struct FetchNotice
 	double until = 0;
 	std::set<std::string> seen;
 	bool looked = false;
+	bool added = false;	// the last check's jobs brought files (downloaded or unpacked): new games, maybe
 	bool showing(double now) const { return until > now; }
 	bool hide(double now) { bool was = showing(now); until = 0; return was; }
 	// true when a job finished since the last look
@@ -821,6 +822,7 @@ struct FetchNotice
 			jobs++;
 			if (j.server.empty()) unpacks++;
 		}
+		added = st.downloaded + st.unpacked > 0;
 		if (!jobs) return false;
 		std::string what;
 		auto part = [&](int n, const char* word) { if (n > 0) what += (what.empty() ? "" : ", ") + std::to_string(n) + " " + word; };
@@ -1145,6 +1147,13 @@ static std::vector<std::pair<std::string, std::string>> shelfSystems(const Host&
 	for (auto& d : lib.systemDefs()) r.push_back({ d.id, d.name });
 	return r;
 }
+// the systems with games on the home row (Scrape artworks > Systems lists them)
+static std::set<std::string> gameSystems(Host& lib)
+{
+	std::set<std::string> r;
+	for (int i = 0; i < lib.systemCount(); i++) if (!lib.shelf(i).games.empty()) r.insert(lib.shelf(i).def.id);
+	return r;
+}
 
 // a change in Shown systems (Settings::SHELVES): the home row read again, on the same system when it is still there
 template <class U> static void afterShelves(Host& lib, U& ui)
@@ -1313,7 +1322,7 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 	settings.setVariant(theme);	// (as the handheld: a theme's look and fonts, Carts' and Glass' Inter)
 	settings.thumbArgs = "--assets " + shellQuote(o.assets) + " --splash " + shellQuote(o.splash) + " --banana " + shellQuote(o.banana) +
 		" --systems " + shellQuote(o.systems) + " --roms " + shellQuote(o.roms);
-	settings.setSystems(shelfSystems(lib));
+	settings.setSystems(shelfSystems(lib), gameSystems(lib));
 	settings.setSync(true);
 	settings.filesAsync = getenv("BANANA_FILES_ASYNC") != nullptr;	// (Files' job page and Stop: the sleep and filesdone ops)
 	settings.setLibraryPaths(o.systems, o.roms);
@@ -1419,7 +1428,15 @@ static int runHeadless(const Options& o, Host& lib, const std::string& variant, 
 		// after this command tells its outcome
 		else if (op == "filesdone") { for (int i = 0; i < 3000 && settings.filesWorking(); i++) usleep(10000); }
 		// fetchdone: banana-fetch's runner said a job finished (fetch.finished), as the device's loop hears of it
-		else if (op == "fetchdone") { if (fetchNotice.check(o.data, now)) { logf("notice: %s: %s", fetchNotice.title.c_str(), fetchNotice.body.c_str()); settings.offerSd2Roms(); } }
+		else if (op == "fetchdone")
+		{
+			if (fetchNotice.check(o.data, now))
+			{
+				logf("notice: %s: %s", fetchNotice.title.c_str(), fetchNotice.body.c_str());
+				settings.offerSd2Roms();
+				if (fetchNotice.added && settings.artForNewGames()) logf("box art: fetching for the new games");
+			}
+		}
 		// wifi online|coming|none: what wlan0 says from now on, as the sync before a game reads it
 		else if (op == "wifi")
 		{
@@ -2846,7 +2863,7 @@ int main(int argc, char** argv)
 	Sound sound(o.assets + "/sounds");
 	FrameStats fstat;
 	ClockBoost boost;
-	sound.enabled = settings["sounds"] != "off";
+	sound.enabled = settings["sounds"] != "off"; sound.gain = settings["sounds"] == "quiet" ? 0.4f : 1.0f;
 	// (a library's cue is a launch animation's: its sound the last before the game, so the device closes once it has played)
 	lib.onCue = [&sound](const std::string& n) { sound.play(n, true); };
 
@@ -2923,7 +2940,7 @@ int main(int argc, char** argv)
 	Settings settingsView(&be, o.assets, o.data, scale, variant);
 	settingsView.thumbArgs = "--assets " + shellQuote(o.assets) + " --splash " + shellQuote(o.splash) + " --banana " + shellQuote(o.banana) +
 		" --systems " + shellQuote(o.systems) + " --roms " + shellQuote(o.roms);	// (the theme gallery's pictures)
-	settingsView.setSystems(shelfSystems(lib));
+	settingsView.setSystems(shelfSystems(lib), gameSystems(lib));
 	settingsView.setColors = [&](const ScreenColors& c) { std::string e = disp.setColors(c); if (!e.empty()) logf("screen colours: %s", e.c_str()); return e; };
 	settingsView.setFontDir(o.banana + "/fonts");
 	settingsView.setLibraryPaths(o.systems, o.roms);
@@ -3091,7 +3108,7 @@ int main(int argc, char** argv)
 			lib.twelveHour = settings["clock"] == "12h";
 			lib.dateFormat = settings["date_format"];
 			lib.batteryShown = settings["battery"] == "percent" ? "text" : "icon";
-			sound.enabled = settings["sounds"] != "off";
+			sound.enabled = settings["sounds"] != "off"; sound.gain = settings["sounds"] == "quiet" ? 0.4f : 1.0f;
 			bottomReload();	// the idle dim's timeout or level may have changed
 			ui->dataChanged();
 			sound.play("select");
@@ -3102,6 +3119,8 @@ int main(int argc, char** argv)
 			// the menu again in the other palette, on the system it was showing
 			settings = readSettings(o.data);
 			rnds::accentTextMode = rnds::accentTextModeOf(settings["accent_text"]);
+			lib.motion = settings["motion"] != "off";	// (Reset theme options: these too)
+			lib.dsCartIcons = settings["ds_cart_art"] == "icon";
 			variant = applyTheme(settings["theme"], settings["accent"]);
 			if (variant == "carts") variant = "dark";
 			int sys = ui->systemIndex();
@@ -4101,6 +4120,13 @@ int main(int argc, char** argv)
 			settingsView.update(now);
 			if (settingsView.takeLibraryChanged()) roms.due = now;
 		}
+		else
+		{
+			// box art fetched by itself for new games (artForNewGames): the library again when it's done
+			std::lock_guard<std::mutex> l(worker.uiLock);
+			settingsView.followArt(now);
+			if (settingsView.takeLibraryChanged()) roms.due = now;
+		}
 		// for testing over SSH: a game's path written to /run/banana/launch starts it, as A on it in the library would
 		if (!gate.active() && access("/run/banana/launch", F_OK) == 0)
 		{
@@ -4183,6 +4209,7 @@ int main(int argc, char** argv)
 				ui->dataChanged();
 				ui->setHome(at);
 				roms.watch(lib.watchDirs());
+				settingsView.setSystems(shelfSystems(lib), gameSystems(lib));	// (Scrape artworks > Systems: new ones with games)
 				logf("the games on the card changed: %d systems", lib.systemCount());
 				// a system's "changed" command (systems.conf), for a change in its folder
 				roms.run(lib.changedRuns(roms.changed), "a system's folder changed");
@@ -4230,7 +4257,13 @@ int main(int argc, char** argv)
 		{
 			fetchDone = false;
 			std::lock_guard<std::mutex> l(worker.uiLock);
-			if (fetchNotice.check(o.data, now)) { logf("notice: %s", fetchNotice.title.c_str()); settingsView.offerSd2Roms(); dirty = true; sound.play("notify"); }
+			if (fetchNotice.check(o.data, now))
+			{
+				logf("notice: %s", fetchNotice.title.c_str());
+				settingsView.offerSd2Roms();
+				if (fetchNotice.added) settingsView.artForNewGames();
+				dirty = true; sound.play("notify");
+			}
 		}
 
 		bool want;

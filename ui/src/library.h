@@ -123,7 +123,7 @@ namespace banana
 		void recordPlay(int game, long seconds, int achA = -1, int achB = 0, bool countApps = true);
 		std::function<void(const std::string&)> onCue;
 		bool twelveHour = false;
-		std::string dateFormat = "md";	// (date_format: lang::date's formats)
+		std::string dateFormat = "md";	// Settings > Look & sound > Date (lang::date's formats)
 
 		// the battery: percent (-1 unknown) and whether it is charging (or full on the charger)
 		struct Power { int percent = -1; bool charging = false; };
@@ -177,7 +177,7 @@ namespace banana
 		long playLeft();
 		double playLeftAt = -1e9;
 		long playLeftSeen = -1;
-		// Settings > Look & sound > Menu look > DS cartridges: "box" (the scraped box art, the game's own icon without one) or
+		// Settings > Look & sound > Theme options > Game pictures: "box" (the scraped box art, the game's own icon without one) or
 		// "icon" (the DS game's own icon on every cartridge, as the DSi menu shows it)
 		bool dsCartIcons = false;
 

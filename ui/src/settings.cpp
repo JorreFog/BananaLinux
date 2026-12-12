@@ -2,6 +2,7 @@
 #include <ctime>
 #include "settings.h"
 #include "boxart_pick.h"
+#include "artsystems.h"
 #include "settings_draw.h"
 #include "settings_curl.h"
 #include "recorder.h"
@@ -547,53 +548,67 @@ namespace banana
 			add(D, "picture", "Theme", "How the menu looks. Your own themes go in banana/themes on the card.",
 				menu, "theme", names, values);
 		}
-		add(D, "picture", "Accent colour", "The colour of the selection, the logo and the boot animation's banana.", menu, "accent",
-			{ "Yellow", "Orange", "Blue", "Red", "Green", "Purple", "Pink" }, { "yellow", "orange", "blue", "red", "green", "purple", "pink" });
-		add(D, "picture", "Text on accent", "The colour of the text on the selection.", menu, "accent_text",
-			{ "Auto", "Dark", "Light" }, { "auto", "dark", "light" });
-		items.back().hints = { "Dark or light, whichever reads better on the accent colour.", "Always dark text.", "Always light text." };
-		// each panel its own backlight (N2); F + volume steps both
-		add(D, "picture", "Top brightness", "How bright the top screen is. F + volume changes both screens, in games too.", "", "top",
-			{ "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000" }, Item::BRIGHTNESS);
-		add(D, "picture", "Bottom brightness", "How bright the bottom screen is. F + volume changes both screens, in games too.", "", "bottom",
-			{ "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000" }, Item::BRIGHTNESS);
-		add(D, "picture", "Screen colours", "", "", "colors", {}, {}, Item::PAGE);
-		add(D, "music", "Volume", "The speakers or headphones. The volume keys change it anywhere.", "", "",
-			{ "0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, Item::VOLUME);
-		add(D, "music", "Menu sounds", "The menu's clicks, and the cartridge sound when a game starts.", menu, "sounds", { "On", "Off" }, { "on", "off" });
-		items.back().hints = { "The menu plays its sounds.", "The menu is silent. Games keep their sound." };
+		add(D, "picture", "Theme options", "The theme's colours, its game pictures and its motion.", "", "theme_options", {}, {}, Item::PAGE);
+		// the Theme options page (Look & sound > Theme options): what the theme chosen above does
+		{
+			const char* TO = "Theme options";
+			add(TO, "picture", "Accent colour", "The colour of the selection, the logo and the boot animation's banana.", menu, "accent",
+				{ "Yellow", "Orange", "Blue", "Red", "Green", "Purple", "Pink" }, { "yellow", "orange", "blue", "red", "green", "purple", "pink" });
+			add(TO, "picture", "Text on accent", "The colour of the text on the selection.", menu, "accent_text",
+				{ "Auto", "Dark", "Light" }, { "auto", "dark", "light" });
+			hint({ "Dark or light, whichever reads better on the accent colour.", "Always dark text.", "Always light text." });
+			add(TO, "picture", "Game pictures", "What the games show: the cartridges, Glass's cards, Plaza's tiles.", menu, "ds_cart_art",
+				{ "Box art", "Game icon" }, { "box", "icon" });
+			hint({ "The covers Scrape artworks fetched. A game without one shows its own icon.",
+				"A DS game's own icon, as the DSi menu shows it. Other games show their logo, or their box art without one." });
+			add(TO, "picture", "Motion", "The menu's gentle movement and shine.", menu, "motion", { "On", "Off" }, { "on", "off" });
+			hint({ "The menu moves and shines.", "The menu holds still, and saves a little battery." });
+			add(TO, "picture", "Reset theme options", "The accent, its text, the game pictures and motion as they first were. Press A twice.",
+				"", "theme_reset", { "" }, { "" }, Item::ACTION);
+		}
+		add(D, "picture", "Screens", "Each screen's brightness, and its colours.", "", "screens_page", {}, {}, Item::PAGE);
+		// the Screens page (Look & sound > Screens): each panel its own backlight (N2); F + volume steps both
+		{
+			const char* SC = "Screens";
+			add(SC, "picture", "Top brightness", "How bright the top screen is. F + volume changes both screens, in games too.", "", "top",
+				{ "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000" }, Item::BRIGHTNESS);
+			add(SC, "picture", "Bottom brightness", "How bright the bottom screen is. F + volume changes both screens, in games too.", "", "bottom",
+				{ "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "100", "200", "300", "400", "500", "600", "700", "800", "900", "1000" }, Item::BRIGHTNESS);
+			add(SC, "picture", "Screen colours", "", "", "colors", {}, {}, Item::PAGE);
+		}
+		add(D, "music", "Sound", "The volume, the menu's sounds and the speakers' EQ.", "", "sound_page", {}, {}, Item::PAGE);
+		// the Sound page (Look & sound > Sound)
+		{
+			const char* SO = "Sound";
+			add(SO, "music", "Volume", "The speakers or headphones. The volume keys change it anywhere.", "", "",
+				{ "0%", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%" }, { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, Item::VOLUME);
+			add(SO, "music", "Menu sounds", "The menu's clicks, and the cartridge sound when a game starts.", menu, "sounds",
+				{ "Normal", "Quiet", "Off" }, { "on", "quiet", "off" });
+			hint({ "The menu plays its sounds.", "The menu's sounds, softer than the games.", "The menu is silent. Games keep their sound." });
+			add(SO, "music", "Speaker EQ", "Evens out the speakers. Headphones stay as they are.", "", "speaker_eq_page", {}, {}, Item::PAGE);
+		}
+		add(D, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
 		// the arcade systems (systems.conf's group = arcade) in one tile on the home row, or a tile each (library.h)
 		add(D, "picture", "Arcade systems", "Where Arcade, Neo Geo and the CPS systems go on the home row.", menu, "arcade_tile",
 			{ "In an Arcade tile", "With the systems" }, { "on", "off" });
 		hint({ "With games in two or more of them, one Arcade tile holds them. A opens it, B goes back.", "Each has its own tile on the row, as before." });
-		add(D, "music", "Speaker EQ", "", "", "speaker_eq_page", {}, {}, Item::PAGE);
-		add(D, "picture", "Shown systems", "Which systems are on the home row. A opens the list.", "", "shelves", {}, {}, Item::PAGE);
-		add(D, "picture", "Menu look", "Motion, the battery, the clock and date, the boot animation and the DS cartridges.", "", "menu_look", {}, {}, Item::PAGE);
-			// the Menu look page (Look & sound > Menu look)
+		add(D, "picture", "Clock", "How the time shows on the top screen.", menu, "clock", { "24-hour", "12-hour" }, { "24h", "12h" });
+		hint({ "Like 14:30.", "Like 2:30 PM." });
 		{
-			const char* ML = "Menu look";
-			add(ML, "picture", "Motion", "The top screen's gentle movement and shine.", menu, "motion", { "On", "Off" }, { "on", "off" });
-			items.back().hints = { "The top screen moves and shines.", "The top screen holds still, and saves a little battery." };
-			add(ML, "picture", "Battery", "How the battery shows on the top screen.", menu, "battery", { "Icon", "Icon and %" }, { "icon", "percent" });
-			items.back().hints = { "Just the battery icon.", "The icon, and how full it is in percent." };
-			add(ML, "picture", "Clock", "How the time shows on the top screen.", menu, "clock", { "24-hour", "12-hour" }, { "24h", "12h" });
-			items.back().hints = { "Like 14:30.", "Like 2:30 PM." };
-			{
-				// the date's formats, each shown with today's date
-				time_t now = time(nullptr);
-				struct tm t;
-				localtime_r(&now, &t);
-				std::vector<std::string> names, values;
-				for (int i = 0; lang::DATE_FORMATS[i]; i++) { values.push_back(lang::DATE_FORMATS[i]); names.push_back(lang::date(lang::DATE_FORMATS[i], t)); }
-				add(ML, "picture", "Date", "How the date shows on the top screen, in the themes that show it.", menu, "date_format", names, values);
-				items.back().hints = { "Month, then day.", "Day, then month.", "Day, then month, with dots.", "Year, month, day.", "The month's name, then the day.",
-					"The day, then the month's name.", "The weekday, the month's name, the day.", "The weekday, the day, the month's name." };
-			}
-			add(ML, "picture", "Boot animation", "The bananas and the cartridge as the handheld starts.", menu, "splash", { "On", "Off" }, { "on", "off" });
-			items.back().hints = { "Plays as it starts, and backwards as it shuts down.", "Goes straight to the menu, and straight to black." };
-			add(ML, "picture", "DS cartridges", "What the DS cartridges on the bottom screen show.", menu, "ds_cart_art", { "Box art", "Game icon" }, { "box", "icon" });
-			items.back().hints = { "The covers Box art fetched. A game without one shows its own icon.", "Each game's own icon, as the DSi menu shows it." };
+			// the date's formats, each shown with today's date
+			time_t now = time(nullptr);
+			struct tm t;
+			localtime_r(&now, &t);
+			std::vector<std::string> names, values;
+			for (int i = 0; lang::DATE_FORMATS[i]; i++) { values.push_back(lang::DATE_FORMATS[i]); names.push_back(lang::date(lang::DATE_FORMATS[i], t)); }
+			add(D, "picture", "Date", "How the date shows on the top screen, in the themes that show it.", menu, "date_format", names, values);
+			hint({ "Month, then day.", "Day, then month.", "Day, then month, with dots.", "Year, month, day.", "The month's name, then the day.",
+				"The day, then the month's name.", "The weekday, the month's name, the day.", "The weekday, the day, the month's name." });
 		}
+		add(D, "picture", "Battery", "How the battery shows on the top screen.", menu, "battery", { "Icon", "Icon and %" }, { "icon", "percent" });
+		hint({ "Just the battery icon.", "The icon, and how full it is in percent." });
+		add(D, "picture", "Boot animation", "The bananas and the cartridge as the handheld starts.", menu, "splash", { "On", "Off" }, { "on", "off" });
+		hint({ "Plays as it starts, and backwards as it shuts down.", "Goes straight to the menu, and straight to black." });
 		const char* P = "Sleep & power";
 		add(P, "moon", "Sleep when idle", "Puts the handheld to sleep when you leave it alone. Your game pauses.", power, "autosleep_minutes",
 			{ "Never", "5 minutes", "10 minutes", "15 minutes", "30 minutes" }, { "0", "5", "10", "15", "30" });
@@ -966,11 +981,11 @@ namespace banana
 			menu, "playtime_apps", { "Counted", "Not counted" }, { "on", "off" });
 		items.back().hints = { "Apps count as play time, as games do.", "Only games count. Time already counted stays." };
 		add(S, "gear", "Updates", "New versions of Banana: checking, installing, and going back.", "", "sys_updates", {}, {}, Item::PAGE);
-			add(D, "picture", "Box art", "Covers, title screens, genres and years: fetch them and pick their source.", "", "sys_boxart", {}, {}, Item::PAGE);
-			// the account the first-time setup asks for, here too (#56: skipped there, logging in meant the whole setup again):
-			// A types its name, then its password, and the site says at once whether they work (startRaCheck)
-			add(S, "gear", "RetroAchievements account", "Your retroachievements.org account, for achievements in every emulator. Type its name, then its password: the login is checked at once.",
-				"", "ra_account", {}, {}, Item::PAGE);
+		add(D, "picture", "Scrape artworks", "Covers, logos and title screens: fetch them, for the systems you pick.", "", "sys_boxart", {}, {}, Item::PAGE);
+		// the account the first-time setup asks for, here too (#56: skipped there, logging in meant the whole setup again):
+		// A types its name, then its password, and the site says at once whether they work (startRaCheck)
+		add(S, "gear", "RetroAchievements account", "Your retroachievements.org account, for achievements in every emulator. Type its name, then its password: the login is checked at once.",
+			"", "ra_account", {}, {}, Item::PAGE);
 		// the Updates page (System > Updates)
 		{
 			const char* UP = "Updates";
@@ -983,23 +998,24 @@ namespace banana
 			items.back().hints = { "Only when you choose Check for updates.", "Also once a day, when Wi-Fi connects." };
 			add(UP, "gear", "Previous version", "Restarts into the version from before the last update. Press A twice.", "", "switch", { "" }, { "" }, Item::ACTION);
 		}
-		// the Box art page (Look & sound > Box art)
+		// the Scrape artworks page (Look & sound > Scrape artworks); its Systems page's rows are addShelfRows()
 		{
-			const char* BA = "Box art";
-			add(BA, "picture", "Box art", "Covers, title screens, genres and years from libretro. Needs Wi-Fi.",
+			const char* BA = "Scrape artworks";
+			add(BA, "picture", "Fetch artworks", "Covers, logos, title screens, genres and years for the systems picked. Needs Wi-Fi.",
 				"", "scrape", {}, {}, Item::PAGE);
-			add(BA, "picture", "Box art from", "Where covers come from.",
+			add(BA, "picture", "Systems", "Which systems' games get artworks.", "", "art_systems", {}, {}, Item::PAGE);
+			add(BA, "picture", "Artworks from", "Where covers come from.",
 				menu, "boxart_source", { "libretro", "libretro + Twilight", "Twilight first", "IGDB first" }, { "libretro", "both", "twilight", "igdb" });
 			items.back().hints = { "libretro's collections.", "libretro, then TwilightBoxart for the covers it lacks.", "TwilightBoxart first, where it has them.",
 				"IGDB first, then libretro. Needs the IGDB login below." };
-			// each screen's cover: the one Box art from picked, or one source's for every game (a system's own and a
+			// each screen's cover: the one Artworks from picked, or one source's for every game (a system's own and a
 			// game's own over it: the pages below, the game's page). The scrape fetches what they name
-			add(BA, "picture", "Top screen", "The cover the top screen shows. Run Box art again after changing it.",
+			add(BA, "picture", "Top screen", "The cover the top screen shows. Run Fetch artworks again after changing it.",
 				menu, "boxart_top", { "As fetched", "libretro", "TwilightBoxart", "IGDB" }, { "auto", "libretro", "twilight", "igdb" });
-			items.back().hints = { "The cover Box art from picked.", "libretro's cover.", "TwilightBoxart's cover.", "IGDB's cover. Needs the IGDB login below." };
-			add(BA, "picture", "Bottom screen", "The cover on the bottom screen's cartridges. Run Box art again after changing it.",
+			items.back().hints = { "The cover Artworks from picked.", "libretro's cover.", "TwilightBoxart's cover.", "IGDB's cover. Needs the IGDB login below." };
+			add(BA, "picture", "Bottom screen", "The cover on the bottom screen's cartridges. Run Fetch artworks again after changing it.",
 				menu, "boxart_bottom", { "As fetched", "libretro", "TwilightBoxart", "IGDB" }, { "auto", "libretro", "twilight", "igdb" });
-			items.back().hints = { "The cover Box art from picked, or the game's icon, as DS cartridges says.", "libretro's cover.", "TwilightBoxart's cover.", "IGDB's cover. Needs the IGDB login below." };
+			items.back().hints = { "The cover Artworks from picked, or the game's icon, as DS cartridges says.", "libretro's cover.", "TwilightBoxart's cover.", "IGDB's cover. Needs the IGDB login below." };
 			add(BA, "picture", "Top screen per system", "A system's own cover for the top screen, over the one above.", "", "boxart_top_sys", {}, {}, Item::PAGE);
 			add(BA, "picture", "Bottom screen per system", "A system's own cover for the bottom screen, over the one above.", "", "boxart_bottom_sys", {}, {}, Item::PAGE);
 			add(BA, "picture", "IGDB login", "IGDB's covers, genres and years need a free Twitch developer app: its Client ID and Client Secret, from dev.twitch.tv/console/apps.",
@@ -1215,7 +1231,10 @@ namespace banana
 			{ "Emulator configurations", { "SuperDrastic", "BananaDS" } },
 			{ "Other systems", { "Frontend", "Screen", "Second screen", "Picture & sound", "Quick resume", "RetroAchievements", "Per system configurations", "Reset RetroArch" } },
 			// (the menu's own look first, then the screens and the sound)
-			{ "Look & sound", { "Shown systems", "Arcade systems", "Theme", "Accent colour", "Text on accent", "Menu look", "Box art", "Top brightness", "Bottom brightness", "Screen colours", "Volume", "Menu sounds", "Speaker EQ" } },
+			{ "Look & sound", { "Theme", "Theme options", "Screens", "Sound", "Shown systems", "Arcade systems", "Clock", "Date", "Battery", "Boot animation", "Scrape artworks" } },
+			{ "Theme options", { "Accent colour", "Text on accent", "Game pictures", "Motion", "Reset theme options" } },
+			{ "Screens", { "Top brightness", "Bottom brightness", "Screen colours" } },
+			{ "Sound", { "Volume", "Menu sounds", "Speaker EQ" } },
 			{ "Network", { "Wi-Fi", "Bluetooth", "File sharing", "Home server", "Network" } },
 			{ "Sleep & power", { "Sleep when idle", "Closing the lid", "Dim when idle", "Power off after sleeping", "Waking up", "LEDs" } },
 			// (the two rows main gained since: the RetroAchievements account and Apps in play time)
@@ -1223,7 +1242,6 @@ namespace banana
 			{ "SuperDrastic", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Threaded 3D", "Microphone", "Low latency (experimental)", "Hotkeys", "Reset buttons", "Reset DraStic" } },
 			{ "BananaDS", { "Shader", "3D resolution", "CPU clock", "Frame pacing", "Timing", "DS CPU speed", "Microphone", "Mic sensitivity", "Edge marking", "Fog", "Low latency (experimental)", "Hotkeys", "Reset BananaDS" } },
 			{ "Picture & sound", { "Shader", "Screen border", "Picture size", "VSync", "Audio latency", "Integer scaling", "Game Boy colours", "GBC colour correction" } },
-			{ "Menu look", { "Clock", "Date", "Battery", "DS cartridges", "Motion", "Boot animation" } },
 		};
 		auto place = [&](const std::string& section, const std::string& name)
 		{
@@ -1664,12 +1682,15 @@ namespace banana
 				{ "net_bt", "Bluetooth", "bluetooth" },
 				{ "net_share", "File sharing", "share" },
 				{ "sys_updates", "Updates" },
-				{ "sys_boxart", "Box art" },
+				{ "sys_boxart", "Scrape artworks" },
+				{ "art_systems", "Artwork systems" },
 				{ "sys_parental", "Parental controls", "parental" },
 					{ "boxart_top_sys", "Top screen per system" },
 					{ "boxart_bottom_sys", "Bottom screen per system" },
-					{ "sys_reset", "Reset options" },
-				{ "menu_look", "Menu look" },
+				{ "sys_reset", "Reset options" },
+				{ "theme_options", "Theme options", "accent" },
+				{ "screens_page", "Screens" },
+				{ "sound_page", "Sound", "sounds" },
 				{ "ds_buttons", "DS buttons" },
 				{ "homesync", "Home server" },
 				{ "hs_systems", "Home server systems" },
@@ -1822,6 +1843,22 @@ namespace banana
 			{
 				armed = -1;
 				return resetApply(it.key == "reset_emulator");
+			}
+			if (it.key == "theme_reset")
+			{
+				// Theme options as they first were (the template's values); an accent the theme owns ("From the theme") stays
+				armed = -1;
+				for (const char* k : { "accent", "accent_text", "ds_cart_art", "motion" })
+					for (auto& x : items)
+						if (x.key == k && x.kind == Item::CHOICE)
+						{
+							auto at = std::find(x.values.begin(), x.values.end(), settingDefault(k));
+							if (at != x.values.end() && at - x.values.begin() != x.at) { x.at = (int)(at - x.values.begin()); save(x); }
+						}
+				rnds::accentTextMode = rnds::accentTextModeOf(settingDefault("accent_text"));
+				setVariant(getConfValue(data + "/settings.conf", "theme", "dark"));
+				toast("Theme options reset", "The accent, its text, the game pictures and motion as they first were.", 0x6ad07a, 1, 4000);
+				return THEME;
 			}
 			return it.key == "reboot" ? REBOOT : POWEROFF;
 		}
@@ -2049,9 +2086,10 @@ namespace banana
 				page = LIST;
 			}
 	}
-	void Settings::setSystems(const std::vector<std::pair<std::string, std::string>>& systems)
+	void Settings::setSystems(const std::vector<std::pair<std::string, std::string>>& systems, const std::set<std::string>& withGames)
 	{
 		shelfSystems = systems;
+		gameSystems = withGames;
 		addShelfRows();
 		addSystemRows();
 		groups.clear();
@@ -2099,18 +2137,32 @@ namespace banana
 			items.push_back(it);
 			load(items.back());
 		}
-		// Box art's per-system pages: a row a system the scrape fetches covers for (banana-scrape's list), each screen
-		static const std::set<std::string> ART = { "nds", "gba", "gbc", "gb", "nes", "snes", "megadrive", "c64", "zxspectrum", "psx", "n64" };
+		// Scrape artworks > Systems: a row each system artworks can be fetched for (artsystems.h) with games on the card (or
+		// set to Skip, to be set back), Fetch or Skip
+		items.erase(std::remove_if(items.begin(), items.end(), [](const Item& it) { return it.section == "Artwork systems"; }), items.end());
+		for (auto& sy : shelfSystems)
+		{
+			if (!banana::artCollections().count(sy.first)) continue;
+			if (!gameSystems.empty() && !gameSystems.count(sy.first) && getConfValue(data + "/settings.conf", "art." + sy.first, "on") != "off") continue;
+			Item it;
+			it.section = "Artwork systems"; it.icon = "picture"; it.label = sy.second; it.file = data + "/settings.conf"; it.key = "art." + sy.first;
+			it.help = "Whether Fetch artworks gets this system's covers, logos and title screens.";
+			it.names = { "Fetch", "Skip" }; it.values = { "on", "off" };
+			it.hints = { "Its games get artworks.", "Left as they are: what they have stays." };
+			items.push_back(it);
+			load(items.back());
+		}
+		// the per-system cover pages: a row a system the scrape fetches covers for (artsystems.h), each screen
 		items.erase(std::remove_if(items.begin(), items.end(), [](const Item& it) { return it.section == "Top screen per system" || it.section == "Bottom screen per system"; }), items.end());
 		for (int bottom = 0; bottom < 2; bottom++)
 			for (auto& sy : shelfSystems)
 			{
-				if (!ART.count(sy.first)) continue;
+				if (!banana::artCollections().count(sy.first)) continue;
 				Item it;
 				it.section = bottom ? "Bottom screen per system" : "Top screen per system"; it.icon = "picture"; it.label = sy.second;
 				it.file = data + "/settings.conf"; it.key = std::string(bottom ? "boxart_bottom." : "boxart_top.") + sy.first;
-				it.help = bottom ? "The cover on this system's cartridges on the bottom screen. A game's own page can pick another. Run Box art again after changing it."
-					: "The cover the top screen shows for this system's games. A game's own page can pick another. Run Box art again after changing it.";
+				it.help = bottom ? "The cover on this system's cartridges on the bottom screen. A game's own page can pick another. Run Fetch artworks again after changing it."
+					: "The cover the top screen shows for this system's games. A game's own page can pick another. Run Fetch artworks again after changing it.";
 				it.names = { "As for all games", "As fetched", "libretro", "TwilightBoxart", "IGDB" }; it.values = { "all", "auto", "libretro", "twilight", "igdb" };
 				items.push_back(it);
 				load(items.back());
@@ -2970,7 +3022,7 @@ namespace banana
 		// what the group is for, in a line, as Android's settings list says it (its rows' names, all of them, read as a
 		// wall of text: the user, 2026-10-28)
 		static const std::pair<const char*, const char*> ABOUT[] = {
-			{ "Look & sound", "Which systems show, the theme, box art, brightness, volume and sounds." },
+			{ "Look & sound", "Which systems show, the theme, games artworks, brightness, volume and sounds." },
 			{ "Sleep & power", "When the handheld dims, sleeps and turns off, the lid and the LEDs." },
 			{ "Nintendo DS", "The DS emulator, and how DS games look, sound and run." },
 			{ "Other systems", "RetroArch's games: the game panel, achievements, shaders and sound." },
@@ -3327,6 +3379,12 @@ namespace banana
 			}
 			else if (it.kind == Item::INFO) v = it.key == "hk" && !it.names.empty() ? it.names[0] : "";	// (Hotkeys: what it does)
 			// a page's row: Network the network it is on; Update the packages waiting on the card; the others nothing
+			else if (it.kind == Item::PAGE && it.key == "art_systems")	// how many systems get artworks
+			{
+				int on = 0, all = 0;
+				for (const Item& s : items) if (s.section == "Artwork systems") { all++; if (s.at == 0) on++; }
+				v = on == all ? "All" : std::to_string(on) + " of " + std::to_string(all);
+			}
 			else if (it.kind == Item::PAGE && it.key == "nds_emus")	// the DS emulator in use
 			{
 				const Item* e = itemByKey("nds_emulator");
@@ -3345,7 +3403,8 @@ namespace banana
 			else if (it.kind == Item::PAGE && it.key == "igdb_account") v = account("igdb_client_id").empty() || account("igdb_client_secret").empty() ? "Not set" : "Set";
 			else if (it.kind == Item::PAGE && it.key == "ds_name") { v = dsName().empty() ? "Not set" : dsName(); nameValue = v != "Not set"; }
 			else if (it.kind == Item::PAGE && it.key == "ra_account") { AsNamed named(*this, !account("ra_user").empty()); v = account("ra_user").empty() ? "Not set" : fit(account("ra_user"), true, 19, 300); nameValue = !account("ra_user").empty(); }
-			else if (it.kind == Item::PAGE && (it.key == "scrape" || it.key == "sys_boxart")) v = scrapeShort();
+			else if (it.kind == Item::PAGE && it.key == "scrape") v = scrapeShort();
+			else if (it.kind == Item::PAGE && it.key == "sys_boxart") v = artShort();
 			else if (it.kind == Item::PAGE && it.key == "homesync" && !hsStep && !homeServer().empty() && !hsSettleShort().empty()) v = hsSettleShort();	// (saves to settle: said a level up too)
 			else if (it.kind == Item::PAGE && (it.key == "homesync" || it.key == "hs_server")) v = hsStep ? "Pairing" : homeServer().empty() ? "Not paired" : fit(homeServer(), true, 19, 300);
 			else if (it.kind == Item::PAGE && it.key == "hs_saves") v = hsSettleShort();
@@ -8382,7 +8441,7 @@ namespace banana
 				if (have > 0) status = std::to_string(have) + " of " + std::to_string(all) + " games have art";
 			}
 			help = scraping() ? "Fetching covers and title screens. It carries on in the background while you finish the setup; the menu shows the art as it comes."
-				: "Covers, title screens, genres and years for the games on the card, from libretro's free collections: no account needed. Settings > System > Box art runs it again for new games.";
+				: "Covers, title screens, genres and years for the games on the card, from libretro's free collections: no account needed. Settings > Look & sound > Scrape artworks runs it again for new games.";
 			break;
 		case SL_DONE:
 			help = "Everything here is in Settings too (START in the menu), and this setup is under System > First-time setup.";
@@ -8421,7 +8480,7 @@ namespace banana
 				raKind == 1 ? 1 : raKind == 2 ? 0 : -1);
 			auto art = artCount ? artCount() : std::pair<int, int>(0, 0);
 			bool artBefore = scrapeLine.empty() && art.first > 0;	// (fetched before: an update, the setup again)
-			row("Box art", scraping() ? "Fetching in the background" : scrapeLine.compare(0, 4, "done") == 0 ? scrapeShort() :
+			row("Scrape artworks", scraping() ? "Fetching in the background" : scrapeLine.compare(0, 4, "done") == 0 ? scrapeShort() :
 				artBefore ? std::to_string(art.first) + " of " + std::to_string(art.second) + " games have art" : skipped(SL_ART) ? "Skipped" : "Not fetched",
 				scraping() || scrapeLine.compare(0, 4, "done") == 0 || artBefore ? 1 : -1);
 			wrapped(help, 18, 50, y + 10, 540, 2, p.muted);
@@ -8572,6 +8631,26 @@ namespace banana
 		scrapeNext = 0;
 		const char* prog = getenv("BANANA_SCRAPE");	// (another build of it, for testing)
 		spawn(prog && *prog ? prog : "/usr/bin/banana-scrape", nullptr);
+	}
+
+	bool Settings::artForNewGames()
+	{
+		if (scraping() || !wifiOn()) return false;
+		startScrape();
+		return true;
+	}
+
+	// Look & sound's Scrape artworks row: the games with a cover (never "Not yet"), else what a fetch is doing
+	std::string Settings::artShort() const
+	{
+		if (scraping() || scrapeLine.compare(0, 5, "error") == 0) return scrapeShort();
+		if (artCount)
+		{
+			auto [have, all] = artCount();
+			if (all > 0) return have > 0 ? std::to_string(have) + " of " + std::to_string(all) + " games" : "None yet";
+		}
+		std::string v = scrapeShort();
+		return v == "Not yet" ? "" : v;
 	}
 
 	std::string Settings::scrapeShort() const
