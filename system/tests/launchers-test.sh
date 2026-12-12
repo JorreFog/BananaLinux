@@ -1178,25 +1178,27 @@ echo "rcK: a game still running 6 s after SIGTERM is killed before the card is u
 # the wait and kill step of rcK on its own (no game.pid: only the by-name path), with stand-ins for pidof, killall and
 # sleep: "stuck" keeps the programs listed until a KILL; "polite" lets them go on the first TERM; "ticks" counts the waits
 RK=$T/rcK; mkdir -p "$RK/bin"
-sed -n '/^killall -TERM banana-ui/,/^fi$/p' "$R/system/rootfs/etc/init.d/rcK" | sed 's,/dev/kmsg,/dev/null,' > "$RK/step.sh"
+sed -n '/^\[ -n "\$G" \] && kill -TERM -/,/^fi$/p' "$R/system/rootfs/etc/init.d/rcK" | sed 's,/dev/kmsg,/dev/null,' > "$RK/step.sh"
 check "$(grep -c 'killall -KILL' "$RK/step.sh")" "1" "(the test itself: rcK's step is found, with its kill)"
-printf '#!/bin/sh\n[ -e "$RK/alive" ]\n' > "$RK/bin/pidof"
-printf '#!/bin/sh\necho "$*" >> "$RK/calls"\ncase $1 in -TERM) [ -e "$RK/stuck" ] || rm -f "$RK/alive" ;; -KILL) rm -f "$RK/alive" ;; esac\n' > "$RK/bin/killall"
+printf '#!/bin/sh\n[ -e "$RK/alive" ] && echo "${RK_PID:-4001}"\n' > "$RK/bin/pidof"
+printf '#!/bin/sh\necho "$*" >> "$RK/calls"\ncase $1 in -KILL) rm -f "$RK/alive" ;; esac\n' > "$RK/bin/killall"
 printf '#!/bin/sh\necho t >> "$RK/ticks"\n[ -e "$RK/after" ] && [ "$(wc -l < "$RK/ticks")" -ge "$(cat "$RK/after")" ] && rm -f "$RK/alive"\nexit 0\n' > "$RK/bin/sleep"
 chmod +x "$RK/bin/pidof" "$RK/bin/killall" "$RK/bin/sleep"
 rk() { rm -f "$RK/calls" "$RK/ticks" "$RK/stuck" "$RK/alive" "$RK/after"; : > "$RK/alive"; [ "$1" = stuck ] && : > "$RK/stuck"
     [ "$1" = slow ] && { : > "$RK/stuck"; echo "$2" > "$RK/after"; }
-    RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=; . "$RK/step.sh"'; tr '\n' ';' < "$RK/calls" | sed 's/banana-ui retroarch drastic//g' | tr -s ' '; }
-check "$(rk stuck)" "-TERM banana-sync;-KILL ;" "a game ignoring SIGTERM is killed (and the sync, which has its own 10 s, is not)"
+    # (the programs found by name get kill, a function here: it says what went where, and lets them go on a TERM)
+    RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=; kill() { echo "kill $*" >> "$RK/calls"; [ "$1" = -TERM ] && [ ! -e "$RK/stuck" ] && rm -f "$RK/alive"; return 0; }
+        . "$RK/step.sh"'; tr '\n' ';' < "$RK/calls" | sed 's/banana-ui retroarch drastic//g' | tr -s ' '; }
+check "$(rk stuck)" "-TERM banana-ui banana-sync;kill -TERM 4001;-KILL ;" "a game ignoring SIGTERM is killed (and the sync, which has its own 10 s, is not)"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "61" "...after the 6 s of waiting (60 tenths), and a last 0.2 s for the card to be let go"
-check "$(rk polite)" "-TERM banana-sync;" "a game that goes on SIGTERM is not killed"
+check "$(rk polite)" "-TERM banana-ui banana-sync;kill -TERM 4001;" "a game that goes on SIGTERM is not killed"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "0" "...and nothing is waited for once it is gone"
 # SuperDrastic's save: it goes on its own 5 s after the TERM (50 tenths), so no KILL, and the wait ends as it goes, not at
 # the 6 s; one still there at 6 s (a hang) is killed, the wait having run its whole 60 tenths
-check "$(rk slow 50)" "-TERM banana-sync;" "a game saving for 5 s and then going is not killed"
+check "$(rk slow 50)" "-TERM banana-ui banana-sync;kill -TERM 4001;" "a game saving for 5 s and then going is not killed"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "50" "...and the shutdown goes on the moment it has gone, not at 6 s"
-check "$(rk slow 59)" "-TERM banana-sync;" "a game going just inside the 6 s is not killed"
-check "$(rk slow 70)" "-TERM banana-sync;-KILL ;" "a game still there at 6 s is killed"
+check "$(rk slow 59)" "-TERM banana-ui banana-sync;kill -TERM 4001;" "a game going just inside the 6 s is not killed"
+check "$(rk slow 70)" "-TERM banana-ui banana-sync;kill -TERM 4001;-KILL ;" "a game still there at 6 s is killed"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "61" "...after the whole 6 s"
 # a game outside those names (a port, PPSSPP, BananaDS) is only known by its process group, G, from game.pid: still
 # there (kill -0 says yes) with no program by those names left, it gets the KILL to the group; gone, it gets nothing
@@ -1206,6 +1208,22 @@ check "$(grep -c '^kill -KILL -4242$' "$RK/calls")" "1" "a game known by its pro
 rm -f "$RK/calls" "$RK/ticks" "$RK/alive"
 RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 1; }; . "$RK/step.sh"'
 check "$(grep -c 'KILL' "$RK/calls")" "0" "...and one that has already gone is left alone"
+# the game's own programs are not TERMed a second time by name (#477): SuperDrastic's launcher answers each TERM with
+# a SIGUSR1 to DraStic, and the second quits it at once, mid-save. One in the group game.pid names (G) got the
+# group's TERM; one outside it (a menu's DraStic, say) gets its own
+setsid sleep 30 & ING=$!; sleep 30 & OUTG=$!; sleep 0.2
+rm -f "$RK/calls" "$RK/ticks" "$RK/alive"; : > "$RK/alive"
+RK=$RK RK_PID="$ING $OUTG" PATH="$RK/bin:$PATH" sh -c 'G='$ING'; kill() { echo "kill $*" >> "$RK/calls"; [ "$1" = -0 ] && return 1; return 0; }; . "$RK/step.sh"'
+check "$(grep -c "^kill -TERM -$ING\$" "$RK/calls") $(grep -c "^kill -TERM $OUTG\$" "$RK/calls") $(grep -c "^kill -TERM $ING\$" "$RK/calls")" "1 1 0" "the group got its TERM, the one outside it got its own, the one in it got no second"
+kill $ING $OUTG 2>/dev/null; wait 2>/dev/null
+# the shutdown's deadlines agree (#477): bananad waits for the game's launcher as long as rcK does (so rcK's KILL never
+# comes before bananad has told nds-saves, and a game bananad gave up on is already killed when rcK looks), and that
+# is longer than the 5 s run-drastic's launcher holds back its second TERM
+bd=$(sed -n 's/.*for (int i = 0; i < \([0-9]*\) && kill(game, 0) == 0; i++) usleep(100000);.*/\1/p' "$R/system/bananad/bananad.c")
+rc=$(sed -n 's/^while \[ \$i -lt \([0-9]*\) \]; do$/\1/p' "$R/system/rootfs/etc/init.d/rcK" | head -1)
+hold=$(sed -n "s/.*trap 'sleep \([0-9]*\); kill -TERM.*/\1/p" "$L/run-drastic" | head -1)
+check "$bd" "$rc" "bananad's wait for the game is rcK's (tenths of a second)"
+[ -n "$hold" ] && [ $((hold * 10)) -lt "${bd:-0}" ]; check "$?" "0" "...and longer than the launcher's hold of $hold s"
 
 echo "launchers: the wait after a trap ends when wait says the game is not a child (bash 5.3's kill -0 spin)"
 # each launcher's loop on its own, with kill and wait as functions: kill -0 answers yes for the first 1000 asks (a pid

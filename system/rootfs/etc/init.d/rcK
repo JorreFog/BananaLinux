@@ -19,7 +19,13 @@ if [ -n "$G" ] && [ -n "$START" ]; then
     [ "$S" = "$START" ] || G=
 fi
 [ -n "$G" ] && kill -TERM -"$G" 2>/dev/null
-killall -TERM banana-ui retroarch drastic banana-sync 2>/dev/null
+# by name only what the group's TERM didn't reach: a second TERM to a program of the game's group (SuperDrastic's
+# launcher answers each one with another SIGUSR1, and SuperDrastic quits at once on its second, in the middle of
+# the save) cut the save short (#477)
+killall -TERM banana-ui banana-sync 2>/dev/null
+for p in $(pidof retroarch drastic); do
+    [ -n "$G" ] && [ "$(awk '{ sub(/^.*\) /, ""); print $3 }' /proc/$p/stat 2>/dev/null)" = "$G" ] || kill -TERM "$p" 2>/dev/null
+done
 i=0
 while [ $i -lt 60 ]; do
     pidof banana-ui retroarch drastic banana-sync >/dev/null || { [ -n "$G" ] && kill -0 "$G" 2>/dev/null; } || break

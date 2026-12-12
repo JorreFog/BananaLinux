@@ -1318,8 +1318,16 @@ static void shutdown_now(const char *why)
 		char rom[1024] = "";
 		if (pg > 0 && (pgrp_member(pg, "drastic") || pgrp_member(pg, "bananads"))) game_rom(game, rom, sizeof rom);
 		kill(pg > 0 ? -pg : game, SIGTERM);	/* let the emulator write its saves */
-		for (int i = 0; i < 50 && kill(game, 0) == 0; i++) usleep(100000);
-		if (kill(game, 0) != 0) nds_played(rom);
+		/* The game's launcher is the pid waited for, and it leaves after the emulator does: SuperDrastic's own save
+		 * takes up to 4 s, and run-drastic's launcher holds back its second TERM for 5, so 5 s ended this wait just
+		 * as a save finished (the shutdown went on, nds-saves was never told, and rcK's TERM to the group came a
+		 * second one: SuperDrastic's launcher sends SIGUSR1 again for each, and its second quits mid-save). The
+		 * same 6 s as rcK's wait (#477); one still there then is killed here, so rcK has no game left to TERM again. */
+		for (int i = 0; i < 60 && kill(game, 0) == 0; i++) usleep(100000);
+		if (kill(game, 0) == 0) {
+			say("the game still running 6 s after SIGTERM: killed");
+			kill(pg > 0 ? -pg : game, SIGKILL);
+		} else nds_played(rom);
 	}
 	sync();
 	/* busybox init runs /etc/init.d/rcK (unmount, sync) on SIGUSR2 = poweroff */
