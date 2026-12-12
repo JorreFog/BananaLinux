@@ -10,6 +10,8 @@ T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 passed=0 failed=0
 check() { if [ "$1" = "$2" ]; then passed=$((passed + 1)); echo "  ok: $3"; else failed=$((failed + 1)); echo "  FAIL: $3 (got '$1', want '$2')"; fi; }
+# a sleep program for the stand-ins: this bash has a sleep builtin, which command -v names instead of a file
+sleepbin() { local s; s=$(command -v sleep); case $s in /*) echo "$s";; *) for d in /usr/bin /bin; do [ -x "$d/sleep" ] && { echo "$d/sleep"; return; }; done;; esac; }
 # fn <file> <name>...: those shell functions out of a launcher, defined here
 fn() { f=$1; shift; for n; do eval "$(sed -n "/^$n() {/,/^}/p" "$f")"; done; }
 
@@ -1096,7 +1098,7 @@ echo r > "$MODE"
 check "$(kill -0 "$other" 2>/dev/null && echo alive)" "alive" "...and that program is left alone"
 kill "$other" 2>/dev/null
 # a dropbear (a program by that name) in the pid file: running
-cp "$(command -v sleep)" "$SS/bin/dropbear"
+cp "$(sleepbin)" "$SS/bin/dropbear"
 "$SS/bin/dropbear" 30 & db=$!
 for i in 1 2 3 4 5 6 7 8 9 10; do [ "$(cat /proc/$db/comm 2>/dev/null)" = dropbear ] && break; sleep 0.1; done
 echo "$db" > "$PID"
@@ -1315,7 +1317,7 @@ rk() { rm -f "$RK/calls" "$RK/ticks" "$RK/stuck" "$RK/alive" "$RK/after"; : > "$
     [ "$1" = slow ] && { : > "$RK/stuck"; echo "$2" > "$RK/after"; }
     # (the programs found by name get kill, a function here: it says what went where, and lets them go on a TERM)
     RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=; kill() { echo "kill $*" >> "$RK/calls"; [ "$1" = -TERM ] && [ ! -e "$RK/stuck" ] && rm -f "$RK/alive"; return 0; }
-        . "$RK/step.sh"'; tr '\n' ';' < "$RK/calls" | sed 's/banana-ui retroarch drastic//g' | tr -s ' '; }
+        sleep() { "$RK/bin/sleep" "$@"; }; . "$RK/step.sh"'; tr '\n' ';' < "$RK/calls" | sed 's/banana-ui retroarch drastic//g' | tr -s ' '; }
 check "$(rk stuck)" "-TERM banana-ui banana-sync;kill -TERM 4001;-KILL ;" "a game ignoring SIGTERM is killed (and the sync, which has its own 10 s, is not)"
 check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "61" "...after the 6 s of waiting (60 tenths), and a last 0.2 s for the card to be let go"
 check "$(rk polite)" "-TERM banana-ui banana-sync;kill -TERM 4001;" "a game that goes on SIGTERM is not killed"
@@ -1330,17 +1332,17 @@ check "$(cat "$RK/ticks" 2>/dev/null | wc -l | tr -d ' ')" "61" "...after the wh
 # a game outside those names (a port, PPSSPP, BananaDS) is only known by its process group, G, from game.pid: still
 # there (kill -0 says yes) with no program by those names left, it gets the KILL to the group; gone, it gets nothing
 rm -f "$RK/calls" "$RK/ticks" "$RK/alive"
-RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 0; }; . "$RK/step.sh"'
+RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 0; }; sleep() { "$RK/bin/sleep" "$@"; }; . "$RK/step.sh"'
 check "$(grep -c '^kill -KILL -4242$' "$RK/calls")" "1" "a game known by its process group only, still running, is killed through the group"
 rm -f "$RK/calls" "$RK/ticks" "$RK/alive"
-RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 1; }; . "$RK/step.sh"'
+RK=$RK PATH="$RK/bin:$PATH" sh -c 'G=4242; kill() { echo "kill $*" >> "$RK/calls"; return 1; }; sleep() { "$RK/bin/sleep" "$@"; }; . "$RK/step.sh"'
 check "$(grep -c 'KILL' "$RK/calls")" "0" "...and one that has already gone is left alone"
 # the game's own programs are not TERMed a second time by name (#477): SuperDrastic's launcher answers each TERM with
 # a SIGUSR1 to DraStic, and the second quits it at once, mid-save. One in the group game.pid names (G) got the
 # group's TERM; one outside it (a menu's DraStic, say) gets its own
 setsid sleep 30 & ING=$!; sleep 30 & OUTG=$!; sleep 0.2
 rm -f "$RK/calls" "$RK/ticks" "$RK/alive"; : > "$RK/alive"
-RK=$RK RK_PID="$ING $OUTG" PATH="$RK/bin:$PATH" sh -c 'G='$ING'; kill() { echo "kill $*" >> "$RK/calls"; [ "$1" = -0 ] && return 1; return 0; }; . "$RK/step.sh"'
+RK=$RK RK_PID="$ING $OUTG" PATH="$RK/bin:$PATH" sh -c 'G='$ING'; kill() { echo "kill $*" >> "$RK/calls"; [ "$1" = -0 ] && return 1; return 0; }; sleep() { "$RK/bin/sleep" "$@"; }; . "$RK/step.sh"'
 check "$(grep -c "^kill -TERM -$ING\$" "$RK/calls") $(grep -c "^kill -TERM $OUTG\$" "$RK/calls") $(grep -c "^kill -TERM $ING\$" "$RK/calls")" "1 1 0" "the group got its TERM, the one outside it got its own, the one in it got no second"
 kill $ING $OUTG 2>/dev/null; wait 2>/dev/null
 # the shutdown's deadlines agree (#477): bananad waits for the game's launcher as long as rcK does (so rcK's KILL never
@@ -1427,7 +1429,7 @@ check "$(easy easycast /g.chd) [$(ezlog)] $(ls "$EZ/mod") $(cat "$EZ/bl/backligh
 rm "$EZ/py-does"
 check "$(easy easycast /g.chd) [$(ezlog)]" "0 [python3 $EZ/data/easycast/runtime/0.2.7/run.py /g.chd async=1|]" "a game that ended as it should: no module touched"
 # a TERM (the menu's quit, a shutdown) goes to the emulator, not to run.py: run.py lives to put Panfrost back
-cp "$(command -v sleep)" "$EZ/bin/PPSSPPSDL"
+cp "$(sleepbin)" "$EZ/bin/PPSSPPSDL"
 mkdir -p "$EZ/data/easypsp/runtime/0.0.1"; : > "$EZ/data/easypsp/runtime/0.0.1/run.py"; echo 0.0.1 > "$EZ/data/easypsp/current"
 echo "rmdir '$EZ/mod/panfrost'; mkdir '$EZ/mod/mali_kbase'; '$EZ/bin/PPSSPPSDL' 30; echo \"emulator ended \$?\" >> '$EZ/log'; rmdir '$EZ/mod/mali_kbase'; mkdir '$EZ/mod/panfrost'" > "$EZ/py-does"
 ( PATH="$EZ/bin:$PATH" RUN_EASY_DATA="$EZ/data" RUN_EASY_RUN="$EZ/run" RUN_EASY_MODULES="$EZ/mod" RUN_EASY_BACKLIGHT="$EZ/bl" \
