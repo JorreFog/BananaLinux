@@ -2,8 +2,9 @@
 # Ports: a port's script (PortMaster's, or any .sh in roms/ports) with bash, as ROCKNIX runs them. PortMaster itself
 # is the "PortMaster" entry, installed from the Store (0.5.3 on; before, its release came in the image and was put on
 # the card the first time) into roms/ports/PortMaster, where it updates itself. Ports draw on the top panel (SDL's
-# KMSDRM display 0: SDL_KMSDRM_FIRST, Banana's SDL patch); the bottom one stays dark. Their files and settings go under
-# /data/home, not the read-only root.
+# KMSDRM display 0: SDL_KMSDRM_FIRST, Banana's SDL patch); the bottom one stays dark unless the port draws there too
+# (bananad lights it then: one_panel_dark's follow). Their files and settings go under /data/home, not the read-only
+# root.
 #   run-port <script>
 P=/data/roms/ports
 # A port on the second SD card (its roms/ports is on the Ports shelf too, as every system's folder there). A port's
@@ -62,7 +63,8 @@ export PYSDL2_DLL_PATH=/usr/lib
 # the window is made, once the splash has gone.
 export SDL_KMSDRM_REQUIRE_DRM_MASTER=0
 . /usr/libexec/banana/one-panel
-one_panel_dark top
+# (a port with a second screen, AM2R's map with gmloader-next's dual-screen plugin, drew on a dark panel)
+one_panel_dark top follow
 cd "$(dirname "$1")"
 # the port in its own session (its process group = $C): a quit from the menu, and the port's end, reach everything it
 # started. PortMaster's script runs its menu (python3 pugwash) as a child: a TERM to the script alone left that
