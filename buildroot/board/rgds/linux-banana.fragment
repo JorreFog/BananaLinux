@@ -114,7 +114,7 @@ CONFIG_BT_HCIUART_RTL=y
 # Switch Pro controllers and Joy-Cons over Bluetooth (the DualShock 4 / DualSense and Xbox drivers are built in
 # already); bananad loads it by the HID device's MODALIAS, as it does USB pads' drivers
 CONFIG_HID_NINTENDO=m
-# USB serial adapters, NTFS, the video codec and 2D blocks, USB CEC adapters, serial mice
+# USB serial adapters, NTFS, the 2D block (RGA), USB CEC adapters, serial mice
 # CONFIG_USB_SERIAL is not set
 # CONFIG_NTFS_FS is not set
 # CONFIG_NTFS3_FS is not set
@@ -170,7 +170,25 @@ CONFIG_VIRTIO_NET=y
 # CONFIG_SND_SEQUENCER is not set
 # CONFIG_SND_TEST_COMPONENT is not set
 # CONFIG_SND_AUDIO_GRAPH_CARD2_CUSTOM_SAMPLE is not set
-# CONFIG_MEDIA_SUPPORT is not set
+# the RK3568's Hantro G1 video decoder (H.264 up to 1080p, MPEG-2, VP8: V4L2 stateless), for players that decode
+# in hardware: all modules, nothing loaded at boot, only by a player that asks (modprobe hantro_vpu). The rest of
+# media stays out: no cameras, TV, radio, SDR or test drivers, and no capture platform drivers. rkvdec (HEVC, VP9)
+# has no RK3568 support in 7.2, so it stays off too
+CONFIG_MEDIA_SUPPORT=m
+CONFIG_MEDIA_SUPPORT_FILTER=y
+# CONFIG_MEDIA_CAMERA_SUPPORT is not set
+# CONFIG_MEDIA_ANALOG_TV_SUPPORT is not set
+# CONFIG_MEDIA_DIGITAL_TV_SUPPORT is not set
+# CONFIG_MEDIA_RADIO_SUPPORT is not set
+# CONFIG_MEDIA_SDR_SUPPORT is not set
+# CONFIG_MEDIA_TEST_SUPPORT is not set
+CONFIG_MEDIA_PLATFORM_SUPPORT=y
+CONFIG_VIDEO_DEV=m
+# CONFIG_V4L_PLATFORM_DRIVERS is not set
+CONFIG_V4L_MEM2MEM_DRIVERS=y
+CONFIG_VIDEO_HANTRO=m
+CONFIG_VIDEO_HANTRO_ROCKCHIP=y
+# CONFIG_VIDEO_ROCKCHIP_VDEC is not set
 # CONFIG_USB_GADGET is not set
 # CONFIG_FUSE_FS is not set
 # CONFIG_OVERLAY_FS is not set
