@@ -82,3 +82,8 @@ in the image: the Store downloads its release from pokedaisy.com.
 
 DOSBox Pure, the DOS core (`buildroot/package/libretro-dosbox-pure`, GPL-2.0, by Bernhard Schelling on DOSBox by the
 DOSBox Team), is downloaded at build time.
+
+Not in the image and not downloaded at build time: EasyPSP and EasyCast (github.com/artmanul7/easypsp,
+github.com/artmanul7/easycast; PPSSPP and Flycast, GPL-2.0-or-later, with Arm's Mali userspace driver under Arm's
+end-user licence and the GPL-2.0 mali_kbase kernel module). The handheld fetches their author's own release, with
+its licences and source archive, when a PSP or Dreamcast game is first started (usr/libexec/banana/run-easy).
