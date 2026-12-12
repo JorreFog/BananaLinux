@@ -3138,9 +3138,9 @@ namespace banana
 		if (cur.key == "colors")
 		{
 			ScreenColors c = ScreenColors::load(data + "/screen-colors.conf");
-			help = std::string("The two screens rarely show the same white. This corrects one of them towards the other: the same test pattern on both, "
-				"and red, green, blue, gamma, brightness and black for the one corrected (the handheld has one colour table, so one screen). Now: ") +
-				(c.neutral() ? "no correction." : c.screen == 0 ? "the top screen corrected." : "the bottom screen corrected.");
+			help = std::string("The two screens rarely show the same white. The same test pattern on both, and red, green, blue, gamma, brightness and black "
+				"for the top, the bottom or both; each screen keeps its own. A game that draws on both screens (the DS) shows only the top one corrected. Now: ") +
+				(c.neutral() ? "no correction." : c.corrected(0) && c.corrected(1) ? "both screens corrected." : c.corrected(0) ? "the top screen corrected." : "the bottom screen corrected.");
 		}
 		if (cur.key == "speaker_eq_page")
 		{
@@ -4864,10 +4864,12 @@ namespace banana
 			" status \"" + ustatus + "\" message \"" + message + "\" beta " + (betaOn() ? "on" : "off");
 	}
 
-	// ---- Screen colours (#N3) --------------------------------------------------------------------------------------
-	// The two panels rarely show the same white: one is corrected towards the other through the display's one colour
-	// table. The page shows the same test pattern on both; the screen being corrected draws it through the values
-	// tried (in software: the table off meanwhile, as changing it blanks the panel for a frame), A keeps them.
+	// ---- Screen colours (#N3, #74) ---------------------------------------------------------------------------------
+	// The two panels rarely show the same white: each has its own correction (colors.h: the display's one colour table
+	// on one, banana-ui's own frames corrected on the other when both are). The page shows the same test pattern on
+	// both, each screen through its own values as they are tried (in software: the table off meanwhile, as changing it
+	// blanks the panel for a frame). The Screen row picks what the values change: the top, the bottom, or both, where a
+	// step moves both screens' own values together (so the difference between them stays); A keeps them.
 	namespace
 	{
 		struct ColRow { const char* label; float lo, hi, step; };
@@ -4875,16 +4877,24 @@ namespace banana
 			{ "Gamma", 0.6f, 1.6f, 0.02f }, { "Brightness", 0.4f, 1, 0.01f }, { "Black", 0, 0.12f, 0.005f } };
 		const int COL_N = 7;
 		const char* const COL_PATTERNS[] = { "Grey steps", "Colour bars", "White", "Mid grey" };
-		float& colField(ScreenColors& c, int row)
+		float& colField(ScreenColors::Cal& c, int row)
 		{
 			switch (row) { case 1: return c.red; case 2: return c.green; case 3: return c.blue; case 4: return c.gamma; case 5: return c.bright; default: return c.black; }
+		}
+		// a row's value as it is shown
+		std::string colValue(int row, float v)
+		{
+			char b[32];
+			if (row == 4) snprintf(b, sizeof b, "%.2f", v);
+			else if (row == 6) snprintf(b, sizeof b, "%.1f%%", v * 100);
+			else snprintf(b, sizeof b, "%d%%", (int)std::lround(v * 100));
+			return b;
 		}
 	}
 
 	void Settings::openColors()
 	{
 		colSaved = colEdit = ScreenColors::load(data + "/screen-colors.conf");
-		if (colEdit.screen < 0) { colEdit = ScreenColors(); colEdit.screen = 1; }	// (none kept: neutral; the bottom one first)
 		colRow = 0; colPattern = 0;
 		if (setColors) setColors(ScreenColors());	// the table off: the page draws the values itself
 		message.clear();
@@ -4902,30 +4912,45 @@ namespace banana
 			int d = k == Key::LEFT ? -1 : 1;
 			if (colRow == 0)
 			{
-				static const int order[3] = { 1, 0, -1 };	// the bottom corrected, the top, none
-				int i = colEdit.screen == 1 ? 0 : colEdit.screen == 0 ? 1 : 2;
-				colEdit.screen = order[(i + d + 3) % 3];
+				// what the values change: the top, the bottom, both. Only that: neither screen's values move (#74)
+				colEdit.target = (colEdit.target + d + 3) % 3;
+				message.clear();
 			}
 			else
 			{
 				const ColRow& r = COL_ROWS[colRow];
-				float& v = colField(colEdit, colRow);
-				v = std::max(r.lo, std::min(r.hi, std::round((v + d * r.step) / r.step) * r.step));
+				auto step = [&](float v) { return std::max(r.lo, std::min(r.hi, std::round((v + d * r.step) / r.step) * r.step)); };
+				if (colEdit.target == ScreenColors::BOTH)
+				{
+					// both screens a step, each from its own value; at the end of the range for one of them neither moves,
+					// so the two keep the difference their own calibration made (#74)
+					float& a = colField(colEdit.cal[0], colRow);
+					float& b = colField(colEdit.cal[1], colRow);
+					auto room = [&](float v) { float n = v + d * r.step; return n <= r.hi + 1e-4f && n >= r.lo - 1e-4f; };
+					if (room(a) && room(b)) { a = step(a); b = step(b); }
+				}
+				else
+				{
+					float& v = colField(colEdit.cal[colEdit.target], colRow);
+					v = step(v);
+				}
 			}
 			return MOVED;
 		}
 		case Key::L: case Key::R: colPattern = (colPattern + (k == Key::L ? 3 : 1)) % 4; return MOVED;
 		case Key::X:
-			// no correction, the Screen row too (it said "Correct the top" over values that no longer correct anything)
-			colEdit = ScreenColors();
-			message = "Back to no correction: A keeps that, B goes back to what was kept.";
+			// no correction on the screen the values change (both: on both); the other screen's values stay as they are
+			if (colEdit.target != ScreenColors::BOTTOM) colEdit.cal[0] = ScreenColors::Cal();
+			if (colEdit.target != ScreenColors::TOP) colEdit.cal[1] = ScreenColors::Cal();
+			message = colEdit.target == ScreenColors::BOTH ? "Back to no correction on both: A keeps that, B goes back to what was kept." :
+				colEdit.target == ScreenColors::TOP ? "Back to no correction on the top: A keeps that, B goes back to what was kept." :
+				"Back to no correction on the bottom: A keeps that, B goes back to what was kept.";
 			return MOVED;
 		case Key::A:
 		{
-			// kept: the file, and the table on the screen it corrects
+			// kept: the file, and each screen corrected (the table on one, the other by the menu: colors.h)
 			ScreenColors keep = colEdit;
-			if (keep.neutral()) keep = ScreenColors();	// (None, or nothing to correct: no values kept either)
-			// the table first: one the display refuses isn't kept, and the page says why
+			// the display first: a table it refuses isn't kept, and the page says why
 			std::string e = setColors ? setColors(keep) : "";
 			if (!e.empty())
 			{
@@ -4936,7 +4961,8 @@ namespace banana
 			if (!keep.save(data + "/screen-colors.conf")) { message = "The card can't be written."; if (setColors) setColors(ScreenColors()); return MOVED; }
 			colSaved = keep;
 			page = LIST; message.clear();
-			toast("Screen colours", keep.screen < 0 ? "No correction" : keep.screen == 0 ? "The top screen corrected" : "The bottom screen corrected", 0x6ad07a, 1, 3000);
+			toast("Screen colours", keep.neutral() ? "No correction" : keep.corrected(0) && keep.corrected(1) ? "Both screens corrected" :
+				keep.corrected(0) ? "The top screen corrected" : "The bottom screen corrected", 0x6ad07a, 1, 3000);
 			return CHANGED;
 		}
 		case Key::B: case Key::START:
@@ -4966,10 +4992,11 @@ namespace banana
 	// the pattern on a screen, from y0 for h (640 x 480 units), through the values tried on the screen they correct
 	void Settings::colorsPattern(int screen, float y0, float h)
 	{
-		const bool through = colEdit.screen == screen && !colEdit.neutral();
+		const ScreenColors::Cal& cal = colEdit.cal[screen];
+		const bool through = !cal.neutral();	// (each screen through its own values, whatever the page changes: #74)
 		auto fillc = [&](float x, float y, float w, float hh, uint32_t rgb)
 		{
-			uint32_t c = through ? colEdit.apply(0xff000000 | rgb) : (0xff000000 | rgb);
+			uint32_t c = through ? cal.apply(0xff000000 | rgb) : (0xff000000 | rgb);
 			be->fill(X(x), X(y), X(x + w) - X(x), X(y + hh) - X(y), Color::hex(c & 0xffffff));
 		};
 		switch (colPattern)
@@ -4998,7 +5025,8 @@ namespace banana
 		be->fill(0, 0, X(640), X(30), Color::hex(0x101014));
 		text(std::string("Screen colours  ·  ") + COL_PATTERNS[colPattern] + "  ·  L / R: another pattern", true, 15, 12, 7, Color::hex(0xd0d0d0));
 		be->fill(0, X(450), X(640), X(30), Color::hex(0x101014));
-		std::string hint = !message.empty() ? message : "Make the screen you correct look like the other one. X: no correction.";
+		std::string hint = !message.empty() ? message : colEdit.target == ScreenColors::BOTH ? "Both: a step moves each screen's own value. X: no correction on both." :
+			"Make one screen look like the other. X: no correction on it.";
 		text(fit(hint, true, 14, 616), true, 14, 12, 457, Color::hex(0xd0d0d0));
 		be->endScreen();
 		// the bottom screen: the same pattern above, the values below
@@ -5013,11 +5041,15 @@ namespace banana
 			if (on) box("pick", true, 18, y, 604, 28);
 			Color c = on ? p.onPick : p.ink;
 			text(COL_ROWS[r].label, true, 17, 38, y + 5, c);
-			char v[32];
-			if (r == 0) snprintf(v, sizeof v, "%s", colEdit.screen == 0 ? "Correct the top" : colEdit.screen == 1 ? "Correct the bottom" : "None");
-			else if (r == 4) snprintf(v, sizeof v, "%.2f", colField(colEdit, r));
-			else if (r == 6) snprintf(v, sizeof v, "%.1f%%", colField(colEdit, r) * 100);
-			else snprintf(v, sizeof v, "%d%%", (int)std::lround(colField(colEdit, r) * 100));
+			std::string v;
+			if (r == 0) v = colEdit.target == ScreenColors::TOP ? "Top" : colEdit.target == ScreenColors::BOTTOM ? "Bottom" : "Both";
+			else if (colEdit.target != ScreenColors::BOTH) v = colValue(r, colField(colEdit.cal[colEdit.target], r));
+			else
+			{
+				// both: one value when the screens agree, else the top's and the bottom's
+				std::string a = colValue(r, colField(colEdit.cal[0], r)), b = colValue(r, colField(colEdit.cal[1], r));
+				v = a == b ? a : a + " / " + b;
+			}
 			float vw = text(v, true, 17, 0, 0, c, false, 0, true);
 			arrow(true, 576, y + 9, c);
 			text(v, true, 17, 566 - vw, y + 5, c);

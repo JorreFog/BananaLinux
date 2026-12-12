@@ -2846,13 +2846,14 @@ int main(int argc, char** argv)
 	SoftBackend be(disp.width(), disp.height());
 	logf("panels %dx%d%s", disp.width(), disp.height(), disp.masterAtOpen ? "" : " (the display's master still held by another program: taken at the first frame)");
 	bootMark("banana-ui: panels open");
-	// the screen colours (Settings > Look & sound > Screen colours): the one colour table, on the screen it corrects
+	// the screen colours (Settings > Look & sound > Screen colours): each screen's own (the one colour table on one)
 	auto applyColors = [&](const char* when)
 	{
 		ScreenColors c = ScreenColors::load(o.data + "/screen-colors.conf");
 		std::string e = disp.setColors(c);
 		if (!e.empty()) logf("screen colours (%s): %s", when, e.c_str());
-		else if (!c.neutral()) logf("screen colours (%s): the %s screen corrected", when, c.screen == 0 ? "top" : "bottom");
+		else if (!c.neutral()) logf("screen colours (%s): %s", when, c.corrected(0) && c.corrected(1) ? "both screens corrected (the top through the table)" :
+			c.corrected(0) ? "the top screen corrected" : "the bottom screen corrected");
 	};
 	applyColors("start");
 	// the speaker EQ (Settings > Look & sound > Speaker EQ): the profile the speakers' ALSA plugin plays, from
