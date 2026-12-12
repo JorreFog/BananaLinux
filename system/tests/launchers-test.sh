@@ -953,15 +953,27 @@ all() { cat "$C"; echo "$A" | tr '|' '\n' | while read -r f; do [ -f "$f" ] && c
 v() { all | sed -n "s/^$1 = \"\(.*\)\"/\1/p" | tail -n 1; }
 echo "$(v savefile_directory) $(v state_slot)" > "$RA_SEEN"
 { all; printf '%s' "$RA_SET"; } | awk -F' = ' 'NF > 1 { if (!($1 in v)) k[n++] = $1; v[$1] = $0 } END { for (i = 0; i < n; i++) print v[k[i]] }' > "$C.ra" && mv "$C.ra" "$C"
-[ -n "$RA_CUT" ] && kill -KILL $PPID
+# the cut: rr kills the launcher on this marker, as a shutdown's KILL does, while the sleep keeps this process alive
+# (never a pid guessed here: $PPID is the caller's shell when a shell in between execs)
+[ -n "$RA_CUT" ] && { : > "$RA_CUT_MARK"; sleep 1; }
 exit 0
 EOF
 chmod +x "$RR/lx/"* "$RR/bin/retroarch"
 sed -e "s|/data/|$RR/data/|g" -e "s|/run/banana|$RR/run/banana|g" -e "s|/usr/libexec/banana|$RR/lx|g" \
     -e "s|/usr/lib/libretro|$RR/lr|g" -e "s|/etc/banana|$RR/etc|g" "$L/run-retroarch" > "$RR/run-retroarch"
-# rr <system> <core> <rom>: one game as banana-ui starts it (no game panel); prints the save folder and slot it ran with
-rr() { rm -f "$RR/seen"; BANANA_SYSTEM=$1 BANANA_ROM=$RR/data/roms/$1/$3 RA_SEEN=$RR/seen PATH="$RR/bin:$PATH" \
-    sh "$RR/run-retroarch" "$2" "$RR/data/roms/$1/$3" >/dev/null 2>&1; sed "s|$RR||g" "$RR/seen" 2>/dev/null; }
+# rr <system> <core> <rom>: one game as banana-ui starts it (no game panel); prints the save folder and slot it ran with.
+# With RA_CUT the stand-in retroarch leaves a marker and the launcher, the pid this shell started, is killed before it
+# can put anything back
+rr() { rm -f "$RR/seen" "$RR/cut"
+    BANANA_SYSTEM=$1 BANANA_ROM=$RR/data/roms/$1/$3 RA_SEEN=$RR/seen RA_CUT_MARK=$RR/cut PATH="$RR/bin:$PATH" \
+        sh "$RR/run-retroarch" "$2" "$RR/data/roms/$1/$3" >/dev/null 2>&1 &
+    rlp=$!
+    if [ -n "$RA_CUT" ]; then
+        ( while [ ! -e "$RR/cut" ]; do sleep 0.05; done; kill -KILL $rlp 2>/dev/null ) & rkw=$!
+    fi
+    wait $rlp
+    if [ -n "$rkw" ]; then kill $rkw 2>/dev/null; wait $rkw 2>/dev/null; rkw=; fi
+    sed "s|$RR||g" "$RR/seen" 2>/dev/null; }
 rcfg() { sed -n "s/^$1 = \"\(.*\)\"/\1/p" "$RR/data/retroarch/retroarch.cfg" | tail -n 1 | sed "s|$RR||g"; }
 rr snes snes9x Mario.sfc >/dev/null
 check "$(rr gba gpsp Zelda.gba | cut -d' ' -f1) $(rcfg savefile_directory)" "/data/saves/gba /data/saves" "a GBA game: saves/gba while it runs, saves/ back after"
