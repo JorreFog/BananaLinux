@@ -1,0 +1,525 @@
+From: Claude <noreply@anthropic.com>
+Subject: [PATCH] Linux: show the companion on a second screen (POCKET_SECOND_SCREEN)
+
+POCKET_SECOND_SCREEN=below|right splits PokeDaisy's window in two: the
+game in the first half, the companion (the panel the web companion
+shows) in the second, where a tap goes to the companion. A DS game keeps
+the whole window, its own two screens stacked. Unset, nothing changes.
+For handhelds with two panels that SDL shows as one window (BananaOS on
+the Anbernic RG DS and RG DS Plus).
+
+Temporary in BananaLinux: the change sent to PokeDaisy for its Linux
+issue #14 (gitlab.com/pokedaisy/pokedaisy/-/issues/14), backported to
+1.7.0. Delete this patch when POKEDAISY_VERSION moves to a release that
+has POCKET_SECOND_SCREEN (BananaLinux #370).
+
+Upstream: not yet submitted (prepared for pokedaisy/pokedaisy#14)
+Signed-off-by: Claude <noreply@anthropic.com>
+---
+  linux/README.md    |   6 ++
+  linux/main.c       | 290 ++++++++++++++++++++++++++++++++++++++++++++++++++---
+  linux/test_host.py |  10 ++
+  3 files changed, 294 insertions(+), 12 deletions(-)
+
+diff --git a/linux/README.md b/linux/README.md
+index 5162ccd..e6adf57 100644
+--- a/linux/README.md
++++ b/linux/README.md
+@@ -100,6 +100,12 @@ it, else a timer does; the sound is resampled a little faster or slower to keep
+ and leaves silent gameplay available; the device is reopened when it comes back. `POCKET_PERF=1` logs frame timings
+ every 5 s. `POCKET_KEYS="TICK:KEY[:HOLD],..."` presses keys by loop tick, for tests (`test_host.py`).
+ 
++`POCKET_SECOND_SCREEN=below` (or `right`) is for a dual-screen handheld whose two screens are one window, the second
++below the first (or to its right), each half of it: the game, the game list and the menus are on the first screen, and
++the second shows the companion all the time, the same picture the web companion's page gets, with a tap there working
++the companion (never the game). A DS game keeps the whole window for its own two screens and starts stacked (the
++companion's saved DS layout still wins). Try it on a desktop with `POCKET_WINDOW=640x960`.
++
+ ## Looking at the companion
+ 
+ `python3 3ds/tools/desktop_preview.py` (after `make -C 3ds build/pd_preview`) draws the companion from RAM fixtures at the
+diff --git a/linux/main.c b/linux/main.c
+index c0822d0..e3b1cc5 100644
+--- a/linux/main.c
++++ b/linux/main.c
+@@ -448,6 +448,7 @@ static void pointer_at(int x, int y) {
+   pointerY = py < -0x7FFF ? -0x7FFF : py > 0x7FFF ? 0x7FFF : py;
+ }
+ static bool audioLost, outputChanged;
++static bool second_screen_event(const SDL_Event *e); // the second screen's own (POCKET_SECOND_SCREEN)
+ static int key_named(const char *s);
+ /* POCKET_KEYS="TICK:KEY[:HOLD],...": presses scripted by loop tick (each events() call), held HOLD ticks (2), for
+  * tests: KEY is a key name (a, b, up, menu, start, l3, r2 ...: keyNames). */
+@@ -588,6 +589,8 @@ static void events(void) {
+       if (e.jaxis.axis == 5)
+         key(R2, e.jaxis.value > 16000);
+     }
++    if (second_screen_event(&e))
++      continue;
+     if (e.type == SDL_MOUSEBUTTONDOWN || e.type == SDL_MOUSEBUTTONUP) {
+       mouseWindowX = e.button.x, mouseWindowY = e.button.y;
+       pointer_at(e.button.x, e.button.y);
+@@ -1474,6 +1477,253 @@ static bool coreIsDolphin; // the GameCube / Wii core, loaded for an .iso / .cis
+ static bool gcGameIsXD;    // the USA XD disc, which has its own 16:9 code; the hack stretches its map transitions
+ static bool gcActiveAspect; // the aspect the core was loaded with: XD's own code cannot be undone mid-game
+ 
++/* ---- the second screen: POCKET_SECOND_SCREEN=below|right, for a dual-screen handheld whose two screens are one window
++ * (the first at the window's top left, the second below it or to its right, each half the window). The game, the game
++ * list and the host's pages are on the first screen; the second shows the companion all the time, the picture the web
++ * companion's page gets (PD_ENV_WEB_COMPANION / PD_ENV_SET_COMPANION_PANEL), and a tap or click there works the
++ * companion, never the game. A DS game keeps the whole window for the DS's own two screens (its layout starts stacked).
++ * Without the variable nothing changes. */
++static int secondScreen;            // 0 off, 1 below the first screen, 2 to its right
++static bool coreIsDs;               // a DS game is open: it lays out its own two screens
++static uint32_t *secondPx;          // the core's latest companion picture, copied (its pixels last only a frame)
++static int secondPxW, secondPxH, secondPxCap;
++static bool secondPxNew;
++static SDL_Texture *secondTexture;
++static int secondTexW, secondTexH;
++static SDL_Rect secondPicture;      // where the picture was last drawn, window pixels: a tap is read against it
++static int secondTapX, secondTapY;  // the tap over the picture, 0..65535
++static bool secondTapDown, secondTapPulse, secondMouseHeld;
++static SDL_FingerID secondFinger;
++static bool secondFingerHeld;
++
++static void second_screen_init(void) {
++  const char *v = getenv("POCKET_SECOND_SCREEN");
++  secondScreen = !v ? 0 : !strcmp(v, "below") ? 1 : !strcmp(v, "right") ? 2 : 0;
++  if (v && *v && !secondScreen)
++    fprintf(stderr, "POCKET_SECOND_SCREEN: \"%s\" is neither below nor right: one screen\n", v);
++}
++/* The window is split now: a second screen asked for, and no DS game running. */
++static bool second_split(void) {
++  return secondScreen && !coreIsDs;
++}
++/* The two screens' places in a ow x oh window. The second takes what's left, so an odd size loses nothing. */
++static void second_rects(int ow, int oh, SDL_Rect *first, SDL_Rect *second) {
++  if (secondScreen == 2) {
++    *first = (SDL_Rect){0, 0, ow / 2, oh};
++    *second = (SDL_Rect){ow / 2, 0, ow - ow / 2, oh};
++  } else {
++    *first = (SDL_Rect){0, 0, ow, oh / 2};
++    *second = (SDL_Rect){0, oh / 2, ow, oh - oh / 2};
++  }
++}
++/* What every drawing of the game, the game list and the host's pages lays out for: the first screen while the window is
++ * split, else the whole window. (SDL_GetRendererOutputSize, then the first screen's part.) */
++static int output_size(int *w, int *h) {
++  const int r = SDL_GetRendererOutputSize(renderer, w, h);
++  if (r == 0 && second_split()) {
++    SDL_Rect first, second;
++    second_rects(*w, *h, &first, &second);
++    *w = first.w;
++    *h = first.h;
++  }
++  return r;
++}
++/* Drawing goes to the first screen: its viewport (at the window's corner, so window pixels need no offset). */
++static void first_screen_viewport(void) {
++  int ow = W, oh = H;
++  if (!second_split() || SDL_GetRendererOutputSize(renderer, &ow, &oh)) {
++    SDL_RenderSetViewport(renderer, NULL);
++    return;
++  }
++  SDL_Rect first, second;
++  second_rects(ow, oh, &first, &second);
++  SDL_RenderSetViewport(renderer, &first);
++}
++/* The core's picture for the second screen (PD_ENV_SET_COMPANION_PANEL), kept until the next one. */
++static void second_panel(const uint32_t *px, int w, int h) {
++  if (!second_split() || !px || w <= 0 || h <= 0)
++    return;
++  const int need = w * h;
++  if (need > secondPxCap) {
++    uint32_t *p = realloc(secondPx, (size_t)need * 4);
++    if (!p)
++      return;
++    secondPx = p;
++    secondPxCap = need;
++  }
++  for (int i = 0; i < need; i++)
++    secondPx[i] = 0xFF000000u | (px[i] & 0xFFFFFFu);
++  secondPxW = w;
++  secondPxH = h;
++  secondPxNew = true;
++}
++/* A new game or the game list: no picture of the last game's, no tap. */
++static void second_clear(void) {
++  secondPxW = secondPxH = 0;
++  secondPxNew = false;
++  secondTapDown = secondTapPulse = secondMouseHeld = secondFingerHeld = false;
++}
++/* The second screen, drawn just before each present: black, and the companion's picture at the largest scale that fits
++ * (whole when it can be), centred. Drawing then goes back to the first screen. */
++static void second_screen_draw(void) {
++  if (!second_split())
++    return;
++  int ow = W, oh = H;
++  if (SDL_GetRendererOutputSize(renderer, &ow, &oh))
++    return;
++  SDL_Rect first, second;
++  second_rects(ow, oh, &first, &second);
++  SDL_RenderSetViewport(renderer, &second);
++  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
++  SDL_RenderFillRect(renderer, NULL);
++  if (secondPxW > 0 && secondPxH > 0) {
++    if (!secondTexture || secondTexW != secondPxW || secondTexH != secondPxH) {
++      if (secondTexture)
++        SDL_DestroyTexture(secondTexture);
++      secondTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, secondPxW,
++                                        secondPxH);
++      secondTexW = secondPxW;
++      secondTexH = secondPxH;
++      secondPxNew = true;
++      if (secondTexture)
++        texture_nearest(secondTexture);
++    }
++    if (secondTexture && secondPxNew)
++      SDL_UpdateTexture(secondTexture, NULL, secondPx, secondPxW * 4);
++    secondPxNew = false;
++    if (secondTexture) {
++      int k = second.w / secondPxW < second.h / secondPxH ? second.w / secondPxW : second.h / secondPxH;
++      SDL_Rect dst;
++      if (k >= 1) {
++        dst.w = secondPxW * k;
++        dst.h = secondPxH * k;
++      } else if ((long)second.w * secondPxH < (long)second.h * secondPxW) { // smaller than the picture: shrunk to fit
++        dst.w = second.w;
++        dst.h = (int)((long)secondPxH * second.w / secondPxW);
++      } else {
++        dst.h = second.h;
++        dst.w = (int)((long)secondPxW * second.h / secondPxH);
++      }
++      dst.x = (second.w - dst.w) / 2;
++      dst.y = (second.h - dst.h) / 2;
++      SDL_RenderCopy(renderer, secondTexture, NULL, &dst);
++      secondPicture = (SDL_Rect){second.x + dst.x, second.y + dst.y, dst.w, dst.h};
++    }
++  } else
++    secondPicture = (SDL_Rect){0, 0, 0, 0};
++  SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
++  SDL_RenderSetViewport(renderer, &first);
++}
++/* Every present: the second screen first. */
++static void present_screens(void) {
++  second_screen_draw();
++  SDL_RenderPresent(renderer);
++  first_screen_viewport(); // a resize puts SDL's viewport back on the whole window
++}
++/* A window point on the second screen, as the tap over the picture (clamped to its edges). False: the first screen. */
++static bool second_point(int wx, int wy, bool held) {
++  int ow = W, oh = H;
++  if (SDL_GetRendererOutputSize(renderer, &ow, &oh))
++    return false;
++  SDL_Rect first, second;
++  second_rects(ow, oh, &first, &second);
++  const bool inside = wx >= second.x && wy >= second.y && wx < second.x + second.w && wy < second.y + second.h;
++  if (!inside && !held)
++    return false;
++  const SDL_Rect p = secondPicture;
++  if (p.w > 0 && p.h > 0) {
++    long x = (long)(wx - p.x) * 65535 / p.w, y = (long)(wy - p.y) * 65535 / p.h;
++    secondTapX = x < 0 ? 0 : x > 65535 ? 65535 : (int)x;
++    secondTapY = y < 0 ? 0 : y > 65535 ? 65535 : (int)y;
++  }
++  return true;
++}
++/* The window's events that are the second screen's: a mouse press there (until its release), and a finger there. While
++ * the window is split, a touch screen's own fingers are read here and SDL's mouse copies of them are dropped, so a tap
++ * is never taken twice. A finger on the first screen is the mouse there, as on the Switch. True: the event is used. */
++static bool second_screen_event(const SDL_Event *e) {
++  if (!second_split())
++    return false;
++  switch (e->type) {
++  case SDL_MOUSEBUTTONDOWN:
++  case SDL_MOUSEBUTTONUP:
++    if (e->button.which == SDL_TOUCH_MOUSEID)
++      return true;
++    if (e->button.button != SDL_BUTTON_LEFT)
++      return secondMouseHeld || second_point(e->button.x, e->button.y, false);
++    if (e->type == SDL_MOUSEBUTTONDOWN) {
++      if (!second_point(e->button.x, e->button.y, false))
++        return false;
++      secondMouseHeld = secondTapDown = secondTapPulse = true;
++      return true;
++    }
++    if (!secondMouseHeld)
++      return false;
++    second_point(e->button.x, e->button.y, true);
++    secondMouseHeld = secondTapDown = false;
++    return true;
++  case SDL_MOUSEMOTION:
++    if (e->motion.which == SDL_TOUCH_MOUSEID)
++      return true;
++    if (!secondMouseHeld)
++      return false;
++    second_point(e->motion.x, e->motion.y, true);
++    return true;
++  case SDL_FINGERDOWN:
++  case SDL_FINGERUP:
++  case SDL_FINGERMOTION: {
++    int ww = 0, wh = 0;
++    SDL_GetWindowSize(window, &ww, &wh);
++    int ow = ww, oh = wh;
++    SDL_GetRendererOutputSize(renderer, &ow, &oh); // the window's pixels, as the screens' places are
++    const int fx = (int)(e->tfinger.x * ow), fy = (int)(e->tfinger.y * oh);
++    if (secondFingerHeld && e->tfinger.fingerId == secondFinger) {
++      second_point(fx, fy, true);
++      if (e->type == SDL_FINGERUP)
++        secondFingerHeld = secondTapDown = false;
++      return true;
++    }
++    if (e->type == SDL_FINGERDOWN && !secondFingerHeld && second_point(fx, fy, false)) {
++      secondFingerHeld = secondTapDown = secondTapPulse = true;
++      secondFinger = e->tfinger.fingerId;
++      return true;
++    }
++    // On the first screen: the first finger is the mouse's left button there.
++    static SDL_FingerID finger;
++    static bool fingerDown;
++    if (e->type == SDL_FINGERDOWN && !fingerDown) {
++      fingerDown = true;
++      finger = e->tfinger.fingerId;
++      mouseWindowX = fx, mouseWindowY = fy;
++      pointer_at(fx, fy);
++      pointerHeld = true;
++      pointerPulse = 1;
++      libraryClick = true;
++    } else if (fingerDown && e->tfinger.fingerId == finger) {
++      mouseWindowX = fx, mouseWindowY = fy;
++      pointer_at(fx, fy);
++      if (e->type == SDL_FINGERUP)
++        fingerDown = pointerHeld = false;
++    }
++    return true;
++  }
++  }
++  return false;
++}
++/* The core's question each frame (PD_ENV_WEB_COMPANION): the second screen is a page that is always up, and its tap
++ * goes before the web page's. A tap that came and went within a frame still arrives as a press, then a release. */
++static void second_screen_web(struct pd_web_companion *w) {
++  if (!second_split())
++    return;
++  w->enabled = 1;
++  if (secondTapDown || secondTapPulse || !w->down) {
++    w->x = secondTapX;
++    w->y = secondTapY;
++    w->down = secondTapDown || secondTapPulse;
++    secondTapPulse = false;
++  }
++}
++
+ /* The disc's 6-letter id: a plain ISO has it at the start, a CISO at its first data block. Other compressed formats
+  * (rvz, gcz, wbfs) don't expose it here, so they keep the widescreen hack. */
+ static void gc_detect_game(const char *path) {
+@@ -1546,6 +1796,9 @@ static const char *option_value(const char *key, const char *value) {
+     if (!strcmp(key, "dolphin_efb_scale"))
+       return gc_efb_scale();
+   }
++  // A second screen: a DS game opens with its two screens stacked, one on each (the companion's saved layout wins).
++  if (secondScreen && key && !strcmp(key, "pokedaisy_ds_layout"))
++    return "stacked";
+   return value;
+ }
+ static void options_from(const struct retro_core_option_v2_definition *d) {
+@@ -2017,7 +2270,7 @@ static bool environment(unsigned cmd, void *data) {
+       compMsg = *p;
+       // The mouse over the picture, where this frame will draw it (the same rule as present_game's).
+       int ow = W, oh = H, x, y, w, h;
+-      SDL_GetRendererOutputSize(renderer, &ow, &oh);
++      output_size(&ow, &oh);
+       int k = pd_companion_place(ow, oh, p->src_w, p->src_h, &x, &y, &w, &h);
+       int mx = mouseWindowX - x, my = mouseWindowY - y;
+       p->ptr_inside = mx >= 0 && my >= 0 && mx < w && my < h;
+@@ -2079,12 +2332,15 @@ static bool environment(unsigned cmd, void *data) {
+       return false;
+     w->enabled = web_running() ? 1 : 0;
+     web_touch(&w->x, &w->y, &w->down);
++    second_screen_web(w);
+     return true;
+   }
+   case PD_ENV_SET_COMPANION_PANEL: {
+     const struct pd_companion_panel *p = data;
+-    if (p)
++    if (p) {
+       web_panel(p->pixels, p->w, p->h);
++      second_panel(p->pixels, p->w, p->h);
++    }
+     return true;
+   }
+   case RETRO_ENVIRONMENT_GET_THROTTLE_STATE: {
+@@ -2201,7 +2457,7 @@ static SDL_Texture *overlayTexture;
+ static int overlayTexW, overlayTexH;
+ static void overlay_begin(void) {
+   int ow = W, oh = H;
+-  SDL_GetRendererOutputSize(renderer, &ow, &oh);
++  output_size(&ow, &oh);
+   int s = ow / 320 < oh / 240 ? ow / 320 : oh / 240;
+   if (s < 1)
+     s = 1;
+@@ -2234,7 +2490,7 @@ static void overlay_draw(bool opaque) {
+   }
+   SDL_UpdateTexture(overlayTexture, NULL, overlayPx, overlay.w * 4);
+   int ow = W, oh = H;
+-  SDL_GetRendererOutputSize(renderer, &ow, &oh);
++  output_size(&ow, &oh);
+   // Rounded up: the canvas is rounded up to cover the window, so its own step must cover it too (at most a pixel
+   // is cropped), or an odd width would drop the whole picture a step.
+   int s = (ow + overlay.w - 1) / overlay.w;
+@@ -2297,7 +2553,7 @@ static void render_lcd(void) {
+   if (!hostSet.lcd)
+     return;
+   int w, h;
+-  if (SDL_GetRendererOutputSize(renderer, &w, &h) < 0 || w <= 0 || h <= 0)
++  if (output_size(&w, &h) < 0 || w <= 0 || h <= 0)
+     return;
+   if (!lcdTexture || lcdW != w || lcdH != h) {
+     SDL_DestroyTexture(lcdTexture);
+@@ -2324,7 +2580,8 @@ static void render_lcd(void) {
+ static double presentMs;
+ static void present_game(const struct pd_menu *menu) {
+   int ow = W, oh = H;
+-  SDL_GetRendererOutputSize(renderer, &ow, &oh);
++  output_size(&ow, &oh);
++  first_screen_viewport();
+   SDL_RenderClear(renderer);
+   frameRect = frame_place(ow, oh);
+   if (frameTexture && frameW > 0) {
+@@ -2431,7 +2688,7 @@ static void present_game(const struct pd_menu *menu) {
+     overlay_notice();
+     overlay_draw(true);
+     uint64_t t0 = SDL_GetPerformanceCounter();
+-    SDL_RenderPresent(renderer);
++    present_screens();
+     presentMs += (double)(SDL_GetPerformanceCounter() - t0) * 1000.0 / SDL_GetPerformanceFrequency();
+     return;
+   }
+@@ -2447,11 +2704,12 @@ static void present_game(const struct pd_menu *menu) {
+   if (any)
+     overlay_draw(false);
+   uint64_t t = SDL_GetPerformanceCounter();
+-  SDL_RenderPresent(renderer);
++  present_screens();
+   presentMs += (double)(SDL_GetPerformanceCounter() - t) * 1000.0 / SDL_GetPerformanceFrequency();
+ }
+ static bool capture(const char *path) {
+   int w = W, h = H;
++  SDL_RenderSetViewport(renderer, NULL); // both screens, when there are two
+   SDL_GetRendererOutputSize(renderer, &w, &h);
+   uint32_t *px = malloc((size_t)w * h * 4);
+   bool ok = px && SDL_RenderReadPixels(renderer, NULL, SDL_PIXELFORMAT_ARGB8888, px, w * 4) == 0;
+@@ -2459,6 +2717,7 @@ static bool capture(const char *path) {
+     px[i] &= 0xFFFFFF;
+   ok = ok && pd_png_write(path, w, h, px);
+   free(px);
++  first_screen_viewport();
+   return ok;
+ }
+ 
+@@ -2818,7 +3077,7 @@ static void perf_frame(uint64_t start, double hz) {
+ /* ---- a game ---- */
+ static void panel_follow(void) {
+   int ow = W, oh = H;
+-  SDL_GetRendererOutputSize(renderer, &ow, &oh);
++  output_size(&ow, &oh);
+   char v[32];
+   const char *fixed = panel_preset(hostSet.panel); // the PANEL preset: the screen the core lays out for
+   if (fixed)
+@@ -3206,6 +3465,7 @@ static void run_game(const char *path, int maxFrames, const char *shot, bool fro
+   }
+   // DS uses L2 for the Companion and R2 for screen switching. Keep the host's DS bindings separate.
+   const bool dsGame = !strcmp(coreName, "pokedaisy_ds_libretro" PD_CORE_EXT);
++  coreIsDs = dsGame;
+   int *hotkeys = dsGame ? hostSet.dsHotkey : hostSet.hotkey;
+   // armGBA's states aren't mGBA's: each core its own file.
+   {
+@@ -3395,6 +3655,7 @@ static void run_game(const char *path, int maxFrames, const char *shot, bool fro
+   ffQuick = false; // a new game starts at normal speed
+   quickOpen = false, quickSel = 0;
+   web_clear_frame(); // the game list's own state stays out of the page
++  second_clear();
+   pacing_start(hz);
+   while (running && !leave) {
+     uint64_t frameStart = SDL_GetPerformanceCounter();
+@@ -3965,6 +4226,8 @@ static void run_game(const char *path, int maxFrames, const char *shot, bool fro
+   free(sramCopy.data);
+   rewind_clear();
+   web_clear_frame(); // no companion of this game's stays on the page after it closes
++  second_clear();
++  coreIsDs = false;
+   core.unload_game();
+   hw_close();
+   compActive = compPending = compHave = false;
+@@ -4432,7 +4695,7 @@ static int libraryTopW, libraryTopH;
+ /* The same viewport library_present draws: window pixels, the scale, the canvas and its top-left corner. */
+ static void library_viewport(int *ow, int *oh, int *scale, int *w, int *h, int *x0, int *y0) {
+   int width = W, height = H;
+-  SDL_GetRendererOutputSize(renderer, &width, &height);
++  output_size(&width, &height);
+   int s = width / 560 < height / 400 ? width / 560 : height / 400;
+   if (s < 1)
+     s = 1;
+@@ -4490,6 +4753,7 @@ static void library_textures_free(void) {
+ static void library_present(struct pd_menu *page) {
+   int ow, oh, s, w, h, x0, y0;
+   library_viewport(&ow, &oh, &s, &w, &h, &x0, &y0);
++  first_screen_viewport();
+   SDL_RenderClear(renderer);
+   pd_canvas_init(&overlay, w, h, overlayPx);
+   library_draw(&overlay);
+@@ -4515,7 +4779,7 @@ static void library_present(struct pd_menu *page) {
+   }
+   overlay_draw(true);
+   if (page) { // no legend or rail over the page
+-    SDL_RenderPresent(renderer);
++    present_screens();
+     return;
+   }
+   struct lib_cover covers[64];
+@@ -4576,7 +4840,7 @@ static void library_present(struct pd_menu *page) {
+     SDL_Rect r = {x0, y0, w * s, h * s};
+     SDL_RenderCopy(renderer, libraryTopTexture, NULL, &r);
+   }
+-  SDL_RenderPresent(renderer);
++  present_screens();
+ }
+ /* By file name; the same file in two folders: DATA/roms' first (the library keeps the first), then by path. */
+ static bool in_data_roms(const char *p) {
+@@ -4724,6 +4988,7 @@ int main(int argc, char **argv) {
+     SDL_Quit();
+     return sent == PD_BUG_SENT ? 0 : 1;
+   }
++  second_screen_init();
+   // The web companion follows host.ini; POCKET_WEB=1 tries it without saving the setting (a headless test).
+   if (getenv("POCKET_WEB") && !strcmp(getenv("POCKET_WEB"), "1"))
+     hostSet.web = true;
+@@ -4777,6 +5042,7 @@ int main(int argc, char **argv) {
+     SDL_Quit();
+     return 1;
+   }
++  first_screen_viewport();
+   SDL_RendererInfo rendererInfo;
+   if (!SDL_GetRendererInfo(renderer, &rendererInfo))
+     fprintf(stderr, "Video backend: %s\n", rendererInfo.name);
+diff --git a/linux/test_host.py b/linux/test_host.py
+index 5480be8..87b04e0 100644
+--- a/linux/test_host.py
++++ b/linux/test_host.py
+@@ -43,6 +43,16 @@ with tempfile.TemporaryDirectory(prefix='pd-host-') as d:
+     run(d,str(d/'roms/diagnostic.gb'),'--frames','120','--shot',str(d/'gb.png'))
+     sav=d/'saves/diagnostic.gb.sav';assert sav.exists() and sav.read_bytes()[:1]==b'\x5a',sav
+     w,h,bpp,rows=png_pixels(d/'gb.png');assert len({r for r in rows})>1,'the GB frame is one colour'
++    # A second screen below (POCKET_SECOND_SCREEN): the game on the window's top half, the companion's screen below it,
++    # black for a game it has no companion for (the diagnostic ROM). The shot is the whole window, both screens. Its own
++    # DATA folder, so the backups counted below are this run's own.
++    env.update(POCKET_SECOND_SCREEN='below',POCKET_WINDOW='640x960');(d/'two').mkdir()
++    run(d/'two',str(d/'roms/diagnostic.gb'),'--frames','120','--shot',str(d/'gb-two.png'))
++    del env['POCKET_SECOND_SCREEN'],env['POCKET_WINDOW']
++    w,h,bpp,rows=png_pixels(d/'gb-two.png');assert (w,h)==(640,960),(w,h)
++    assert len({r for r in rows[:h//2]})>1,'no game on the first screen'
++    black=lambda r:not any(b for i,b in enumerate(r) if bpp==3 or i%4!=3)
++    assert all(black(r) for r in rows[h//2:]),'the second screen is not black'
+     # Run again: the save is backed up first.
+     run(d,str(d/'roms/diagnostic.gb'),'--frames','10')
+     backups=list((d/'saves/pokedaisy-backups').glob('diagnostic.gb.backup-*.sav'));assert len(backups)==1,backups

@@ -86,6 +86,8 @@ BR2_PACKAGE_BANANAFRONT=y
 # tester's kit games ran from ports but not from the shelf, which had only the kit's own program to fall back on)
 BR2_PACKAGE_POCKET_NATIVE=y
 BR2_PACKAGE_PPSSPP=y
+# PokeDaisy with its companion on the bottom panel (#370): 1.7.0 with a temporary patch, see its package
+BR2_PACKAGE_POKEDAISY=y
 # the other systems: RetroArch and its cores (all on by default under it)
 BR2_PACKAGE_RETROARCH=y
 
