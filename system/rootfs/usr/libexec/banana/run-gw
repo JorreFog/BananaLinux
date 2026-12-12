@@ -84,7 +84,7 @@ trap 'kill -TERM $PID 2>/dev/null' TERM INT HUP
 HK=$!
 wait $PID
 RC=$?
-while kill -0 $PID 2>/dev/null; do wait $PID; RC=$?; done
+while kill -0 $PID 2>/dev/null; do wait $PID; W=$?; [ $W = 127 ] && break; RC=$W; done
 kill $HK 2>/dev/null
 echo "run-gw: exit $RC"
 exit $RC

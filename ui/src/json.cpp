@@ -72,6 +72,20 @@ namespace banana
 				else if (cp < 0x10000) { o += (char)(0xe0 | cp >> 12); o += (char)(0x80 | (cp >> 6 & 63)); o += (char)(0x80 | (cp & 63)); }
 				else { o += (char)(0xf0 | cp >> 18); o += (char)(0x80 | (cp >> 12 & 63)); o += (char)(0x80 | (cp >> 6 & 63)); o += (char)(0x80 | (cp & 63)); }
 			}
+			// the four hex digits at at, when they are all there
+			bool hex4(size_t at, unsigned& cp) const
+			{
+				if (at + 4 > s.size()) return false;
+				cp = 0;
+				for (size_t k = at; k < at + 4; k++)
+				{
+					char c = s[k];
+					unsigned d = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : 16;
+					if (d > 15) return false;
+					cp = cp << 4 | d;
+				}
+				return true;
+			}
 			bool string(std::string& out)
 			{
 				i++;	// "
@@ -90,15 +104,20 @@ namespace banana
 					case 'f': out += '\f'; break;
 					case 'u':
 					{
-						if (i + 4 > s.size()) return fail("a short \\u escape");
-						unsigned cp = (unsigned)strtoul(s.substr(i, 4).c_str(), nullptr, 16);
+						// (four hex digits and nothing else: strtoul took "12\"}" as 0x12, the string's own end read as
+						// its digits, and a sign, a space or "0x" too, or nothing ("ZZZZ") as a NUL. A surrogate is one
+						// only beside its other half: alone it is U+FFFD, as UTF-8 has no way to write it, and the escape
+						// after a high one is read on its own when it isn't a low one, not taken into it)
+						unsigned cp;
+						if (!hex4(i, cp)) return fail("a \\u escape that isn't four hex digits");
 						i += 4;
-						if (cp >= 0xd800 && cp < 0xdc00 && i + 6 <= s.size() && s[i] == '\\' && s[i + 1] == 'u')
+						unsigned lo;
+						if (cp >= 0xd800 && cp < 0xdc00 && i + 6 <= s.size() && s[i] == '\\' && s[i + 1] == 'u' && hex4(i + 2, lo) && lo >= 0xdc00 && lo < 0xe000)
 						{
-							unsigned lo = (unsigned)strtoul(s.substr(i + 2, 4).c_str(), nullptr, 16);
 							i += 6;
 							cp = 0x10000 + ((cp - 0xd800) << 10) + (lo - 0xdc00);
 						}
+						else if (cp >= 0xd800 && cp < 0xe000) cp = 0xfffd;
 						utf8(out, cp);
 						break;
 					}

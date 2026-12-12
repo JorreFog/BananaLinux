@@ -310,6 +310,13 @@
 		reset-gpios = <&gpio4 RK_PA2 GPIO_ACTIVE_LOW>;
 	};
 
+	rockchip_suspend: rockchip-suspend {
+		compatible = "rockchip,pm-rk3568";
+		rockchip,sleep-mode-config = <0x5ec>;
+		rockchip,wakeup-config = <0x10>;
+		status = "okay";
+	};
+
 	sound {
 		compatible = "simple-audio-card";
 		pinctrl-0 = <&hp_det>;
@@ -441,17 +448,24 @@
 		};
 	};
 
+	/*
+	 * Keep card VDD on while sdmmc0 is active, but allow mmc_power_off() to
+	 * cut it across suspend so standby draw drops and the core re-negotiates
+	 * 1.8 V UHS-I SDR104 (150 MHz) instead of falling back to 50 MHz.
+	 * Parent it to vcc_3v3 (the 3.3 V rail feeding the switch), which also
+	 * defers sdmmc0 probe until after pmu_io_domains registers its vccio3
+	 * voltage-change notifier.
+	 */
 	vcc3v3_sd: regulator-vcc3v3-sd {
 		compatible = "regulator-fixed";
 		gpio = <&gpio0 RK_PA5 GPIO_ACTIVE_LOW>;
 		pinctrl-0 = <&sdmmc_pwren_l>;
 		pinctrl-names = "default";
-		regulator-always-on;
 		regulator-boot-on;
 		regulator-name = "vcc3v3_sd";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		vin-supply = <&vccio_sd>;
+		vin-supply = <&vcc_3v3>;
 	};
 
 	vcc3v3_sd1: regulator-vcc3v3-sd1 {
@@ -473,13 +487,13 @@
 		regulator-name = "vcc_sys";
 	};
 
+	/* sdmmc2 keeps the RTL8821CS rail on while awake; sleep hooks unload Wi-Fi and Bluetooth so it can drop in suspend. */
 	vcc_wifi: regulator-vcc-wifi {
 		compatible = "regulator-fixed";
 		enable-active-high;
 		gpio = <&gpio0 RK_PA0 GPIO_ACTIVE_HIGH>;
 		pinctrl-0 = <&vcc_wifi_h>;
 		pinctrl-names = "default";
-		regulator-always-on;
 		regulator-boot-on;
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
@@ -698,7 +712,7 @@
 		clocks = <&cru I2S1_MCLKOUT_TX>;
 		interrupt-parent = <&gpio0>;
 		interrupts = <RK_PA3 IRQ_TYPE_LEVEL_LOW>;
-		pinctrl-0 = <&i2s1m0_mclk &pmic_int_l>;
+		pinctrl-0 = <&i2s1m0_mclk &pmic_int_l &pmic_pins>;
 		pinctrl-names = "default";
 		#sound-dai-cells = <0>;
 		system-power-controller;
@@ -724,7 +738,7 @@
 				regulator-name = "vdd_logic";
 				regulator-ramp-delay = <6001>;
 				regulator-state-mem {
-					regulator-on-in-suspend;
+					regulator-off-in-suspend;
 					regulator-suspend-microvolt = <900000>;
 				};
 			};
@@ -830,7 +844,7 @@
 				regulator-name = "vcc3v3_pmu";
 				regulator-state-mem {
 					regulator-on-in-suspend;
-					regulator-suspend-microvolt = <3300000>;
+					regulator-suspend-microvolt = <3000000>;
 				};
 			};
 
@@ -1255,7 +1269,6 @@
 	bus-width = <4>;
 	cap-sd-highspeed;
 	cap-sdio-irq;
-	keep-power-in-suspend;
 	max-frequency = <100000000>;
 	mmc-pwrseq = <&sdio_pwrseq>;
 	non-removable;
@@ -1302,11 +1315,28 @@
 	status = "okay";
 };
 
+/*
+ * The OTG port as Anbernic's own firmware has it: dual-role, the USB2 PHY's ID and VBUS detection picking the role.
+ * With nothing plugged in the controller sits idle as a device; its xHCI only runs while a host cable is in, so it
+ * is not there to fail a suspend ("Clearing Run/Stop bit failed -110") as a host forced on with no gadget support did.
+ * The quirks are the stock firmware's for this controller and PHY.
+ */
 &usb_host0_xhci {
-	dr_mode = "peripheral";
+	dr_mode = "otg";
+	extcon = <&usb2phy0>;
 	phy-names = "usb2-phy";
 	phys = <&usb2phy0_otg>;
 	maximum-speed = "high-speed";
+	snps,dis_enblslpm_quirk;
+	snps,dis-u1-entry-quirk;
+	snps,dis-u2-entry-quirk;
+	snps,dis-u2-freeclk-exists-quirk;
+	snps,dis-del-phy-power-chg-quirk;
+	snps,dis-tx-ipgap-linecheck-quirk;
+	snps,dis_rxdet_inp3_quirk;
+	snps,parkmode-disable-hs-quirk;
+	snps,parkmode-disable-ss-quirk;
+	snps,usb2-lpm-disable;
 	status = "okay";
 };
 

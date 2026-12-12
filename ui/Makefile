@@ -128,6 +128,10 @@ tests/pbp-test: tests/pbp-test.cpp src/pbp.h
 tests/input-test: tests/input-test.cpp src/input.cpp src/input.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/input-test.cpp src/input.cpp
 
+# the screen colours' file, each screen's own (#74), and the software correction (tests/run.sh runs it)
+tests/colors-test: tests/colors-test.cpp src/colors.cpp src/colors.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/colors-test.cpp src/colors.cpp
+
 # the line a Game Boy Advance game starts with beside GBA DS (tests/run.sh runs it)
 tests/gbarun-test: tests/gbarun-test.cpp src/gbarun.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/gbarun-test.cpp
@@ -139,6 +143,10 @@ tests/eq-test: tests/eq-test.c src/eq/eq.h
 # the reader's text: encodings, line ends, a file that isn't text, the wrap (tests/run.sh runs it)
 tests/textfile-test: tests/textfile-test.cpp src/textfile.cpp src/textfile.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/textfile-test.cpp src/textfile.cpp
+
+# the JSON reader's strings: \u escapes, surrogate pairs, a bad or cut-off escape refused (tests/run.sh runs it)
+tests/json-test: tests/json-test.cpp src/json.cpp src/json.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/json-test.cpp src/json.cpp
 
 # the menu's WAV reader on theme sounds (tests/run.sh runs it)
 tests/wav-test: tests/wav-test.cpp src/sound.cpp src/sound.h
@@ -153,7 +161,7 @@ tests/lang-test: tests/lang-test.cpp src/lang.cpp src/lang.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/lang-test.cpp src/lang.cpp -lpthread
 
 # settings.conf made whole at the start: a card from before keeps its choices (tests/run.sh runs it)
-tests/settings-test: tests/settings-test.cpp src/settings_defaults.cpp src/settings_defaults.h
+tests/settings-test: tests/settings-test.cpp src/settings_defaults.cpp src/settings_defaults.h src/settings_storage.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/settings-test.cpp src/settings_defaults.cpp
 
 # which entries are apps for Settings > System > Apps in play time (tests/run.sh runs it)
@@ -169,17 +177,22 @@ tests/away-test: tests/away-test.cpp src/away.h
 tests/kms-retry-test: tests/kms-retry-test.cpp src/kms_retry.h
 	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/kms-retry-test.cpp
 
-# (the three below link library.cpp, which reads the parental controls: parental.cpp comes with it)
+# (the three below link library.cpp, which reads the parental controls and writes the date: parental.cpp and lang.cpp come with it)
 # second SD card racing the first library scan (tests/run.sh runs it)
-tests/sd2-race-test: tests/sd2-race-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h
-	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/sd2-race-test.cpp src/library.cpp src/parental.cpp -lpthread
+tests/sd2-race-test: tests/sd2-race-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h src/lang.cpp src/lang.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/sd2-race-test.cpp src/library.cpp src/parental.cpp src/lang.cpp -lpthread
 
 # PICO-8 cart artwork and cover precedence
-tests/pico8-art-test: tests/pico8-art-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h
-	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pico8-art-test.cpp src/library.cpp src/parental.cpp -lpthread
+tests/pico8-art-test: tests/pico8-art-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h src/lang.cpp src/lang.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/pico8-art-test.cpp src/library.cpp src/parental.cpp src/lang.cpp -lpthread
 # PortMaster's installed gameinfo artwork and its precedence against gamelist.xml
-tests/portmaster-art-test: tests/portmaster-art-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h
-	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/portmaster-art-test.cpp src/library.cpp src/parental.cpp -lpthread
+tests/portmaster-art-test: tests/portmaster-art-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h src/lang.cpp src/lang.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/portmaster-art-test.cpp src/library.cpp src/parental.cpp src/lang.cpp -lpthread
+
+# the arcade systems in one tile on the home row (systems.conf's group =); library.cpp with what it reads (parental.cpp,
+# lang.cpp)
+tests/arcade-tile-test: tests/arcade-tile-test.cpp src/library.cpp src/library.h src/parental.cpp src/parental.h src/lang.cpp src/lang.h
+	$(CXX) $(CXXFLAGS) -Isrc -o $@ tests/arcade-tile-test.cpp src/library.cpp src/parental.cpp src/lang.cpp -lpthread
 
 install:
 	install -D -m 755 banana-ui $(DESTDIR)/usr/bin/banana-ui
@@ -210,9 +223,10 @@ install:
 
 clean:
 	rm -rf rc-obj
-	rm -f tests/kms-retry-test tests/sd2-race-test
+	rm -f tests/kms-retry-test tests/sd2-race-test tests/arcade-tile-test
 	rm -f banana-ui banana-leaseshim.so libasound_module_pcm_banana_eq.so banana-scrape banana-sync banana-bshare banana-fetch tests/pokemon-test tests/gamecomp-test tests/input-test tests/wav-test tests/eq-test tests/lang-raw-test tests/lang-test tests/complink-test tests/nds-pages-test tests/nds-rom-test tests/nds-rom-dump tests/nds-ram-test tests/nds-logic-test tests/nds-romfile-test tests/nds-townmap-test tests/gba-live-test tests/gba-pages-test tests/gba-rom-test tests/gba-items-gen tests/soft-base-test tests/gba-exp-test tests/gba-expitems-gen tests/gba-hidden-items tests/ach-test tests/boxart-pick-test tests/gbarun-test tests/settings-test tests/playtime-test tests/away-test
 	rm -f tests/pbp-test
+	rm -f tests/colors-test
 
 .PHONY: host install clean
 

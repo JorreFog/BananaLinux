@@ -14,19 +14,35 @@
 # is already in the database under this GUID.
 BANANA_PAD_GUID="190000004b4800000111000000010000"
 
-# The handhelds have one stick. The joypad driver's third and fourth channels (ABS_RX/RY, SDL's a2/a3) are inputs of
-# the ADC's multiplexer with nothing on them: they rest off centre (~-300/+270 of 1800 on a Plus, #344) and swing with
-# the real stick. PortMaster's database maps them as the right stick, so PortMaster's menu read a held right stick
-# down (past its 4096 of 32767) and scrolled by itself (#337), and ports saw right-stick moves when the stick went
-# diagonally (DevilutionX attacking, #344). The pad's line, wherever get_controls put it (the file SDL and gptokeyb
-# read, and sdl_controllerconfig, which ports export), loses rightx/righty; a database without the line gets this one.
-BANANA_PAD_MAPPING="${BANANA_PAD_GUID},retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,start:b9,x:b2,y:b3,platform:Linux,"
+# The original RG DS has two sticks. The RG DS Plus has one: its joypad driver's third and fourth channels
+# (ABS_RX/RY, SDL's a2/a3) are inputs of the ADC's multiplexer with nothing on them. They rest off centre
+# (~-300/+270 of 1800 on a Plus, #344) and swing with the real stick. PortMaster's database maps those channels as the
+# right stick, so on a Plus PortMaster's menu read a held right stick down (past its 4096 of 32767) and scrolled by
+# itself (#337), and ports saw right-stick moves when the stick went diagonally (DevilutionX attacking, #344). The
+# old workaround removed rightx/righty on both models, which disabled the original's real right stick.
+#
+# The two boards share one pad identity, so the controller database cannot tell them apart. /usr/libexec/banana/board
+# does: it reads the device tree's model (a universal image boots the right one), with /etc/banana/board for a
+# one-board image and BANANA_BOARD for the tests. A Plus loses rightx/righty, the original keeps them, and an unknown
+# board keeps them too, since that is the safe failure for the model with a real stick. A database without the pad's
+# line gets a full line for the board.
+BANANA_PAD_MAPPING="${BANANA_PAD_GUID},retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b2,y:b3,platform:Linux,"
+BANANA_PAD_MAPPING_ONE_STICK="${BANANA_PAD_GUID},retrogame_joypad,a:b1,b:b0,back:b8,dpdown:b14,dpleft:b15,dpright:b16,dpup:b13,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,start:b9,x:b2,y:b3,platform:Linux,"
 
-# banana_one_stick <gamecontrollerdb file>: the pad's line there without the right stick (or added, if missing)
-banana_one_stick() {
+# banana_board: the model this image booted; BANANA_BOARD is the test override update(1) also uses
+banana_board() {
+    if [ "${BANANA_BOARD+x}" = x ]; then printf '%s' "$BANANA_BOARD"; else /usr/libexec/banana/board; fi
+}
+
+# banana_pad_mapping <gamecontrollerdb file>: the pad's line there, without the right stick on a Plus (or the pad's
+# line added, if missing). An existing line is kept on every other board, including one whose right axes a user chose.
+banana_pad_mapping() {
     [ -n "$1" ] || return 0
     if [ -f "$1" ] && grep -q "^${BANANA_PAD_GUID}," "$1"; then
-        sed -i -e "/^${BANANA_PAD_GUID},/s/,[-+]\{0,1\}right[xy]:[^,]*//g" "$1"
+        [ "$(banana_board)" = rgds-plus ] &&
+            sed -i -e "/^${BANANA_PAD_GUID},/s/,[-+]\{0,1\}right[xy]:[^,]*//g" "$1"
+    elif [ "$(banana_board)" = rgds-plus ]; then
+        echo "$BANANA_PAD_MAPPING_ONE_STICK" >> "$1"
     else
         echo "$BANANA_PAD_MAPPING" >> "$1"
     fi
@@ -37,7 +53,7 @@ if declare -f get_controls >/dev/null 2>&1; then
 
     get_controls() {
         _banana_get_controls_orig "${1:-$BANANA_PAD_GUID}" "${2:-rgds}"
-        banana_one_stick "$SDL_GAMECONTROLLERCONFIG_FILE"
+        banana_pad_mapping "$SDL_GAMECONTROLLERCONFIG_FILE"
         [ -f "$SDL_GAMECONTROLLERCONFIG_FILE" ] && sdl_controllerconfig="$(< "$SDL_GAMECONTROLLERCONFIG_FILE")"
         # a pad the database doesn't know: SDL reads SDL_GAMECONTROLLERCONFIG_FILE instead
         [ "${#sdl_controllerconfig}" -gt 100000 ] && sdl_controllerconfig=""
@@ -49,3 +65,10 @@ GODOT2_OPTS="-r ${DISPLAY_WIDTH}x${DISPLAY_HEIGHT} -f"
 
 # Use for Godot 3+
 GODOT_OPTS="--resolution ${DISPLAY_WIDTH}x${DISPLAY_HEIGHT} -f"
+
+# PortMaster's splash (a picture shown while a port loads) holds the panel (DRM master) for as long as it is told,
+# and ports start it in the background next to the game: `$ESUDO splash "splash.png" 10000 &`. The game's SDL then
+# couldn't set its mode ("Could not set videomode on CRTC", every flip -13) and never tried again: a black screen
+# (Dueling Dragons and the other GameMaker ports doing this). With no sudo here ($ESUDO empty) this function is what
+# `splash` runs: none, the game has the panel from the start.
+splash() { :; }

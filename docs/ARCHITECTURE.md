@@ -177,6 +177,15 @@ password, so it is off by default and the settings screen says so. banana-ui wat
 games copied in are read into the library once the copying has been quiet for 2 s, while the menu shows its home
 screen.
 
+**Groups' tiles** (systems.conf's `group =`: `arcade` for Arcade, Neo Geo and CPS-1 to CPS-3; Settings > Look & sound >
+Arcade systems, `arcade_tile` in settings.conf): two or more of a group's systems on the home row make one tile there, in
+the first one's place, with the name, icon and colour of the system whose id is the group's and its systems' games
+counted together. The library keeps every system's shelf (Favorites, Recently played and Search point into them) and
+shows the engine only the row's part (`Library::groupRows`): A on the tile makes that part the group's systems, B the
+home row again on the tile; X resumes the group's last game from inside the group, so a game always ends back in its own
+system's list. A game started by its path (the resume after a power-off, the launch file) opens its group's row first.
+One system alone in its group is its own tile, a group with none has no tile.
+
 **Files** (the shelf's tile, `run = banana:files` in systems.conf: one of the menu's own pages, not a program; A or
 X on the tile opens it, and so does a launch of its entry, by touch or from the Carts and layout themes; a user's
 `banana/systems.conf` without `[files]` gets it from the library all the same): the cards' folders and files, the
@@ -249,9 +258,10 @@ adds the name to copies of `/etc/passwd`, `shadow` (a SHA-512 hash, by busybox's
 locked) and `shells`, bound over the read-only originals until `sftp-off` (the share down, or Guest: no SFTP with no
 password). The name is uid 0 with `sftp-session` as its shell, which runs the SFTP server whatever the client asks
 for: in a mount namespace of the session's own, a tmpfs root holding `banana` (the card) and `sd2` (the second card),
-the share's veto files and root's `authorized_keys` covered by an empty read-only file, then gesftpserver chroots
-there and becomes nobody (built with `--enable-daemon` for that, external.mk; its names always UTF-8, a patch, as
-the handheld has no locales). A name the system already has (root, nobody) never gets the share's password.
+the share's veto files covered by an empty read-only file and root's ssh folder and Bshare's by an empty read-only
+folder, then gesftpserver chroots there and becomes nobody (built with `--enable-daemon` for that, external.mk; its
+names always UTF-8, a patch, as the handheld has no locales). A name the system already has (root, nobody) never
+gets the share's password.
 
 **Low battery**: at 20% (the LED turns red), 10% and 5% (it blinks) on the battery, a notice in the bubble style
 over the bottom of the top panel for 8 s, the status bar's battery three times its size; any button hides it.
@@ -675,8 +685,10 @@ running holds the lid's sleep and the idle one: the lid shut makes the panels da
 sleeps once it is done (`sleep.log` says so). The power button sleeps at once, as ever, and the job goes on from where
 it was after. A runner that is stopped (`T` in `/proc/<pid>/stat`: banana-ui went away during a game) holds nothing.
 
-If a suspend fails, bananad goes on more carefully by itself: devices one at a time, then `s2idle`; if even that
-fails with the lid shut, both backlights go off until it opens. With lid sleep switched off, closing the lid only
+If a suspend fails, bananad goes on more carefully by itself: devices one at a time (`pm_async = 0`), then `s2idle`;
+if even that fails with the lid shut, both backlights go off until it opens. `s2idle` is for that one sleep only —
+the next sleep tries `deep` again so `s2idle` isn't kept for good — while `pm_async = 0` stays set for the rest of the
+boot. With lid sleep switched off, closing the lid only
 turns the backlights off. Every sleep is a line in `banana/logs/sleep.log` (time to suspend, time asleep, why it
 woke, how long the game and the menu took to come back); with `sleep_debug = yes` the kernel's per-device times go
 to `banana/logs/sleep-devices.log`, slowest first.
@@ -762,7 +774,7 @@ gets that much less preamp, so nothing clips that didn't before. Headphones and 
 | `ui` | schedutil, at most ~1.1 GHz | powersave | the menu |
 | `powersave` | schedutil, at most ~1.4 GHz | on demand | 8-bit and 16-bit systems |
 | `balanced` | schedutil, full range | on demand | GBA, apps |
-| `steady` | schedutil, full range above a 1.1 GHz floor (between page flips plain schedutil dropped to 408-600 MHz and the next frame started late) | on demand | PlayStation |
+| `steady` | schedutil, full range above a 1.1 GHz floor (between page flips plain schedutil dropped to 408-600 MHz and the next frame started late) | on demand | PlayStation, the FinalBurn Neo systems (arcade, Neo Geo, CPS-1, CPS-2) |
 | `performance` | performance | performance | SNES, N64, ports |
 | `superdrastic` | performance (SuperDrastic's own governor takes over: the lowest clock with no dropped frames, per game) | on demand | Nintendo DS |
 
@@ -785,6 +797,9 @@ without it, so a DS game only gets as far as its launcher).
 `tools/sync-rocknix-hw.sh`: those of its kernel patches that touch what the two handhelds have (in ROCKNIX's
 order; the ones for other handhelds' device trees, panels and drivers are left out, since the kernel builds every
 Rockchip device tree and a patch for another handheld's can assume ROCKNIX patches Banana hasn't), the RG DS and
-RG DS Plus device trees, its kernel config (Banana's changes are in `linux-banana.fragment`), the generic DSI panel
+RG DS Plus device trees, its kernel config (Banana's base changes are in `linux-banana.fragment`, followed in
+`BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES` by `linux-banana-otg.fragment` — fragment order matters because Buildroot
+merges them in listed order and the OTG fragment overrides `# CONFIG_USB_GADGET is not set` from the base fragment),
+the generic DSI panel
 and joypad drivers (built in via `external.mk`), the input-polldev patch the joypad driver needs, its U-Boot
 patches, and the RK3568 BL31 it boots with. A newer ROCKNIX is one command and a diff.

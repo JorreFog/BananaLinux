@@ -32,9 +32,11 @@ for _f in "$P"/*; do
         while [ -e "$_t.$_i" ]; do _i=$((_i + 1)); done
         _t=$_t.$_i
     fi
-    cp "$_f" "$_t.new" 2>/dev/null && mv -f "$_t.new" "$_t" || { rm -f "$_t.new"; continue; }
-    # (durable before the erase: the copy in the page cache can still be lost with the reset)
-    sync 2>/dev/null || true
+    # (durable before the erase: the copy in the page cache can still be lost with the reset. sync with a file or a
+    # folder is its fsync, which says when the card didn't take it; a bare sync says nothing, and a record whose copy
+    # never reached the card was erased all the same)
+    cp "$_f" "$_t.new" 2>/dev/null && sync "$_t.new" 2>/dev/null && mv -f "$_t.new" "$_t" || { rm -f "$_t.new"; continue; }
+    sync "$D" 2>/dev/null || continue
     rm -f "$_f"
 done
 # (the newest K folders, by mtime: the boot ids themselves say nothing about age. This boot's own folder is

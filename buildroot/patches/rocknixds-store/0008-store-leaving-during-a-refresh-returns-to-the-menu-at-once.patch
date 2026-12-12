@@ -1,0 +1,160 @@
+From 58f98b7d4d83f49106b061a13217918c3fc8ad3a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 11 Dec 2026 00:58:15 +0000
+Subject: [PATCH] store: leaving during a refresh returns to the menu at once
+
+Pressing B while the Store was still checking for updates turned both
+panels black for 15 to 60 seconds on a slow network before the menu came
+back (BananaLinux #440). The Store logged "bye" at once, but its process
+didn't end: exit() flushes every stdio stream, and the refresh's popen()
+stream was locked by the job's thread, still blocked reading the package
+manager's output. So the Store only ended when the refresh's downloads
+timed out, and banana-ui waits for it.
+
+The job's command now runs in a process group of its own (popen, but
+with the pid kept), and quitting during a refresh ends that group (the
+shell, the package manager and its curls) before the Store waits for the
+thread. The refresh only writes the Store's cache, each file whole
+(save_json writes a .tmp and renames it), so ending it loses nothing;
+the next start refreshes again. An install, update or remove is still
+left to finish, as before.
+
+SIGTERM is held across the fork and the child sets the default action
+before it runs the command: the forked child otherwise still had the
+Store's own handler, which could take a stop sent in that moment and
+leave the refresh running.
+---
+ store/src/job.c   | 52 ++++++++++++++++++++++++++++++++++++++++++++--
+ store/src/main.c  |  7 +++++--
+ store/src/store.h |  1 +
+ 3 files changed, 56 insertions(+), 4 deletions(-)
+
+diff --git a/store/src/job.c b/store/src/job.c
+index b217ba6..89557be 100644
+--- a/store/src/job.c
++++ b/store/src/job.c
+@@ -8,11 +8,17 @@
+ #include <string.h>
+ #include <unistd.h>
+ #include <pthread.h>
++#include <errno.h>
++#include <fcntl.h>
++#include <signal.h>
++#include <sys/wait.h>
+ 
+ static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
+ static int state = JOB_IDLE, joinable;
+ static char cur_args[160], cur_what[96], cur_step[160];
+ static pthread_t th;
++static pid_t child = -1;                /* the running job's process group (its sh, the package manager, its curls) */
++static int stopping;                    /* job_stop: the Store is going */
+ 
+ const char *store_cli(void) {
+     static char p[600];
+@@ -28,14 +34,47 @@ const char *store_cli(void) {
+     return p;
+ }
+ 
++/* popen, but the command in a process group of its own, so job_stop can end all of it */
++static FILE *spawn(const char *cmd, pid_t *pid) {
++    int p[2];
++    if (pipe2(p, O_CLOEXEC)) return 0;
++    /* SIGTERM held from before the fork until the child has the default action back: the Store's own handler, kept
++       through the fork, would take a TERM that job_stop sends before the child runs its command, and the refresh
++       would go on (a held signal stays pending over the exec, and ends the command at once) */
++    sigset_t term, old; sigemptyset(&term); sigaddset(&term, SIGTERM); pthread_sigmask(SIG_BLOCK, &term, &old);
++    pid_t c = fork();
++    if (c < 0) { pthread_sigmask(SIG_SETMASK, &old, 0); close(p[0]); close(p[1]); return 0; }
++    if (c == 0) {
++        setpgid(0, 0);
++        signal(SIGTERM, SIG_DFL);
++        sigset_t none; sigemptyset(&none); sigprocmask(SIG_SETMASK, &none, 0);
++        if (p[1] != 1) dup2(p[1], 1);   /* (the copy on 1 has no FD_CLOEXEC) */
++        else fcntl(1, F_SETFD, 0);
++        execl("/bin/sh", "sh", "-c", cmd, (char *)0);
++        _exit(127);
++    }
++    setpgid(c, c);                      /* (both sides: whichever runs first) */
++    pthread_sigmask(SIG_SETMASK, &old, 0);
++    close(p[1]);
++    FILE *f = fdopen(p[0], "r");
++    if (!f) { close(p[0]); kill(-c, SIGTERM); while (waitpid(c, 0, 0) < 0 && errno == EINTR) {} return 0; }
++    *pid = c;
++    return f;
++}
++
+ static void trim(char *l) { size_t n = strlen(l); while (n && (l[n - 1] == '\n' || l[n - 1] == '\r' || l[n - 1] == ' ')) l[--n] = 0; }
+ 
+ static void *run(void *arg) {
+     (void)arg;
+     char cmd[900]; snprintf(cmd, sizeof cmd, "'%s' %s 2>/dev/null", store_cli(), cur_args);
+-    FILE *f = popen(cmd, "r");
++    pid_t c = -1;
++    FILE *f = spawn(cmd, &c);
+     int st = JOB_FAILED; char res[160] = "It didn't run";
+     if (f) {
++        pthread_mutex_lock(&mu);
++        child = c;
++        if (stopping) kill(-c, SIGTERM);
++        pthread_mutex_unlock(&mu);
+         char l[300];
+         while (fgets(l, sizeof l, f)) {
+             trim(l);
+@@ -46,7 +85,9 @@ static void *run(void *arg) {
+             else if (!strcmp(l, "OFFLINE")) { st = JOB_FAILED; snprintf(res, sizeof res, "No network"); }
+             else if (!strncmp(l, "FAIL", 4)) { st = JOB_FAILED; snprintf(res, sizeof res, "%s", l[4] ? l + 5 : "It failed"); }
+         }
+-        pclose(f);
++        fclose(f);
++        while (waitpid(c, 0, 0) < 0 && errno == EINTR) {}
++        pthread_mutex_lock(&mu); child = -1; pthread_mutex_unlock(&mu);
+     }
+     pthread_mutex_lock(&mu);
+     state = st;
+@@ -88,6 +129,13 @@ void job_ack(void) {
+     pthread_mutex_unlock(&mu);
+ }
+ 
++void job_stop(void) {
++    pthread_mutex_lock(&mu);
++    stopping = 1;
++    if (child > 0) kill(-child, SIGTERM);
++    pthread_mutex_unlock(&mu);
++}
++
+ void job_wait(void) {
+     if (joinable) { pthread_join(th, 0); joinable = 0; }
+ }
+diff --git a/store/src/main.c b/store/src/main.c
+index 2b58548..319d209 100644
+--- a/store/src/main.c
++++ b/store/src/main.c
+@@ -738,8 +738,11 @@ int main(int argc, char **argv) {
+         if (U.toast_t > 0) U.toast_t--;
+     }
+     /* an install still running (a quit from the hotkey): let it end, a half-done install is worse than a late quit.
+-       A refresh is left to finish on its own (it only writes the Store's cache) */
+-    if (!U.refreshing) job_wait();
++       A refresh is ended (it only writes the Store's cache, each file whole): left running, it kept the Store from
++       going, since exit waits for the job's thread to stop reading the refresh's output, and the panels stayed black
++       until its downloads timed out, up to a minute on a slow network (BananaLinux #440) */
++    if (U.refreshing) job_stop();
++    job_wait();
+     plat_shutdown();
+     plat_log("bye%s", U.changed ? " (apps changed: the menu shows them when it starts)" : "");
+     catalog_free(&U.cat);
+diff --git a/store/src/store.h b/store/src/store.h
+index 499fdaf..f41c892 100644
+--- a/store/src/store.h
++++ b/store/src/store.h
+@@ -31,6 +31,7 @@ void job_start(const char *args, const char *what);   /* args: "install bank", "
+ int job_state(char *step, int sn, char *what, int wn); /* JOB_*, the last step (or result, or why it failed) */
+ const char *job_args(void);
+ void job_ack(void);                     /* a finished job seen: back to idle */
++void job_stop(void);                    /* the running job ended now (the Store is going) */
+ void job_wait(void);                    /* (tests) until it ends */
+ const char *store_cli(void);            /* the package manager: RNDS_STORE_CLI, else beside the app */
+ 
+-- 
+2.43.0
+

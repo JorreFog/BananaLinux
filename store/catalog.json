@@ -1,672 +1,833 @@
 {
- "schema": 1,
- "name": "Store",
- "_comment": "BananaOS's Store catalog (rocknixds-store reads it with RNDS_STORE_PLATFORM=banana). Paths are ROCKNIX's, mapped by the Store: /storage/.config/rocknixds/<id> -> /data/store/apps/<id>, the tile folder -> /data/store/tiles. Döda Kvarter and Bank come with the system (\"builtin\": removing one takes its tile off the menu, installing puts it back), and so does the Store.",
- "apps": [
-  {
-   "id": "ereaderds",
-   "name": "eReaderDS",
-   "tile": "eReaderDS",
-   "kind": "app",
-   "developer": "casualducko",
-   "genre": "Reader",
-   "players": "1",
-   "releasedate": "20260925T000000",
-   "accent": "#2b395e",
-   "summary": "A two-page ebook reader: hold the handheld sideways like an open book.",
-   "description": "Each screen shows one page. Reads EPUB and text books, and comics and manga (.cbz). Bookmarks, highlights, a dictionary, themes and fonts, KOReader sync, and books from Standard Ebooks, Project Gutenberg and other catalogs, or sent from your phone or computer over Wi-Fi. Put books in roms/ebook on the card (the banana share's roms\\ebook folder); your books, settings and reading places stay there, also when the app is removed. Made by casualducko for the RG DS Plus; it updates itself too, and the Store follows its releases.",
-   "icon": "apps/ereaderds/icon.png",
-   "screenshots": [
-    "apps/ereaderds/library.png"
-   ],
-   "devices": [
-    "rgds-plus"
-   ],
-   "release": {
-    "github": "casualducko/eReaderDS",
-    "tag_prefix": "v",
-    "asset": "eReaderDS-v{version}.zip"
-   },
-   "package": {
-    "root": "Ports",
-    "dest": "/storage/.config/rocknixds/ereaderds",
-    "check": "eReaderDS/launch.sh",
-    "executable": [
-     "eReaderDS.sh",
-     "eReaderDS/launch.sh",
-     "eReaderDS/runtime/love.aarch64"
-    ],
-    "version_file": "eReaderDS/app/version.lua",
-    "version_match": "return \"([^\"]+)\""
-   },
-   "menu": {
-    "system": "ereaderds",
-    "folder": "/storage/.config/rocknixds/apps/ereaderds",
-    "entry": "eReaderDS.sh",
-    "launch": "eReaderDS.sh",
-    "ports": false,
-    "media": {
-     "image": "eReaderDS/icon.png"
+  "schema": 1,
+  "name": "Store",
+  "_comment": "BananaOS's Store catalog (rocknixds-store reads it with RNDS_STORE_PLATFORM=banana). Paths are ROCKNIX's, mapped by the Store: /storage/.config/rocknixds/<id> -> /data/store/apps/<id>, the tile folder -> /data/store/tiles. Döda Kvarter and Bank come with the system (\"builtin\": removing one takes its tile off the menu, installing puts it back), and so does the Store.",
+  "apps": [
+    {
+      "id": "ereaderds",
+      "name": "eReaderDS",
+      "tile": "eReaderDS",
+      "kind": "app",
+      "developer": "casualducko",
+      "genre": "Reader",
+      "players": "1",
+      "releasedate": "20260925T000000",
+      "accent": "#2b395e",
+      "summary": "A two-page ebook reader: hold the handheld sideways like an open book.",
+      "description": "Each screen shows one page. Reads EPUB and text books, and comics and manga (.cbz). Bookmarks, highlights, a dictionary, themes and fonts, KOReader sync, and books from Standard Ebooks, Project Gutenberg and other catalogs, or sent from your phone or computer over Wi-Fi. Put books in roms/ebook on the card (the banana share's roms\\ebook folder); your books, settings and reading places stay there, also when the app is removed. Made by casualducko for the RG DS Plus; it updates itself too, and the Store follows its releases.",
+      "icon": "apps/ereaderds/icon.png",
+      "screenshots": [
+        "apps/ereaderds/library.png"
+      ],
+      "devices": [
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "casualducko/eReaderDS",
+        "tag_prefix": "v",
+        "asset": "eReaderDS-v{version}.zip"
+      },
+      "package": {
+        "root": "Ports",
+        "dest": "/storage/.config/rocknixds/ereaderds",
+        "check": "eReaderDS/launch.sh",
+        "executable": [
+          "eReaderDS.sh",
+          "eReaderDS/launch.sh",
+          "eReaderDS/runtime/love.aarch64"
+        ],
+        "version_file": "eReaderDS/app/version.lua",
+        "version_match": "return \"([^\"]+)\""
+      },
+      "menu": {
+        "system": "ereaderds",
+        "folder": "/storage/.config/rocknixds/apps/ereaderds",
+        "entry": "eReaderDS.sh",
+        "launch": "eReaderDS.sh",
+        "ports": false,
+        "media": {
+          "image": "eReaderDS/icon.png"
+        }
+      }
+    },
+    {
+      "id": "gbads",
+      "name": "GBA DS",
+      "tile": "GBA DS",
+      "kind": "app",
+      "developer": "kyannon",
+      "genre": "Emulator",
+      "players": "1",
+      "releasedate": "20261013T000000",
+      "accent": "#5140b9",
+      "summary": "Game Boy Advance on both screens: the game on one, its own map on the other.",
+      "description": "A Game Boy Advance emulator made for dual-screen handhelds, built on mGBA. The game plays on the top screen; for 37 games (Castlevania, Metroid, Zelda, Golden Sun, Advance Wars, Mario Kart and more) the bottom screen shows the game's own map, race HUD or unit intel and keeps it current as you play, the way the DS Castlevanias do. It finds the games in roms/gba on the card by itself (the banana share's roms\\gba folder): it lists the ones it has second-screen support for, and show_all = 1 in store/apps/gbads/gba-ds.cfg lists every game (the others play on one screen). HOME or a tap on the bottom screen opens its menu: save states, rewind, cheats, display options, Close GBA DS. From v1.4.10 its battery saves are the Game Boy Advance list's own (saves/gba, .srm), so a game goes on from the same save in GBA DS and in Banana's emulators; its save states and settings stay in store/apps/gbads, also when the app is removed. In its Settings, GBA DS in BananaOS's GBA list starts the supported games from Banana's own Game Boy Advance list in GBA DS; the others then play in RetroArch without Banana's own second screen, so leave it off if you use that (from v1.4.10, removing the app leaves the list starting its games in Banana's own emulator again). Made by kyannon (free software, GPL-3.0); it updates itself too, and the Store follows its releases.",
+      "icon": "apps/gbads/icon.png",
+      "screenshots": [
+        "apps/gbads/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "kyannon/gba-ds",
+        "tag_prefix": "v",
+        "asset": "gba-ds-v{version}-linux-aarch64.zip"
+      },
+      "package": {
+        "root": "gba-ds",
+        "dest": "/storage/.config/rocknixds/gbads",
+        "check": "gba-ds",
+        "keep": [
+          "states",
+          "gba-ds.cfg",
+          "cheats",
+          "logos",
+          "overlays",
+          "bug-reports"
+        ],
+        "executable": [
+          "gba-ds",
+          "launch.sh",
+          "banana-play.sh"
+        ],
+        "version_file": "licenses/README.txt",
+        "version_match": "GBA DS ([0-9][0-9.]*) is free software"
+      },
+      "menu": {
+        "system": "gbads",
+        "folder": "/storage/.config/rocknixds/apps/gbads",
+        "entry": "GBADS.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "images/icon.png"
+        }
+      }
+    },
+    {
+      "id": "bananaplayer",
+      "name": "Banana Player",
+      "tile": "Banana Player",
+      "kind": "app",
+      "developer": "tonywei92",
+      "genre": "Media",
+      "players": "1",
+      "releasedate": "20261107T000000",
+      "accent": "#8a6a10",
+      "summary": "Movies, music, photos and manga on both screens: the picture on top, touch controls below.",
+      "description": "A media player made for the two screens: the picture plays on the top screen, and the bottom one has the controls, by button or touch. Movies (MP4, MKV and more) with subtitles, audio tracks and chapters, each one picking up where you stopped. A folder of music plays as an album with its cover, one of twenty visualizers and a 10-band equalizer. Photos zoom and pan with a finger, and manga reads across both screens (an optional extension). It also plays straight from a computer or NAS over Wi-Fi, and its web dashboard uploads files, makes playlists and controls playback from a phone or computer. Put videos, music and photos anywhere on the card; its settings and places stay in the card's home/.config/banana-player, also when the app is removed. Most 1080p videos play smoothly; very high bitrates and HEVC (x265) may stutter. Made by tonywei92 (free software, MIT); the Store follows its releases.",
+      "icon": "apps/bananaplayer/icon.png",
+      "screenshots": [
+        "apps/bananaplayer/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "tonywei92/banana-player",
+        "tag_prefix": "v",
+        "asset": "BananaPlayer-{version}-aarch64.zip"
+      },
+      "package": {
+        "root": "BananaPlayer",
+        "dest": "/storage/.config/rocknixds/bananaplayer",
+        "check": "bin/banana-player",
+        "executable": [
+          "launch.sh",
+          "bin/banana-player"
+        ],
+        "version_file": "VERSION",
+        "version_match": "([0-9][0-9.]*)"
+      },
+      "menu": {
+        "system": "bananaplayer",
+        "folder": "/storage/.config/rocknixds/apps/bananaplayer",
+        "entry": "BananaPlayer.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "share/banana-player/icon.png"
+        }
+      }
+    },
+    {
+      "id": "pixelado-party",
+      "name": "Pixelado Party",
+      "tile": "Pixelado Party",
+      "kind": "app",
+      "developer": "Pixelado Dev",
+      "genre": "Multiplayer",
+      "players": "1-4",
+      "releasedate": "20261129T000000",
+      "accent": "#2f6fe0",
+      "summary": "Play DS and GBA games together: 2 to 4 handhelds on the same Wi-Fi, one party room.",
+      "description": "Multiplayer for two to four handhelds on the same Wi-Fi: one hosts a Party, the others join it, each with their own character and colour, and every handheld runs its own copy of the game as real DS consoles do. It plays the Nintendo DS and Game Boy Advance games in roms/nds and roms/gba on the card (the banana share's roms\\nds and roms\\gba folders) on cores of its own, built for multiplayer on BananaDS, melonDS and gpSP, so BananaOS's own emulators and settings stay as they are. GBA link play works in the games that support it (Pokémon FireRed, LeafGreen and Emerald, Ruby and Sapphire, Advance Wars); DS Download Play (beta) needs your own DS BIOS and firmware in bios. A library with covers, favorites, recents and play time, in English or Spanish. Its profiles, rooms and logs stay in the card's pixelado-party folder, also when the app is removed. Made by Pixelado Dev (free to use, not open source: its licence, EULA and notice come with it; the cores are GPL-3.0); it updates itself too, and the Store follows its releases.",
+      "icon": "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/brand/icon.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/images/pixelado-party-readme-room-host-640x480.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "pixeladodev/pixelado-party",
+        "tag_prefix": "v",
+        "asset": "pixelado-party-{version}.zip"
+      },
+      "package": {
+        "root": "pixelado-party",
+        "dest": "/storage/.config/rocknixds/pixelado-party",
+        "check": "cores/ds/pixelado-core-bananads",
+        "executable": [
+          "ui/pixelado-party",
+          "ui/party-room",
+          "cores/ds/pixelado-core-bananads",
+          "cores/ds/run-emu",
+          "cores/gba/pixelado-core-gpsp",
+          "update.py"
+        ],
+        "version_file": "manifest",
+        "version_match": "(?m)^app_version=([0-9][0-9.]*)",
+        "post_install": "post-install.sh",
+        "pre_remove": "pre-remove.sh"
+      },
+      "menu": {
+        "system": "pixeladoparty",
+        "folder": "/storage/.config/rocknixds/apps/pixelado-party",
+        "entry": "Pixelado Party.sh",
+        "launch": "tile.sh",
+        "ports": false,
+        "media": {
+          "image": "tile.png"
+        }
+      }
+    },
+    {
+      "id": "bananakana",
+      "name": "Banana Kana",
+      "tile": "Banana Kana",
+      "kind": "app",
+      "developer": "Parzival3971",
+      "genre": "Education",
+      "players": "1",
+      "releasedate": "20261121T000000",
+      "accent": "#ef8e5a",
+      "summary": "Learn hiragana and katakana: lessons and drills on top, stylus tracing on the touch screen.",
+      "description": "Learn the Japanese kana in 15 stages per script (105 hiragana and 119 katakana), each with a lesson: a memory hint, an animated stroke order and a practice trace. Drills for reading, word meanings, typing in romaji or on a kana keyboard, and writing with the stylus, scored stroke by stroke. Spaced review brings known kana and words back after 1 to 90 days, with mix-up drills for look-alikes, a 60-second timed challenge, 12 word packs (about 340 words), a daily goal and streak, achievements and Kitsu, a streak fox who grows with you. Prompts go on the top screen; answers, keyboards and the tracing canvas on the touch screen, and everything also works with the buttons. Your progress stays in the card's home/.config/banana-kana, also when the app is removed, and a backup copy beside the app is kept over updates and removes. Made by Parzival3971 for the RG DS Plus and the RG DS (free software, MIT); the Store follows its releases.",
+      "icon": "apps/bananakana/icon.png",
+      "screenshots": [
+        "apps/bananakana/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.6.0"
+      },
+      "release": {
+        "github": "Parzival3971/banana-kana",
+        "tag_prefix": "v",
+        "asset": "BananaKana-{version}-aarch64.zip"
+      },
+      "package": {
+        "root": ".",
+        "dest": "/storage/.config/rocknixds/bananakana",
+        "check": "BananaKana/banana_kana",
+        "keep": [
+          "BananaKana/progress-backup.txt"
+        ],
+        "executable": [
+          "Banana Kana.sh",
+          "BananaKana/banana_kana"
+        ],
+        "version_file": "BananaKana/VERSION",
+        "version_match": "([0-9][0-9.]*)"
+      },
+      "menu": {
+        "system": "bananakana",
+        "folder": "/storage/.config/rocknixds/apps/bananakana",
+        "entry": "Banana Kana.sh",
+        "launch": "Banana Kana.sh",
+        "ports": false,
+        "media": {
+          "image": "media/box/Banana Kana.png"
+        }
+      }
+    },
+    {
+      "id": "easycast",
+      "name": "EasyCast",
+      "tile": "EasyCast",
+      "kind": "app",
+      "developer": "artmanul7",
+      "genre": "Emulator",
+      "players": "1",
+      "releasedate": "20261129T000000",
+      "accent": "#1f7a3a",
+      "summary": "Dreamcast games at full speed: Flycast with Vulkan, made for the RG DS Plus.",
+      "description": "A Dreamcast emulator built on Flycast and made faster for this handheld: Dead or Alive 2, Soul Calibur, Crazy Taxi and Sonic Adventure 2 play at 60 FPS at the Dreamcast's own resolution on the RG DS Plus. The game plays on the screen you choose (top or bottom); the other one is switched off. Put games in roms/dreamcast on the card (the banana share's roms\\dreamcast folder) and the BIOS, if you have one, in bios/dc. Select + Up / Down sets the game screen's brightness. While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easycast/userdata, also when the app is removed. Made for the RG DS Plus; from 0.3.0 it has the fix for the RG DS's screens, not yet checked on one by its author. Made by artmanul7 (free software, GPL-2.0; the Mali driver is ARM's own); it updates itself too (Settings > About), and the Store follows its releases.",
+      "icon": "apps/easycast/icon.png",
+      "screenshots": [
+        "apps/easycast/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.6.0"
+      },
+      "release": {
+        "github": "artmanul7/easycast",
+        "tag_prefix": "v",
+        "asset": "easycast-{version}-bananaos-aarch64.tar.gz"
+      },
+      "package": {
+        "root": ".",
+        "dest": "/storage/banana/easycast",
+        "check": "current",
+        "keep": [
+          "userdata"
+        ],
+        "version_file": "current",
+        "version_match": "([0-9][0-9.]*)",
+        "setup": [
+          "python3",
+          "{package}/runtime/{version}/easycast_update.py",
+          "--setup",
+          "{package}"
+        ],
+        "setup_env": {
+          "EASYCAST_ROOT": "{dest}"
+        }
+      },
+      "menu": {
+        "system": "easycast",
+        "folder": "/storage/.config/rocknixds/apps/easycast",
+        "entry": "EasyCast.sh",
+        "ports": false
+      }
+    },
+    {
+      "id": "easypsp",
+      "name": "EasyPSP",
+      "tile": "EasyPSP",
+      "kind": "app",
+      "developer": "artmanul7",
+      "genre": "Emulator",
+      "players": "1",
+      "releasedate": "20261114T000000",
+      "accent": "#2a7d46",
+      "summary": "PSP games with Vulkan on the RG DS and RG DS Plus: PPSSPP, ready to play.",
+      "description": "A ready-to-play PPSSPP for the RG DS and RG DS Plus: the buttons mapped, the game on the screen you choose (top or bottom) with the other one switched off, Select + Menu quits and Select + Up / Down sets the brightness. Tekken 6 plays at 60 FPS at twice the PSP's resolution on the RG DS Plus; on the RG DS its menus are made smaller to fit the 640x480 screens. Put games in roms/psp on the card (the banana share's roms\\psp folder). While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easypsp/userdata, also when the app is removed. Made by artmanul7 (free software, GPL-2.0 or later; the Mali driver is ARM's own); it updates itself too (Settings > System > EasyPSP), and the Store follows its releases.",
+      "icon": "apps/easypsp/icon.png",
+      "screenshots": [
+        "apps/easypsp/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.6.0"
+      },
+      "release": {
+        "github": "artmanul7/easypsp",
+        "tag_prefix": "v",
+        "asset": "easypsp-{version}-bananaos-aarch64.tar.gz"
+      },
+      "package": {
+        "root": ".",
+        "dest": "/storage/banana/easypsp",
+        "check": "current",
+        "keep": [
+          "userdata"
+        ],
+        "version_file": "current",
+        "version_match": "([0-9][0-9.]*)",
+        "setup": [
+          "python3",
+          "{package}/runtime/{version}/easypsp_update.py",
+          "--setup",
+          "{package}"
+        ],
+        "setup_env": {
+          "EASYPSP_ROOT": "{dest}"
+        }
+      },
+      "menu": {
+        "system": "easypsp",
+        "folder": "/storage/.config/rocknixds/apps/easypsp",
+        "entry": "EasyPSP.sh",
+        "ports": false
+      }
+    },
+    {
+      "id": "dodakvarter",
+      "name": "Döda Kvarter",
+      "tile": "Döda Kvarter",
+      "kind": "game",
+      "developer": "JorreFog",
+      "genre": "Shooter / Roguelike",
+      "players": "1",
+      "releasedate": "20261006T000000",
+      "accent": "#b8323a",
+      "summary": "A zombie roguelike for both screens, set in a Swedish suburb at night.",
+      "description": "Survive round after round as in Call of Duty Zombies: earn kronor, buy your way through barricades into new districts, find the power, drink Julmust and Snabbkaffe, try Lådan (beware the Dalahäst) and upgrade at Smedjan. Every town is new and the loot gets better every round. Eight bosses from Swedish folklore. The top screen is the game, the bottom screen your inventory, health, ammo and the map. It comes with BananaOS: removing it takes its tile off the menu (your saves stay in apps/dodakvarter on the card), installing it puts the tile back.",
+      "icon": "apps/dodakvarter/icon.png",
+      "screenshots": [
+        "apps/dodakvarter/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.4.2"
+      },
+      "builtin": {
+        "system": "dodakvarter",
+        "dir": "/usr/share/banana/apps/dodakvarter"
+      }
+    },
+    {
+      "id": "bank",
+      "name": "Poketool",
+      "tile": "Poketool",
+      "kind": "app",
+      "developer": "JorreFog",
+      "genre": "Tool",
+      "players": "1-2",
+      "releasedate": "20261006T000000",
+      "accent": "#3d6fb8",
+      "summary": "A Pokémon bank, save editor, legality checker and trading app, built on PKHeX.Core.",
+      "description": "Formerly Bank & Trade. Reads your game saves (generation 1 to 5), stores Pokémon in boxes of its own, moves them between games, boxes and parties through the bank (they change format only when they move up a generation, as Pal Park and Poké Transfer did), edits Pokémon (or makes new ones), trainers, bags and Pokédexes as PKHeX does, duplicates Pokémon, checks every one with PKHeX's legality analysis, and trades with another handheld over Wi-Fi, in a lobby or a private room. Close the game before you use it. Your bank, settings and save backups stay in apps/bank on the card, also when the app is removed. It came with BananaOS until 0.5.3 (there, removing it takes its tile off the menu and installing puts it back); from 0.5.3 the Store downloads it onto the Apps shelf.",
+      "icon": "apps/bank/icon.png",
+      "screenshots": [
+        "apps/bank/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.4.2"
+      },
+      "builtin": {
+        "system": "rocknixdsbank",
+        "dir": "/usr/share/banana/apps/bank"
+      },
+      "release": {
+        "github": "Bananalinux/ROCKNIXDS",
+        "tag_prefix": "bank-v",
+        "asset": "rocknixds-bank-{version}-aarch64.tar.gz"
+      },
+      "package": {
+        "root": "rocknixds-bank",
+        "dest": "/storage/.config/rocknixds/bank",
+        "check": "rocknixds-bank",
+        "executable": [
+          "rocknixds-bank",
+          "createdump"
+        ]
+      },
+      "menu": {
+        "system": "rocknixdsbank",
+        "folder": "/storage/.config/rocknixds/apps/bank",
+        "entry": "Poketool.sh",
+        "banana_run": "/usr/libexec/banana/run-bank",
+        "ports": false,
+        "media": {
+          "image": "media/bank-image.png",
+          "thumbnail": "media/bank-thumb.png",
+          "marquee": "media/bank-marquee.png"
+        }
+      }
+    },
+    {
+      "id": "bshare",
+      "name": "Bshare",
+      "tile": "Bshare",
+      "kind": "app",
+      "developer": "Banana",
+      "genre": "Tool",
+      "players": "1",
+      "releasedate": "20261028T000000",
+      "accent": "#4a9bff",
+      "summary": "Files to and from your phone or computer over Wi-Fi, with LocalSend.",
+      "description": "Sends files between the handheld and phones or computers on the same Wi-Fi that have LocalSend open (the free and open-source app by Tien Do Nam and its contributors, localsend.org). Receive is off until you turn it on: then you accept each transfer, games go straight into their system's folder and everything else into banana/received, or into a location you choose. To send, mark files or folders on the cards and pick a device. Bshare is Banana's own small version of LocalSend's open protocol. It comes with BananaOS: removing it takes its tile off the menu, installing it puts the tile back.",
+      "icon": "apps/bshare/icon.png",
+      "screenshots": [
+        "apps/bshare/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.4.2"
+      },
+      "builtin": {
+        "system": "bshare",
+        "dir": "/usr/share/banana/apps/bshare"
+      }
+    },
+    {
+      "id": "pocketnative",
+      "name": "Pocket Native",
+      "tile": "Pocket Native",
+      "kind": "app",
+      "developer": "whovian64",
+      "genre": "Emulator",
+      "players": "1",
+      "releasedate": "20261117T000000",
+      "accent": "#d2463c",
+      "summary": "Plays 3DS games rebuilt for the handheld on a PC: the program behind the Nintendo 3DS shelf.",
+      "description": "Pocket Native plays Nintendo 3DS games that its kit has rebuilt, on a PC, into programs made for this handheld: no emulated CPU, so games like Pokémon X/Y run here. It comes with BananaOS: install it here to get the newest version. No games come with it. On a Windows or Linux PC, get the kit from github.com/whovian64/pocket-native (its START_HERE guide), drop your own game dumps on Build a game, and copy the Pocket Native folder it makes as it is into roms/3ds on the card (the banana share's roms\\3ds folder): the games are on the Nintendo 3DS shelf, both screens, the bottom one touchable. Each game builds its shaders the first time it starts, so that start is slow. Your saves and settings stay in the card's Pocket Native folder. Made by whovian64, a fork of fearkov's Zakuro (free software, MIT); the Store follows its releases.",
+      "icon": "apps/pocketnative/icon.png",
+      "screenshots": [
+        "apps/pocketnative/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.6.0"
+      },
+      "release": {
+        "github": "whovian64/pocket-native",
+        "tag_prefix": "v",
+        "asset": "pocket-native-kit-{version}.zip"
+      },
+      "package": {
+        "root": ".",
+        "dest": "/storage/.config/rocknixds/pocketnative",
+        "check": "pocket-native",
+        "setup": [
+          "/bin/sh",
+          "-c",
+          "set -eu; pkg=$1 dest=$2 ver=$3; src=\"$pkg/pocket-native-kit-$ver\"; [ -d \"$src\" ] || src=$pkg; [ -f \"$src/bin/aarch64/pocket-native\" ] && [ -f \"$src/scripts/device/power.sh\" ] && [ -d \"$src/titles\" ] || { echo 'Package incomplete'; exit 1; }; new=\"$dest.new\" old=\"$dest.old\"; rm -rf \"$new\" \"$old\"; trap 'rm -rf \"$new\"' EXIT; mkdir -p \"$new/titles\"; cp \"$src/bin/aarch64/pocket-native\" \"$new/pocket-native\"; cp \"$src/scripts/device/power.sh\" \"$new/power.sh\"; for p in \"$src\"/titles/*/profile.toml; do [ -f \"$p\" ] || continue; tid=${p%/*}; tid=${tid##*/}; mkdir -p \"$new/titles/$tid\"; cp \"$p\" \"$new/titles/$tid/profile.toml\"; done; for f in bin/aarch64/THIRD_PARTY_LICENSES.txt LICENSE CREDITS.md assets/fonts/OFL.txt; do [ ! -f \"$src/$f\" ] || cp \"$src/$f\" \"$new/\"; done; printf '%s\\n' \"$ver\" > \"$new/VERSION\"; chmod 0755 \"$new/pocket-native\" \"$new/power.sh\"; if [ -d \"$dest\" ]; then mv \"$dest\" \"$old\"; if ! mv \"$new\" \"$dest\"; then mv \"$old\" \"$dest\" 2>/dev/null || true; exit 1; fi; rm -rf \"$old\"; else mv \"$new\" \"$dest\"; fi; trap - EXIT",
+          "sh",
+          "{package}",
+          "{dest}",
+          "{version}"
+        ]
+      }
+    },
+    {
+      "id": "pokedaisy",
+      "name": "PokeDaisy",
+      "tile": "PokeDaisy",
+      "kind": "app",
+      "developer": "PokeDaisy",
+      "genre": "Emulator",
+      "players": "1",
+      "releasedate": "20261202T000000",
+      "accent": "#e0a526",
+      "summary": "Pokémon games from Game Boy to DS with a companion: party, Pokédex, routes and more beside the game.",
+      "description": "An emulator made for the Pokémon games (Game Boy, Game Boy Color, Game Boy Advance and DS) with a companion beside the game: your party and its stats, the Pokédex, what can be caught on the route you're on, type match-ups in battle. It lists the Pokémon games in your roms/gb, gbc, gba and nds folders by itself (and its own folder, /data/apps/pokedaisy/roms). The Menu button opens its menu, where you quit. Its saves are its own (in /data/apps/pokedaisy, with its states and settings; removing it leaves them): they are not the saves the other emulators keep, copy a .sav in to carry on with a game. It runs on the top screen; a BananaOS that comes with it shows the companion on the bottom screen, and there removing it takes its tile off the menu, installing it puts the tile back. Made by the PokeDaisy team (pokedaisy.com, free software, GPL-3.0); the Store follows its releases.",
+      "icon": "apps/pokedaisy/icon.png",
+      "screenshots": [
+        "apps/pokedaisy/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "requires": {
+        "bananaos": "0.5.4.1"
+      },
+      "release": {
+        "url": "https://pokedaisy.com/dl/v1.7.0/pokedaisy-portmaster-aarch64.zip",
+        "version": "1.7.0",
+        "sha256": "6d1edd72c1cb90baf816316e6ecdcbec5430da2e2816f72a99077ec5753771a5",
+        "size": 16073364
+      },
+      "package": {
+        "root": "pokedaisy-portmaster-aarch64/pokedaisy",
+        "dest": "/storage/.config/rocknixds/pokedaisy",
+        "check": "pokedaisy-linux",
+        "executable": [
+          "pokedaisy-linux"
+        ]
+      },
+      "menu": {
+        "system": "pokedaisy",
+        "folder": "/storage/.config/rocknixds/apps/pokedaisy",
+        "entry": "PokeDaisy.sh",
+        "banana_run": "/usr/libexec/banana/run-pokedaisy",
+        "ports": false,
+        "media": {
+          "image": "cover.png"
+        }
+      },
+      "builtin": {
+        "system": "pokedaisy",
+        "dir": "/usr/share/banana/apps/pokedaisy"
+      }
+    },
+    {
+      "id": "portmaster",
+      "name": "PortMaster",
+      "tile": "PortMaster",
+      "kind": "app",
+      "developer": "PortMaster",
+      "genre": "Tool",
+      "players": "1",
+      "releasedate": "20261117T000000",
+      "accent": "#3b8fd0",
+      "summary": "Downloads and runs PC and homebrew game ports, on the Ports shelf.",
+      "description": "Gets ports: PC games and homebrew made to run on handhelds (many free, some needing files from a copy of the game you own), downloaded from portmaster.games and started from the Ports shelf. Its entry and the ports it installs go in roms/ports on the card (the banana share's roms\\ports folder), and so does PortMaster itself; it updates itself. Removing it leaves your ports and the runtimes they need (PortMaster/libs), but a port needs PortMaster's folder to start: install it again to play them. Made by the PortMaster team (portmaster.games, MIT licence); it came with BananaOS until 0.5.3.",
+      "icon": "apps/portmaster/icon.png",
+      "screenshots": [
+        "apps/portmaster/screen.png"
+      ],
+      "devices": [
+        "rgds",
+        "rgds-plus"
+      ],
+      "release": {
+        "url": "https://github.com/PortsMaster/PortMaster-GUI/releases/download/2026.11.17-0700/PortMaster.zip",
+        "version": "2026.11.17",
+        "sha256": "d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef",
+        "size": 24642993
+      },
+      "package": {
+        "root": "PortMaster",
+        "dest": "/storage/roms/ports/PortMaster",
+        "check": "PortMaster.sh",
+        "keep": [
+          "libs",
+          "exlibs",
+          "config",
+          "autoinstall",
+          "themes"
+        ],
+        "version_file": "version",
+        "version_match": "^([0-9]+(?:\\.[0-9]+)*)"
+      },
+      "menu": {
+        "system": "ports",
+        "folder": "/storage/roms/ports",
+        "entry": "PortMaster.sh",
+        "launch": "PortMaster.sh",
+        "ports": false
+      }
+    },
+    {
+      "id": "bilinana",
+      "name": "Bilinana",
+      "tile": "Bilinana",
+      "kind": "app",
+      "developer": "Majirefy",
+      "genre": "Media",
+      "players": "1",
+      "releasedate": "20261205T200000",
+      "accent": "#FB7299",
+      "summary": "Bilibili on both screens: video on top, touch UI and comments below.",
+      "description": "A native dual-screen Bilibili client for BananaOS on the RG DS Plus. The top screen plays the video and shows the selected video's info; the bottom screen has the feed, search, comments, history, favourites and a touch control panel. The 1.1 UI is GPU-composited: cached top/cards/chrome/comment layers are blended on the bottom EGL/GBM surface and the two panel flips are batched, while a complete software fallback is retained. Sign in by QR code to sync your account. Comments support finger scrolling, expanding replies and loading more pages. Built-in libmpv with software decoding; 720p AVC playback is the recommended mode on current BananaOS kernels. Requires an internet connection for Bilibili. Video and danmaku stay local to the app folder, and data/cache are kept across updates.",
+      "icon": "apps/bilinana/icon.png",
+      "screenshots": [
+        "apps/bilinana/screen-home.png",
+        "apps/bilinana/screen-player.png",
+        "apps/bilinana/screen-settings.png"
+      ],
+      "devices": [
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "Majirefy/Bilinana",
+        "tag_prefix": "v",
+        "asset": "Bilinana-{version}-aarch64.zip"
+      },
+      "package": {
+        "root": "Bilinana",
+        "dest": "/storage/.config/rocknixds/bilinana",
+        "check": "bin/bilinana",
+        "keep": [
+          "data",
+          "cache"
+        ],
+        "executable": [
+          "launch.sh",
+          "bin/bilinana"
+        ],
+        "version_file": "VERSION",
+        "version_match": "([0-9]+[.][0-9]+[.][0-9]+)"
+      },
+      "menu": {
+        "system": "bilinana",
+        "folder": "/storage/.config/rocknixds/apps/bilinana",
+        "entry": "Bilinana.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "assets/icon-256.png"
+        }
+      }
+    },
+    {
+      "id": "manganana",
+      "name": "Manganana",
+      "tile": "Manganana",
+      "kind": "app",
+      "developer": "Majirefy",
+      "genre": "Media",
+      "players": "1",
+      "releasedate": "20261212T203000",
+      "accent": "#F2C51B",
+      "summary": "A dual-screen manga reader with real sources, pinyin search and offline chapters.",
+      "description": "Manganana is a native dual-screen manga reader for BananaOS on the Anbernic RG DS Plus. The left panel previews the current spread; the right panel is the touch UI for browsing, searching and reading. Pages are shown as a right-to-left spread: the right screen holds the first page and the left screen the second. Home has continue-reading, a real source-powered hot list with paging, recent history and reading statistics. Search supports four sources, pinyin IME input, lazy paged results and direct detail jumps. The reader has a slide/cover/zoom page animation, dual-screen HUD, chapter transitions, a chapter selector, scrollable page thumbnails, pinch/stick zoom, and a bookmark list. Chapters can be cached locally for offline reading; the cache manager shows disk use and lets you delete chapters or clear the cache. Brightness, prefetch depth and the four sources are configurable. The app uses the network only for source APIs and cover/page downloads; reading history, configuration and cached pages stay in the app folder. Source availability depends on the upstream sites and your network.",
+      "icon": "apps/manganana/icon.png",
+      "screenshots": [
+        "apps/manganana/screen-home.png",
+        "apps/manganana/screen-reader.png",
+        "apps/manganana/screen-search.png"
+      ],
+      "devices": [
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "Majirefy/Manganana",
+        "tag_prefix": "v",
+        "asset": "Manganana-{version}-aarch64.zip"
+      },
+      "package": {
+        "root": "Manganana",
+        "dest": "/storage/.config/rocknixds/manganana",
+        "check": "bin/manganana",
+        "keep": [
+          "config",
+          "cache"
+        ],
+        "executable": [
+          "launch.sh",
+          "bin/manganana"
+        ],
+        "version_file": "VERSION",
+        "version_match": "([0-9]+[.][0-9]+[.][0-9]+)"
+      },
+      "menu": {
+        "system": "manganana",
+        "folder": "/storage/.config/rocknixds/apps/manganana",
+        "entry": "Manganana.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "assets/icon-256.png"
+        }
+      }
+    },
+    {
+      "id": "bananabrowser",
+      "name": "BananaBrowser",
+      "tile": "BananaBrowser",
+      "kind": "app",
+      "developer": "belzerra",
+      "genre": "Browser",
+      "players": "1",
+      "releasedate": "20261208T000000",
+      "accent": "#2c7dc9",
+      "summary": "A dual-screen web browser: web pages and video on top, touch controls and keyboard below.",
+      "description": "A native dual-screen web browser powered by WPE WebKit and Dear ImGui. The top screen renders web pages and fullscreen video with ALSA/PulseAudio sound; the bottom screen has the BananaOS-styled URL bar, tabs, bookmarks, history, downloads, on-screen keyboard, trackpad mode and settings. Built for the RG DS (3 GB RAM, touch on both screens). Supports English and Português (BR), ad blocking, cinema mode and 480p/384p web render resolution. Requires Wi-Fi and about 1.4 GB free on the card during installation or update (about 640 MB download and installed). Its logins, bookmarks, history, tabs and settings stay in roms/ports/BananaBrowser/userdata, also when updated or removed (delete that folder for a complete removal). Made by belzerra (free software, MIT); the Store follows its releases.",
+      "icon": "apps/bananabrowser/icon.png",
+      "screenshots": [
+        "apps/bananabrowser/screen.png"
+      ],
+      "devices": [
+        "rgds"
+      ],
+      "requires": {
+        "bananaos": "0.6.0.2"
+      },
+      "release": {
+        "github": "belzerra/BananaBrowser",
+        "tag_prefix": "v",
+        "asset": "BananaBrowser-{version}-RGDS.zip"
+      },
+      "package": {
+        "root": "BananaBrowser",
+        "dest": "/storage/roms/ports/BananaBrowser",
+        "check": "BananaBrowser",
+        "keep": [
+          "userdata"
+        ],
+        "executable": [
+          "BananaBrowser",
+          "launch.sh",
+          "gst-plugin-scanner",
+          "wpe-exec/WPEWebProcess",
+          "wpe-exec/WPEWebProcess.bin",
+          "wpe-exec/WPEGPUProcess",
+          "wpe-exec/WPEGPUProcess.bin",
+          "wpe-exec/WPENetworkProcess"
+        ]
+      },
+      "menu": {
+        "system": "bananabrowser",
+        "folder": "/storage/.config/rocknixds/apps/bananabrowser",
+        "entry": "BananaBrowser.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "icon.png"
+        }
+      }
+    },
+    {
+      "id": "bananafilemanager",
+      "name": "BananaFileManager",
+      "tile": "BananaFileManager",
+      "kind": "app",
+      "developer": "acggxx",
+      "genre": "Tool",
+      "players": "1",
+      "releasedate": "20261212T000000",
+      "accent": "#1e64c8",
+      "summary": "The card in a browser: upload from a phone, rename, ZIP a folder, no client anywhere.",
+      "description": "A file server on the handheld: the card in the browser of any phone, tablet or computer on the same Wi-Fi, with nothing installed on either side. Both cards, the folders and files on them: download one or a folder as a ZIP, upload by dropping files or whole folders on the page, rename, delete, make a folder, search names below the one on screen. Uploads go up in 4 MB chunks and keep their offsets, so a page closed halfway through a 3 GB file offers to carry on where it stopped the next time it is opened. BananaOS's File sharing serves the card over SMB and Files' servers reach out to a NAS or a computer; this is the other direction - the handheld serves a page, so the device that has the files needs no client, no share name and no password, which is what a phone has. No login unless USER and PASSWORD are set at the top of the file. Plain http on 8080, the faster port on this CPU; https on 8443 when a certificate is in data/cert. The certificate, the log and the pid file stay in the app's data folder, and an update keeps them. Starts and stops from its tile, one press each way.",
+      "icon": "apps/bananafilemanager/icon.png",
+      "screenshots": [
+        "apps/bananafilemanager/screen-files.png",
+        "apps/bananafilemanager/screen-upload.png"
+      ],
+      "devices": [
+        "rgds-plus"
+      ],
+      "release": {
+        "github": "acggxx/BananaFileManager",
+        "tag_prefix": "v",
+        "asset": "BananaFileManager-{version}-aarch64.zip"
+      },
+      "package": {
+        "root": "BananaFileManager",
+        "dest": "/storage/.config/rocknixds/bananafilemanager",
+        "check": "BananaFileManager.py",
+        "keep": [
+          "data"
+        ],
+        "executable": [
+          "launch.sh"
+        ],
+        "version_file": "VERSION",
+        "version_match": "([0-9]+[.][0-9]+)"
+      },
+      "menu": {
+        "system": "bananafilemanager",
+        "folder": "/storage/.config/rocknixds/apps/bananafilemanager",
+        "entry": "BananaFileManager.sh",
+        "launch": "launch.sh",
+        "ports": false,
+        "media": {
+          "image": "images/icon-256.png"
+        }
+      }
     }
-   }
-  },
-  {
-   "id": "gbads",
-   "name": "GBA DS",
-   "tile": "GBA DS",
-   "kind": "app",
-   "developer": "kyannon",
-   "genre": "Emulator",
-   "players": "1",
-   "releasedate": "20261013T000000",
-   "accent": "#5140b9",
-   "summary": "Game Boy Advance on both screens: the game on one, its own map on the other.",
-   "description": "A Game Boy Advance emulator made for dual-screen handhelds, built on mGBA. The game plays on the top screen; for 37 games (Castlevania, Metroid, Zelda, Golden Sun, Advance Wars, Mario Kart and more) the bottom screen shows the game's own map, race HUD or unit intel and keeps it current as you play, the way the DS Castlevanias do. It finds the games in roms/gba on the card by itself (the banana share's roms\\gba folder): it lists the ones it has second-screen support for, and show_all = 1 in store/apps/gbads/gba-ds.cfg lists every game (the others play on one screen). HOME or a tap on the bottom screen opens its menu: save states, rewind, cheats, display options, Close GBA DS. From v1.4.10 its battery saves are the Game Boy Advance list's own (saves/gba, .srm), so a game goes on from the same save in GBA DS and in Banana's emulators; its save states and settings stay in store/apps/gbads, also when the app is removed. In its Settings, GBA DS in BananaOS's GBA list starts the supported games from Banana's own Game Boy Advance list in GBA DS; the others then play in RetroArch without Banana's own second screen, so leave it off if you use that (from v1.4.10, removing the app leaves the list starting its games in Banana's own emulator again). Made by kyannon (free software, GPL-3.0); it updates itself too, and the Store follows its releases.",
-   "icon": "apps/gbads/icon.png",
-   "screenshots": [
-    "apps/gbads/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "release": {
-    "github": "kyannon/gba-ds",
-    "tag_prefix": "v",
-    "asset": "gba-ds-v{version}-linux-aarch64.zip"
-   },
-   "package": {
-    "root": "gba-ds",
-    "dest": "/storage/.config/rocknixds/gbads",
-    "check": "gba-ds",
-    "keep": [
-     "states",
-     "gba-ds.cfg",
-     "cheats",
-     "logos",
-     "overlays",
-     "bug-reports"
-    ],
-    "executable": [
-     "gba-ds",
-     "launch.sh",
-     "banana-play.sh"
-    ],
-    "version_file": "licenses/README.txt",
-    "version_match": "GBA DS ([0-9][0-9.]*) is free software"
-   },
-   "menu": {
-    "system": "gbads",
-    "folder": "/storage/.config/rocknixds/apps/gbads",
-    "entry": "GBADS.sh",
-    "launch": "launch.sh",
-    "ports": false,
-    "media": {
-     "image": "images/icon.png"
-    }
-   }
-  },
-  {
-   "id": "bananaplayer",
-   "name": "Banana Player",
-   "tile": "Banana Player",
-   "kind": "app",
-   "developer": "tonywei92",
-   "genre": "Media",
-   "players": "1",
-   "releasedate": "20261107T000000",
-   "accent": "#8a6a10",
-   "summary": "Movies, music, photos and manga on both screens: the picture on top, touch controls below.",
-   "description": "A media player made for the two screens: the picture plays on the top screen, and the bottom one has the controls, by button or touch. Movies (MP4, MKV and more) with subtitles, audio tracks and chapters, each one picking up where you stopped. A folder of music plays as an album with its cover, one of twenty visualizers and a 10-band equalizer. Photos zoom and pan with a finger, and manga reads across both screens (an optional extension). It also plays straight from a computer or NAS over Wi-Fi, and its web dashboard uploads files, makes playlists and controls playback from a phone or computer. Put videos, music and photos anywhere on the card; its settings and places stay in the card's home/.config/banana-player, also when the app is removed. Most 1080p videos play smoothly; very high bitrates and HEVC (x265) may stutter. Made by tonywei92 (free software, MIT); the Store follows its releases.",
-   "icon": "apps/bananaplayer/icon.png",
-   "screenshots": [
-    "apps/bananaplayer/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "release": {
-    "github": "tonywei92/banana-player",
-    "tag_prefix": "v",
-    "asset": "BananaPlayer-{version}-aarch64.zip"
-   },
-   "package": {
-    "root": "BananaPlayer",
-    "dest": "/storage/.config/rocknixds/bananaplayer",
-    "check": "bin/banana-player",
-    "executable": [
-     "launch.sh",
-     "bin/banana-player"
-    ],
-    "version_file": "VERSION",
-    "version_match": "([0-9][0-9.]*)"
-   },
-   "menu": {
-    "system": "bananaplayer",
-    "folder": "/storage/.config/rocknixds/apps/bananaplayer",
-    "entry": "BananaPlayer.sh",
-    "launch": "launch.sh",
-    "ports": false,
-    "media": {
-     "image": "share/banana-player/icon.png"
-    }
-   }
-  },
-  {
-   "id": "pixelado-party",
-   "name": "Pixelado Party",
-   "tile": "Pixelado Party",
-   "kind": "app",
-   "developer": "Pixelado Dev",
-   "genre": "Multiplayer",
-   "players": "1-4",
-   "releasedate": "20261129T000000",
-   "accent": "#2f6fe0",
-   "summary": "Play DS and GBA games together: 2 to 4 handhelds on the same Wi-Fi, one party room.",
-   "description": "Multiplayer for two to four handhelds on the same Wi-Fi: one hosts a Party, the others join it, each with their own character and colour, and every handheld runs its own copy of the game as real DS consoles do. It plays the Nintendo DS and Game Boy Advance games in roms/nds and roms/gba on the card (the banana share's roms\\nds and roms\\gba folders) on cores of its own, built for multiplayer on BananaDS, melonDS and gpSP, so BananaOS's own emulators and settings stay as they are. GBA link play works in the games that support it (Pokémon FireRed, LeafGreen and Emerald, Ruby and Sapphire, Advance Wars); DS Download Play (beta) needs your own DS BIOS and firmware in bios. A library with covers, favorites, recents and play time, in English or Spanish. Its profiles, rooms and logs stay in the card's pixelado-party folder, also when the app is removed. Made by Pixelado Dev (free to use, not open source: its licence, EULA and notice come with it; the cores are GPL-3.0); it updates itself too, and the Store follows its releases.",
-   "icon": "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/brand/icon.png",
-   "screenshots": [
-    "https://raw.githubusercontent.com/pixeladodev/pixelado-party/92f8b30518a034164218cab706e23984a0a77d12/assets/images/pixelado-party-readme-room-host-640x480.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "release": {
-    "github": "pixeladodev/pixelado-party",
-    "tag_prefix": "v",
-    "asset": "pixelado-party-{version}.zip"
-   },
-   "package": {
-    "root": "pixelado-party",
-    "dest": "/storage/.config/rocknixds/pixelado-party",
-    "check": "cores/ds/pixelado-core-bananads",
-    "executable": [
-     "ui/pixelado-party",
-     "ui/party-room",
-     "cores/ds/pixelado-core-bananads",
-     "cores/ds/run-emu",
-     "cores/gba/pixelado-core-gpsp",
-     "update.py"
-    ],
-    "version_file": "manifest",
-    "version_match": "(?m)^app_version=([0-9][0-9.]*)",
-    "post_install": "post-install.sh",
-    "pre_remove": "pre-remove.sh"
-   },
-   "menu": {
-    "system": "pixeladoparty",
-    "folder": "/storage/.config/rocknixds/apps/pixelado-party",
-    "entry": "Pixelado Party.sh",
-    "launch": "tile.sh",
-    "ports": false,
-    "media": {
-     "image": "tile.png"
-    }
-   }
-  },
-  {
-   "id": "bananakana",
-   "name": "Banana Kana",
-   "tile": "Banana Kana",
-   "kind": "app",
-   "developer": "Parzival3971",
-   "genre": "Education",
-   "players": "1",
-   "releasedate": "20261121T000000",
-   "accent": "#ef8e5a",
-   "summary": "Learn hiragana and katakana: lessons and drills on top, stylus tracing on the touch screen.",
-   "description": "Learn the Japanese kana in 15 stages per script (105 hiragana and 119 katakana), each with a lesson: a memory hint, an animated stroke order and a practice trace. Drills for reading, word meanings, typing in romaji or on a kana keyboard, and writing with the stylus, scored stroke by stroke. Spaced review brings known kana and words back after 1 to 90 days, with mix-up drills for look-alikes, a 60-second timed challenge, 12 word packs (about 340 words), a daily goal and streak, achievements and Kitsu, a streak fox who grows with you. Prompts go on the top screen; answers, keyboards and the tracing canvas on the touch screen, and everything also works with the buttons. Your progress stays in the card's home/.config/banana-kana, also when the app is removed, and a backup copy beside the app is kept over updates and removes. Made by Parzival3971 for the RG DS Plus and the RG DS (free software, MIT); the Store follows its releases.",
-   "icon": "apps/bananakana/icon.png",
-   "screenshots": [
-    "apps/bananakana/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.6.0"
-   },
-   "release": {
-    "github": "Parzival3971/banana-kana",
-    "tag_prefix": "v",
-    "asset": "BananaKana-{version}-aarch64.zip"
-   },
-   "package": {
-    "root": ".",
-    "dest": "/storage/.config/rocknixds/bananakana",
-    "check": "BananaKana/banana_kana",
-    "keep": [
-     "BananaKana/progress-backup.txt"
-    ],
-    "executable": [
-     "Banana Kana.sh",
-     "BananaKana/banana_kana"
-    ],
-    "version_file": "BananaKana/VERSION",
-    "version_match": "([0-9][0-9.]*)"
-   },
-   "menu": {
-    "system": "bananakana",
-    "folder": "/storage/.config/rocknixds/apps/bananakana",
-    "entry": "Banana Kana.sh",
-    "launch": "Banana Kana.sh",
-    "ports": false,
-    "media": {
-     "image": "media/box/Banana Kana.png"
-    }
-   }
-  },
-  {
-   "id": "easycast",
-   "name": "EasyCast",
-   "tile": "EasyCast",
-   "kind": "app",
-   "developer": "artmanul7",
-   "genre": "Emulator",
-   "players": "1",
-   "releasedate": "20261129T000000",
-   "accent": "#1f7a3a",
-   "summary": "Dreamcast games at full speed: Flycast with Vulkan, made for the RG DS Plus.",
-   "description": "A Dreamcast emulator built on Flycast and made faster for this handheld: Dead or Alive 2, Soul Calibur, Crazy Taxi and Sonic Adventure 2 play at 60 FPS at the Dreamcast's own resolution on the RG DS Plus. The game plays on the screen you choose (top or bottom); the other one is switched off. Put games in roms/dreamcast on the card (the banana share's roms\\dreamcast folder) and the BIOS, if you have one, in bios/dc. Select + Up / Down sets the game screen's brightness. While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easycast/userdata, also when the app is removed. Made for the RG DS Plus; from 0.3.0 it has the fix for the RG DS's screens, not yet checked on one by its author. Made by artmanul7 (free software, GPL-2.0; the Mali driver is ARM's own); it updates itself too (Settings > About), and the Store follows its releases.",
-   "icon": "apps/easycast/icon.png",
-   "screenshots": [
-    "apps/easycast/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.6.0"
-   },
-   "release": {
-    "github": "artmanul7/easycast",
-    "tag_prefix": "v",
-    "asset": "easycast-{version}-bananaos-aarch64.tar.gz"
-   },
-   "package": {
-    "root": ".",
-    "dest": "/storage/banana/easycast",
-    "check": "current",
-    "keep": [
-     "userdata"
-    ],
-    "version_file": "current",
-    "version_match": "([0-9][0-9.]*)",
-    "setup": [
-     "python3",
-     "{package}/runtime/{version}/easycast_update.py",
-     "--setup",
-     "{package}"
-    ],
-    "setup_env": {
-     "EASYCAST_ROOT": "{dest}"
-    }
-   },
-   "menu": {
-    "system": "easycast",
-    "folder": "/storage/.config/rocknixds/apps/easycast",
-    "entry": "EasyCast.sh",
-    "ports": false
-   }
-  },
-  {
-   "id": "easypsp",
-   "name": "EasyPSP",
-   "tile": "EasyPSP",
-   "kind": "app",
-   "developer": "artmanul7",
-   "genre": "Emulator",
-   "players": "1",
-   "releasedate": "20261114T000000",
-   "accent": "#2a7d46",
-   "summary": "PSP games with Vulkan on the RG DS and RG DS Plus: PPSSPP, ready to play.",
-   "description": "A ready-to-play PPSSPP for the RG DS and RG DS Plus: the buttons mapped, the game on the screen you choose (top or bottom) with the other one switched off, Select + Menu quits and Select + Up / Down sets the brightness. Tekken 6 plays at 60 FPS at twice the PSP's resolution on the RG DS Plus; on the RG DS its menus are made smaller to fit the 640x480 screens. Put games in roms/psp on the card (the banana share's roms\\psp folder). While a game runs, it uses the Mali Vulkan driver it brings with it in place of the system's Panfrost driver, and gives Panfrost back when you quit; that driver is made for BananaOS's kernel, so after a BananaOS update that changes the kernel it says so and won't start until it gets a new version. Its settings and saves stay in banana/easypsp/userdata, also when the app is removed. Made by artmanul7 (free software, GPL-2.0 or later; the Mali driver is ARM's own); it updates itself too (Settings > System > EasyPSP), and the Store follows its releases.",
-   "icon": "apps/easypsp/icon.png",
-   "screenshots": [
-    "apps/easypsp/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.6.0"
-   },
-   "release": {
-    "github": "artmanul7/easypsp",
-    "tag_prefix": "v",
-    "asset": "easypsp-{version}-bananaos-aarch64.tar.gz"
-   },
-   "package": {
-    "root": ".",
-    "dest": "/storage/banana/easypsp",
-    "check": "current",
-    "keep": [
-     "userdata"
-    ],
-    "version_file": "current",
-    "version_match": "([0-9][0-9.]*)",
-    "setup": [
-     "python3",
-     "{package}/runtime/{version}/easypsp_update.py",
-     "--setup",
-     "{package}"
-    ],
-    "setup_env": {
-     "EASYPSP_ROOT": "{dest}"
-    }
-   },
-   "menu": {
-    "system": "easypsp",
-    "folder": "/storage/.config/rocknixds/apps/easypsp",
-    "entry": "EasyPSP.sh",
-    "ports": false
-   }
-  },
-  {
-   "id": "dodakvarter",
-   "name": "Döda Kvarter",
-   "tile": "Döda Kvarter",
-   "kind": "game",
-   "developer": "JorreFog",
-   "genre": "Shooter / Roguelike",
-   "players": "1",
-   "releasedate": "20261006T000000",
-   "accent": "#b8323a",
-   "summary": "A zombie roguelike for both screens, set in a Swedish suburb at night.",
-   "description": "Survive round after round as in Call of Duty Zombies: earn kronor, buy your way through barricades into new districts, find the power, drink Julmust and Snabbkaffe, try Lådan (beware the Dalahäst) and upgrade at Smedjan. Every town is new and the loot gets better every round. Eight bosses from Swedish folklore. The top screen is the game, the bottom screen your inventory, health, ammo and the map. It comes with BananaOS: removing it takes its tile off the menu (your saves stay in apps/dodakvarter on the card), installing it puts the tile back.",
-   "icon": "apps/dodakvarter/icon.png",
-   "screenshots": [
-    "apps/dodakvarter/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.4.2"
-   },
-   "builtin": {
-    "system": "dodakvarter",
-    "dir": "/usr/share/banana/apps/dodakvarter"
-   }
-  },
-  {
-   "id": "bank",
-   "name": "Poketool",
-   "tile": "Poketool",
-   "kind": "app",
-   "developer": "JorreFog",
-   "genre": "Tool",
-   "players": "1-2",
-   "releasedate": "20261006T000000",
-   "accent": "#3d6fb8",
-   "summary": "A Pokémon bank, save editor, legality checker and trading app, built on PKHeX.Core.",
-   "description": "Formerly Bank & Trade. Reads your game saves (generation 1 to 5), stores Pokémon in boxes of its own, moves them between games, boxes and parties through the bank (they change format only when they move up a generation, as Pal Park and Poké Transfer did), edits Pokémon (or makes new ones), trainers, bags and Pokédexes as PKHeX does, duplicates Pokémon, checks every one with PKHeX's legality analysis, and trades with another handheld over Wi-Fi, in a lobby or a private room. Close the game before you use it. Your bank, settings and save backups stay in apps/bank on the card, also when the app is removed. It came with BananaOS until 0.5.3 (there, removing it takes its tile off the menu and installing puts it back); from 0.5.3 the Store downloads it onto the Apps shelf.",
-   "icon": "apps/bank/icon.png",
-   "screenshots": [
-    "apps/bank/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.4.2"
-   },
-   "builtin": {
-    "system": "rocknixdsbank",
-    "dir": "/usr/share/banana/apps/bank"
-   },
-   "release": {
-    "github": "Bananalinux/ROCKNIXDS",
-    "tag_prefix": "bank-v",
-    "asset": "rocknixds-bank-{version}-aarch64.tar.gz"
-   },
-   "package": {
-    "root": "rocknixds-bank",
-    "dest": "/storage/.config/rocknixds/bank",
-    "check": "rocknixds-bank",
-    "executable": [
-     "rocknixds-bank",
-     "createdump"
-    ]
-   },
-   "menu": {
-    "system": "rocknixdsbank",
-    "folder": "/storage/.config/rocknixds/apps/bank",
-    "entry": "Poketool.sh",
-    "banana_run": "/usr/libexec/banana/run-bank",
-    "ports": false,
-    "media": {
-     "image": "media/bank-image.png",
-     "thumbnail": "media/bank-thumb.png",
-     "marquee": "media/bank-marquee.png"
-    }
-   }
-  },
-  {
-   "id": "bshare",
-   "name": "Bshare",
-   "tile": "Bshare",
-   "kind": "app",
-   "developer": "Banana",
-   "genre": "Tool",
-   "players": "1",
-   "releasedate": "20261028T000000",
-   "accent": "#4a9bff",
-   "summary": "Files to and from your phone or computer over Wi-Fi, with LocalSend.",
-   "description": "Sends files between the handheld and phones or computers on the same Wi-Fi that have LocalSend open (the free and open-source app by Tien Do Nam and its contributors, localsend.org). Receive is off until you turn it on: then you accept each transfer, games go straight into their system's folder and everything else into banana/received, or into a location you choose. To send, mark files or folders on the cards and pick a device. Bshare is Banana's own small version of LocalSend's open protocol. It comes with BananaOS: removing it takes its tile off the menu, installing it puts the tile back.",
-   "icon": "apps/bshare/icon.png",
-   "screenshots": [
-    "apps/bshare/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.4.2"
-   },
-   "builtin": {
-    "system": "bshare",
-    "dir": "/usr/share/banana/apps/bshare"
-   }
-  },
-  {
-   "id": "pocketnative",
-   "name": "Pocket Native",
-   "tile": "Pocket Native",
-   "kind": "app",
-   "developer": "whovian64",
-   "genre": "Emulator",
-   "players": "1",
-   "releasedate": "20261117T000000",
-   "accent": "#d2463c",
-   "summary": "Plays 3DS games rebuilt for the handheld on a PC: the program behind the Nintendo 3DS shelf.",
-   "description": "Pocket Native plays Nintendo 3DS games that its kit has rebuilt, on a PC, into programs made for this handheld: no emulated CPU, so games like Pokémon X/Y run here. It comes with BananaOS: install it here to get the newest version. No games come with it. On a Windows or Linux PC, get the kit from github.com/whovian64/pocket-native (its START_HERE guide), drop your own game dumps on Build a game, and copy the Pocket Native folder it makes as it is into roms/3ds on the card (the banana share's roms\\3ds folder): the games are on the Nintendo 3DS shelf, both screens, the bottom one touchable. Each game builds its shaders the first time it starts, so that start is slow. Your saves and settings stay in the card's Pocket Native folder. Made by whovian64, a fork of fearkov's Zakuro (free software, MIT); the Store follows its releases.",
-   "icon": "apps/pocketnative/icon.png",
-   "screenshots": [
-    "apps/pocketnative/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.6.0"
-   },
-   "release": {
-    "github": "whovian64/pocket-native",
-    "tag_prefix": "v",
-    "asset": "pocket-native-kit-{version}.zip"
-   },
-   "package": {
-    "root": ".",
-    "dest": "/storage/.config/rocknixds/pocketnative",
-    "check": "pocket-native",
-    "setup": [
-     "/bin/sh",
-     "-c",
-     "set -eu; pkg=$1 dest=$2 ver=$3; src=\"$pkg/pocket-native-kit-$ver\"; [ -d \"$src\" ] || src=$pkg; [ -f \"$src/bin/aarch64/pocket-native\" ] && [ -f \"$src/scripts/device/power.sh\" ] && [ -d \"$src/titles\" ] || { echo 'Package incomplete'; exit 1; }; new=\"$dest.new\" old=\"$dest.old\"; rm -rf \"$new\" \"$old\"; trap 'rm -rf \"$new\"' EXIT; mkdir -p \"$new/titles\"; cp \"$src/bin/aarch64/pocket-native\" \"$new/pocket-native\"; cp \"$src/scripts/device/power.sh\" \"$new/power.sh\"; for p in \"$src\"/titles/*/profile.toml; do [ -f \"$p\" ] || continue; tid=${p%/*}; tid=${tid##*/}; mkdir -p \"$new/titles/$tid\"; cp \"$p\" \"$new/titles/$tid/profile.toml\"; done; for f in bin/aarch64/THIRD_PARTY_LICENSES.txt LICENSE CREDITS.md assets/fonts/OFL.txt; do [ ! -f \"$src/$f\" ] || cp \"$src/$f\" \"$new/\"; done; printf '%s\\n' \"$ver\" > \"$new/VERSION\"; chmod 0755 \"$new/pocket-native\" \"$new/power.sh\"; if [ -d \"$dest\" ]; then mv \"$dest\" \"$old\"; if ! mv \"$new\" \"$dest\"; then mv \"$old\" \"$dest\" 2>/dev/null || true; exit 1; fi; rm -rf \"$old\"; else mv \"$new\" \"$dest\"; fi; trap - EXIT",
-     "sh",
-     "{package}",
-     "{dest}",
-     "{version}"
-    ]
-   }
-  },
-  {
-   "id": "pokedaisy",
-   "name": "PokeDaisy",
-   "tile": "PokeDaisy",
-   "kind": "app",
-   "developer": "PokeDaisy",
-   "genre": "Emulator",
-   "players": "1",
-   "releasedate": "20261202T000000",
-   "accent": "#e0a526",
-   "summary": "Pokémon games from Game Boy to DS with a companion: party, Pokédex, routes and more beside the game.",
-   "description": "An emulator made for the Pokémon games (Game Boy, Game Boy Color, Game Boy Advance and DS) with a companion beside the game: your party and its stats, the Pokédex, what can be caught on the route you're on, type match-ups in battle. It lists the Pokémon games in your roms/gb, gbc, gba and nds folders by itself (and its own folder, /data/apps/pokedaisy/roms). The Menu button opens its menu, where you quit. Its saves are its own (in /data/apps/pokedaisy, with its states and settings; removing it leaves them): they are not the saves the other emulators keep, copy a .sav in to carry on with a game. It runs on the top screen. Made by the PokeDaisy team (pokedaisy.com, free software, GPL-3.0); the Store follows its releases.",
-   "icon": "apps/pokedaisy/icon.png",
-   "screenshots": [
-    "apps/pokedaisy/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "requires": {
-    "bananaos": "0.5.4.1"
-   },
-   "release": {
-    "url": "https://pokedaisy.com/dl/v1.7.0/pokedaisy-portmaster-aarch64.zip",
-    "version": "1.7.0",
-    "sha256": "6d1edd72c1cb90baf816316e6ecdcbec5430da2e2816f72a99077ec5753771a5",
-    "size": 16073364
-   },
-   "package": {
-    "root": "pokedaisy-portmaster-aarch64/pokedaisy",
-    "dest": "/storage/.config/rocknixds/pokedaisy",
-    "check": "pokedaisy-linux",
-    "executable": [
-     "pokedaisy-linux"
-    ]
-   },
-   "menu": {
-    "system": "pokedaisy",
-    "folder": "/storage/.config/rocknixds/apps/pokedaisy",
-    "entry": "PokeDaisy.sh",
-    "banana_run": "/usr/libexec/banana/run-pokedaisy",
-    "ports": false,
-    "media": {
-     "image": "cover.png"
-    }
-   }
-  },
-  {
-   "id": "portmaster",
-   "name": "PortMaster",
-   "tile": "PortMaster",
-   "kind": "app",
-   "developer": "PortMaster",
-   "genre": "Tool",
-   "players": "1",
-   "releasedate": "20261117T000000",
-   "accent": "#3b8fd0",
-   "summary": "Downloads and runs PC and homebrew game ports, on the Ports shelf.",
-   "description": "Gets ports: PC games and homebrew made to run on handhelds (many free, some needing files from a copy of the game you own), downloaded from portmaster.games and started from the Ports shelf. Its entry and the ports it installs go in roms/ports on the card (the banana share's roms\\ports folder), and so does PortMaster itself; it updates itself. Removing it leaves your ports and the runtimes they need (PortMaster/libs), but a port needs PortMaster's folder to start: install it again to play them. Made by the PortMaster team (portmaster.games, MIT licence); it came with BananaOS until 0.5.3.",
-   "icon": "apps/portmaster/icon.png",
-   "screenshots": [
-    "apps/portmaster/screen.png"
-   ],
-   "devices": [
-    "rgds",
-    "rgds-plus"
-   ],
-   "release": {
-    "url": "https://github.com/PortsMaster/PortMaster-GUI/releases/download/2026.11.17-0700/PortMaster.zip",
-    "version": "2026.11.17",
-    "sha256": "d96a921ed3110f3c1b56b1f5b88d34539241723bd2fb003f29edbce5402a4fef",
-    "size": 24642993
-   },
-   "package": {
-    "root": "PortMaster",
-    "dest": "/storage/roms/ports/PortMaster",
-    "check": "PortMaster.sh",
-    "keep": [
-     "libs",
-     "exlibs",
-     "config",
-     "autoinstall",
-     "themes"
-    ],
-    "version_file": "version",
-    "version_match": "^([0-9]+(?:\\.[0-9]+)*)"
-   },
-   "menu": {
-    "system": "ports",
-    "folder": "/storage/roms/ports",
-    "entry": "PortMaster.sh",
-    "launch": "PortMaster.sh",
-    "ports": false
-   }
-  },
-  {
-   "id": "bilinana",
-   "name": "Bilinana",
-   "tile": "Bilinana",
-   "kind": "app",
-   "developer": "Majirefy",
-   "genre": "Media",
-   "players": "1",
-   "releasedate": "20261205T200000",
-   "accent": "#FB7299",
-   "summary": "Bilibili on both screens: video on top, touch UI and comments below.",
-   "description": "A native dual-screen Bilibili client for BananaOS on the RG DS Plus. The top screen plays the video and shows the selected video's info; the bottom screen has the feed, search, comments, history, favourites and a touch control panel. The 1.1 UI is GPU-composited: cached top/cards/chrome/comment layers are blended on the bottom EGL/GBM surface and the two panel flips are batched, while a complete software fallback is retained. Sign in by QR code to sync your account. Comments support finger scrolling, expanding replies and loading more pages. Built-in libmpv with software decoding; 720p AVC playback is the recommended mode on current BananaOS kernels. Requires an internet connection for Bilibili. Video and danmaku stay local to the app folder, and data/cache are kept across updates.",
-   "icon": "apps/bilinana/icon.png",
-   "screenshots": [
-    "apps/bilinana/screen-home.png",
-    "apps/bilinana/screen-player.png",
-    "apps/bilinana/screen-settings.png"
-   ],
-   "devices": [
-    "rgds-plus"
-   ],
-   "release": {
-    "github": "Majirefy/Bilinana",
-    "tag_prefix": "v",
-    "asset": "Bilinana-{version}-aarch64.zip"
-   },
-   "package": {
-    "root": "Bilinana",
-    "dest": "/storage/.config/rocknixds/bilinana",
-    "check": "bin/bilinana",
-    "keep": [
-     "data",
-     "cache"
-    ],
-    "executable": [
-     "launch.sh",
-     "bin/bilinana"
-    ],
-    "version_file": "VERSION",
-    "version_match": "([0-9]+[.][0-9]+[.][0-9]+)"
-   },
-   "menu": {
-    "system": "bilinana",
-    "folder": "/storage/.config/rocknixds/apps/bilinana",
-    "entry": "Bilinana.sh",
-    "launch": "launch.sh",
-    "ports": false,
-    "media": {
-     "image": "assets/icon-256.png"
-    }
-   }
-  }
- ]
+  ]
 }

@@ -67,7 +67,7 @@ namespace banana
 	}
 #define HOOK(name) (std::integral_constant<int, hookConst(name)>::value)
 	// sysField's names by number
-	static constexpr const char* const sysFieldNames[] = { "id", "name", "maker", "color", "accent", "icon", "games", "played", "time", "fav", "app", "hasResume", "resumeTitle", "resumeEyebrow", "resumeBox", "resumeCart", "resumeLabel", "resumeArt", "index" };
+	static constexpr const char* const sysFieldNames[] = { "id", "name", "maker", "color", "accent", "icon", "games", "played", "time", "fav", "app", "apps", "hasResume", "resumeTitle", "resumeEyebrow", "resumeBox", "resumeCart", "resumeLabel", "resumeArt", "index" };
 	static int sysFieldIndex(const std::string& v)
 	{
 		static const std::unordered_map<std::string, int> ids = [] { std::unordered_map<std::string, int> m; for (int i = 0; i < (int)(sizeof sysFieldNames / sizeof sysFieldNames[0]); i++) m.emplace(sysFieldNames[i], i); return m; }();
@@ -86,7 +86,7 @@ namespace banana
 	}
 #define SYSF(name) (std::integral_constant<int, sysFieldConst(name)>::value)
 	// gameField's names by number
-	static constexpr const char* const gameFieldNames[] = { "title", "sub", "plays", "last", "time", "box", "cart", "label", "marquee", "art", "rom", "romIcon", "icon", "achA", "achievements", "achB", "achievementsTotal", "achLabel", "achProgress", "fav", "index", "system", "systemName", "systemId" };
+	static constexpr const char* const gameFieldNames[] = { "title", "sub", "plays", "last", "time", "box", "cart", "label", "marquee", "art", "rom", "romIcon", "icon", "achA", "achievements", "achB", "achievementsTotal", "achLabel", "achProgress", "fav", "index", "system", "systemName", "systemId", "color", "tool", "genre", "year", "developer", "publisher", "players", "esrb" };
 	static int gameFieldIndex(const std::string& v)
 	{
 		static const std::unordered_map<std::string, int> ids = [] { std::unordered_map<std::string, int> m; for (int i = 0; i < (int)(sizeof gameFieldNames / sizeof gameFieldNames[0]); i++) m.emplace(gameFieldNames[i], i); return m; }();
@@ -173,6 +173,8 @@ namespace banana
 		float scrollFrom = 0, scrollTo = 0; double scrollT0 = -1e9;
 		std::vector<std::pair<std::string, double>> cues;
 		bool wrap = false, debug = false;
+		// the theme's wrap, but not on the home row when Settings' Endless row is off
+		bool wraps() const { return wrap && (m->mView != rnds::UI::HOME || rnds::endlessHome); }
 		int serials = 0;
 		// behavior.zoom: { "steps": 3, "start": 1 }: the "zoom" hook 0..steps-1 (a grid's columns, the theme's), changed by
 		// the zoomIn / zoomOut buttons and kept per view (home, each system: Library's zoom.txt)
@@ -563,6 +565,7 @@ namespace banana
 			else if (fId == SYSF("time")) out = EV(si.time);
 			else if (fId == SYSF("fav")) out = EV(si.fav ? 1.0 : 0.0);
 			else if (fId == SYSF("app")) out = EV(si.app ? 1.0 : 0.0);
+			else if (fId == SYSF("apps")) out = EV(si.apps ? 1.0 : 0.0);
 			else if (fId == SYSF("hasResume")) out = EV(si.hasResume ? 1.0 : 0.0);
 			else if (fId == SYSF("resumeTitle")) out = EV(si.resumeTitle);
 			else if (fId == SYSF("resumeEyebrow")) out = EV(si.resumeEyebrow);
@@ -590,6 +593,15 @@ namespace banana
 			else if (fId == GAMEF("rom")) out = EV(g.rom);
 			else if (fId == GAMEF("romIcon")) out = EV(g.rom.empty() ? std::string() : "romicon:" + g.rom);
 			else if (fId == GAMEF("icon")) out = EV(g.icon);
+			else if (fId == GAMEF("color")) out = EV(hex(g.accent));
+			else if (fId == GAMEF("tool")) out = EV(g.tool ? 1.0 : 0.0);
+			// its details, "" when unknown (gamelist.xml: Scrape artworks fills them from libretro's metadat)
+			else if (fId == GAMEF("genre")) out = EV(g.genre);
+			else if (fId == GAMEF("year")) out = EV(g.year);
+			else if (fId == GAMEF("developer")) out = EV(g.developer);
+			else if (fId == GAMEF("publisher")) out = EV(g.publisher);
+			else if (fId == GAMEF("players")) out = EV(g.players);
+			else if (fId == GAMEF("esrb")) out = EV(g.esrb);
 			else if (fId == GAMEF("achA") || fId == GAMEF("achievements")) out = EV((double)g.achA);
 			else if (fId == GAMEF("achB") || fId == GAMEF("achievementsTotal")) out = EV((double)g.achB);
 			else if (fId == GAMEF("achLabel")) out = EV(g.achLabel);
@@ -1431,7 +1443,7 @@ namespace banana
 			float pageW = paged ? (float)num(c, K("pageW"), w) : 0;
 			float stepX = (float)num(c, K("stepX"), itemW + gap), stepY = (float)num(c, K("stepY"), itemH + gap);
 			std::string mode = str(c, K("scrollMode"), "center");
-			bool loop = flag(c, K("loop")) && n > 0;
+			bool loop = flag(c, K("loop")) && n > 0 && (source != "systems" || rnds::endlessHome);	// (Endless row off: two ends)
 			// the list the cursor is on scrolls with its eased position; another one stands at its selection
 			bool active = (source == "systems" && m->mView == rnds::UI::HOME) || (source == "games" && m->mView != rnds::UI::HOME);
 			float pos0 = active ? scroll : (float)std::max(0, cur);
@@ -1849,15 +1861,15 @@ namespace banana
 		auto move = [&](int to)
 		{
 			if (n == 0) return false;
-			if (d->wrap) to = ((to % n) + n) % n;
+			if (d->wraps()) to = ((to % n) + n) % n;
 			else to = std::min(std::max(0, to), n - 1);
 			if (to == c) return false;
 			d->moveDir = to > c ? 1 : -1;
-			if (d->wrap && std::abs(to - c) > n / 2) d->moveDir = -d->moveDir;
+			if (d->wraps() && std::abs(to - c) > n / 2) d->moveDir = -d->moveDir;
 			if (mView == rnds::UI::HOME) { mSys = to; src->selectSystem(to); }
 			else { mGame = to; src->selectGame(to); }
 			// (a wrap's jump: the eased scroll goes the short way, as if it came from beside)
-			if (d->wrap && std::abs(to - c) > n / 2) d->scroll += to > c ? n : -n;
+			if (d->wraps() && std::abs(to - c) > n / 2) d->scroll += to > c ? n : -n;
 			d->movedAt = d->now;
 			return true;
 		};
@@ -1880,8 +1892,8 @@ namespace banana
 		{
 			int cols = std::max(1, (int)std::lround(d->varNum("columns", 1)));
 			int to = c + (act == "nextRow" ? cols : -cols);
-			if (to >= n) to = c / cols < (n - 1) / cols ? n - 1 : (d->wrap ? to : c);
-			if (to < 0 && !d->wrap) return false;
+			if (to >= n) to = c / cols < (n - 1) / cols ? n - 1 : (d->wraps() ? to : c);
+			if (to < 0 && !d->wraps()) return false;
 			return move(to);
 		}
 		// a "pages" grid: left and right go on to the page beside at a row's end, up and down stay on the page, a

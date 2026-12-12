@@ -295,17 +295,40 @@ Press F for the in-game menu; the Anbernic button also opens it. In DS games, bo
 
 | System | Core (first is the default; RetroArch 1.22's cores, built for the RK3566's Cortex-A55) |
 |---|---|
-| GBA | gpSP, mGBA or BananaGBA |
-| Game Boy, Game Boy Color | Gambatte |
-| NES | BananaNES (a FCEUmm fork) or FCEUmm |
-| SNES | Snes9x or BananaSNES |
-| Mega Drive | PicoDrive |
+| GBA | gpSP, mGBA, BananaGBA or VBA-M |
+| Game Boy, Game Boy Color | Gambatte, mGBA or Gearboy |
+| NES | BananaNES (a FCEUmm fork), FCEUmm, Nestopia UE or Mesen |
+| SNES | Snes9x, BananaSNES or Snes9x 2010 |
+| Mega Drive | PicoDrive or Genesis Plus GX |
+| Atari 800, XL, XE and 5200 | Atari800 |
+| TIC-80 | TIC-80 (Lua carts) |
 | PICO-8 | fake-08 |
+| Arduboy | Ardens |
 | Commodore 64 | VICE |
 | ZX Spectrum | Fuse |
-| PlayStation | PCSX ReARMed |
-| N64 | Mupen64Plus-Next |
+| PlayStation | PCSX ReARMed, SwanStation or Beetle PSX |
+| N64 | Mupen64Plus-Next or ParaLLEl N64 |
+| PSP | [EasyPSP](https://github.com/artmanul7/easypsp) by artmanul7 on the RG DS Plus, downloaded at the first game; PPSSPP on the RG DS |
+| Dreamcast (RG DS Plus) | [EasyCast](https://github.com/artmanul7/easycast) by artmanul7, downloaded at the first game |
+| Amstrad CPC | Caprice32 |
+| DOS | DOSBox Pure |
 | Nintendo 3DS (RG DS Plus) | [Pocket Native](https://github.com/whovian64/pocket-native): games rebuilt on a PC with its kit from your own dumps, copied as its "Pocket Native" folder into roms/3ds |
+| Master System, Game Gear, SG-1000 | PicoDrive, Genesis Plus GX or Gearsystem |
+| Mega CD, 32X | PicoDrive (Mega CD also Genesis Plus GX) |
+| Famicom Disk System | FCEUmm, Nestopia UE or Mesen |
+| Neo Geo Pocket and Color | RACE or Beetle NeoPop |
+| WonderSwan and Color | Beetle Cygne |
+| Lynx | Handy or Beetle Lynx |
+| Virtual Boy | Beetle VB |
+| Pokémon mini | PokeMini |
+| PC Engine and PC Engine CD | Beetle PCE FAST, Beetle PCE or Geargrafx |
+| Atari 2600 | Stella or Stella 2014 |
+| Atari 7800 | ProSystem |
+| ColecoVision | Gearcoleco |
+| Intellivision | FreeIntv |
+| Vectrex | vecx |
+| Odyssey 2 | O2EM |
+| Arcade, Neo Geo, CPS-1/2/3 | FinalBurn Neo, MAME 2003-Plus or FB Alpha 2012 (no MAME 2003-Plus for CPS-3) |
 
 ### Saves and a home server
 
@@ -478,7 +501,7 @@ Thanks to:
 - casualducko: the zero-copy panel patch for LÖVE apps on both panels (eReaderDS).
 - swouapiy: the shutdown animation (the boot animation backwards).
 - The Pokémon companion is inspired by [PokeDaisy](https://github.com/lidor30/pokedaisy) by Lidor Itzhari (lidor30), the companion app for Android handhelds with two screens. BananaOS's is its own code, written from the games' documented data.
-- 3DS games on the RG DS Plus run in [Pocket Native](https://github.com/whovian64/pocket-native) by whovian64, a fork of fearkov's [Zakuro](https://github.com/fearkov/zakuro) (MIT); the Store also has [PokeDaisy](https://gitlab.com/pokedaisy/pokedaisy) (pokedaisy.com, GPL-3.0).
+- 3DS games on the RG DS Plus run in [Pocket Native](https://github.com/whovian64/pocket-native) by whovian64, a fork of fearkov's [Zakuro](https://github.com/fearkov/zakuro) (MIT); BananaOS also comes with [PokeDaisy](https://gitlab.com/pokedaisy/pokedaisy) by the PokeDaisy team (pokedaisy.com, GPL-3.0).
 - The menu is ROCKNIXDS Pixel, from [ROCKNIXDS](https://github.com/Bananalinux/ROCKNIXDS), where BananaOS started. Banana's mark is the bunch of BananaUI, redrawn as pixel art.
 - The RG DS's kernel support, device trees and drivers come from [ROCKNIX](https://rocknix.org). DS emulation is DraStic by Exophase (through [SuperDrastic](https://github.com/Bananalinux/SuperDrastic)) and [melonDS](https://melonds.kuribo64.net/)'s core (BananaDS).
 - [Retro Game Corps](https://www.youtube.com/@RetroGameCorps), [forthenext](https://www.youtube.com/@forthenext) and [Trenton Faykus](https://www.youtube.com/@trentonfaykus) for showing BananaOS to a lot of people, and GammaOS for all the inspiration.

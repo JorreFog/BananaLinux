@@ -18,7 +18,7 @@ PK=$OUT/pick; rm -rf "$PK"; mkdir -p "$PK"
 pick() {
     awk -v cmd="$2" '{print} /^\[nds\]$/{print "pick = " cmd}' "$HERE/../system/rootfs/etc/banana/systems.conf" > "$PK/$1.conf"
     "$HERE/banana-ui" --headless "$PK/$1-" --size 640x480 --assets "$HERE/assets/rnds" --systems "$PK/$1.conf" \
-        --roms "$FX/roms" --data "$FX/data" --script "home 0; wait 2400; press a; wait 2400; press right; wait 2400; press a; wait 3000; press a; wait 500" \
+        --roms "$FX/roms" --data "$FX/data" --script "home nds; wait 2400; press a; wait 2400; press right; wait 2400; press a; wait 3000; press a; wait 500" \
         2> "$PK/$1.log" || { echo "FAIL pick $1: banana-ui exited $?"; fail=1; }
 }
 pcheck() { grep -q "$2" "$PK/$1.log" || { echo "FAIL pick $1: no '$2' ($(grep -h 'pick (\|launch ' "$PK/$1.log" | head -2))"; fail=1; }; }

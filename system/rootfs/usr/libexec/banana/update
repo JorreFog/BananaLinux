@@ -20,6 +20,8 @@
 #                                   "downloading <bytes> <total>", "verifying", "ready <package>", "cancelled <bytes>
 #                                   <total>", "failed: <why>"; its pid in /run/banana/update-download.pid
 #   update cancel                   stops the download (what came stays in .partial for the next one)
+# update_repo = owner/name in settings.conf: check and download use that GitHub repository's releases instead of
+# BananaOS's own (a fork that publishes its own packages); "GitHub (owner/name)" in what is said.
 # The beta channel: test builds from the BananaOS site's password-protected folder instead of GitHub (its feed has
 # the shape of GitHub's release list). The password is asked once (Settings > System > Updates > Update > Beta channel), checked
 # with the site, and kept in banana/updates/.beta as a curl config file (curl -K: never on a command line, never in a
@@ -31,7 +33,8 @@
 #   update beta-on                  the beta channel on again with the kept password: exit 0 "ok", 4 "no password"
 #   update beta-forget              the kept password forgotten (and the beta channel off)
 # A password the beta server refuses (401 on a check) is forgotten too.
-# (The host test points these elsewhere: BANANA_DATA, BANANA_RUN, BANANA_BOARD, BANANA_VERSION, BANANA_UPDATE_FEED
+# (The host test points these elsewhere: BANANA_DATA, BANANA_RUN, BANANA_BOARD, BANANA_VERSION, BANANA_UPDATE_REPOS
+# (where update_repo's owner/name is looked up: api.github.com/repos), BANANA_UPDATE_FEED
 # (the releases' JSON: any URL curl reads, file:// too), BANANA_UPDATE_BETA_FEED (the beta channel's), BANANA_UPDATE_CURL
 # (more curl options), BANANA_UPDATE_FREE_KB, BANANA_UPDATE_REUSE (seconds a fetched list is used again),
 # BANANA_BOOT (the boot partition, for the test: the host has no /boot to mount).)
@@ -46,7 +49,8 @@ BOARD=${BANANA_BOARD:-$(cat /etc/banana/board 2>/dev/null)}
 VERSION=${BANANA_VERSION:-$(cat /etc/banana/version 2>/dev/null)}
 STATUS=$RUN/update-status
 UPDATES=$DATA/updates
-FEED=${BANANA_UPDATE_FEED:-https://api.github.com/repos/Bananalinux/BananaLinux/releases?per_page=10}
+REPOS=${BANANA_UPDATE_REPOS:-https://api.github.com/repos}
+FEED=${BANANA_UPDATE_FEED:-$REPOS/Bananalinux/BananaLinux/releases?per_page=10}
 CHECK=$UPDATES/.check
 BETA_FEED=${BANANA_UPDATE_BETA_FEED:-https://bananaos-cfw.dev/beta/releases.json}
 BETA_USER=beta
@@ -121,6 +125,29 @@ extlinux_fdt_ok() {   # extlinux_fdt_ok <slot> <file>: the device tree U-Boot lo
     for f in "$dir"/*.dtb; do [ -f "$f" ] && return 0; done
     return 1
 }
+# label_fits <slot> <package dir>: the slot's label in extlinux.conf boots what the package brings: its own kernel
+# (LINUX /<slot>/Image), its own root (root=PARTLABEL=banana-root-<slot>) and a device tree from its own folder that
+# the package has (FDT /<slot>/<name>.dtb, or FDTDIR /<slot>/). Asked before anything is written: extlinux_ok asked it
+# only at the switch, after the slot's root, kernel and device trees were already overwritten, so a package whose
+# device tree had another name was refused with Previous version (that slot's system) gone
+label_fits() {
+    _fdt=$(awk -v slot="$1" '
+        $1 == "LABEL" { inlabel = ($2 == slot); label = label || inlabel }
+        inlabel && $1 == "LINUX" { kernel = ($2 == "/" slot "/Image") }
+        inlabel && $1 == "APPEND" {
+            for (i = 2; i <= NF; i++) if ($i == "root=PARTLABEL=banana-root-" slot) root = 1
+        }
+        inlabel && $1 == "FDT" { fdt = $2 }
+        inlabel && $1 == "FDTDIR" { fdtdir = $2 }
+        END {
+            if (!(label && kernel && root)) exit 1
+            if (fdt != "") { n = fdt; sub(/.*\//, "", n); if (fdt != "/" slot "/" n) exit 1; print n; exit 0 }
+            if (fdtdir == "/" slot || fdtdir == "/" slot "/") exit 0
+            exit 1
+        }
+    ' "$BOOT/extlinux/extlinux.conf") || return 1
+    [ -z "$_fdt" ] || [ -f "$2/$_fdt" ] || return 2
+}
 set_default() {   # set_default <slot>: extlinux.conf rewritten, the small file renamed over the old one
     boot_rw
     E=$BOOT/extlinux/extlinux.conf
@@ -147,6 +174,23 @@ set_default() {   # set_default <slot>: extlinux.conf rewritten, the small file 
     boot_ro
 }
 hash_of() { sha256sum "$1" | cut -d' ' -f1; }
+# another Banana card in the handheld (the RG DS Plus's second slot, an old card to copy games from): its disk, or
+# nothing. U-Boot starts from the first slot's card, but the kernel finds its root by name (root=PARTLABEL=banana-root-a)
+# and both cards have one: the root running, and with it $DISK (rcS takes the disk of the root), can be the second
+# card's. An update or a switch then wrote the second card's slots and extlinux.conf, and the card that boots was
+# left as it was, or a second card got the first one's system
+other_banana_card() {
+    for u in /sys/class/block/*/uevent; do
+        grep -q '^PARTNAME=banana-root-[ab]$' "$u" 2>/dev/null || continue
+        _n=${u%/uevent}; _n=${_n##*/}; _n=${_n%p[0-9]*}
+        [ "$_n" = "${DISK##*/}" ] || { echo "/dev/$_n"; return 0; }
+    done
+    return 1
+}
+one_card() {
+    _o=$(other_banana_card) || return 0
+    fail "another BananaOS card is in the handheld ($_o): take it out, restart and try again"
+}
 # one apply or switch at a time (Settings starts them; a second one over SSH, or a press that got through twice): a
 # second apply emptied the first one's unpacked package under it and wrote the same slot. The one that has to go says
 # so and leaves the status line alone: it is the running one's progress
@@ -168,6 +212,19 @@ field() { sed -n "s/^$1=//p" $CHECK 2>/dev/null | head -n 1; }    # a line of th
 num() { case $1 in ''|*[!0-9]*) ;; *) echo "$1" ;; esac; }
 lastchan() { _c=$(field channel); echo ${_c:-github}; }   # the channel it asked (a check from before the beta channel: GitHub)
 size_of() { ls -ln "$1" 2>/dev/null | awk '{ print $5 }'; }      # (busybox has no stat, and its wc -c reads it all)
+# update_repo (settings.conf): another GitHub repository's releases instead of BananaOS's own, as "owner/name": a fork
+# that builds and publishes its own packages, laid out as BananaOS's releases are (banana-<board>-<version>.update.tar
+# and SHA256SUMS-<board>.txt). The beta channel, when it is on, still comes first, and BANANA_UPDATE_FEED (the test)
+# before both. A value that isn't one owner and one name (letters, digits, . _ -) isn't used: it goes into a URL
+REPO=
+if [ -z "${BANANA_UPDATE_FEED:-}" ] && [ $CHANNEL = github ]; then
+    REPO=$(conf_get update_repo "")
+    case $REPO in
+    */*/* | /* | */ | .* | */.* | *[!A-Za-z0-9._/-]*) REPO= ;;
+    ?*/?*) FEED="$REPOS/$REPO/releases?per_page=10"; SRC="GitHub ($REPO)" ;;
+    *) REPO= ;;
+    esac
+fi
 dl() { echo "$*" > $DL.new && mv -f $DL.new $DL; }
 dfail() { dl "failed: $*"; echo "update: $*" >&2; rm -f $DL.pid; unawake; exit 1; }
 # bananad doesn't sleep for idleness while a download runs (its pid in awake.pid, as banana-scrape does it; taken
@@ -223,6 +280,7 @@ status)
     ;;
 switch)
     install_lock
+    one_card
     to=${2:-$(other $SLOT)}
     [ -f "$BOOT/$to/Image" ] || fail "slot $to holds no system"
     set_default $to
@@ -231,6 +289,7 @@ switch)
     ;;
 apply)
     install_lock
+    one_card
     P=$2
     [ -e "$P" ] || fail "no such package: $P"
     status "checking"
@@ -287,6 +346,15 @@ apply)
     SIZE=$(wc -c < "$DIR/rootfs.squashfs")
     LIMIT=$(( $(cat /sys/class/block/${PART##*/}/size) * 512 ))
     [ "$SIZE" -le "$LIMIT" ] || fail "the system ($SIZE bytes) doesn't fit the slot ($LIMIT bytes)"
+    # what the slot boots checked before it is written (a refused package leaves Previous version as it was): the
+    # label's kernel, root and device tree, and the partition written is the one its root= names
+    label_fits $TO "$DIR"; case $? in
+    0) ;;
+    2) fail "the package has no $_fdt, the device tree slot $TO starts with: nothing was written" ;;
+    *) fail "slot $TO's entry in extlinux.conf doesn't name its own kernel, root and device tree: nothing was written" ;;
+    esac
+    PN=$(sed -n 's/^PARTNAME=//p' /sys/class/block/${PART##*/}/uevent 2>/dev/null)
+    [ -z "$PN" ] || [ "$PN" = banana-root-$TO ] || fail "$PART is named $PN, not banana-root-$TO: nothing was written"
     # the slot about to be written isn't a system until its root, kernel and device tree are whole again: not the
     # default (a second apply before the restart writes the slot the first one made the default: cut off, the next
     # boot ran half a system, with no menu to pick another) and no kernel (Previous version, update switch, only goes to
@@ -341,8 +409,11 @@ check)
     [ $CHANNEL = beta ] && pre=on
     feed=$UPDATES/.feed.json; etag=$UPDATES/.feed.etag; hdr=$RUN/update-feed.hdr
     [ $CHANNEL = beta ] && { feed=$UPDATES/.feed-beta.json; etag=$UPDATES/.feed-beta.etag; }
+    # (another repository's list kept apart: switching update_repo never reads the other one's as its own)
+    [ -n "$REPO" ] && { _r=$(echo "$REPO" | tr / _); feed=$UPDATES/.feed-repo-$_r.json; etag=$UPDATES/.feed-repo-$_r.etag; }
     now=$(date +%s); fetched=$(num "$(field fetched)"); checked=$(num "$(field checked)"); err=
     [ "$(lastchan)" = $CHANNEL ] || fetched=     # the other channel's list: asked again
+    [ "$(field repo)" = "$REPO" ] || fetched=    # (and another repository's)
     # GitHub answers 60 questions an hour from one address without an account (a whole household's, behind one
     # router; an unchanged list's 304 counts too when there is no account): the list fetched less than 5 minutes ago
     # is used again, and otherwise it is asked for with its ETag (a 304 is a few hundred bytes, not the 80 KB list)
@@ -386,10 +457,10 @@ check)
     if [ -n "$err" ]; then
         # what was found the last time stays (the Update row keeps saying a version is out); checked isn't moved,
         # so the next Wi-Fi connection tries again
-        { printf 'state=error\nerror=%s\nboard=%s\ncurrent=%s\nprerelease_setting=%s\nchannel=%s\n' "$err" "$BOARD" "$VERSION" "$(conf_get update_prerelease on)" $CHANNEL
+        { printf 'state=error\nerror=%s\nboard=%s\ncurrent=%s\nprerelease_setting=%s\nchannel=%s\nrepo=%s\n' "$err" "$BOARD" "$VERSION" "$(conf_get update_prerelease on)" $CHANNEL "$REPO"
           [ -n "$checked" ] && printf 'checked=%s\n' "$checked"
           [ -n "$fetched" ] && printf 'fetched=%s\n' "$fetched"
-          [ "$(lastchan)" = $CHANNEL ] &&      # (what the other channel found doesn't count)
+          [ "$(lastchan)" = $CHANNEL ] && [ "$(field repo)" = "$REPO" ] &&      # (what the other channel or repository found doesn't count)
           awk -F= '$1 == "state" && $2 != "error" { print "last_state=" $2; next }
               $1 ~ /^(last_state|latest|tag|prerelease|file|url|size|sums|notes)$/' $CHECK 2>/dev/null
           :
@@ -401,7 +472,7 @@ check)
     # the releases' names, assets and notes, newest first. grep -o takes each wanted "key": value pair out of the
     # JSON as it comes, whatever its layout: a quote inside a string is \" there, so the notes can't fake a key
     grep -oE '"(tag_name|draft|prerelease|size|browser_download_url|body)": *("([^"\\]|\\.)*"|true|false|[0-9]+)' "$feed" |
-    awk -v board="$BOARD" -v cur="${VERSION:-0}" -v pre="$pre" -v now="$now" -v fetched="$fetched" -v chan=$CHANNEL -v preset="$(conf_get update_prerelease on)" '
+    awk -v board="$BOARD" -v cur="${VERSION:-0}" -v pre="$pre" -v now="$now" -v fetched="$fetched" -v chan=$CHANNEL -v repo="$REPO" -v preset="$(conf_get update_prerelease on)" '
     # versions as 0.4.10 > 0.4.9, and 0.5.0-beta.1 < 0.5.0
     function vcmp(a, b,   x, y, n, m, i, pa, pb, k) {
         sub(/^v/, "", a); sub(/^v/, "", b)
@@ -475,7 +546,7 @@ check)
         c = cur; k = index(bkey, "-")
         if (chan == "beta" && index(cur, "-") == 0 && k && vcmp(substr(bkey, 1, k - 1), cur) == 0) c = cur "-beta.1"
         state = best == "" ? "none" : vcmp(bkey, c) > 0 ? "newer" : "current"
-        printf "state=%s\nchecked=%s\nfetched=%s\nboard=%s\ncurrent=%s\nprerelease_setting=%s\nchannel=%s\n", state, now, fetched, board, cur, preset, chan
+        printf "state=%s\nchecked=%s\nfetched=%s\nboard=%s\ncurrent=%s\nprerelease_setting=%s\nchannel=%s\nrepo=%s\n", state, now, fetched, board, cur, preset, chan, repo
         if (best != "") printf "latest=%s\ntag=%s\nprerelease=%d\nfile=%s\nurl=%s\nsize=%s\nsums=%s\nnotes=%s\n", bver, best, bpre, bpkg, burl, bsize + 0, bsums, bnotes
         printf "skipped_other_board=%d\nskipped_prerelease=%d\nskipped_no_sums=%d\n", wrong, skippedpre, nosums
     }' > $CHECK.new && mv -f $CHECK.new $CHECK || { echo "update: can't write $CHECK" >&2; exit 1; }

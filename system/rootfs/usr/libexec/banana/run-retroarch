@@ -2,6 +2,11 @@
 # The other systems: RetroArch with one libretro core, on its KMS driver (no compositor), configuration and saves
 # on the data partition.
 #   run-retroarch <core> <rom>       e.g. run-retroarch gpsp /data/roms/gba/game.gba
+# run-retroarch --menu: RetroArch itself, on its own menu with no game (Settings > Other systems > Open RetroArch,
+# through run-retroarch-menu): Banana's settings and buttons as for a game, no core and no system's own look
+MENU=0
+[ "$1" = --menu ] && { MENU=1; unset BANANA_SYSTEM; }
+ROM=$2
 CORE=/usr/lib/libretro/$1_libretro.so
 # setting <key>: the card's value, else the image's template (a card from an older Banana, or a line taken out)
 setting() {
@@ -89,12 +94,16 @@ if [ -n "$BANANA_SYSTEM" ]; then
         [ -n "$c" ] && [ -f $d/${c}_libretro.so ] && { CORE=$d/${c}_libretro.so; break; }
     done
 fi
-[ -f "$CORE" ] || { echo "no core $1" >&2; exit 1; }
-# the system page's looks that are the core's own options (Colour correction, Game Boy palette): into its options file
-[ -n "$BANANA_SYSTEM" ] && /usr/libexec/banana/ra-coreopts "$BANANA_SYSTEM" "$CORE" "$2"
-# the core that really runs, in banana-ui's log (its "starting" line names systems.conf's)
-c=${CORE##*/}; c=${c%_libretro.so}
-[ "$c" != "$1" ] && echo "run-retroarch: core $c (Settings > Other systems), not $1" >&2 || echo "run-retroarch: core $c" >&2
+if [ $MENU = 1 ]; then
+    echo "run-retroarch: RetroArch's menu, no game" >&2
+else
+    [ -f "$CORE" ] || { echo "no core $1" >&2; exit 1; }
+    # the system page's looks that are the core's own options (Colour correction, Game Boy palette): into its options file
+    [ -n "$BANANA_SYSTEM" ] && /usr/libexec/banana/ra-coreopts "$BANANA_SYSTEM" "$CORE" "$2"
+    # the core that really runs, in banana-ui's log (its "starting" line names systems.conf's)
+    c=${CORE##*/}; c=${c%_libretro.so}
+    [ "$c" != "$1" ] && echo "run-retroarch: core $c (Settings > Other systems), not $1" >&2 || echo "run-retroarch: core $c" >&2
+fi
 CFG=/data/retroarch/retroarch.cfg
 [ -f $CFG ] || { mkdir -p /data/retroarch; cp /etc/banana/retroarch.cfg $CFG; }
 mkdir -p /data/saves /data/states /data/screenshots
@@ -106,6 +115,20 @@ set_cfg() {
     sed -i "/^$1 = /d" $CFG
     printf '%s = "%s"\n' "$1" "$2" >> $CFG
     sync    # (a power cut must not leave the card's config half written)
+}
+# joypad_dir <board> <system>: the udev autoconfig folder for this run. The original RG DS's pad has a real right
+# stick (the profile binds ABS_RX/RY); the Plus's empty right axes are left unbound by the copy without input_r_*
+# lines. N64 gets that copy on both boards: its C buttons are R2 + A/B/X/Y, and mupen64plus-next would read a right
+# stick as the C buttons. An unknown board keeps the right stick, the safe failure for the model that has one.
+joypad_dir() {
+    case $2 in
+        n64) echo /usr/share/libretro/autoconfig-one-stick ;;
+        *)
+            case $1 in
+                rgds-plus) echo /usr/share/libretro/autoconfig-one-stick ;;
+                *) echo /usr/share/libretro/autoconfig ;;
+            esac ;;
+    esac
 }
 # the saves in the one folder the Home server syncs (saves-flat: a card's core folders migrated once per boot)
 [ -x /usr/libexec/banana/saves-flat ] && /usr/libexec/banana/saves-flat
@@ -247,9 +270,21 @@ set_cfg savestate_auto_load ${q:-false}
 # slot turned down to -1, SAVE_STATE, QUIT) and shut down, and banana-ui started it again at the next boot
 # (/run/banana/resume-once names it): the automatic state loaded this once, Quick resume on or off
 ONCE=0
-[ -f /run/banana/resume-once ] && [ "$(cat /run/banana/resume-once 2>/dev/null)" = "${BANANA_ROM:-$2}" ] && { ONCE=1; rm -f /run/banana/resume-once; echo "run-retroarch: resuming after Power off after sleeping" >&2; }
+[ -f /run/banana/resume-once ] && [ "$(cat /run/banana/resume-once 2>/dev/null)" = "${BANANA_ROM:-$ROM}" ] && { ONCE=1; rm -f /run/banana/resume-once; echo "run-retroarch: resuming after Power off after sleeping" >&2; }
 # (the slot as it was before the game: bananad's save leaves -1, the automatic one, and RetroArch writes it on exit)
 SLOT=$(sed -n '/^state_slot = "\(-*[0-9]*\)"/{s//\1/;h};${x;p}' $CFG); SLOT=${SLOT:-0}
+# A game cut short after that save (the shutdown's wait up, the power gone) left -1 there: the next game took it for
+# the slot before, so it stayed, and F + R saved into the automatic slot from then on, the one Quick resume writes
+# over. A whole run never leaves -1 (it is put back below), so -1 at the start is a run cut short's: the slot of the
+# last game that had one (SKEEP, written when it changes) is put back, 0 on a card that has none kept yet.
+SKEEP=/data/retroarch/.banana-state-slot
+if [ "$SLOT" = -1 ]; then
+    SLOT=$(cat $SKEEP 2>/dev/null); case $SLOT in ""|*[!0-9]*) SLOT=0 ;; esac
+    set_cfg state_slot "$SLOT"
+    echo "run-retroarch: state slot $SLOT put back (-1 left by a game cut short)" >&2
+elif [ "$(cat $SKEEP 2>/dev/null)" != "$SLOT" ]; then
+    echo "$SLOT" > $SKEEP.new && mv -f $SKEEP.new $SKEEP && sync
+fi
 # the RetroAchievements account from the setup (banana/accounts.conf) for RetroArch: its name in retroarch.cfg, but its
 # password, and the token RetroArch gets with it, only in a config appended from /run, never in retroarch.cfg, which
 # file sharing shows (it hides accounts.conf). What RetroArch saves of them on exit (a login in its own menu too) goes
@@ -285,7 +320,10 @@ if [ -f $KEEP ]; then
     sed -i -E "/$HKKEYS/d" $CFG && cat $KEEP >> $CFG && rm -f $KEEP && sync
     echo "run-retroarch: the hotkey lines of a run cut short put back" >&2
 fi
-grep -q '^joypad_autoconfig_dir = "/run/' $CFG && set_cfg joypad_autoconfig_dir /usr/share/libretro/autoconfig
+# the board's profile (a card moved between models switches here; run-retroarch owns this setting).
+# board(1) reads the device tree's model, so a universal card knows which model it booted; N64 uses
+# the one-stick profile on both.
+set_cfg joypad_autoconfig_dir "$(joypad_dir "$(/usr/libexec/banana/board)" "$BANANA_SYSTEM")"
 # Other systems > Buttons > the system > Swap A and B, Swap X and Y (ra_swap_ab.<system>, ra_swap_xy.<system>; one row
 # for both before #343, so no ra_swap_xy line: ra_swap_ab's): the RetroPad's A on the pad's B and so on (the profile's
 # A 1, B 0, X 2, Y 3), in the game and in RetroArch's menu. Prints the binds for the system
@@ -429,6 +467,21 @@ fi
 # one from a core's folder (one with data in it: a core that only ever wrote a blank one doesn't win; gba-seed, which
 # run-bananafront runs too); the core folders' files stay as they were, as backups. States stay per core (their
 # formats differ). What RetroArch saves of the two keys on exit is put back below.
+# A GBA game cut short after RetroArch saved its settings (the shutdown's 3 s up, the power gone, the launcher killed)
+# left saves/gba as RetroArch's save folder: every other system's games then wrote their saves there and didn't find
+# their own (the Home server's sync stopped for them too), and the next GBA game took saves/gba for the folder to put
+# back, so it stayed. The folder from before the game is kept on the card (GKEEP) until the game has ended and put back
+# at the next start; a card this already happened to (no GKEEP) gets saves/ back (sort_savefiles_enable is set above,
+# at every start).
+GKEEP=/data/retroarch/.banana-savefile-dir.keep
+if [ -f $GKEEP ]; then
+    if grep -q '^savefile_directory = "' $GKEEP; then
+        sed -i '/^savefile_directory = /d' $CFG && cat $GKEEP >> $CFG
+        echo "run-retroarch: the save folder of a GBA game cut short put back" >&2
+    fi
+    rm -f $GKEEP; sync
+fi
+grep -qx 'savefile_directory = "/data/saves/gba"' $CFG && set_cfg savefile_directory /data/saves
 GBASAVE=
 if [ "$BANANA_SYSTEM" = gba ]; then
     GBASAVE=/data/saves/gba
@@ -437,10 +490,18 @@ if [ "$BANANA_SYSTEM" = gba ]; then
     /usr/libexec/banana/gba-seed "$2"
     SVD=$(sed -n '/^savefile_directory = "\(.*\)"/{s//\1/;h};${x;p}' $CFG)
     SVS=$(sed -n '/^sort_savefiles_enable = "\(.*\)"/{s//\1/;h};${x;p}' $CFG)
+    printf 'savefile_directory = "%s"\n' "${SVD:-/data/saves}" > $GKEEP.new && mv -f $GKEEP.new $GKEEP && sync
 fi
 # anything RetroArch keeps that retroarch.cfg doesn't place (remaps, core options, playlists...) under the card's
 # retroarch folder, not ~/.config on the read-only root
 export HOME=/data/retroarch XDG_CONFIG_HOME=/data/retroarch
+# RetroArch with what it opens: the game with its core, or (--menu) its menu. Run in the background (&): exec, so $!
+# is RetroArch itself (PRE: a library it starts with, the lease's shim)
+PRE=
+ra() {
+    if [ $MENU = 1 ]; then exec ${PRE:+env LD_PRELOAD=$PRE} retroarch "$@" --menu
+    else exec ${PRE:+env LD_PRELOAD=$PRE} retroarch "$@" -L "$CORE" "$ROM"; fi
+}
 MON=$(sed -n '/^video_monitor_index = "\([0-9]\)"/{s//\1/;h};${x;p}' $CFG)
 # the screen this system's games play on (Settings > Other systems > the system > Screen, ra_screen.<system>), else the
 # general one (Other systems > Screen, retroarch.cfg's). With the game panel banana-ui lent the right one already
@@ -459,8 +520,9 @@ if [ -n "$BANANA_DRM_LEASE_FD" ]; then
     # the Pokemon companion (Settings > Other systems): RetroArch's stdout, where it answers the panel's
     # READ_CORE_MEMORY commands, into the pipe banana-ui reads (its log goes to the file above, not there)
     if [ -n "$BANANA_RA_OUT" ] && [ -p "$BANANA_RA_OUT" ]; then exec 4>"$BANANA_RA_OUT"; else exec 4>&1; fi
-    LD_PRELOAD=/usr/lib/banana/banana-leaseshim.so retroarch --config $CFG --appendconfig "$L|$RA$BA$SA$RBA" --verbose \
-        --log-file /run/banana/retroarch.log -L "$CORE" "$2" < "${BANANA_RA_CMD:-/dev/null}" >&4 &
+    PRE=/usr/lib/banana/banana-leaseshim.so
+    ra --config $CFG --appendconfig "$L|$RA$BA$SA$RBA" --verbose \
+        --log-file /run/banana/retroarch.log < "${BANANA_RA_CMD:-/dev/null}" >&4 &
     P=$!
     exec 4>&-
 else
@@ -476,12 +538,12 @@ else
     [ "$SMON" != "${MON:-2}" ] && echo "video_monitor_index = \"$SMON\"" >> $L
     [ $ONCE = 1 ] && echo 'savestate_auto_load = "true"' >> $L
     [ -n "$GBASAVE" ] && printf 'savefile_directory = "%s"\nsort_savefiles_enable = "false"\n' $GBASAVE >> $L
-    retroarch --config $CFG --appendconfig "$L|$RA$BA$SA$RBA" -L "$CORE" "$2" < $FIFO &
+    ra --config $CFG --appendconfig "$L|$RA$BA$SA$RBA" < $FIFO &
     P=$!
 fi
 trap 'kill -TERM $P 2>/dev/null' TERM INT HUP
 wait $P; S=$?
-while kill -0 $P 2>/dev/null; do wait $P; S=$?; done	# a trap interrupted the wait: until RetroArch has quit
+while kill -0 $P 2>/dev/null; do wait $P; W=$?; [ $W = 127 ] && break; S=$W; done	# a trap interrupted the wait: until RetroArch has quit
 /usr/libexec/banana/ra-secrets scrub; rm -f $RA
 # the lines put back after the game, all in one rewrite of retroarch.cfg (RetroArch has just rewritten it on its exit
 # anyway): each set_cfg was a read and a rewrite of the ~110 KB file, ~10 ms each, while the menu waited
@@ -519,4 +581,6 @@ else
 fi
 [ -n "$fix_d" ] && sed -i "$fix_d" $CFG && printf '%s' "$fix_l" >> $CFG
 sync    # (the slot, save folder and hotkeys are back on the card before the menu returns)
+# (after that sync: a power cut before it puts the folder back at the next start; this rm lost only does it again)
+[ -n "$GBASAVE" ] && rm -f $GKEEP
 exit $S

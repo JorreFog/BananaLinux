@@ -128,17 +128,47 @@ grep -q "the package has no device tree" "$OUT/nodtb/run/update-status" ||
     bad "nodtb: the status doesn't say why: $(cat "$OUT/nodtb/run/update-status" 2>/dev/null)"
 
 # 5c. a device tree under another name: the slot's extlinux names the one it hasn't got, and without it U-Boot stops
-# before the guard can go back; the switch is refused, so the running slot stays the default
+# before the guard can go back. Refused before anything is written: the running slot stays the default, and slot b
+# (Previous version) keeps its kernel, device tree and root (refused only at the switch, they were all overwritten)
 card wrongdtb; P=$(pkg wrongdtb 0.5.3 x)
 d=$OUT/wrongdtb/redtb; mkdir -p "$d"; tar -xf "$P" -C "$d"
 for f in "$d"/*/rk3568-anbernic-rg-ds-plus.dtb; do mv "$f" "${f%/*}/other.dtb"; done
 sed -i 's#rk3568-anbernic-rg-ds-plus\.dtb#other.dtb#' "$d"/*/sha256sums
 tar -cf "$P" -C "$d" "$(ls "$d")"; rm -rf "$d"
+before=$(sha256sum < "$OUT/wrongdtb/dev/mmcblk0p3")
 run wrongdtb apply "$P" && bad "wrongdtb: a package with another device tree was installed"
 [ "$(dflt wrongdtb)" = a ] || bad "wrongdtb: the default moved to a slot without its device tree"
 [ -z "$(trial wrongdtb)" ] || bad "wrongdtb: a refused package left a trial behind: $(trial wrongdtb)"
-grep -q "can't write extlinux.conf" "$OUT/wrongdtb/run/update-status" ||
+grep -q "the package has no rk3568-anbernic-rg-ds-plus.dtb, the device tree slot b starts with" "$OUT/wrongdtb/run/update-status" ||
     bad "wrongdtb: the status doesn't say why: $(cat "$OUT/wrongdtb/run/update-status" 2>/dev/null)"
+[ "$(cat "$OUT/wrongdtb/boot/b/Image" 2>/dev/null)" = kernel-b-old ] || bad "wrongdtb: slot b's kernel (Previous version) was overwritten by a refused package"
+[ "$(cat "$OUT/wrongdtb/boot/b/rk3568-anbernic-rg-ds-plus.dtb" 2>/dev/null)" = dtb-b-old ] || bad "wrongdtb: slot b's device tree was removed by a refused package"
+[ -e "$OUT/wrongdtb/boot/b/other.dtb" ] && bad "wrongdtb: the refused package's device tree was copied to slot b"
+[ "$(sha256sum < "$OUT/wrongdtb/dev/mmcblk0p3")" = "$before" ] || bad "wrongdtb: slot b's root was written though the package was refused"
+
+# 5d. slot b's label loads slot a's device tree (a hand-edited file): b's kernel would start with a's device tree, so
+# the package is refused before anything is written
+card crossdtb; P=$(pkg crossdtb 0.5.3 x)
+sed -i '/^LABEL b$/,$ s#FDT /b/#FDT /a/#' "$OUT/crossdtb/boot/extlinux/extlinux.conf"
+run crossdtb apply "$P" && bad "crossdtb: installed to a slot whose label loads the other slot's device tree"
+[ "$(cat "$OUT/crossdtb/boot/b/Image" 2>/dev/null)" = kernel-b-old ] || bad "crossdtb: slot b was written though the package was refused"
+grep -q "slot b's entry in extlinux.conf doesn't name its own" "$OUT/crossdtb/run/update-status" ||
+    bad "crossdtb: the status doesn't say why: $(cat "$OUT/crossdtb/run/update-status" 2>/dev/null)"
+
+# 5e. the partition slot b's root goes to isn't named banana-root-b (the kernel's root=PARTLABEL would boot another
+# one): refused before it is written
+card partname; P=$(pkg partname 0.5.3 x)
+echo PARTNAME=banana-data > "$OUT/partname/sys/class/block/mmcblk0p3/uevent"
+before=$(sha256sum < "$OUT/partname/dev/mmcblk0p3")
+run partname apply "$P" && bad "partname: wrote a partition named otherwise than banana-root-b"
+[ "$(sha256sum < "$OUT/partname/dev/mmcblk0p3")" = "$before" ] || bad "partname: the partition was written though it isn't slot b's"
+grep -q "is named banana-data, not banana-root-b" "$OUT/partname/run/update-status" ||
+    bad "partname: the status doesn't say why: $(cat "$OUT/partname/run/update-status" 2>/dev/null)"
+# ...and named right, it is written as usual
+card partok; P=$(pkg partok 0.5.3 x)
+echo PARTNAME=banana-root-b > "$OUT/partok/sys/class/block/mmcblk0p3/uevent"
+run partok apply "$P" || bad "partok: an apply to a partition named banana-root-b failed"
+[ "$(dflt partok)" = b ] || bad "partok: after a good apply the default is $(dflt partok), not b"
 
 # 6. an apply (and a switch) while another is installing: refused, and the running one's progress line left alone
 card busy; P=$(pkg busy 0.5.3 x)
@@ -203,6 +233,30 @@ mkdir -p "$OUT/exfail/run/banana"; cp "$OUT/exfail/run/slot" "$OUT/exfail/run/ba
 env BOOTGUARD_ROOT="$OUT/exfail" BOOTGUARD_WAIT=1 sh "$GUARD" early >/dev/null 2>&1 ||
     bad "exfail: the guard failed on the leftover trial"
 [ -e "$OUT/exfail/boot/trial" ] && bad "exfail: the guard left another slot's trial on the card"
+
+# 11. a second Banana card in the handheld (the RG DS Plus's second slot, mmcblk2): the kernel's root=PARTLABEL can
+# have taken its root, so the card the update writes may not be the one U-Boot starts. Apply and switch are refused,
+# nothing on either card written; this card's own partitions with their names (mmcblk0p2/3) don't count as another
+card twocards; P=$(pkg twocards 0.5.3 x)
+for p in 2 3; do mkdir -p "$OUT/twocards/sys/class/block/mmcblk0p$p"; done
+echo PARTNAME=banana-root-a > "$OUT/twocards/sys/class/block/mmcblk0p2/uevent"
+echo PARTNAME=banana-root-b > "$OUT/twocards/sys/class/block/mmcblk0p3/uevent"
+run twocards apply "$P" || bad "twocards: an apply with only this card's own named partitions was refused"
+[ "$(dflt twocards)" = b ] || bad "twocards: the apply with one card didn't switch to b"
+echo b > "$OUT/twocards/run/slot"
+for p in 2 3; do mkdir -p "$OUT/twocards/sys/class/block/mmcblk2p$p"; done
+echo PARTNAME=banana-root-a > "$OUT/twocards/sys/class/block/mmcblk2p2/uevent"
+echo PARTNAME=banana-root-b > "$OUT/twocards/sys/class/block/mmcblk2p3/uevent"
+before=$(sha256sum < "$OUT/twocards/dev/mmcblk0p2")
+P2=$(pkg twocards 0.5.4 y)
+run twocards apply "$P2" && bad "twocards: an apply with a second Banana card in the handheld went ahead"
+grep -q "another BananaOS card is in the handheld (/dev/mmcblk2)" "$OUT/twocards/run/update-status" ||
+    bad "twocards: the status doesn't say why: $(cat "$OUT/twocards/run/update-status" 2>/dev/null)"
+[ "$(sha256sum < "$OUT/twocards/dev/mmcblk0p2")" = "$before" ] || bad "twocards: slot a's root was written with two cards in"
+[ "$(cat "$OUT/twocards/boot/a/Image")" = kernel-a-old ] || bad "twocards: slot a's kernel was written with two cards in"
+[ "$(dflt twocards)" = b ] || bad "twocards: the default moved to $(dflt twocards) with two cards in"
+run twocards switch && bad "twocards: Previous version switched slots with a second Banana card in the handheld"
+[ "$(dflt twocards)" = b ] || bad "twocards: the refused switch moved the default to $(dflt twocards)"
 
 [ $fails = 0 ] && echo "update-apply: all passed ($SH)"
 exit $((fails > 0))

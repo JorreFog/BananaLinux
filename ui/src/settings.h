@@ -56,8 +56,11 @@ namespace banana
 		void toRow(const std::string& key);		// the cursor on that row, in its group's list (headless runs: row)
 		void openSection(const std::string& section);	// a list with no tile (Shown systems)
 		// the systems for Shown systems (id, name): settings.conf's shelf.<id>; a change there is SHELVES
-		void setSystems(const std::vector<std::pair<std::string, std::string>>& systems);
+		// the systems for Shown systems (id, name); withGames: the ids with games on the card (Scrape artworks > Systems
+		// lists those, and any set to Skip)
+		void setSystems(const std::vector<std::pair<std::string, std::string>>& systems, const std::set<std::string>& withGames = {});
 		std::vector<std::pair<std::string, std::string>> shelfSystems;
+		std::set<std::string> gameSystems;	// (setSystems' withGames)
 		void addShelfRows();
 		void addSystemRows();	// Other systems > Per system configurations: a row each system, by manufacturer then system
 		void close();
@@ -128,6 +131,9 @@ namespace banana
 		// the game's system id (systems.conf's [id], before gameOpen): the Achievements list's console when the game panel
 		// has no game id from the emulator yet
 		void gameSystem(const std::string& id) { gSysId = id; }
+		// PPSSPP's game (before gameOpen, after gameRom): its log for the achievements (run-psp's --log), the account
+		// from the setup, its own hotkeys' names on the tiles, and no States view (its states aren't RetroArch's)
+		void gamePpsspp(bool on) { gPsp = on; }
 		int gameSlot() const { return gSlotPick; }	// G_LOADSLOT's slot
 		void gameClose();
 		bool gameUpdate(double nowMs);		// true: the panel changed (a log line, a reply, a badge, a flash ending)
@@ -173,7 +179,10 @@ namespace banana
 
 		// what the host has to do after an input (ACTED: a page did something that changes no setting, as Files' copy or
 		// rename: the select sound alone, not CHANGED's settings.conf read again and the menu's texts made again)
-		enum Result { NONE, MOVED, CHANGED, CLOSED, THEME, REBOOT, POWEROFF, SEARCH, TITLES, LANGUAGE, DELETED, SHELVES, ACTED };
+		enum Result { NONE, MOVED, CHANGED, CLOSED, THEME, REBOOT, POWEROFF, SEARCH, TITLES, LANGUAGE, DELETED, SHELVES, ACTED, LAUNCH };
+		// LAUNCH: an entry of the library to start (launchPath: Other systems > Open RetroArch; the Settings already closed)
+		std::string launchPath;
+		static constexpr const char* RA_MENU_ENTRY = "/usr/share/banana/apps/retroarch/RetroArch.app";
 		// DELETED: the game page's Delete game removed the ROM (deletedFiles says what went): the library read again
 		// SELECT in the menu: the keyboard alone, for a search of the games; SEARCH when it is done, with the text in
 		// searchText (empty: the search taken away)
@@ -278,6 +287,8 @@ namespace banana
 		bool downOnRow = false;
 		float downX = 0, downY = 0;
 		std::string about, wifiInfo, ip;
+		// System > About's facts, a label and its value each, for the top screen while the row is on (refreshInfo)
+		std::vector<std::pair<std::string, std::string>> aboutFacts;
 
 		// the Wi-Fi pages: the networks around, and the keyboard for a password (settings-wifi.cpp)
 		enum Page { LIST, NETWORKS, KEYBOARD, UPDATES, SETUP, GAME, ARTPICK, COLORS, BLUETOOTH, THEMES, CREDITS, PICKGAMES, FILES, BSHARE, SERVERS, SPEAKEREQ, SAVES, HOMESRV, ACHIEVEMENTS, TEXT, PIN, KIDGAMES } page = LIST;
@@ -754,6 +765,14 @@ namespace banana
 		bool scraping() const { return scrapeLine.compare(0, 8, "running ") == 0; }
 		bool pollScrape(double nowMs);		// true when the line changed
 		void startScrape();
+	public:
+		// a download or unpacking brought files: box art for the new games (the ones without; Wi-Fi on, none running),
+		// so their covers and logos come by themselves. True when it started
+		bool artForNewGames();
+		// with Settings closed: that box art's run followed (the library read again once it's done: takeLibraryChanged)
+		void followArt(double nowMs) { if (scraping()) pollScrape(nowMs); }
+	private:
+		std::string artShort() const;		// Look & sound's row: "410 of 530 games", "None yet", "120 / 530"
 		std::string scrapeShort() const;	// for a row: "Not yet", "120 / 530", "410 of 530 found", "No connection"
 		// home server sync (Network > Home server): banana-sync runs on its own and says how far it got in
 		// /run/banana/sync.status; the pairing is in banana/romsync.json
@@ -919,6 +938,7 @@ namespace banana
 		void tick(float x, float y, const rnds::Color& c);	// a mark on a 2 px grid (a chosen file)
 		void meter(float x, float y, float w, double fraction);	// a progress bar
 		std::string gTitle, gSystem;
+		bool gPsp = false;	// (gamePpsspp)
 		int gScreen = 1, gFlash = -1, gDown = -1;
 		// the States view (universal companion tier 0): slots 0-9 with their thumbnails; a slot tapped twice loads it
 		bool gStates = false;
