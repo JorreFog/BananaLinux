@@ -2796,6 +2796,7 @@ int main(int argc, char** argv)
 	lib.motion = settings["motion"] != "off";
 	lib.dsCartIcons = settings["ds_cart_art"] == "icon";
 	lib.twelveHour = settings["clock"] == "12h";
+	lib.dateFormat = settings["date_format"];
 	lib.batteryShown = settings["battery"] == "percent" ? "text" : "icon";
 
 	if (!o.headless.empty())
@@ -3088,6 +3089,7 @@ int main(int argc, char** argv)
 			lib.motion = settings["motion"] != "off";
 			lib.dsCartIcons = settings["ds_cart_art"] == "icon";
 			lib.twelveHour = settings["clock"] == "12h";
+			lib.dateFormat = settings["date_format"];
 			lib.batteryShown = settings["battery"] == "percent" ? "text" : "icon";
 			sound.enabled = settings["sounds"] != "off";
 			bottomReload();	// the idle dim's timeout or level may have changed

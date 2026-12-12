@@ -92,6 +92,10 @@ ux_check page "press r: used, view 1 sys 0 game 4"
 ux_check page "press l: used, view 1 sys 0 game 0"
 grep -q '^clock = 12h' "$UXFX/data/settings.conf" || { echo "FAIL $size: Look & sound > Menu look didn't reach Clock"; fail=1; }
 sed -i 's/^clock = 12h/clock = 24h/' "$UXFX/data/settings.conf"
+# Menu look > Date: Right after the first format (month/day) is day/month
+ux_run date "home 0; press start; row Menu look date_format; press right; press b; press b; press b"
+grep -q '^date_format = dm$' "$UXFX/data/settings.conf" || { echo "FAIL $size: Menu look > Date: Right didn't set day/month"; fail=1; }
+sed -i 's/^date_format = .*/date_format = md/' "$UXFX/data/settings.conf"
 
 # no noise: the home bubble has no second line repeating the name ("Nintendo DS" / "Nintendo"), and no count under a
 # shelf of a few systems (the rail runs on under where "01 / 07" was)
