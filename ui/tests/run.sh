@@ -811,6 +811,22 @@ EOF
     done
     grep -q "gtouch 576 360: action 0 keys 1" "$KK" || { echo "FAIL $size: the Keys tile didn't open the keyboard"; fail=1; }
     grep -q "gtouch 590 350: action 0 keys 0" "$KK" || { echo "FAIL $size: Done didn't close the keyboard"; fail=1; }
+    # a PSP game's panel (#291: PPSSPP, run-psp): its own panel (R2 fast-forwards, no States view: BANANA_TEST_PSP)
+    # that still takes its tiles' taps, and it is not the plain panel's picture
+    PL=$OUT/$size-psp.log; PN=$OUT/$size-plain.log
+    BANANA_TEST_PSP=1 BANANA_TEST_VKBD=1 "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" \
+        --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$FX/roms" --data "$FX/data" \
+        --script "home 0; gamepanel 1 /nonexistent.gba; gshot psp-panel; gtouch 66 360; gtouch 372 360; gtouch 474 360" 2> "$PL" ||
+        { echo "FAIL $size: banana-ui (PSP panel) exited $?"; fail=1; }
+    BANANA_TEST_VKBD=1 "$HERE/banana-ui" --headless "$OUT/$size-" --size $size --assets "$HERE/assets/rnds" \
+        --systems "$HERE/../system/rootfs/etc/banana/systems.conf" --roms "$FX/roms" --data "$FX/data" \
+        --script "home 0; gamepanel 1 /nonexistent.gba; gshot plain-panel" 2> "$PN" ||
+        { echo "FAIL $size: banana-ui (plain panel) exited $?"; fail=1; }
+    [ -s "$OUT/$size-psp-panel-bot.png" ] || { echo "FAIL $size: no psp-panel picture"; fail=1; }
+    cmp -s "$OUT/$size-psp-panel-bot.png" "$OUT/$size-plain-panel-bot.png" && { echo "FAIL $size: the PSP panel is the plain panel's picture"; fail=1; }
+    grep -q "gtouch 66 360: action 1 " "$PL" || { echo "FAIL $size: the PSP Save tile: $(grep 'gtouch 66' "$PL")"; fail=1; }
+    grep -q "gtouch 372 360: action 4 " "$PL" || { echo "FAIL $size: the PSP Fast tile: $(grep 'gtouch 372' "$PL")"; fail=1; }
+    grep -q "gtouch 474 360: action 5 " "$PL" || { echo "FAIL $size: the PSP Quit tile: $(grep 'gtouch 474' "$PL")"; fail=1; }
     # Second screen > Game panel theme > Dark (#75): under the light theme the game panel is the dark theme's own, pixel
     # for pixel; with the row as it comes ("As the menu") it is light; and Settings after the game is light again
     PT=$OUT/fixture-panel-theme
