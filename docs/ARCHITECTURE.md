@@ -685,8 +685,10 @@ running holds the lid's sleep and the idle one: the lid shut makes the panels da
 sleeps once it is done (`sleep.log` says so). The power button sleeps at once, as ever, and the job goes on from where
 it was after. A runner that is stopped (`T` in `/proc/<pid>/stat`: banana-ui went away during a game) holds nothing.
 
-If a suspend fails, bananad goes on more carefully by itself: devices one at a time, then `s2idle`; if even that
-fails with the lid shut, both backlights go off until it opens. With lid sleep switched off, closing the lid only
+If a suspend fails, bananad goes on more carefully by itself: devices one at a time (`pm_async = 0`), then `s2idle`;
+if even that fails with the lid shut, both backlights go off until it opens. `s2idle` is for that one sleep only —
+the next sleep tries `deep` again so `s2idle` isn't kept for good — while `pm_async = 0` stays set for the rest of the
+boot. With lid sleep switched off, closing the lid only
 turns the backlights off. Every sleep is a line in `banana/logs/sleep.log` (time to suspend, time asleep, why it
 woke, how long the game and the menu took to come back); with `sleep_debug = yes` the kernel's per-device times go
 to `banana/logs/sleep-devices.log`, slowest first.
@@ -795,6 +797,9 @@ without it, so a DS game only gets as far as its launcher).
 `tools/sync-rocknix-hw.sh`: those of its kernel patches that touch what the two handhelds have (in ROCKNIX's
 order; the ones for other handhelds' device trees, panels and drivers are left out, since the kernel builds every
 Rockchip device tree and a patch for another handheld's can assume ROCKNIX patches Banana hasn't), the RG DS and
-RG DS Plus device trees, its kernel config (Banana's changes are in `linux-banana.fragment`), the generic DSI panel
+RG DS Plus device trees, its kernel config (Banana's base changes are in `linux-banana.fragment`, followed in
+`BR2_LINUX_KERNEL_CONFIG_FRAGMENT_FILES` by `linux-banana-otg.fragment` — fragment order matters because Buildroot
+merges them in listed order and the OTG fragment overrides `# CONFIG_USB_GADGET is not set` from the base fragment),
+the generic DSI panel
 and joypad drivers (built in via `external.mk`), the input-polldev patch the joypad driver needs, its U-Boot
 patches, and the RK3568 BL31 it boots with. A newer ROCKNIX is one command and a diff.
